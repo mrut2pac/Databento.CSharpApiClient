@@ -11,6 +11,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class OhlcvRecordDbn : IOhlcvRecord
     {
+        private const string TruncatedMessage = "Truncated DBN OHLCV record.";
+
         /// <summary>DBN record-type discriminator (one of the <c>Ohlcv*</c> RType values).</summary>
         public RType RecordType { get; set; }
 
@@ -52,32 +54,29 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static OhlcvRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                OhlcvRecordDbn record = new OhlcvRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static OhlcvRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    record.Open   = Utils.NanoToDouble(body.ReadInt64());
-                    record.High   = Utils.NanoToDouble(body.ReadInt64());
-                    record.Low    = Utils.NanoToDouble(body.ReadInt64());
-                    record.Close  = Utils.NanoToDouble(body.ReadInt64());
-                    record.Volume = body.ReadUInt64();
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN OHLCV record.");
-            }
+        private static OhlcvRecordDbn Read(DbnRecordReader reader)
+        {
+            OhlcvRecordDbn record = new OhlcvRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.Open = reader.ReadPrice();
+            record.High = reader.ReadPrice();
+            record.Low = reader.ReadPrice();
+            record.Close = reader.ReadPrice();
+            record.Volume = reader.ReadUInt64();
+            return record;
         }
 
         /// <summary>

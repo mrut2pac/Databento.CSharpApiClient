@@ -10,6 +10,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class ImbalanceRecordDbn
     {
+        private const string TruncatedMessage = "Truncated DBN Imbalance record.";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Imbalance"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -97,57 +99,49 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static ImbalanceRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                ImbalanceRecordDbn record = new ImbalanceRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static ImbalanceRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    // i64/u64 block (9 × 8 = 72 bytes)
-                    record.TsReceivedUtc         = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    record.RefPrice              = Utils.NanoToDouble(body.ReadInt64());
-                    ulong auctionTimeNs          = body.ReadUInt64();
-                    record.AuctionTime           = auctionTimeNs == 0 || auctionTimeNs == ulong.MaxValue ? null : Utils.FromUnixNs(auctionTimeNs).UtcDateTime;
+        private static ImbalanceRecordDbn Read(DbnRecordReader reader)
+        {
+            ImbalanceRecordDbn record = new ImbalanceRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            record.RefPrice = reader.ReadPrice();
+            ulong auctionTimeNs = reader.ReadUInt64();
+            record.AuctionTime = auctionTimeNs == 0 || auctionTimeNs == ulong.MaxValue ? null : Utils.FromUnixNs(auctionTimeNs).UtcDateTime;
 #pragma warning disable CS0618 // kept filled for existing callers
-                    record.AuctionTimeUtc        = Utils.FromUnixNs(auctionTimeNs).UtcDateTime;
+            record.AuctionTimeUtc = Utils.FromUnixNs(auctionTimeNs).UtcDateTime;
 #pragma warning restore CS0618
-                    record.ContBookClrPrice      = Utils.NanoToDouble(body.ReadInt64());
-                    record.AuctInterestClrPrice  = Utils.NanoToDouble(body.ReadInt64());
-                    record.SsrFillingPrice       = Utils.NanoToDouble(body.ReadInt64());
-                    record.IndMatchPrice         = Utils.NanoToDouble(body.ReadInt64());
-                    record.UpperCollar           = Utils.NanoToDouble(body.ReadInt64());
-                    record.LowerCollar           = Utils.NanoToDouble(body.ReadInt64());
-
-                    // u32 block (4 × 4 = 16 bytes)
-                    record.PairedQty            = body.ReadUInt32();
-                    record.TotalImbalanceQty    = body.ReadUInt32();
-                    record.MarketImbalanceQty   = body.ReadUInt32();
-                    record.UnpairedQty          = body.ReadUInt32();
-
-                    // char/u8 block (8 bytes)
-                    record.AuctionType          = (char)body.ReadByte();
-                    record.Side                 = (char)body.ReadByte();
-                    record.AuctionStatus        = body.ReadByte();
-                    record.FreezeStatus         = body.ReadByte();
-                    record.NumExtensions        = body.ReadByte();
-                    record.UnpairedSide         = (char)body.ReadByte();
-                    record.SignificantImbalance  = (char)body.ReadByte();
-                    body.ReadByte(); // _reserved
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN Imbalance record.");
-            }
+            record.ContBookClrPrice = reader.ReadPrice();
+            record.AuctInterestClrPrice = reader.ReadPrice();
+            record.SsrFillingPrice = reader.ReadPrice();
+            record.IndMatchPrice = reader.ReadPrice();
+            record.UpperCollar = reader.ReadPrice();
+            record.LowerCollar = reader.ReadPrice();
+            record.PairedQty = reader.ReadUInt32();
+            record.TotalImbalanceQty = reader.ReadUInt32();
+            record.MarketImbalanceQty = reader.ReadUInt32();
+            record.UnpairedQty = reader.ReadUInt32();
+            record.AuctionType = (char)reader.ReadByte();
+            record.Side = (char)reader.ReadByte();
+            record.AuctionStatus = reader.ReadByte();
+            record.FreezeStatus = reader.ReadByte();
+            record.NumExtensions = reader.ReadByte();
+            record.UnpairedSide = (char)reader.ReadByte();
+            record.SignificantImbalance = (char)reader.ReadByte();
+            reader.Skip(1); // reserved
+            return record;
         }
 
         /// <summary>

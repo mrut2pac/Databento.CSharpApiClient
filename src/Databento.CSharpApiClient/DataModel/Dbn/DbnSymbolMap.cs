@@ -14,6 +14,15 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private readonly Dictionary<uint, List<Interval>> intervalsByInstrument = new Dictionary<uint, List<Interval>>();
 
+        // the last lookup: consecutive records are nearly always the same instrument on the same date
+        private bool hasLast;
+
+        private uint lastInstrumentId;
+
+        private uint lastDate;
+
+        private string lastSymbol;
+
         public DbnSymbolMap(DbnMetadata metadata)
         {
             if(metadata.STypeOut != DbnSType.InstrumentId)
@@ -56,13 +65,26 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="indexTimeUtc">Record's index timestamp (<see cref="IndexTime"/>), or the ts_event of a bar, which has no ts_recv</param>
         public string Find(uint instrumentId, DateTime indexTimeUtc)
         {
+            // mappings carry dates as yyyymmdd, with the end date exclusive
+            uint date = (uint)(indexTimeUtc.Year * 10000 + indexTimeUtc.Month * 100 + indexTimeUtc.Day);
+            if(!this.hasLast || instrumentId != this.lastInstrumentId || date != this.lastDate)
+            {
+                this.lastSymbol = this.Find(instrumentId, date);
+                this.lastInstrumentId = instrumentId;
+                this.lastDate = date;
+                this.hasLast = true;
+            }
+
+            return this.lastSymbol;
+        }
+
+        private string Find(uint instrumentId, uint date)
+        {
             if(!this.intervalsByInstrument.TryGetValue(instrumentId, out List<Interval> intervals))
             {
                 return null;
             }
 
-            // mappings carry dates as yyyymmdd, with the end date exclusive
-            uint date = (uint)(indexTimeUtc.Year * 10000 + indexTimeUtc.Month * 100 + indexTimeUtc.Day);
             foreach(Interval interval in intervals)
             {
                 if(interval.StartDate <= date && date < interval.EndDate)

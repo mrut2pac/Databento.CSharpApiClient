@@ -43,6 +43,29 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task Tcbbo_InstrumentAndDayChangingBackAndForth_EachRecordGetsItsOwnSymbol()
+        {
+            // the decoder keeps the last instrument, date and symbol: each change of either, and each change back, must look up again
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildTcbboStream(
+                    Tcbbo(800, Start), Tcbbo(800, Start), Tcbbo(801, Start), Tcbbo(800, Start),
+                    Tcbbo(800, Start.AddDays(1)), Tcbbo(800, Start), Tcbbo(802, Start), Tcbbo(802, Start), Tcbbo(801, Start.AddDays(1))),
+                Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPXW  261016P06600000", Interval(Day, Day.AddDays(2), "801")),
+                Mapping("SPXW  261017C06600000", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    "SPXW  261016C06600000", "SPXW  261016C06600000", "SPXW  261016P06600000", "SPXW  261016C06600000",
+                    "SPXW  261017C06600000", "SPXW  261016C06600000", null, null, "SPXW  261016P06600000",
+                },
+                Array.ConvertAll(records, record => record.Symbol));
+        }
+
+        [TestMethod]
         public async Task Tcbbo_InstrumentIdReusedNextDay_GetsEachDaysSymbol()
         {
             // venues reassign instrument IDs, so the same ID names another contract on another day

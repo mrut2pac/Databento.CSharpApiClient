@@ -10,6 +10,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class CbboLevelDbn
     {
+        /// <summary>Size of a level in bytes.</summary>
+        internal const int SizeBytes = 32;
+
+        internal const string TruncatedMessage = "Truncated DBN consolidated BBO level.";
+
         /// <summary>National best bid price (display-scaled).</summary>
         public double BidPrice { get; set; }
 
@@ -32,23 +37,24 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned at the start of the level.</param>
         public static CbboLevelDbn ReadFromBytes(BinaryReader reader)
         {
-            try
-            {
-                CbboLevelDbn level = new CbboLevelDbn();
-                level.BidPrice = Utils.NanoToDouble(reader.ReadInt64());
-                level.AskPrice = Utils.NanoToDouble(reader.ReadInt64());
-                level.BidSize = reader.ReadUInt32();
-                level.AskSize = reader.ReadUInt32();
-                level.BidPublisherId = reader.ReadUInt16();
-                reader.ReadUInt16(); // reserved
-                level.AskPublisherId = reader.ReadUInt16();
-                reader.ReadUInt16(); // reserved
-                return level;
-            }
-            catch(System.IO.EndOfStreamException)
-            {
-                throw new System.IO.InvalidDataException("Truncated DBN consolidated BBO level.");
-            }
+            return Read(reader.ReadBytes(SizeBytes));
+        }
+
+        /// <summary>Reads one 32-byte consolidated BBO level from its bytes in place.</summary>
+        /// <param name="level">The level's 32 bytes.</param>
+        internal static CbboLevelDbn Read(ReadOnlySpan<byte> level)
+        {
+            DbnRecordReader reader = new DbnRecordReader(null, level, TruncatedMessage);
+            CbboLevelDbn read = new CbboLevelDbn();
+            read.BidPrice = reader.ReadPrice();
+            read.AskPrice = reader.ReadPrice();
+            read.BidSize = reader.ReadUInt32();
+            read.AskSize = reader.ReadUInt32();
+            read.BidPublisherId = reader.ReadUInt16();
+            reader.Skip(2); // reserved
+            read.AskPublisherId = reader.ReadUInt16();
+            reader.Skip(2); // reserved
+            return read;
         }
 
         /// <summary>

@@ -10,6 +10,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class Mbp10RecordDbn
     {
+        private const string TruncatedMessage = "Truncated DBN MBP-10 record.";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Mbp10"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -60,46 +62,39 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static Mbp10RecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
+
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static Mbp10RecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
+
+        private static Mbp10RecordDbn Read(DbnRecordReader reader)
+        {
+            Mbp10RecordDbn record = new Mbp10RecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.Price = reader.ReadPrice();
+            record.Size = reader.ReadUInt32();
+            record.Action = (OrderBookAction)reader.ReadByte();
+            record.Side = Utils.ReadSide(reader.ReadByte());
+            record.Flags = (MessageInfoBits)reader.ReadByte();
+            record.Depth = reader.ReadByte();
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            record.TsInDelta = reader.ReadInt32();
+            record.Sequence = reader.ReadUInt32();
+            record.Levels = new Mbp1LevelDbn[10];
+            for(int i = 0; i < 10; i++)
             {
-                Mbp10RecordDbn record = new Mbp10RecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
-
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
-
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    // Event section (32 bytes):
-                    // price(8) + size(4) + action(1) + side(1) + flags(1) + depth(1)
-                    // + ts_recv(8) + ts_in_delta(4) + sequence(4)
-                    record.Price     = Utils.NanoToDouble(body.ReadInt64());
-                    record.Size      = body.ReadUInt32();
-                    record.Action    = (OrderBookAction)body.ReadByte();
-                    record.Side      = Utils.ReadSide(body.ReadByte());
-                    record.Flags     = (MessageInfoBits)body.ReadByte();
-                    record.Depth     = body.ReadByte();
-                    record.TsReceivedUtc = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    record.TsInDelta = body.ReadInt32();
-                    record.Sequence  = body.ReadUInt32();
-
-                    // 10 price levels (32 bytes each)
-                    record.Levels = new Mbp1LevelDbn[10];
-                    for(int i = 0; i < 10; i++)
-                    {
-                        record.Levels[i] = Mbp1LevelDbn.ReadFromBytes(body);
-                    }
-                }
-
-                return record;
+                record.Levels[i] = Mbp1LevelDbn.Read(reader.ReadBytes(Mbp1LevelDbn.SizeBytes, Mbp1LevelDbn.TruncatedMessage));
             }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN MBP-10 record.");
-            }
+
+            return record;
         }
 
         /// <summary>

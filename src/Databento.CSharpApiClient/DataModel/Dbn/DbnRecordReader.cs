@@ -1,0 +1,151 @@
+using System;
+using System.Buffers.Binary;
+using System.IO;
+
+namespace Databento.CSharpApiClient.DataModel.Dbn
+{
+    /// <summary>
+    /// Reads one DBN record in place, little-endian, field after field from the start of its body: the reverse of
+    /// <see cref="DbnRecordWriter"/>. A read past the end of the body throws <see cref="InvalidDataException"/> with the message
+    /// the reader was given, as the record types' readers report a record shorter than their layout.
+    /// </summary>
+    internal ref struct DbnRecordReader
+    {
+        private readonly ReadOnlySpan<byte> body;
+
+        private readonly string truncatedMessage;
+
+        private int position;
+
+        /// <summary>Reads the header of a whole record, its 16-byte header first, and stands at the start of its body.</summary>
+        public DbnRecordReader(ReadOnlySpan<byte> record, string truncatedMessage)
+        {
+            if(record.Length < DbnRecordHeader.SizeBytes)
+            {
+                throw new InvalidDataException(truncatedMessage);
+            }
+
+            this.RecordLength = record[0] * 4;
+            this.RecordType = (RType)record[1];
+            this.PublisherId = BinaryPrimitives.ReadUInt16LittleEndian(record.Slice(2));
+            this.InstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(record.Slice(4));
+            this.TsEventUtc = Utils.FromUnixNs(BinaryPrimitives.ReadUInt64LittleEndian(record.Slice(8))).UtcDateTime;
+            this.body = record.Slice(DbnRecordHeader.SizeBytes);
+            this.truncatedMessage = truncatedMessage;
+            this.position = 0;
+        }
+
+        /// <summary>
+        /// Stands at the start of a body whose header was read already, or, with a <see langword="null"/> header, of a part of
+        /// a body, such as a level.
+        /// </summary>
+        public DbnRecordReader(DbnRecordHeader header, ReadOnlySpan<byte> body, string truncatedMessage)
+        {
+            if(header != null)
+            {
+                this.RecordLength = header.RecordLength;
+                this.RecordType = header.RecordType;
+                this.PublisherId = header.PublisherId;
+                this.InstrumentId = header.InstrumentId;
+                this.TsEventUtc = header.TsEventUtc;
+            }
+
+            this.body = body;
+            this.truncatedMessage = truncatedMessage;
+            this.position = 0;
+        }
+
+        /// <summary>Gets the record's length in bytes, header included, as its length byte gives it.</summary>
+        public int RecordLength { get; }
+
+        public RType RecordType { get; }
+
+        public ushort PublisherId { get; }
+
+        public uint InstrumentId { get; }
+
+        public DateTime TsEventUtc { get; }
+
+        /// <summary>Gets the body, for the readers that read their fields at fixed offsets.</summary>
+        public readonly ReadOnlySpan<byte> Body => this.body;
+
+        /// <summary>
+        /// Reads the body of the record that follows a header read from <paramref name="reader"/>: what the public
+        /// <c>ReadFromBytes(header, BinaryReader)</c> methods read, consuming the record whole.
+        /// </summary>
+        public static DbnRecordReader AfterHeader(DbnRecordHeader header, BinaryReader reader, string truncatedMessage)
+        {
+            return new DbnRecordReader(header, reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes), truncatedMessage);
+        }
+
+        public void Skip(int bytes)
+        {
+            this.Take(bytes);
+        }
+
+        /// <summary>Reads the next bytes of the body, such as a level, reporting a body too short for them with its own message.</summary>
+        public ReadOnlySpan<byte> ReadBytes(int bytes, string truncatedMessage)
+        {
+            if(this.body.Length - this.position < bytes)
+            {
+                throw new InvalidDataException(truncatedMessage);
+            }
+
+            ReadOnlySpan<byte> read = this.body.Slice(this.position, bytes);
+            this.position += bytes;
+            return read;
+        }
+
+        public byte ReadByte()
+        {
+            return this.Take(1)[0];
+        }
+
+        public ushort ReadUInt16()
+        {
+            return BinaryPrimitives.ReadUInt16LittleEndian(this.Take(2));
+        }
+
+        public short ReadInt16()
+        {
+            return BinaryPrimitives.ReadInt16LittleEndian(this.Take(2));
+        }
+
+        public uint ReadUInt32()
+        {
+            return BinaryPrimitives.ReadUInt32LittleEndian(this.Take(4));
+        }
+
+        public int ReadInt32()
+        {
+            return BinaryPrimitives.ReadInt32LittleEndian(this.Take(4));
+        }
+
+        public ulong ReadUInt64()
+        {
+            return BinaryPrimitives.ReadUInt64LittleEndian(this.Take(8));
+        }
+
+        public long ReadInt64()
+        {
+            return BinaryPrimitives.ReadInt64LittleEndian(this.Take(8));
+        }
+
+        /// <summary>Reads a price in nanos as a double, DBN's undefined price as <see cref="double.NaN"/>.</summary>
+        public double ReadPrice()
+        {
+            return Utils.NanoToDouble(this.ReadInt64());
+        }
+
+        /// <summary>Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see cref="DateTime.MinValue"/>.</summary>
+        public DateTime ReadTimestamp()
+        {
+            return Utils.FromUnixNs(this.ReadUInt64()).UtcDateTime;
+        }
+
+        private ReadOnlySpan<byte> Take(int bytes)
+        {
+            return this.ReadBytes(bytes, this.truncatedMessage);
+        }
+    }
+}

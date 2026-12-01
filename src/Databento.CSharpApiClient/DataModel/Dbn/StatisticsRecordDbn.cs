@@ -11,6 +11,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class StatisticsRecordDbn : IStatisticsRecord
     {
+        private const string TruncatedMessage = "Truncated DBN Statistics record.";
+
         // Body size of a DBN v3 Statistics record: 80 bytes less the 16-byte header.
         private const int StatisticsV3BodyBytes = 64;
 
@@ -78,41 +80,37 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static StatisticsRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                StatisticsRecordDbn record = new StatisticsRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static StatisticsRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    record.TsReceivedUtc = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    ulong tsRefNs = body.ReadUInt64();
-                    // u64::MAX is DBN's undefined timestamp, which the JSON encoding reports as null too
-                    record.TsRefUtc = tsRefNs == 0 || tsRefNs == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(tsRefNs).UtcDateTime;
-                    record.Price       = Utils.NanoToDouble(body.ReadInt64());
-                    // DBN v3 widened quantity to 64 bits (80-byte record); reading it as 32 bits would shift every field after it
-                    record.Quantity    = bodyBytes.Length >= StatisticsV3BodyBytes ? body.ReadInt64() : body.ReadInt32();
-                    record.Sequence    = body.ReadUInt32();
-                    record.TsInDelta   = body.ReadInt32();
-                    record.StatType    = body.ReadUInt16();
-                    record.ChannelId   = body.ReadUInt16();
-                    record.UpdateAction = body.ReadByte();
-                    record.StatFlags   = (MessageInfoBits)body.ReadByte();
-                    body.ReadBytes(2); // _reserved
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN Statistics record.");
-            }
+        private static StatisticsRecordDbn Read(DbnRecordReader reader)
+        {
+            StatisticsRecordDbn record = new StatisticsRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            ulong tsRefNs = reader.ReadUInt64();
+            // u64::MAX is DBN's undefined timestamp, which the JSON encoding reports as null too
+            record.TsRefUtc = tsRefNs == 0 || tsRefNs == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(tsRefNs).UtcDateTime;
+            record.Price = reader.ReadPrice();
+            // DBN v3 widened quantity to 64 bits (80-byte record); reading it as 32 bits would shift every field after it
+            record.Quantity = reader.Body.Length >= StatisticsV3BodyBytes ? reader.ReadInt64() : reader.ReadInt32();
+            record.Sequence = reader.ReadUInt32();
+            record.TsInDelta = reader.ReadInt32();
+            record.StatType = reader.ReadUInt16();
+            record.ChannelId = reader.ReadUInt16();
+            record.UpdateAction = reader.ReadByte();
+            record.StatFlags = (MessageInfoBits)reader.ReadByte();
+            return record;
         }
 
         /// <summary>

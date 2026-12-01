@@ -9,6 +9,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class CbboRecordDbn : ICbboRecord
     {
+        private const string TruncatedMessage = "Couldn't read CBBO record but consumed all input bytes!";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Cbbo1S"/> or <see cref="RType.Cbbo1M"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -68,43 +70,39 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="binaryReader">Reader positioned immediately after the header bytes.</param>
         public static CbboRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader binaryReader)
         {
-            try
-            {
-                CbboRecordDbn cbboRecord = new CbboRecordDbn();
+            return Read(DbnRecordReader.AfterHeader(header, binaryReader, TruncatedMessage));
+        }
 
-                cbboRecord.RecordType = header.RecordType;
-                cbboRecord.PublisherId = header.PublisherId;
-                cbboRecord.InstrumentId = header.InstrumentId;
-                cbboRecord.TsEventUtc = header.TsEventUtc;
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static CbboRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = binaryReader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
-
-                using(System.IO.MemoryStream memoryStream = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader bodyBytesReader = new BinaryReader(memoryStream))
-                {
-                    cbboRecord.Price = Utils.NanoToDouble(bodyBytesReader.ReadInt64());
-                    cbboRecord.Size = bodyBytesReader.ReadUInt32();
-                    bodyBytesReader.ReadByte();
-                    cbboRecord.Side = ReadSide(bodyBytesReader.ReadByte());
-                    cbboRecord.Flags = (MessageInfoBits)bodyBytesReader.ReadByte();
-                    bodyBytesReader.ReadByte();
-                    cbboRecord.TsReceivedUtc = Utils.FromUnixNs(bodyBytesReader.ReadUInt64()).UtcDateTime;
-                    bodyBytesReader.ReadUInt64(); // reserved: the level starts at body offset 32
-                    cbboRecord.BidPrice = Utils.NanoToDouble(bodyBytesReader.ReadInt64());
-                    cbboRecord.AskPrice = Utils.NanoToDouble(bodyBytesReader.ReadInt64());
-                    cbboRecord.BidSize = bodyBytesReader.ReadUInt32();
-                    cbboRecord.AskSize = bodyBytesReader.ReadUInt32();
-                    cbboRecord.BidPublisherId = bodyBytesReader.ReadUInt16();
-                    bodyBytesReader.ReadUInt16(); // reserved
-                    cbboRecord.AskPublisherId = bodyBytesReader.ReadUInt16();
-                }
-
-                return cbboRecord;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Couldn't read CBBO record but consumed all input bytes!");
-            }
+        private static CbboRecordDbn Read(DbnRecordReader reader)
+        {
+            CbboRecordDbn record = new CbboRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.Price = reader.ReadPrice();
+            record.Size = reader.ReadUInt32();
+            reader.Skip(1); // reserved
+            record.Side = ReadSide(reader.ReadByte());
+            record.Flags = (MessageInfoBits)reader.ReadByte();
+            reader.Skip(1); // reserved
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            reader.Skip(8); // reserved: the level starts at body offset 32
+            record.BidPrice = reader.ReadPrice();
+            record.AskPrice = reader.ReadPrice();
+            record.BidSize = reader.ReadUInt32();
+            record.AskSize = reader.ReadUInt32();
+            record.BidPublisherId = reader.ReadUInt16();
+            reader.Skip(2); // reserved
+            record.AskPublisherId = reader.ReadUInt16();
+            return record;
         }
 
         /// <summary>

@@ -9,6 +9,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class TradeRecordDbn : ITradeRecord
     {
+        private const string TruncatedMessage = "Truncated DBN trade record.";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Mbp0"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -62,36 +64,33 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static TradeRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                TradeRecordDbn record = new TradeRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static TradeRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    record.Price = Utils.NanoToDouble(body.ReadInt64());
-                    record.Size = body.ReadUInt32();
-                    record.Action = (OrderBookAction)body.ReadByte();
-                    record.Side = Utils.ReadSide(body.ReadByte());
-                    record.Flags = (MessageInfoBits)body.ReadByte();
-                    record.Depth = body.ReadByte();
-                    record.TsReceivedUtc = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    record.TsInDelta = body.ReadInt32();
-                    record.Sequence = body.ReadUInt32();
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN trade record.");
-            }
+        private static TradeRecordDbn Read(DbnRecordReader reader)
+        {
+            TradeRecordDbn record = new TradeRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.Price = reader.ReadPrice();
+            record.Size = reader.ReadUInt32();
+            record.Action = (OrderBookAction)reader.ReadByte();
+            record.Side = Utils.ReadSide(reader.ReadByte());
+            record.Flags = (MessageInfoBits)reader.ReadByte();
+            record.Depth = reader.ReadByte();
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            record.TsInDelta = reader.ReadInt32();
+            record.Sequence = reader.ReadUInt32();
+            return record;
         }
 
         /// <summary>

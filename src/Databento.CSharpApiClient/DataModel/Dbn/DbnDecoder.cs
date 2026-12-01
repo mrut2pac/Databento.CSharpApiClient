@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,6 +16,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     internal static class DbnDecoder
     {
+        /// <summary>
+        /// Size of the buffer the records are read into, many at a time; it holds the longest record, 1020 bytes, many times over.
+        /// </summary>
+        internal const int BufferBytes = 64 * 1024;
+
         private const int PreludeBytes = 8;
 
         public static async IAsyncEnumerable<TRecord> DecodeAsync<TRecord>(
@@ -22,46 +28,69 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             DbnRecordLayout<TRecord> layout,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            // records are read a few bytes at a time, so read the source in large chunks; not disposed, which would close the
-            // caller's stream
-            stream = new BufferedStream(stream, 64 * 1024);
-
             DbnMetadata metadata = await ReadMetadataAsync(stream, cancellationToken).ConfigureAwait(false);
             DbnSymbolMap symbolMap = layout.AssignSymbol == null ? null : new DbnSymbolMap(metadata);
 
-            // a record's first byte is its length in 4-byte words, so a record never exceeds 1020 bytes
-            byte[] buffer = new byte[byte.MaxValue * 4];
-            using(MemoryStream recordStream = new MemoryStream(buffer, writable: false))
-            using(BinaryReader reader = new BinaryReader(recordStream))
+            // each read fills what the buffer has free, and every whole record in it is parsed in place before the next read; a
+            // record cut by the end of what was read moves to the front of the buffer, and the next read completes it. The buffer
+            // is rented, so decoding many short streams, such as a day file each, does not allocate one each time
+            byte[] buffer = ArrayPool<byte>.Shared.Rent(BufferBytes);
+            try
             {
+                int start = 0;
+                int end = 0;
                 while(true)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    if(await stream.ReadAsync(buffer.AsMemory(0, 1), cancellationToken).ConfigureAwait(false) == 0)
+                    while(end > start)
                     {
+                        // a record's first byte is its length in 4-byte words, so a record never exceeds 1020 bytes
+                        int length = buffer[start] * 4;
+                        if(length < DbnRecordHeader.SizeBytes)
+                        {
+                            throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Invalid DBN record length {0}.", length));
+                        }
+
+                        if(end - start < length)
+                        {
+                            break;
+                        }
+
+                        cancellationToken.ThrowIfCancellationRequested();
+                        RType recordType = (RType)buffer[start + 1];
+                        if(!layout.Accepts(recordType))
+                        {
+                            throw new InvalidDataException(
+                                string.Format(CultureInfo.InvariantCulture, "Unexpected rtype 0x{0:X2} in {1} stream.", (byte)recordType, layout.Name));
+                        }
+
+                        TRecord record = layout.Read(buffer.AsSpan(start, length));
+                        start += length;
+                        layout.AssignSymbol?.Invoke(record, symbolMap);
+                        yield return record;
+                    }
+
+                    Buffer.BlockCopy(buffer, start, buffer, 0, end - start);
+                    end -= start;
+                    start = 0;
+
+                    cancellationToken.ThrowIfCancellationRequested();
+                    int read = await stream.ReadAsync(buffer.AsMemory(end), cancellationToken).ConfigureAwait(false);
+                    if(read == 0)
+                    {
+                        if(end > 0)
+                        {
+                            throw new InvalidDataException("Truncated DBN record.");
+                        }
+
                         yield break;
                     }
 
-                    int length = buffer[0] * 4;
-                    if(length < DbnRecordHeader.SizeBytes)
-                    {
-                        throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Invalid DBN record length {0}.", length));
-                    }
-
-                    await ReadExactlyAsync(stream, buffer.AsMemory(1, length - 1), "Truncated DBN record.", cancellationToken).ConfigureAwait(false);
-
-                    recordStream.Position = 0;
-                    DbnRecordHeader header = DbnRecordHeader.ReadFromBytes(reader);
-                    if(!layout.Accepts(header.RecordType))
-                    {
-                        throw new InvalidDataException(
-                            string.Format(CultureInfo.InvariantCulture, "Unexpected rtype 0x{0:X2} in {1} stream.", (byte)header.RecordType, layout.Name));
-                    }
-
-                    TRecord record = layout.Read(header, reader);
-                    layout.AssignSymbol?.Invoke(record, symbolMap);
-                    yield return record;
+                    end += read;
                 }
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer);
             }
         }
 

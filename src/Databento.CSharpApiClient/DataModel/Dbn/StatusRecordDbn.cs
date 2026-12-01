@@ -10,6 +10,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class StatusRecordDbn
     {
+        private const string TruncatedMessage = "Truncated DBN Status record.";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Status"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -59,38 +61,31 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static StatusRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                StatusRecordDbn record = new StatusRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static StatusRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    // Layout (24 bytes):
-                    // ts_recv(8) + action(2) + reason(2) + trading_event(2)
-                    // + is_trading(1) + is_quoting(1) + is_short_sell_restricted(1) + _reserved(7)
-                    record.TsReceivedUtc          = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    record.Action                 = body.ReadUInt16();
-                    record.Reason                 = body.ReadUInt16();
-                    record.TradingEvent           = body.ReadUInt16();
-                    record.IsTrading              = body.ReadByte() == (byte)'Y';
-                    record.IsQuoting              = body.ReadByte() == (byte)'Y';
-                    record.IsShortSellRestricted  = body.ReadByte() == (byte)'Y';
-                    body.ReadBytes(7); // _reserved
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN Status record.");
-            }
+        private static StatusRecordDbn Read(DbnRecordReader reader)
+        {
+            StatusRecordDbn record = new StatusRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            record.Action = reader.ReadUInt16();
+            record.Reason = reader.ReadUInt16();
+            record.TradingEvent = reader.ReadUInt16();
+            record.IsTrading = reader.ReadByte() == (byte)'Y';
+            record.IsQuoting = reader.ReadByte() == (byte)'Y';
+            record.IsShortSellRestricted = reader.ReadByte() == (byte)'Y';
+            return record;
         }
 
         /// <summary>

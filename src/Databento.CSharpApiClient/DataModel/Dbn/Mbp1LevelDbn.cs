@@ -9,6 +9,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class Mbp1LevelDbn
     {
+        /// <summary>Size of a level in bytes.</summary>
+        internal const int SizeBytes = 32;
+
+        internal const string TruncatedMessage = "Truncated DBN BBO level.";
+
         /// <summary>Best bid price at this level (display-scaled).</summary>
         public double BidPrice { get; set; }
 
@@ -31,21 +36,22 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned at the start of the level.</param>
         public static Mbp1LevelDbn ReadFromBytes(BinaryReader reader)
         {
-            try
-            {
-                Mbp1LevelDbn level = new Mbp1LevelDbn();
-                level.BidPrice = Utils.NanoToDouble(reader.ReadInt64());
-                level.AskPrice = Utils.NanoToDouble(reader.ReadInt64());
-                level.BidSize = reader.ReadUInt32();
-                level.AskSize = reader.ReadUInt32();
-                level.BidCount = reader.ReadUInt32();
-                level.AskCount = reader.ReadUInt32();
-                return level;
-            }
-            catch(System.IO.EndOfStreamException)
-            {
-                throw new System.IO.InvalidDataException("Truncated DBN BBO level.");
-            }
+            return Read(reader.ReadBytes(SizeBytes));
+        }
+
+        /// <summary>Reads one 32-byte BBO level from its bytes in place.</summary>
+        /// <param name="level">The level's 32 bytes.</param>
+        internal static Mbp1LevelDbn Read(ReadOnlySpan<byte> level)
+        {
+            DbnRecordReader reader = new DbnRecordReader(null, level, TruncatedMessage);
+            Mbp1LevelDbn read = new Mbp1LevelDbn();
+            read.BidPrice = reader.ReadPrice();
+            read.AskPrice = reader.ReadPrice();
+            read.BidSize = reader.ReadUInt32();
+            read.AskSize = reader.ReadUInt32();
+            read.BidCount = reader.ReadUInt32();
+            read.AskCount = reader.ReadUInt32();
+            return read;
         }
 
         /// <summary>

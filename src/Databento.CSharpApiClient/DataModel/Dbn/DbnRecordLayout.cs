@@ -4,13 +4,20 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
+    /// Reads a whole DBN record, header first, from its bytes in place.
+    /// </summary>
+    /// <typeparam name="TRecord">Record type</typeparam>
+    /// <param name="record">The record's bytes, as many as its length byte gives</param>
+    internal delegate TRecord DbnSpanRecordReader<TRecord>(ReadOnlySpan<byte> record);
+
+    /// <summary>
     /// How one DBN schema's records are decoded and encoded: which record types it holds, how a record's body is read, how a
     /// record is written and, for the records that carry one, how its symbol is found from the stream's symbol mappings.
     /// </summary>
     /// <typeparam name="TRecord">Record type</typeparam>
     internal sealed class DbnRecordLayout<TRecord>
     {
-        public DbnRecordLayout(string name, Func<RType, bool> accepts, Func<DbnRecordHeader, BinaryReader, TRecord> read, Action<TRecord, BinaryWriter, byte> write, Action<TRecord, DbnSymbolMap> assignSymbol = null)
+        public DbnRecordLayout(string name, Func<RType, bool> accepts, DbnSpanRecordReader<TRecord> read, Action<TRecord, BinaryWriter, byte> write, Action<TRecord, DbnSymbolMap> assignSymbol = null)
         {
             this.Name = name;
             this.Accepts = accepts;
@@ -30,9 +37,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public Func<RType, bool> Accepts { get; }
 
         /// <summary>
-        /// Gets the reader of a record's body, given its header and a reader positioned after it.
+        /// Gets the reader of a whole record, header first, from its bytes in place.
         /// </summary>
-        public Func<DbnRecordHeader, BinaryReader, TRecord> Read { get; }
+        public DbnSpanRecordReader<TRecord> Read { get; }
 
         /// <summary>
         /// Gets the writer of a whole record, header first, in the layout of the given DBN version.

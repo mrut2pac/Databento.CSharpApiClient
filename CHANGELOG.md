@@ -6,6 +6,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+- DBN records are decoded in place, from the decoder's own buffer, instead of through a byte array, a stream and a reader made for each record. This covers `DbnReader.Read*Async` and their sync forms and the timeseries calls of `DatabentoClient`. The decoder reads the stream 64 KiB at a time, into a buffer it rents, and still yields one record at a time. It looks up a record's symbol only when the instrument or the date changes from the record before. On invented CBBO symbol-days held in memory, decoding took 3.3 times less time and allocated 4.7 times less for a `cbbo-1s` day of 19,569 records. For a `cbbo-1m` day of 413 records it took 3.4 times less time and allocated 6 times less.
+  - The records hold the same values as before, undefined timestamps and prices included, and a stream cut short, a record shorter than its layout or a record of another schema is refused with the same `InvalidDataException`.
+  - The public `ReadFromBytes(DbnRecordHeader, BinaryReader)` methods of the record and level types read the same records as before, through the same code.
+
 ## [2.9.0] - 2026-11-28
 
 ### Added

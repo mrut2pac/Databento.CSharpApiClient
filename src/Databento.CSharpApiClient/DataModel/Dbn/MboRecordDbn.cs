@@ -10,6 +10,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class MboRecordDbn
     {
+        private const string TruncatedMessage = "Truncated DBN MBO record.";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Mbo"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -60,40 +62,35 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static MboRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                MboRecordDbn record = new MboRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static MboRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    record.OrderId = body.ReadUInt64();
-                    record.Price   = Utils.NanoToDouble(body.ReadInt64());
-                    record.Size    = body.ReadUInt32();
-                    record.Flags   = (MessageInfoBits)body.ReadByte();
-
-                    // every DBN version: flags(1) + channel_id(1) + action(1) + side(1), then ts_recv at body offset 24
-                    record.ChannelId = body.ReadByte();
-                    record.Action    = (OrderBookAction)body.ReadByte();
-                    record.Side      = Utils.ReadSide(body.ReadByte());
-
-                    record.TsReceivedUtc = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    record.TsInDelta     = body.ReadInt32();
-                    record.Sequence      = body.ReadUInt32();
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN MBO record.");
-            }
+        private static MboRecordDbn Read(DbnRecordReader reader)
+        {
+            MboRecordDbn record = new MboRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.OrderId = reader.ReadUInt64();
+            record.Price = reader.ReadPrice();
+            record.Size = reader.ReadUInt32();
+            record.Flags = (MessageInfoBits)reader.ReadByte();
+            // every DBN version: flags(1) + channel_id(1) + action(1) + side(1), then ts_recv at body offset 24
+            record.ChannelId = reader.ReadByte();
+            record.Action = (OrderBookAction)reader.ReadByte();
+            record.Side = Utils.ReadSide(reader.ReadByte());
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            record.TsInDelta = reader.ReadInt32();
+            record.Sequence = reader.ReadUInt32();
+            return record;
         }
 
         /// <summary>

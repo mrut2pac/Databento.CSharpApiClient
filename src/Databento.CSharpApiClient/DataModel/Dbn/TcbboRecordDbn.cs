@@ -11,6 +11,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class TcbboRecordDbn : ITcbboRecord
     {
+        private const string TruncatedMessage = "Truncated DBN TCBBO record.";
+
         /// <summary>DBN record-type discriminator (<see cref="RType.Tcbbo"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -69,42 +71,34 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
         public static TcbboRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
-            {
-                TcbboRecordDbn record = new TcbboRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
 
-                byte[] bodyBytes = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
+        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static TcbboRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
 
-                using(System.IO.MemoryStream ms = new System.IO.MemoryStream(bodyBytes, writable: false))
-                using(BinaryReader body = new BinaryReader(ms))
-                {
-                    // Event section (32 bytes):
-                    // price(8) + size(4) + action(1) + side(1) + flags(1) + reserved(1)
-                    // + ts_recv(8) + ts_in_delta(4) + reserved(4)
-                    record.Price     = Utils.NanoToDouble(body.ReadInt64());
-                    record.Size      = body.ReadUInt32();
-                    record.Action    = (OrderBookAction)body.ReadByte();
-                    record.Side      = Utils.ReadSide(body.ReadByte());
-                    record.Flags     = (MessageInfoBits)body.ReadByte();
-                    body.ReadByte();                    // reserved
-                    record.TsReceivedUtc = Utils.FromUnixNs(body.ReadUInt64()).UtcDateTime;
-                    record.TsInDelta = body.ReadInt32();
-                    body.ReadUInt32();                  // reserved
-
-                    // Consolidated BBO level (32 bytes)
-                    record.Level = CbboLevelDbn.ReadFromBytes(body);
-                }
-
-                return record;
-            }
-            catch(EndOfStreamException)
-            {
-                throw new InvalidDataException("Truncated DBN TCBBO record.");
-            }
+        private static TcbboRecordDbn Read(DbnRecordReader reader)
+        {
+            TcbboRecordDbn record = new TcbboRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.Price = reader.ReadPrice();
+            record.Size = reader.ReadUInt32();
+            record.Action = (OrderBookAction)reader.ReadByte();
+            record.Side = Utils.ReadSide(reader.ReadByte());
+            record.Flags = (MessageInfoBits)reader.ReadByte();
+            reader.Skip(1); // reserved
+            record.TsReceivedUtc = reader.ReadTimestamp();
+            record.TsInDelta = reader.ReadInt32();
+            reader.Skip(4); // reserved
+            record.Level = CbboLevelDbn.Read(reader.ReadBytes(CbboLevelDbn.SizeBytes, CbboLevelDbn.TruncatedMessage));
+            return record;
         }
 
         /// <summary>

@@ -16,6 +16,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </remarks>
     public sealed class DefinitionRecordDbn
     {
+        private const string TruncatedMessage = "Truncated DBN Definition record.";
+
         private const int V1RecordBytes = 360;
 
         private const int V3RecordBytes = 520;
@@ -263,56 +265,65 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <exception cref="InvalidDataException">If the record is truncated or its length matches no supported DBN version.</exception>
         public static DefinitionRecordDbn ReadFromBytes(DbnRecordHeader header, BinaryReader reader)
         {
-            try
+            // checked before the body is read, so an unknown or corrupt length never reaches the read
+            CheckRecordLength(header.RecordLength);
+            return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
+        }
+
+        /// <summary>Reads a whole record, its header first, from its bytes in place, in the DBN v1 or v3 layout by its length.</summary>
+        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
+        internal static DefinitionRecordDbn Read(ReadOnlySpan<byte> record)
+        {
+            return Read(new DbnRecordReader(record, TruncatedMessage));
+        }
+
+        private static DefinitionRecordDbn Read(DbnRecordReader reader)
+        {
+            // the API serves several DBN versions and each lays the record out differently, so pick the layout by record length
+            CheckRecordLength(reader.RecordLength);
+            ReadOnlySpan<byte> body = reader.Body;
+            if(body.Length < reader.RecordLength - DbnRecordHeader.SizeBytes)
             {
-                DefinitionRecordDbn record = new DefinitionRecordDbn();
-                record.RecordType = header.RecordType;
-                record.PublisherId = header.PublisherId;
-                record.InstrumentId = header.InstrumentId;
-                record.TsEventUtc = header.TsEventUtc;
-
-                // the API serves several DBN versions and each lays the record out differently, so pick the layout by record length -
-                // before reading, so an unknown or corrupt length never reaches the read
-                if(header.RecordLength != V1RecordBytes && header.RecordLength != V3RecordBytes)
-                {
-                    throw new InvalidDataException(
-                        $"Unsupported DBN Definition record length {header.RecordLength}: only DBN v1 ({V1RecordBytes} bytes) and v3 ({V3RecordBytes} bytes) are decoded.");
-                }
-
-                byte[] body = reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes);
-                if(body.Length != header.RecordLength - DbnRecordHeader.SizeBytes)
-                {
-                    throw new EndOfStreamException();
-                }
-
-                record.TsReceivedUtc     = Utils.FromUnixNs(BinaryPrimitives.ReadUInt64LittleEndian(body.AsSpan(0))).UtcDateTime;
-                record.MinPriceIncrement = ReadPrice(body, 8);
-                record.DisplayFactor     = ReadPrice(body, 16);
-                record.Expiration        = ReadTimestamp(body, 24);
-                record.Activation        = ReadTimestamp(body, 32);
-                record.HighLimitPrice    = ReadPrice(body, 40);
-                record.LowLimitPrice     = ReadPrice(body, 48);
-                record.MaxPriceVariation = ReadPrice(body, 56);
-
-                if(header.RecordLength == V1RecordBytes)
-                {
-                    ReadV1Fields(record, body);
-                }
-                else
-                {
-                    ReadV3Fields(record, body);
-                }
-
-                return record;
+                throw new InvalidDataException(TruncatedMessage);
             }
-            catch(EndOfStreamException)
+
+            DefinitionRecordDbn record = new DefinitionRecordDbn();
+            record.RecordType = reader.RecordType;
+            record.PublisherId = reader.PublisherId;
+            record.InstrumentId = reader.InstrumentId;
+            record.TsEventUtc = reader.TsEventUtc;
+            record.TsReceivedUtc     = Utils.FromUnixNs(BinaryPrimitives.ReadUInt64LittleEndian(body)).UtcDateTime;
+            record.MinPriceIncrement = ReadPrice(body, 8);
+            record.DisplayFactor     = ReadPrice(body, 16);
+            record.Expiration        = ReadTimestamp(body, 24);
+            record.Activation        = ReadTimestamp(body, 32);
+            record.HighLimitPrice    = ReadPrice(body, 40);
+            record.LowLimitPrice     = ReadPrice(body, 48);
+            record.MaxPriceVariation = ReadPrice(body, 56);
+
+            if(reader.RecordLength == V1RecordBytes)
             {
-                throw new InvalidDataException("Truncated DBN Definition record.");
+                ReadV1Fields(record, body);
+            }
+            else
+            {
+                ReadV3Fields(record, body);
+            }
+
+            return record;
+        }
+
+        private static void CheckRecordLength(int recordLength)
+        {
+            if(recordLength != V1RecordBytes && recordLength != V3RecordBytes)
+            {
+                throw new InvalidDataException(
+                    $"Unsupported DBN Definition record length {recordLength}: only DBN v1 ({V1RecordBytes} bytes) and v3 ({V3RecordBytes} bytes) are decoded.");
             }
         }
 
         // Body offsets (after the 16-byte header) of the DBN v1 layout; trading_reference_price sits in the i64 block, strike_price after the strings
-        private static void ReadV1Fields(DefinitionRecordDbn record, byte[] body)
+        private static void ReadV1Fields(DefinitionRecordDbn record, ReadOnlySpan<byte> body)
         {
             record.UnitOfMeasureQty = ReadPrice(body, 72);
             record.StrikePrice = ReadPrice(body, 312);
@@ -326,25 +337,25 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.TradingReferencePrice = ReadPrice(body, 64);
             record.MinPriceIncrementAmount = ReadPrice(body, 80);
             record.PriceRatio = ReadPrice(body, 88);
-            record.InstrumentAttributeValue = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(96));
-            record.UnderlyingId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(100));
-            record.RawInstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(104));
-            record.MarketDepthImplied = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(108));
-            record.MarketDepth = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(112));
-            record.MarketSegmentId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(116));
-            record.MaxTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(120));
-            record.MinLotSize = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(124));
-            record.MinLotSizeBlock = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(128));
-            record.MinLotSizeRoundLot = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(132));
-            record.MinTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(136));
+            record.InstrumentAttributeValue = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(96));
+            record.UnderlyingId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(100));
+            record.RawInstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(104));
+            record.MarketDepthImplied = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(108));
+            record.MarketDepth = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(112));
+            record.MarketSegmentId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(116));
+            record.MaxTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(120));
+            record.MinLotSize = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(124));
+            record.MinLotSizeBlock = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(128));
+            record.MinLotSizeRoundLot = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(132));
+            record.MinTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(136));
             record.ContractMultiplier = ReadUndefinedInt32(body, 144);
-            record.DecayQuantity = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(148));
-            record.OriginalContractSize = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(152));
-            record.TradingReferenceDate = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(160));
-            record.ApplId = BinaryPrimitives.ReadInt16LittleEndian(body.AsSpan(162));
-            record.MaturityYear = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(164));
-            record.DecayStartDate = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(166));
-            record.ChannelId = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(168));
+            record.DecayQuantity = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(148));
+            record.OriginalContractSize = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(152));
+            record.TradingReferenceDate = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(160));
+            record.ApplId = BinaryPrimitives.ReadInt16LittleEndian(body.Slice(162));
+            record.MaturityYear = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(164));
+            record.DecayStartDate = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(166));
+            record.ChannelId = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(168));
             record.Currency = ReadAscii(body, 170, 4);
             record.SettlementCurrency = ReadAscii(body, 174, 4);
             record.SecuritySubType = ReadAscii(body, 178, 6);
@@ -371,7 +382,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         // Body offsets of the DBN v3 layout: no trading reference fields, strike_price moved up, wider symbols, and the leg fields
-        private static void ReadV3Fields(DefinitionRecordDbn record, byte[] body)
+        private static void ReadV3Fields(DefinitionRecordDbn record, ReadOnlySpan<byte> body)
         {
             record.UnitOfMeasureQty = ReadPrice(body, 64);
             record.StrikePrice = ReadPrice(body, 88);
@@ -385,25 +396,25 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.TradingReferencePrice = double.NaN;
             record.MinPriceIncrementAmount = ReadPrice(body, 72);
             record.PriceRatio = ReadPrice(body, 80);
-            record.InstrumentAttributeValue = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(120));
-            record.UnderlyingId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(124));
-            record.RawInstrumentId = BinaryPrimitives.ReadUInt64LittleEndian(body.AsSpan(96));
-            record.MarketDepthImplied = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(128));
-            record.MarketDepth = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(132));
-            record.MarketSegmentId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(136));
-            record.MaxTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(140));
-            record.MinLotSize = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(144));
-            record.MinLotSizeBlock = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(148));
-            record.MinLotSizeRoundLot = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(152));
-            record.MinTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(156));
+            record.InstrumentAttributeValue = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(120));
+            record.UnderlyingId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(124));
+            record.RawInstrumentId = BinaryPrimitives.ReadUInt64LittleEndian(body.Slice(96));
+            record.MarketDepthImplied = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(128));
+            record.MarketDepth = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(132));
+            record.MarketSegmentId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(136));
+            record.MaxTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(140));
+            record.MinLotSize = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(144));
+            record.MinLotSizeBlock = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(148));
+            record.MinLotSizeRoundLot = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(152));
+            record.MinTradeVolume = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(156));
             record.ContractMultiplier = ReadUndefinedInt32(body, 160);
-            record.DecayQuantity = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(164));
-            record.OriginalContractSize = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(168));
+            record.DecayQuantity = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(164));
+            record.OriginalContractSize = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(168));
             record.TradingReferenceDate = ushort.MaxValue;
-            record.ApplId = BinaryPrimitives.ReadInt16LittleEndian(body.AsSpan(196));
-            record.MaturityYear = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(198));
-            record.DecayStartDate = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(200));
-            record.ChannelId = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(202));
+            record.ApplId = BinaryPrimitives.ReadInt16LittleEndian(body.Slice(196));
+            record.MaturityYear = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(198));
+            record.DecayStartDate = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(200));
+            record.ChannelId = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(202));
             record.Currency = ReadAscii(body, 208, 4);
             record.SettlementCurrency = ReadAscii(body, 212, 4);
             record.SecuritySubType = ReadAscii(body, 216, 6);
@@ -425,19 +436,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.ContractMultiplierUnit = (sbyte)body[482];
             record.FlowScheduleType = (sbyte)body[483];
             record.TickRule = body[484];
-            record.LegCount = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(204));
-            record.LegIndex = BinaryPrimitives.ReadUInt16LittleEndian(body.AsSpan(206));
-            record.LegInstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(172));
+            record.LegCount = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(204));
+            record.LegIndex = BinaryPrimitives.ReadUInt16LittleEndian(body.Slice(206));
+            record.LegInstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(172));
             record.LegRawSymbol = ReadAscii(body, 400, 71);
             record.LegInstrumentClass = ReadChar(body, 485);
             record.LegSide = ReadChar(body, 486);
             record.LegPrice = ReadPrice(body, 104);
             record.LegDelta = ReadPrice(body, 112);
-            record.LegRatioPriceNumerator = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(176));
-            record.LegRatioPriceDenominator = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(180));
-            record.LegRatioQtyNumerator = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(184));
-            record.LegRatioQtyDenominator = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(188));
-            record.LegUnderlyingId = BinaryPrimitives.ReadUInt32LittleEndian(body.AsSpan(192));
+            record.LegRatioPriceNumerator = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(176));
+            record.LegRatioPriceDenominator = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(180));
+            record.LegRatioQtyNumerator = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(184));
+            record.LegRatioQtyDenominator = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(188));
+            record.LegUnderlyingId = BinaryPrimitives.ReadUInt32LittleEndian(body.Slice(192));
         }
 
         /// <summary>
@@ -634,42 +645,39 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return (int)value;
         }
 
-        private static double ReadUndefinedInt32(byte[] body, int offset)
+        private static double ReadUndefinedInt32(ReadOnlySpan<byte> body, int offset)
         {
-            int value = BinaryPrimitives.ReadInt32LittleEndian(body.AsSpan(offset));
+            int value = BinaryPrimitives.ReadInt32LittleEndian(body.Slice(offset));
             return value == int.MaxValue ? double.NaN : value;
         }
 
-        private static double ReadPrice(byte[] body, int offset)
+        private static double ReadPrice(ReadOnlySpan<byte> body, int offset)
         {
             // DBN is little-endian whatever the host is, as the BinaryReader-based decoders read it
-            return Utils.NanoToDouble(BinaryPrimitives.ReadInt64LittleEndian(body.AsSpan(offset)));
+            return Utils.NanoToDouble(BinaryPrimitives.ReadInt64LittleEndian(body.Slice(offset)));
         }
 
-        private static DateTime? ReadTimestamp(byte[] body, int offset)
+        private static DateTime? ReadTimestamp(ReadOnlySpan<byte> body, int offset)
         {
             // 0 and u64::MAX (DBN's undefined timestamp) both mean "not set"
-            ulong ns = BinaryPrimitives.ReadUInt64LittleEndian(body.AsSpan(offset));
+            ulong ns = BinaryPrimitives.ReadUInt64LittleEndian(body.Slice(offset));
             return ns == 0 || ns == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(ns).UtcDateTime;
         }
 
-        private static string ReadAscii(byte[] body, int offset, int width)
+        private static string ReadAscii(ReadOnlySpan<byte> body, int offset, int width)
         {
-            int end = Array.IndexOf(body, (byte)0, offset, width);
-            if(end < 0)
-            {
-                end = offset + width;
-            }
+            int nul = body.Slice(offset, width).IndexOf((byte)0);
+            int end = nul < 0 ? offset + width : offset + nul;
 
             while(end > offset && body[end - 1] == (byte)' ')
             {
                 end--;
             }
 
-            return end == offset ? string.Empty : Encoding.ASCII.GetString(body, offset, end - offset);
+            return end == offset ? string.Empty : Encoding.ASCII.GetString(body.Slice(offset, end - offset));
         }
 
-        private static char? ReadChar(byte[] body, int offset)
+        private static char? ReadChar(ReadOnlySpan<byte> body, int offset)
         {
             byte b = body[offset];
             return b == 0 ? (char?)null : (char)b;

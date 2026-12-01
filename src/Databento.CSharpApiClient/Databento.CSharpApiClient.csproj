@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>2.9.0</Version>
+    <Version>2.9.1</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>Pure-managed C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON), metadata, batch jobs, and symbology. No native dependencies — works on any .NET 8+ runtime.</Description>
     <PackageTags>databento;market-data;trading;options;equities;historical;api-client;dbn</PackageTags>
@@ -31,6 +31,15 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v2.9.1 - 2026-12-01
+
+Changed
+- DBN records are decoded in place from the decoder's own buffer, read 64 KiB at a time, instead of through a byte
+  array, a stream and a reader made for each record, and a record's symbol is looked up only when its instrument or
+  date changes. On invented CBBO symbol-days in memory, decoding is about 3.3 times faster and allocates 4.7 to 6 times
+  less. The records, and the InvalidDataException thrown for malformed DBN, are the same as before, and the public
+  ReadFromBytes methods read the same records through the same code.
+
 v2.9.0 - 2026-11-28
 
 Added

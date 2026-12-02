@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>2.9.1</Version>
+    <Version>2.10.0</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>Pure-managed C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON), metadata, batch jobs, and symbology. No native dependencies — works on any .NET 8+ runtime.</Description>
     <PackageTags>databento;market-data;trading;options;equities;historical;api-client;dbn</PackageTags>
@@ -31,6 +31,24 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v2.10.0 - 2026-12-02
+
+Added
+- Record interfaces for the remaining schemas, implemented by their JSON and DBN record classes: IMboRecord,
+  IMbp1Record, IMbp10Record (levels as IBookLevel), ITbboRecord, ICmbp1Record, IImbalanceRecord, IStatusRecord and
+  IDefinitionRecord. Undefined values read as null, as in the existing interfaces.
+- IDatabentoTimeseriesClient: GetMboAsync, GetMbp1Async, GetMbp10Async, GetTbboAsync, GetCmbp1Async,
+  GetImbalanceAsync, GetStatusAsync and GetDefinitionsAsync, implemented by both clients, with one-symbol and sync
+  forms in DatabentoTimeseriesClientExtensions. Each has a default implementation that throws NotSupportedException,
+  so implementations written against an earlier version keep compiling.
+- Symbol on the DBN records of those schemas, from the stream's symbol mappings on the date of ts_recv.
+- ToJsonRecord() for the MBO, MBP-1, MBP-10, TBBO, CMBP-1 and imbalance DBN records.
+- Datasets.XnysTrades (XNYS.TRADES).
+
+Fixed
+- README: the datasets table named a Datasets.XnyseTradesplus constant that doesn't exist; it now names
+  Datasets.XnysTrades.
+
 v2.9.1 - 2026-12-01
 
 Changed

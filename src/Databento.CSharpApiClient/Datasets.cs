@@ -47,6 +47,9 @@ namespace Databento.CSharpApiClient
         /// <summary>NYSE National trades and BBO.</summary>
         public const string XcisTradesBbo = "XCIS.TRADESBBO";
 
+        /// <summary>NYSE trades.</summary>
+        public const string XnysTrades = "XNYS.TRADES";
+
         /// <summary>IEX TOPS (top of book and trades).</summary>
         public const string IexgTops = "IEXG.TOPS";
 

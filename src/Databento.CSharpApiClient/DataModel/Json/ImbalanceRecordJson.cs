@@ -12,7 +12,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// the current auction state and directional imbalance.
     /// Corresponds to DBN rtype <c>Imbalance</c>.
     /// </summary>
-    public sealed class ImbalanceRecordJson : ISymbolRecord
+    public sealed class ImbalanceRecordJson : IImbalanceRecord, ISymbolRecord
     {
         /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
         [JsonPropertyName("hd")]
@@ -126,5 +126,39 @@ namespace Databento.CSharpApiClient.DataModel.Json
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }
+
+        RType IRecord.RecordType => this.Header?.RecordType ?? default;
+
+        ushort IRecord.PublisherId => this.Header?.PublisherId ?? 0;
+
+        uint IRecord.InstrumentId => this.Header?.InstrumentId ?? 0;
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.Header?.TsEventUtc);
+
+        DateTime? IImbalanceRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        DateTime? IImbalanceRecord.AuctionTime => UndefinedValues.Timestamp(this.AuctionTime);
+
+        double? IImbalanceRecord.RefPrice => UndefinedValues.Price(this.RefPrice);
+
+        double? IImbalanceRecord.ContinuousBookClearingPrice => UndefinedValues.Price(this.ContinuousBookClearingPrice);
+
+        double? IImbalanceRecord.AuctionInterestClearingPrice => UndefinedValues.Price(this.AuctionInterestClearingPrice);
+
+        double? IImbalanceRecord.SsrFillingPrice => UndefinedValues.Price(this.SsrFillingPrice);
+
+        double? IImbalanceRecord.IndicativeMatchPrice => UndefinedValues.Price(this.IndicativeMatchPrice);
+
+        double? IImbalanceRecord.UpperCollar => UndefinedValues.Price(this.UpperCollar);
+
+        double? IImbalanceRecord.LowerCollar => UndefinedValues.Price(this.LowerCollar);
+
+        char IImbalanceRecord.AuctionType => UndefinedValues.CharacterOrNul(this.AuctionType);
+
+        char IImbalanceRecord.Side => UndefinedValues.CharacterOrNul(this.Side);
+
+        char IImbalanceRecord.UnpairedSide => UndefinedValues.CharacterOrNul(this.UnpairedSide);
+
+        char IImbalanceRecord.SignificantImbalance => UndefinedValues.CharacterOrNul(this.SignificantImbalance);
     }
 }

@@ -1,4 +1,4 @@
-// Ignore Spelling: Api Databento Bbo Cbbo Tcbbo Ohlcv Dbn
+// Ignore Spelling: Api Databento Bbo Cbbo Tcbbo Ohlcv Mbo Mbp Tbbo Cmbp Dbn
 
 using System;
 using System.Collections.Generic;
@@ -66,6 +66,46 @@ namespace Databento.CSharpApiClient
         async Task<IStatisticsRecord[]> IDatabentoTimeseriesClient.GetStatisticsAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
         {
             return Utils.AsInterfaces<StatisticsRecordDbn, IStatisticsRecord>(await this.GetStatisticsAsync(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<IMboRecord[]> IDatabentoTimeseriesClient.GetMboAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<MboRecordDbn, IMboRecord>(await this.GetMboAsync(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<IMbp1Record[]> IDatabentoTimeseriesClient.GetMbp1Async(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<Mbp1RecordDbn, IMbp1Record>(await this.GetMbp1Async(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<IMbp10Record[]> IDatabentoTimeseriesClient.GetMbp10Async(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<Mbp10RecordDbn, IMbp10Record>(await this.GetMbp10Async(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<ITbboRecord[]> IDatabentoTimeseriesClient.GetTbboAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<TbboRecordDbn, ITbboRecord>(await this.GetTbboAsync(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<ICmbp1Record[]> IDatabentoTimeseriesClient.GetCmbp1Async(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<Cmbp1RecordDbn, ICmbp1Record>(await this.GetCmbp1Async(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<IImbalanceRecord[]> IDatabentoTimeseriesClient.GetImbalanceAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<ImbalanceRecordDbn, IImbalanceRecord>(await this.GetImbalanceAsync(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<IStatusRecord[]> IDatabentoTimeseriesClient.GetStatusAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<StatusRecordDbn, IStatusRecord>(await this.GetStatusAsync(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
+        }
+
+        async Task<IDefinitionRecord[]> IDatabentoTimeseriesClient.GetDefinitionsAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken)
+        {
+            return Utils.AsInterfaces<DefinitionRecordDbn, IDefinitionRecord>(await this.GetDefinitionsAsync(dataset, symbols, startUtc, endUtc, cancellationToken).ConfigureAwait(false));
         }
     }
 }

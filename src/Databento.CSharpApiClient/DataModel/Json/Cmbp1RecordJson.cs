@@ -11,7 +11,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// Each message reflects a single order-book event plus the resulting consolidated
     /// (national) best bid and offer. Corresponds to DBN rtype <c>Cmbp1</c>.
     /// </summary>
-    public sealed class Cmbp1RecordJson : ISymbolRecord
+    public sealed class Cmbp1RecordJson : ICmbp1Record, ISymbolRecord
     {
         /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
         [JsonPropertyName("hd")]
@@ -81,5 +81,31 @@ namespace Databento.CSharpApiClient.DataModel.Json
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }
+
+        RType IRecord.RecordType => this.Header?.RecordType ?? default;
+
+        ushort IRecord.PublisherId => this.Header?.PublisherId ?? 0;
+
+        uint IRecord.InstrumentId => this.Header?.InstrumentId ?? 0;
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.Header?.TsEventUtc);
+
+        double? ICmbp1Record.Price => UndefinedValues.Price(this.Price);
+
+        int ICmbp1Record.TsInDelta => checked((int)this.TsInDelta);
+
+        DateTime? ICmbp1Record.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        double? ICmbp1Record.BidPrice => UndefinedValues.Price(this.Level1?.BidPrice);
+
+        double? ICmbp1Record.AskPrice => UndefinedValues.Price(this.Level1?.AskPrice);
+
+        uint ICmbp1Record.BidSize => checked((uint)(this.Level1?.BidSize ?? 0));
+
+        uint ICmbp1Record.AskSize => checked((uint)(this.Level1?.AskSize ?? 0));
+
+        ushort ICmbp1Record.BidPublisherId => checked((ushort)(this.Level1?.BidPublisherId ?? 0));
+
+        ushort ICmbp1Record.AskPublisherId => checked((ushort)(this.Level1?.AskPublisherId ?? 0));
     }
 }

@@ -9,7 +9,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Binary layout is identical to TCBBO (<see cref="TcbboRecordDbn"/>); only the rtype differs.
     /// Record body is 64 bytes (32-byte event + 32-byte consolidated level); total record = 80 bytes (length_byte = 20).
     /// </summary>
-    public sealed class Cmbp1RecordDbn
+    public sealed class Cmbp1RecordDbn : ICmbp1Record
     {
         private const string TruncatedMessage = "Truncated DBN CMBP-1 record.";
 
@@ -56,6 +56,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>Consolidated NBBO level after this event.</summary>
         public CbboLevelDbn Level { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises a CMBP-1 record body from <paramref name="reader"/> using the
@@ -119,5 +125,23 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             CbboLevelDbn.Required(this.Level, "level").Write(ref record);
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        double? ICmbp1Record.Price => UndefinedValues.Price(this.Price);
+
+        DateTime? ICmbp1Record.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        double? ICmbp1Record.BidPrice => UndefinedValues.Price(this.Level?.BidPrice);
+
+        double? ICmbp1Record.AskPrice => UndefinedValues.Price(this.Level?.AskPrice);
+
+        uint ICmbp1Record.BidSize => this.Level?.BidSize ?? 0;
+
+        uint ICmbp1Record.AskSize => this.Level?.AskSize ?? 0;
+
+        ushort ICmbp1Record.BidPublisherId => this.Level?.BidPublisherId ?? 0;
+
+        ushort ICmbp1Record.AskPublisherId => this.Level?.AskPublisherId ?? 0;
     }
 }

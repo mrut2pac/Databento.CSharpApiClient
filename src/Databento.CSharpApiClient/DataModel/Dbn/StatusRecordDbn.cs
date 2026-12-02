@@ -8,7 +8,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Schema: <c>status</c> — rtype <c>Status</c> (0x12).
     /// Record body is 24 bytes; total record = 40 bytes (length_byte = 10).
     /// </summary>
-    public sealed class StatusRecordDbn
+    public sealed class StatusRecordDbn : IStatusRecord
     {
         private const string TruncatedMessage = "Truncated DBN Status record.";
 
@@ -52,6 +52,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary><see langword="true"/> if short-sell restrictions are in effect.</summary>
         public bool IsShortSellRestricted { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises a status record body from <paramref name="reader"/> using the
@@ -110,5 +116,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.WriteByte(this.IsShortSellRestricted ? (byte)'Y' : (byte)'N');
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        DateTime? IStatusRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
     }
 }

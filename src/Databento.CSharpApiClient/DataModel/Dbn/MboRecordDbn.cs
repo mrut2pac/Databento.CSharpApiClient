@@ -8,7 +8,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Schema: <c>mbo</c> — rtype <c>Mbo</c> (0xA0).
     /// The body is 40 bytes in every DBN version (total 56, length_byte = 14).
     /// </summary>
-    public sealed class MboRecordDbn
+    public sealed class MboRecordDbn : IMboRecord
     {
         private const string TruncatedMessage = "Truncated DBN MBO record.";
 
@@ -53,6 +53,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>Venue sequence number for ordering within the same nanosecond.</summary>
         public uint Sequence { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises an MBO record body from <paramref name="reader"/> using the
@@ -117,5 +123,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.WriteUInt32(this.Sequence);
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        double? IMboRecord.Price => UndefinedValues.Price(this.Price);
+
+        DateTime? IMboRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
     }
 }

@@ -8,7 +8,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Schema: <c>mbp-1</c> — rtype <c>Mbp1</c> (0x01). Each record captures a single
     /// order-book event (add/modify/delete/trade) plus the resulting best bid and offer.
     /// </summary>
-    public sealed class Mbp1RecordDbn
+    public sealed class Mbp1RecordDbn : IMbp1Record
     {
         private const string TruncatedMessage = "Truncated DBN MBP-1 record.";
 
@@ -68,6 +68,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>Number of orders resting at the best ask.</summary>
         public uint AskCount { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises an MBP-1 record body from <paramref name="reader"/> using the
@@ -141,5 +147,15 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.WriteUInt32(this.AskCount);
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        double? IMbp1Record.Price => UndefinedValues.Price(this.Price);
+
+        double? IMbp1Record.BidPrice => UndefinedValues.Price(this.BidPrice);
+
+        double? IMbp1Record.AskPrice => UndefinedValues.Price(this.AskPrice);
+
+        DateTime? IMbp1Record.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
     }
 }

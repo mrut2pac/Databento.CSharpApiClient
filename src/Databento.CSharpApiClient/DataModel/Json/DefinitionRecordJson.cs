@@ -16,7 +16,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// 2147483647 for an <see cref="int"/>, 4294967295 for a <see cref="uint"/>, 65535 for a <see cref="ushort"/>,
     /// 255 for a <see cref="byte"/> and 127 for an <see cref="sbyte"/>. An undefined price reads as <see cref="double.NaN"/>.
     /// </remarks>
-    public sealed class DefinitionRecordJson : ISymbolRecord
+    public sealed class DefinitionRecordJson : IDefinitionRecord, ISymbolRecord
     {
         /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
         [JsonPropertyName("hd")]
@@ -382,5 +382,83 @@ namespace Databento.CSharpApiClient.DataModel.Json
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }
+
+        RType IRecord.RecordType => this.Header?.RecordType ?? default;
+
+        ushort IRecord.PublisherId => this.Header?.PublisherId ?? 0;
+
+        uint IRecord.InstrumentId => this.Header?.InstrumentId ?? 0;
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.Header?.TsEventUtc);
+
+        DateTime? IDefinitionRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        DateTime? IDefinitionRecord.Expiration => UndefinedValues.Timestamp(this.Expiration);
+
+        DateTime? IDefinitionRecord.Activation => UndefinedValues.Timestamp(this.Activation);
+
+        double? IDefinitionRecord.MinPriceIncrement => UndefinedValues.Price(this.MinPriceIncrement);
+
+        double? IDefinitionRecord.DisplayFactor => UndefinedValues.Price(this.DisplayFactor);
+
+        double? IDefinitionRecord.HighLimitPrice => UndefinedValues.Price(this.HighLimitPrice);
+
+        double? IDefinitionRecord.LowLimitPrice => UndefinedValues.Price(this.LowLimitPrice);
+
+        double? IDefinitionRecord.MaxPriceVariation => UndefinedValues.Price(this.MaxPriceVariation);
+
+        double? IDefinitionRecord.UnitOfMeasureQty => UndefinedValues.Price(this.UnitOfMeasureQty);
+
+        double? IDefinitionRecord.StrikePrice => UndefinedValues.Price(this.StrikePrice);
+
+        double? IDefinitionRecord.TradingReferencePrice => UndefinedValues.Price(this.TradingReferencePrice);
+
+        double? IDefinitionRecord.MinPriceIncrementAmount => UndefinedValues.Price(this.MinPriceIncrementAmount);
+
+        double? IDefinitionRecord.PriceRatio => UndefinedValues.Price(this.PriceRatio);
+
+        double? IDefinitionRecord.ContractMultiplier => UndefinedValues.Price(this.ContractMultiplier);
+
+        double? IDefinitionRecord.LegPrice => UndefinedValues.Price(this.LegPrice);
+
+        double? IDefinitionRecord.LegDelta => UndefinedValues.Price(this.LegDelta);
+
+        string IDefinitionRecord.RawSymbol => UndefinedValues.Text(this.RawSymbol);
+
+        string IDefinitionRecord.Exchange => UndefinedValues.Text(this.Exchange);
+
+        string IDefinitionRecord.Asset => UndefinedValues.Text(this.Asset);
+
+        string IDefinitionRecord.Cfi => UndefinedValues.Text(this.Cfi);
+
+        string IDefinitionRecord.SecurityType => UndefinedValues.Text(this.SecurityType);
+
+        string IDefinitionRecord.Currency => UndefinedValues.Text(this.Currency);
+
+        string IDefinitionRecord.SettlementCurrency => UndefinedValues.Text(this.SettlementCurrency);
+
+        string IDefinitionRecord.SecuritySubType => UndefinedValues.Text(this.SecuritySubType);
+
+        string IDefinitionRecord.Group => UndefinedValues.Text(this.Group);
+
+        string IDefinitionRecord.UnitOfMeasure => UndefinedValues.Text(this.UnitOfMeasure);
+
+        string IDefinitionRecord.Underlying => UndefinedValues.Text(this.Underlying);
+
+        string IDefinitionRecord.StrikePriceCurrency => UndefinedValues.Text(this.StrikePriceCurrency);
+
+        string IDefinitionRecord.LegRawSymbol => UndefinedValues.Text(this.LegRawSymbol);
+
+        char? IDefinitionRecord.InstrumentClass => UndefinedValues.Character(this.InstrumentClass);
+
+        char? IDefinitionRecord.Action => UndefinedValues.Character(this.Action);
+
+        char? IDefinitionRecord.MatchAlgorithm => UndefinedValues.Character(this.MatchAlgorithm);
+
+        char? IDefinitionRecord.UserDefinedInstrument => UndefinedValues.Character(this.UserDefinedInstrument);
+
+        char? IDefinitionRecord.LegInstrumentClass => UndefinedValues.Character(this.LegInstrumentClass);
+
+        char? IDefinitionRecord.LegSide => UndefinedValues.Character(this.LegSide);
     }
 }

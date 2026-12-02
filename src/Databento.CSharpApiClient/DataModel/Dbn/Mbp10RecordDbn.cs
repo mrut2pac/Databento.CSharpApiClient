@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace Databento.CSharpApiClient.DataModel.Dbn
@@ -8,7 +9,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Schema: <c>mbp-10</c> — rtype <c>Mbp10</c> (0x0A).
     /// Record body is 352 bytes (32-byte event + 10 × 32-byte level); total record = 368 bytes (length_byte = 92).
     /// </summary>
-    public sealed class Mbp10RecordDbn
+    public sealed class Mbp10RecordDbn : IMbp10Record
     {
         private const string TruncatedMessage = "Truncated DBN MBP-10 record.";
 
@@ -53,6 +54,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>Top 10 price levels resulting from this event (index 0 = best bid/ask).</summary>
         public Mbp1LevelDbn[] Levels { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises an MBP-10 record body from <paramref name="reader"/> using the
@@ -130,5 +137,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        double? IMbp10Record.Price => UndefinedValues.Price(this.Price);
+
+        DateTime? IMbp10Record.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        IReadOnlyList<IBookLevel> IMbp10Record.Levels => (IReadOnlyList<IBookLevel>)this.Levels ?? Array.Empty<IBookLevel>();
     }
 }

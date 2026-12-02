@@ -14,7 +14,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// A venue that doesn't set an integer field sends the largest value of its type as "undefined"; an undefined price or
     /// <see cref="ContractMultiplier"/> reads as <see cref="double.NaN"/>.
     /// </remarks>
-    public sealed class DefinitionRecordDbn
+    public sealed class DefinitionRecordDbn : IDefinitionRecord
     {
         private const string TruncatedMessage = "Truncated DBN Definition record.";
 
@@ -255,6 +255,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>Instrument ID of the leg underlying.</summary>
         public uint LegUnderlyingId { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises a definition record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>,
@@ -682,5 +688,77 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             byte b = body[offset];
             return b == 0 ? (char?)null : (char)b;
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        DateTime? IDefinitionRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        DateTime? IDefinitionRecord.Expiration => UndefinedValues.Timestamp(this.Expiration);
+
+        DateTime? IDefinitionRecord.Activation => UndefinedValues.Timestamp(this.Activation);
+
+        double? IDefinitionRecord.MinPriceIncrement => UndefinedValues.Price(this.MinPriceIncrement);
+
+        double? IDefinitionRecord.DisplayFactor => UndefinedValues.Price(this.DisplayFactor);
+
+        double? IDefinitionRecord.HighLimitPrice => UndefinedValues.Price(this.HighLimitPrice);
+
+        double? IDefinitionRecord.LowLimitPrice => UndefinedValues.Price(this.LowLimitPrice);
+
+        double? IDefinitionRecord.MaxPriceVariation => UndefinedValues.Price(this.MaxPriceVariation);
+
+        double? IDefinitionRecord.UnitOfMeasureQty => UndefinedValues.Price(this.UnitOfMeasureQty);
+
+        double? IDefinitionRecord.StrikePrice => UndefinedValues.Price(this.StrikePrice);
+
+        double? IDefinitionRecord.TradingReferencePrice => UndefinedValues.Price(this.TradingReferencePrice);
+
+        double? IDefinitionRecord.MinPriceIncrementAmount => UndefinedValues.Price(this.MinPriceIncrementAmount);
+
+        double? IDefinitionRecord.PriceRatio => UndefinedValues.Price(this.PriceRatio);
+
+        double? IDefinitionRecord.ContractMultiplier => UndefinedValues.Price(this.ContractMultiplier);
+
+        double? IDefinitionRecord.LegPrice => UndefinedValues.Price(this.LegPrice);
+
+        double? IDefinitionRecord.LegDelta => UndefinedValues.Price(this.LegDelta);
+
+        string IDefinitionRecord.RawSymbol => UndefinedValues.Text(this.RawSymbol);
+
+        string IDefinitionRecord.Exchange => UndefinedValues.Text(this.Exchange);
+
+        string IDefinitionRecord.Asset => UndefinedValues.Text(this.Asset);
+
+        string IDefinitionRecord.Cfi => UndefinedValues.Text(this.Cfi);
+
+        string IDefinitionRecord.SecurityType => UndefinedValues.Text(this.SecurityType);
+
+        string IDefinitionRecord.Currency => UndefinedValues.Text(this.Currency);
+
+        string IDefinitionRecord.SettlementCurrency => UndefinedValues.Text(this.SettlementCurrency);
+
+        string IDefinitionRecord.SecuritySubType => UndefinedValues.Text(this.SecuritySubType);
+
+        string IDefinitionRecord.Group => UndefinedValues.Text(this.Group);
+
+        string IDefinitionRecord.UnitOfMeasure => UndefinedValues.Text(this.UnitOfMeasure);
+
+        string IDefinitionRecord.Underlying => UndefinedValues.Text(this.Underlying);
+
+        string IDefinitionRecord.StrikePriceCurrency => UndefinedValues.Text(this.StrikePriceCurrency);
+
+        string IDefinitionRecord.LegRawSymbol => UndefinedValues.Text(this.LegRawSymbol);
+
+        char? IDefinitionRecord.InstrumentClass => UndefinedValues.Character(this.InstrumentClass);
+
+        char? IDefinitionRecord.Action => UndefinedValues.Character(this.Action);
+
+        char? IDefinitionRecord.MatchAlgorithm => UndefinedValues.Character(this.MatchAlgorithm);
+
+        char? IDefinitionRecord.UserDefinedInstrument => UndefinedValues.Character(this.UserDefinedInstrument);
+
+        char? IDefinitionRecord.LegInstrumentClass => UndefinedValues.Character(this.LegInstrumentClass);
+
+        char? IDefinitionRecord.LegSide => UndefinedValues.Character(this.LegSide);
     }
 }

@@ -45,7 +45,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Select(Signature)
                 .ToList();
 
-            Assert.AreEqual(11, typeof(IDatabentoTimeseriesClient).GetMethods().Length);
+            Assert.AreEqual(19, typeof(IDatabentoTimeseriesClient).GetMethods().Length);
             Assert.AreEqual(0, other.Count, "The one-symbol and sync forms belong in the extensions: " + string.Join("; ", other));
         }
 
@@ -74,7 +74,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Select(Signature)
                 .ToList();
 
-            Assert.AreEqual(44, calls.Count, "the clients' calls with a record interface");
+            Assert.AreEqual(76, calls.Count, "the clients' calls with a record interface");
             Assert.AreEqual(0, missing.Count, "Not offered: " + string.Join("; ", missing));
             Assert.AreEqual(0, extra.Count, "Not on the client: " + string.Join("; ", extra));
             Assert.AreEqual(0, wrongRecords.Count, "Records not of the record interface: " + string.Join("; ", wrongRecords));
@@ -155,6 +155,78 @@ namespace Databento.CSharpApiClient.UnitTests
                 Assert.AreEqual(12.35, records[0].Price);
                 Assert.AreEqual(Symbol, records[0].Symbol, "a one-symbol call's records carry its symbol");
                 records[0] = new Mock<ITcbboRecord>().Object;
+            }
+        }
+
+        [TestMethod]
+        public async Task GetMbp10Async_DbnClientThroughTheInterface_ReturnsItsRecordsWithTheirLevels()
+        {
+            LevelSeed[] levels = Enumerable.Range(0, 10)
+                .Select(i => new LevelSeed { BidPrice = 500.0 - i, AskPrice = 501.0 + i, BidSize = 1, AskSize = 2, BidCount = 1, AskCount = 1 })
+                .ToArray();
+            byte[] stream = DbnBinaryBuilder.BuildMbp10Stream(new Mbp10Seed { InstrumentId = 42, TsEvent = Start, TsReceived = Start, Price = 500.0, Levels = levels });
+            using(DatabentoClient client = new DatabentoClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
+            {
+                IMbp10Record[] records = await ((IDatabentoTimeseriesClient)client).GetMbp10Async(Dataset, Symbols, Start, End).ConfigureAwait(false);
+
+                Assert.AreEqual(typeof(IMbp10Record[]), records.GetType());
+                Assert.AreEqual(1, records.Length);
+                CollectionAssert.AreEqual(
+                    Enumerable.Range(0, 10).Select(i => (double?)(500.0 - i)).ToArray(),
+                    records[0].Levels.Select(level => level.BidPrice).ToArray());
+                records[0] = new Mock<IMbp10Record>().Object;
+            }
+        }
+
+        [TestMethod]
+        public void GetMbo_JsonClientThroughAnExtensionForOneSymbol_ReturnsItsRecordsWithTheSymbol()
+        {
+            string line = "{\"hd\":{\"rtype\":160,\"publisher_id\":2,\"instrument_id\":42,\"ts_event\":\"2026-10-16T13:30:00.000000000Z\"},"
+                + "\"order_id\":\"77\",\"price\":\"501.25\",\"size\":100,\"flags\":128,\"channel_id\":3,\"action\":\"A\",\"side\":\"B\","
+                + "\"ts_recv\":\"2026-10-16T13:30:00.000000100Z\",\"ts_in_delta\":900,\"sequence\":61}";
+            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(new List<CapturedRequest>(), () => Text(line))))
+            {
+                IMboRecord[] records = ((IDatabentoTimeseriesClient)client).GetMbo(Dataset, Symbol, Start, End);
+
+                Assert.AreEqual(typeof(IMboRecord[]), records.GetType());
+                Assert.AreEqual(1, records.Length);
+                Assert.AreEqual(77UL, records[0].OrderId);
+                Assert.AreEqual(501.25, records[0].Price);
+                Assert.AreEqual(OrderBookAction.Add, records[0].Action);
+                Assert.AreEqual(Symbol, records[0].Symbol, "a one-symbol call's records carry its symbol");
+            }
+        }
+
+        [TestMethod]
+        public async Task CallsAddedAfterAnImplementationWasWritten_ThrowNotSupported()
+        {
+            // an implementation written against the first version of the interface compiles, and the calls added later refuse
+            using(IDatabentoTimeseriesClient client = new FirstVersionImplementation())
+            {
+                List<MethodInfo> added = typeof(IDatabentoTimeseriesClient).GetMethods()
+                    .Where(member => typeof(FirstVersionImplementation).GetMethod(member.Name, Parameters(member)) == null)
+                    .ToList();
+
+                Assert.AreEqual(8, added.Count);
+                foreach(MethodInfo call in added)
+                {
+                    await Assert.ThrowsExceptionAsync<NotSupportedException>(() => InvokeAsync(client, call), call.Name).ConfigureAwait(false);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Calls an interface member, surfacing what it throws, whether it throws at once or returns a faulted task
+        /// </summary>
+        private static Task InvokeAsync(IDatabentoTimeseriesClient client, MethodInfo call)
+        {
+            try
+            {
+                return (Task)call.Invoke(client, Arguments(OwnParameters(call), CancellationToken.None));
+            }
+            catch(TargetInvocationException thrown)
+            {
+                return Task.FromException(thrown.InnerException);
             }
         }
 
@@ -312,6 +384,71 @@ namespace Databento.CSharpApiClient.UnitTests
             public override string ToString()
             {
                 return this.text;
+            }
+        }
+
+        /// <summary>
+        /// An outside implementation written against the interface's first version, which had only these calls
+        /// </summary>
+        private sealed class FirstVersionImplementation : IDatabentoTimeseriesClient
+        {
+            public Task<ICbboRecord[]> GetCbbo1sAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<ICbboRecord>());
+            }
+
+            public Task<ICbboRecord[]> GetCbbo1mAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<ICbboRecord>());
+            }
+
+            public Task<IBboRecord[]> GetBbo1sAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IBboRecord>());
+            }
+
+            public Task<IBboRecord[]> GetBbo1mAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IBboRecord>());
+            }
+
+            public Task<ITcbboRecord[]> GetTcbboAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<ITcbboRecord>());
+            }
+
+            public Task<ITradeRecord[]> GetTradesAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<ITradeRecord>());
+            }
+
+            public Task<IOhlcvRecord[]> GetOhlcv1sAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IOhlcvRecord>());
+            }
+
+            public Task<IOhlcvRecord[]> GetOhlcv1mAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IOhlcvRecord>());
+            }
+
+            public Task<IOhlcvRecord[]> GetOhlcv1hAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IOhlcvRecord>());
+            }
+
+            public Task<IOhlcvRecord[]> GetOhlcv1dAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IOhlcvRecord>());
+            }
+
+            public Task<IStatisticsRecord[]> GetStatisticsAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            {
+                return Task.FromResult(Array.Empty<IStatisticsRecord>());
+            }
+
+            public void Dispose()
+            {
             }
         }
     }

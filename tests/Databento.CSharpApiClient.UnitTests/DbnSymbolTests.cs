@@ -27,6 +27,9 @@ namespace Databento.CSharpApiClient.UnitTests
         private static readonly DateTimeOffset End = Start.AddDays(2);
         private static readonly DateOnly Day = DateOnly.FromDateTime(Start.UtcDateTime);
 
+        // just after midnight following Start, so a symbol looked up on the event date instead would be the day before's
+        private static readonly DateTimeOffset ReceivedNextDay = new DateTimeOffset(Start.UtcDateTime.Date.AddDays(1).AddTicks(1), TimeSpan.Zero);
+
         [TestMethod]
         public async Task Tcbbo_EachInstrument_GetsItsMappedSymbol()
         {
@@ -247,6 +250,126 @@ namespace Databento.CSharpApiClient.UnitTests
             StatisticsRecordDbn[] records = await BuildClientWithBytes(stream).GetStatisticsAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual(AnySymbol, records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Mbo_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildMboStream(new MboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
+                Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            MboRecordDbn[] records = await BuildClientWithBytes(stream).GetMboAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("SPY", records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Mbp1_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildMbp1Stream(new Mbp1Seed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
+                Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            Mbp1RecordDbn[] records = await BuildClientWithBytes(stream).GetMbp1Async(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("SPY", records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Mbp10_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildMbp10Stream(new Mbp10Seed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
+                Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            Mbp10RecordDbn[] records = await BuildClientWithBytes(stream).GetMbp10Async(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("SPY", records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Tbbo_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildTbboStream(new TbboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
+                Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            TbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTbboAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("SPY", records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Cmbp1_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildCmbp1Stream(new TcbboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
+                Mapping("SPXW  261015C06600000", Interval(Day, Day.AddDays(1), "800")),
+                Mapping(AnySymbol, Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            Cmbp1RecordDbn[] records = await BuildClientWithBytes(stream).GetCmbp1Async(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual(AnySymbol, records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Status_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildStatusStream(new StatusSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
+                Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            StatusRecordDbn[] records = await BuildClientWithBytes(stream).GetStatusAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("SPY", records[0].Symbol);
+        }
+
+        [TestMethod]
+        public async Task Imbalance_TakesTheReceiveDate()
+        {
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildImbalanceStream(new ImbalanceSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay, AuctionTime = Start }),
+                Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            ImbalanceRecordDbn[] records = await BuildClientWithBytes(stream).GetImbalanceAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("SPY", records[0].Symbol);
+        }
+
+        [TestMethod]
+        [DataRow((byte)1)]
+        [DataRow((byte)3)]
+        public async Task Definition_EitherLayout_TakesTheReceiveDate(byte recordVersion)
+        {
+            // received just after midnight, so a lookup on the event date would find the day before's symbol
+            DateTime received = Start.UtcDateTime.Date.AddDays(1).AddTicks(1);
+            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+                DbnBinaryBuilder.BuildDefinitionStream(recordVersion, Definition(800, Start.UtcDateTime, received)),
+                Mapping("ESZ6", Interval(Day, Day.AddDays(1), "800")),
+                Mapping("ESH7", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
+
+            DefinitionRecordDbn[] records = await BuildClientWithBytes(stream).GetDefinitionsAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("ESH7", records[0].Symbol);
+        }
+
+        private static DefinitionRecordDbn Definition(uint instrumentId, DateTime tsEvent, DateTime tsReceived)
+        {
+            return new DefinitionRecordDbn
+            {
+                RecordType = DataModel.RType.InstrumentDef,
+                InstrumentId = instrumentId,
+                TsEventUtc = tsEvent,
+                TsReceivedUtc = tsReceived,
+                RawSymbol = "ESZ6",
+            };
         }
 
         private static TcbboSeed Tcbbo(uint instrumentId, DateTimeOffset time)

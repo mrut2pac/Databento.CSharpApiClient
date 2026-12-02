@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-02
+
 ### Added
 - Record interfaces for the remaining schemas, implemented explicitly by their JSON and DBN record classes as the existing ones are: `IMboRecord` (`mbo`), `IMbp1Record` (`mbp-1`), `IMbp10Record` (`mbp-10`, its levels as `IBookLevel`, which `Mbp1LevelJson` and `Mbp1LevelDbn` implement), `ITbboRecord` (`tbbo`), `ICmbp1Record` (`cmbp-1`), `IImbalanceRecord` (`imbalance`), `IStatusRecord` (`status`) and `IDefinitionRecord` (`definition`).
   - Undefined prices and timestamps read as `null`, as in the existing interfaces. A definition's empty text or character code reads as `null` too, and an imbalance character code the venue doesn't set as `'\0'`.
@@ -323,7 +325,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.9.1...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.10.0...HEAD
+[2.10.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.9.1...v2.10.0
 [2.9.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.7.2...v2.8.0

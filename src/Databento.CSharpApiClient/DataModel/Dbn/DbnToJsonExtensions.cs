@@ -7,7 +7,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// <summary>
     /// Converts the DBN records that have a record interface to the JSON model, with the values <see cref="DatabentoJsonClient"/>
     /// reads from the JSON encoding of the same record. So records downloaded as DBN can be saved as JSON and read back like
-    /// records downloaded as JSON.
+    /// records downloaded as JSON. Two DBN records hold less than the JSON encoding sends, so they have no conversion:
+    /// <see cref="StatusRecordDbn"/> reads a flag the venue sends as not available as <see langword="false"/>, and
+    /// <see cref="DefinitionRecordDbn"/> lacks the leg fields in the older DBN layout and four other fields in the newer one.
     /// </summary>
     public static class DbnToJsonExtensions
     {
@@ -155,6 +157,190 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 StatFlags = record.StatFlags,
                 Symbol = record.Symbol,
             };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as an <see cref="MboRecordJson"/>. An undefined event time becomes
+        /// <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        public static MboRecordJson ToJsonRecord(this MboRecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new MboRecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                Price = record.Price,
+                Size = record.Size,
+                Action = record.Action,
+                Side = record.Side,
+                Flags = record.Flags,
+                ChannelId = record.ChannelId,
+                OrderId = record.OrderId,
+                TsReceivedUtc = record.TsReceivedUtc,
+                TsInDelta = record.TsInDelta,
+                Sequence = record.Sequence,
+                Symbol = record.Symbol,
+            };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as an <see cref="Mbp1RecordJson"/>, its best bid and offer as the one book level the
+        /// JSON encoding carries. An undefined event time becomes <see langword="null"/> and an undefined price stays
+        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        public static Mbp1RecordJson ToJsonRecord(this Mbp1RecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new Mbp1RecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                Price = record.Price,
+                Size = record.Size,
+                Action = record.Action,
+                Side = record.Side,
+                Flags = record.Flags,
+                Depth = record.Depth,
+                TsReceivedUtc = record.TsReceivedUtc,
+                TsInDelta = record.TsInDelta,
+                Sequence = record.Sequence,
+                Levels = new[]
+                {
+                    new Mbp1LevelJson
+                    {
+                        BidPrice = record.BidPrice,
+                        AskPrice = record.AskPrice,
+                        BidSize = record.BidSize,
+                        AskSize = record.AskSize,
+                        BidCount = record.BidCount,
+                        AskCount = record.AskCount,
+                    },
+                },
+                Symbol = record.Symbol,
+            };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as an <see cref="Mbp10RecordJson"/>. An undefined event time becomes
+        /// <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        public static Mbp10RecordJson ToJsonRecord(this Mbp10RecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new Mbp10RecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                Price = record.Price,
+                Size = record.Size,
+                Action = record.Action,
+                Side = record.Side,
+                Flags = record.Flags,
+                Depth = record.Depth,
+                TsReceivedUtc = record.TsReceivedUtc,
+                TsInDelta = record.TsInDelta,
+                Sequence = record.Sequence,
+                Levels = record.Levels == null ? null : Array.ConvertAll(record.Levels, level => ToJsonLevel(level)),
+                Symbol = record.Symbol,
+            };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as a <see cref="TbboRecordJson"/>. An undefined event time becomes
+        /// <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        public static TbboRecordJson ToJsonRecord(this TbboRecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new TbboRecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                Price = record.Price,
+                Size = record.Size,
+                Action = record.Action,
+                Side = record.Side,
+                Flags = record.Flags,
+                Depth = record.Depth,
+                TsReceivedUtc = record.TsReceivedUtc,
+                TsInDelta = record.TsInDelta,
+                Sequence = record.Sequence,
+                Levels = record.Level == null ? null : new[] { ToJsonLevel(record.Level) },
+                Symbol = record.Symbol,
+            };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as a <see cref="Cmbp1RecordJson"/>. An undefined event time becomes
+        /// <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        /// <exception cref="OverflowException">The bid or ask size is beyond <see cref="int.MaxValue"/>, which the JSON model can't hold.</exception>
+        public static Cmbp1RecordJson ToJsonRecord(this Cmbp1RecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new Cmbp1RecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                Price = record.Price,
+                Size = record.Size,
+                Action = record.Action,
+                Side = record.Side,
+                Flags = record.Flags,
+                TsReceivedUtc = record.TsReceivedUtc,
+                TsInDelta = record.TsInDelta,
+                Levels = record.Level == null ? null : new[] { ToJsonLevel(record.Level) },
+                Symbol = record.Symbol,
+            };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as an <see cref="ImbalanceRecordJson"/>, its character codes as one-letter strings. An
+        /// undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>, as the JSON
+        /// model reads them.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        public static ImbalanceRecordJson ToJsonRecord(this ImbalanceRecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new ImbalanceRecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                TsReceivedUtc = record.TsReceivedUtc,
+                RefPrice = record.RefPrice,
+                ContinuousBookClearingPrice = record.ContBookClrPrice,
+                AuctionInterestClearingPrice = record.AuctInterestClrPrice,
+                SsrFillingPrice = record.SsrFillingPrice,
+                IndicativeMatchPrice = record.IndMatchPrice,
+                UpperCollar = record.UpperCollar,
+                LowerCollar = record.LowerCollar,
+                AuctionTime = record.AuctionTime,
+                PairedQty = record.PairedQty,
+                TotalImbalanceQty = record.TotalImbalanceQty,
+                MarketImbalanceQty = record.MarketImbalanceQty,
+                UnpairedQty = record.UnpairedQty,
+                AuctionType = ToJsonCode(record.AuctionType),
+                Side = ToJsonCode(record.Side),
+                AuctionStatus = record.AuctionStatus,
+                FreezeStatus = record.FreezeStatus,
+                NumExtensions = record.NumExtensions,
+                UnpairedSide = ToJsonCode(record.UnpairedSide),
+                SignificantImbalance = ToJsonCode(record.SignificantImbalance),
+                Symbol = record.Symbol,
+            };
+        }
+
+        // a character code as the JSON encoding sends it, a one-letter string; a code the venue left unset (NUL) has none
+        private static string ToJsonCode(char code)
+        {
+            return code == '\0' ? null : code.ToString();
         }
 
         // a decoded record's header fields as the JSON encoding's header: an undefined event time, which the decoder reads as

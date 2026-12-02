@@ -11,7 +11,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// Indicates changes to the trading or quoting state of an instrument.
     /// Corresponds to DBN rtype <c>Status</c>.
     /// </summary>
-    public sealed class StatusRecordJson : ISymbolRecord
+    public sealed class StatusRecordJson : IStatusRecord, ISymbolRecord
     {
         /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
         [JsonPropertyName("hd")]
@@ -61,5 +61,21 @@ namespace Databento.CSharpApiClient.DataModel.Json
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }
+
+        RType IRecord.RecordType => this.Header?.RecordType ?? default;
+
+        ushort IRecord.PublisherId => this.Header?.PublisherId ?? 0;
+
+        uint IRecord.InstrumentId => this.Header?.InstrumentId ?? 0;
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.Header?.TsEventUtc);
+
+        DateTime? IStatusRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        bool IStatusRecord.IsTrading => UndefinedValues.Flag(this.IsTrading);
+
+        bool IStatusRecord.IsQuoting => UndefinedValues.Flag(this.IsQuoting);
+
+        bool IStatusRecord.IsShortSellRestricted => UndefinedValues.Flag(this.IsShortSellRestricted);
     }
 }

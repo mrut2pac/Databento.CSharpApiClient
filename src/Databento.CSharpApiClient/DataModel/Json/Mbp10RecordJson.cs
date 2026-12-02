@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 using System.Text.Json.Serialization;
 
@@ -11,7 +12,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// Each message reflects a single order-book event plus the resulting top-10 bid/ask levels.
     /// Corresponds to DBN rtype <c>Mbp10</c>.
     /// </summary>
-    public sealed class Mbp10RecordJson : ISymbolRecord
+    public sealed class Mbp10RecordJson : IMbp10Record, ISymbolRecord
     {
         /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
         [JsonPropertyName("hd")]
@@ -79,5 +80,23 @@ namespace Databento.CSharpApiClient.DataModel.Json
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }
+
+        RType IRecord.RecordType => this.Header?.RecordType ?? default;
+
+        ushort IRecord.PublisherId => this.Header?.PublisherId ?? 0;
+
+        uint IRecord.InstrumentId => this.Header?.InstrumentId ?? 0;
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.Header?.TsEventUtc);
+
+        double? IMbp10Record.Price => UndefinedValues.Price(this.Price);
+
+        byte IMbp10Record.Depth => checked((byte)this.Depth);
+
+        int IMbp10Record.TsInDelta => checked((int)this.TsInDelta);
+
+        DateTime? IMbp10Record.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        IReadOnlyList<IBookLevel> IMbp10Record.Levels => (IReadOnlyList<IBookLevel>)this.Levels ?? Array.Empty<IBookLevel>();
     }
 }

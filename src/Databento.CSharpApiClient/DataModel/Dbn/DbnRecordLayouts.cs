@@ -23,26 +23,30 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             "MBP-1",
             type => type == RType.Mbp1,
             Mbp1RecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         public static readonly DbnRecordLayout<MboRecordDbn> Mbo = new DbnRecordLayout<MboRecordDbn>(
             "MBO",
             type => type == RType.Mbo,
             MboRecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         public static readonly DbnRecordLayout<Mbp10RecordDbn> Mbp10 = new DbnRecordLayout<Mbp10RecordDbn>(
             "MBP-10",
             type => type == RType.Mbp10,
             Mbp10RecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         // the tbbo schema sends its records with the MBP-1 record type and layout
         public static readonly DbnRecordLayout<TbboRecordDbn> Tbbo = new DbnRecordLayout<TbboRecordDbn>(
             "TBBO",
             type => type == RType.Mbp1,
             TbboRecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         public static readonly DbnRecordLayout<BboRecordDbn> Bbo = new DbnRecordLayout<BboRecordDbn>(
             "BBO",
@@ -62,7 +66,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             "CMBP-1",
             type => type == RType.Cmbp1,
             Cmbp1RecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         // a bar has no ts_recv, so its symbol is looked up on the date of its ts_event
         public static readonly DbnRecordLayout<OhlcvRecordDbn> Ohlcv = new DbnRecordLayout<OhlcvRecordDbn>(
@@ -83,18 +88,21 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             "Definition",
             type => type == RType.InstrumentDef,
             DefinitionRecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer, version));
+            (record, writer, version) => record.WriteToBytes(writer, version),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         public static readonly DbnRecordLayout<StatusRecordDbn> Status = new DbnRecordLayout<StatusRecordDbn>(
             "Status",
             type => type == RType.Status,
             StatusRecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
         public static readonly DbnRecordLayout<ImbalanceRecordDbn> Imbalance = new DbnRecordLayout<ImbalanceRecordDbn>(
             "Imbalance",
             type => type == RType.Imbalance,
             ImbalanceRecordDbn.Read,
-            (record, writer, version) => record.WriteToBytes(writer));
+            (record, writer, version) => record.WriteToBytes(writer),
+            (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
     }
 }

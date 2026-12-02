@@ -8,7 +8,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Schema: <c>imbalance</c> — rtype <c>Imbalance</c> (0x14).
     /// Record body is 96 bytes; total record = 112 bytes (length_byte = 28).
     /// </summary>
-    public sealed class ImbalanceRecordDbn
+    public sealed class ImbalanceRecordDbn : IImbalanceRecord
     {
         private const string TruncatedMessage = "Truncated DBN Imbalance record.";
 
@@ -90,6 +90,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>Significant-imbalance indicator (exchange-defined character).</summary>
         public char SignificantImbalance { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises an imbalance record body from <paramref name="reader"/> using the
@@ -178,5 +184,25 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.WriteByte(DbnFieldWriter.Char(this.SignificantImbalance, "significant_imbalance"));
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        DateTime? IImbalanceRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        DateTime? IImbalanceRecord.AuctionTime => UndefinedValues.Timestamp(this.AuctionTime);
+
+        double? IImbalanceRecord.RefPrice => UndefinedValues.Price(this.RefPrice);
+
+        double? IImbalanceRecord.ContinuousBookClearingPrice => UndefinedValues.Price(this.ContBookClrPrice);
+
+        double? IImbalanceRecord.AuctionInterestClearingPrice => UndefinedValues.Price(this.AuctInterestClrPrice);
+
+        double? IImbalanceRecord.SsrFillingPrice => UndefinedValues.Price(this.SsrFillingPrice);
+
+        double? IImbalanceRecord.IndicativeMatchPrice => UndefinedValues.Price(this.IndMatchPrice);
+
+        double? IImbalanceRecord.UpperCollar => UndefinedValues.Price(this.UpperCollar);
+
+        double? IImbalanceRecord.LowerCollar => UndefinedValues.Price(this.LowerCollar);
     }
 }

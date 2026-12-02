@@ -21,7 +21,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string[] expected =
             {
                 "XNAS.ITCH", "XBOS.ITCH", "XPSX.ITCH", "BATS.PITCH", "BATY.PITCH", "EDGX.PITCH", "EDGA.PITCH", "XNAS.BASIC", "XNYS.PILLAR",
-                "ARCX.PILLAR", "XASE.PILLAR", "XCHI.PILLAR", "XCIS.TRADESBBO", "IEXG.TOPS", "MEMX.MEMOIR", "EPRL.DOM", "OCEA.MEMOIR",
+                "ARCX.PILLAR", "XASE.PILLAR", "XCHI.PILLAR", "XCIS.TRADESBBO", "XNYS.TRADES", "IEXG.TOPS", "MEMX.MEMOIR", "EPRL.DOM", "OCEA.MEMOIR",
                 "OPRA.PILLAR", "GLBX.MDP3", "IFUS.IMPACT", "XCBF.PITCH", "IFEU.IMPACT", "NDEX.IMPACT", "IFLL.IMPACT", "XEUR.EOBI", "XEEE.EOBI",
                 "DBEQ.BASIC", "DBEQ.PLUS", "DBEQ.MAX", "EQUS.MINI", "EQUS.SUMMARY", "DBIX.CORE",
             };

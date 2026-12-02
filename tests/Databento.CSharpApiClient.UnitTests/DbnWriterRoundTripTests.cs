@@ -299,6 +299,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 AskSize = 700,
                 BidCount = 3,
                 AskCount = 4,
+                Symbol = "SPY",
             };
         }
 
@@ -320,6 +321,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 TsInDelta = 905,
                 Sequence = 8812,
                 Level = Mbp1Level(0),
+                Symbol = "SPY",
             };
         }
 
@@ -401,6 +403,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 TsReceivedUtc = TsReceived,
                 TsInDelta = 412,
                 Level = CbboLevel(),
+                Symbol = "SPY",
             };
         }
 
@@ -422,6 +425,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 TsReceivedUtc = TsReceived,
                 TsInDelta = 655,
                 Sequence = 120344,
+                Symbol = "SPY",
             };
         }
 
@@ -443,6 +447,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 TsInDelta = 230,
                 Sequence = 44019,
                 Levels = Enumerable.Range(0, 10).Select(Mbp1Level).ToArray(),
+                Symbol = "SPY",
             };
         }
 
@@ -478,6 +483,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 IsTrading = true,
                 IsQuoting = true,
                 IsShortSellRestricted = true,
+                Symbol = "SPY",
             };
         }
 
@@ -509,6 +515,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 NumExtensions = 3,
                 UnpairedSide = 'A',
                 SignificantImbalance = 'L',
+                Symbol = "SPY",
             };
         }
 
@@ -701,6 +708,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     ContractMultiplierUnit = 1,
                     FlowScheduleType = 2,
                     TickRule = 15,
+                    Symbol = "SPY",
             };
         }
     }

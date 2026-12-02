@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Text;
 
+using Databento.CSharpApiClient.DataModel.Dbn;
+
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
@@ -270,6 +272,23 @@ namespace Databento.CSharpApiClient.UnitTests
                 WriteMetadata(w, schema: 0x14 /*Imbalance*/);
                 foreach(ImbalanceSeed rec in records)
                     WriteImbalanceRecord(w, rec);
+                w.Flush();
+                return ms.ToArray();
+            }
+        }
+
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied Definition records, each written in the record layout of
+        /// <paramref name="recordVersion"/> (1 or 3), as the API serves both.
+        /// </summary>
+        public static byte[] BuildDefinitionStream(byte recordVersion, params DefinitionRecordDbn[] records)
+        {
+            using(MemoryStream ms = new MemoryStream())
+            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            {
+                WriteMetadata(w, schema: 0x13 /*Definition*/);
+                foreach(DefinitionRecordDbn rec in records)
+                    rec.WriteToBytes(w, recordVersion);
                 w.Flush();
                 return ms.ToArray();
             }

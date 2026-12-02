@@ -9,7 +9,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Binary layout is identical to MBP-1 (<see cref="Mbp1RecordDbn"/>); only the rtype differs.
     /// Record body is 64 bytes; total record = 80 bytes (length_byte = 20).
     /// </summary>
-    public sealed class TbboRecordDbn
+    public sealed class TbboRecordDbn : ITbboRecord
     {
         private const string TruncatedMessage = "Truncated DBN TBBO record.";
 
@@ -52,8 +52,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Venue sequence number for ordering within the same nanosecond.</summary>
         public uint Sequence { get; set; }
 
-        /// <summary>Best bid and ask venue BBO immediately following the trade.</summary>
+        /// <summary>The venue's best bid and offer just before the trade.</summary>
         public Mbp1LevelDbn Level { get; set; }
+
+        /// <summary>
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
+        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// </summary>
+        public string Symbol { get; set; }
 
         /// <summary>
         /// Deserialises a TBBO record body from <paramref name="reader"/> using the
@@ -117,5 +123,23 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             Mbp1LevelDbn.Required(this.Level, "level").Write(ref record);
             record.WriteTo(writer);
         }
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);
+
+        double? ITbboRecord.Price => UndefinedValues.Price(this.Price);
+
+        DateTime? ITbboRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        double? ITbboRecord.BidPrice => UndefinedValues.Price(this.Level?.BidPrice);
+
+        double? ITbboRecord.AskPrice => UndefinedValues.Price(this.Level?.AskPrice);
+
+        uint ITbboRecord.BidSize => this.Level?.BidSize ?? 0;
+
+        uint ITbboRecord.AskSize => this.Level?.AskSize ?? 0;
+
+        uint ITbboRecord.BidCount => this.Level?.BidCount ?? 0;
+
+        uint ITbboRecord.AskCount => this.Level?.AskCount ?? 0;
     }
 }

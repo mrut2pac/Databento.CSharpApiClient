@@ -7,7 +7,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// <summary>
     /// A single price level of a Market-by-Price (MBP-1) record.
     /// </summary>
-    public sealed class Mbp1LevelJson
+    public sealed class Mbp1LevelJson : IBookLevel
     {
         /// <summary>The bid price (display-scaled).</summary>
         [JsonPropertyName("bid_px")]
@@ -38,5 +38,9 @@ namespace Databento.CSharpApiClient.DataModel.Json
         [JsonPropertyName("ask_ct")]
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public uint AskCount { get; set; }
+
+        double? IBookLevel.BidPrice => UndefinedValues.Price(this.BidPrice);
+
+        double? IBookLevel.AskPrice => UndefinedValues.Price(this.AskPrice);
     }
 }

@@ -1,4 +1,4 @@
-// Ignore Spelling: Databento Bbo Tcbbo Json Cbbo Ohlcv Dbn
+// Ignore Spelling: Databento Bbo Tcbbo Json Cbbo Ohlcv Dbn Mbo Mbp Cmbp
 
 using System;
 using System.Collections.Generic;
@@ -447,6 +447,366 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================
+        // MBO, MBP-1, MBP-10, TBBO, CMBP-1
+        // =====================================================================
+
+        [TestMethod]
+        public async Task Mbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPY";
+            MboRecordDbn dbn = new MboRecordDbn
+            {
+                RecordType = RType.Mbo,
+                PublisherId = 2,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(1234),
+                TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(2345),
+                OrderId = 9876543210,
+                Price = 580.12,
+                Size = 100,
+                Flags = MessageInfoBits.Last,
+                ChannelId = 3,
+                Action = OrderBookAction.Add,
+                Side = TradeAggressor.Buyer,
+                TsInDelta = 18456,
+                Sequence = 1234567,
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T14:30:00.000234500Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000123400Z\",\"rtype\":160,\"publisher_id\":2,\"instrument_id\":15144},"
+                + "\"action\":\"A\",\"side\":\"B\",\"price\":\"580.120000000\",\"size\":100,\"channel_id\":3,\"order_id\":\"9876543210\","
+                + "\"flags\":128,\"ts_in_delta\":18456,\"sequence\":1234567}";
+
+            MboRecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMboRecord>(dbn, json);
+        }
+
+        [TestMethod]
+        public async Task Mbo_UndefinedPrice_MapsAsTheJsonClientReadsIt()
+        {
+            // a book clear carries no price
+            const string symbol = "SPY";
+            MboRecordDbn dbn = new MboRecordDbn
+            {
+                RecordType = RType.Mbo,
+                PublisherId = 2,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 14, 30, 0),
+                TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 0),
+                Price = double.NaN,
+                Action = OrderBookAction.Reset,
+                Side = TradeAggressor.None,
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T14:30:00.000000000Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000000000Z\",\"rtype\":160,\"publisher_id\":2,\"instrument_id\":15144},"
+                + "\"action\":\"R\",\"side\":\"N\",\"price\":null,\"size\":0,\"channel_id\":0,\"order_id\":\"0\",\"flags\":0,\"ts_in_delta\":0,\"sequence\":0}";
+
+            MboRecordJson json = dbn.ToJsonRecord();
+
+            Assert.IsTrue(double.IsNaN(json.Price));
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMboRecord>(dbn, json);
+        }
+
+        [TestMethod]
+        public async Task Mbp1_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPY";
+            Mbp1RecordDbn dbn = new Mbp1RecordDbn
+            {
+                RecordType = RType.Mbp1,
+                PublisherId = 2,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(1234),
+                TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(2345),
+                Price = 580.12,
+                Size = 100,
+                Action = OrderBookAction.Modify,
+                Side = TradeAggressor.Seller,
+                Flags = MessageInfoBits.Last,
+                Depth = 0,
+                TsInDelta = 18456,
+                Sequence = 1234567,
+                BidPrice = 580.11,
+                AskPrice = 580.13,
+                BidSize = 300,
+                AskSize = 200,
+                BidCount = 3,
+                AskCount = 2,
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T14:30:00.000234500Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000123400Z\",\"rtype\":1,\"publisher_id\":2,\"instrument_id\":15144},"
+                + "\"action\":\"M\",\"side\":\"A\",\"depth\":0,\"price\":\"580.120000000\",\"size\":100,\"flags\":128,"
+                + "\"ts_in_delta\":18456,\"sequence\":1234567,"
+                + "\"levels\":[{\"bid_px\":\"580.110000000\",\"ask_px\":\"580.130000000\",\"bid_sz\":300,\"ask_sz\":200,\"bid_ct\":3,\"ask_ct\":2}]}";
+
+            Mbp1RecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMbp1Async(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMbp1Record>(dbn, json);
+        }
+
+        [TestMethod]
+        public async Task Mbp10_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPY";
+            Mbp10RecordDbn dbn = new Mbp10RecordDbn
+            {
+                RecordType = RType.Mbp10,
+                PublisherId = 2,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(1234),
+                TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(2345),
+                Price = 580.12,
+                Size = 100,
+                Action = OrderBookAction.Cancel,
+                Side = TradeAggressor.Buyer,
+                Flags = MessageInfoBits.Last,
+                Depth = 4,
+                TsInDelta = 18456,
+                Sequence = 1234567,
+                Levels = Enumerable.Range(0, 10)
+                    .Select(i => new Mbp1LevelDbn
+                    {
+                        BidPrice = i == 9 ? double.NaN : 580.0 - (0.25 * i),
+                        AskPrice = 580.25 + (0.25 * i),
+                        BidSize = (uint)(100 + i),
+                        AskSize = (uint)(200 + i),
+                        BidCount = (uint)(1 + i),
+                        AskCount = (uint)(2 + i),
+                    })
+                    .ToArray(),
+                Symbol = symbol,
+            };
+            string levels = string.Join(",", Enumerable.Range(0, 10).Select(i => string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "{{\"bid_px\":{0},\"ask_px\":\"{1:F9}\",\"bid_sz\":{2},\"ask_sz\":{3},\"bid_ct\":{4},\"ask_ct\":{5}}}",
+                i == 9 ? "null" : "\"" + (580.0 - (0.25 * i)).ToString("F9", System.Globalization.CultureInfo.InvariantCulture) + "\"",
+                580.25 + (0.25 * i),
+                100 + i,
+                200 + i,
+                1 + i,
+                2 + i)));
+            string apiLine = "{\"ts_recv\":\"2026-10-16T14:30:00.000234500Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000123400Z\",\"rtype\":10,\"publisher_id\":2,\"instrument_id\":15144},"
+                + "\"action\":\"C\",\"side\":\"B\",\"depth\":4,\"price\":\"580.120000000\",\"size\":100,\"flags\":128,"
+                + "\"ts_in_delta\":18456,\"sequence\":1234567,\"levels\":[" + levels + "]}";
+
+            Mbp10RecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMbp10Async(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMbp10Record>(dbn, json);
+        }
+
+        [TestMethod]
+        public async Task Tbbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPY";
+            TbboRecordDbn dbn = new TbboRecordDbn
+            {
+                RecordType = RType.Mbp1,
+                PublisherId = 2,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(1234),
+                TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 0).AddTicks(2345),
+                Price = 580.12,
+                Size = 100,
+                Action = OrderBookAction.Trade,
+                Side = TradeAggressor.Buyer,
+                Flags = MessageInfoBits.Last,
+                Depth = 0,
+                TsInDelta = 18456,
+                Sequence = 1234567,
+                Level = new Mbp1LevelDbn
+                {
+                    BidPrice = 580.11,
+                    AskPrice = 580.13,
+                    BidSize = 300,
+                    AskSize = 200,
+                    BidCount = 3,
+                    AskCount = 2,
+                },
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T14:30:00.000234500Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000123400Z\",\"rtype\":1,\"publisher_id\":2,\"instrument_id\":15144},"
+                + "\"action\":\"T\",\"side\":\"B\",\"depth\":0,\"price\":\"580.120000000\",\"size\":100,\"flags\":128,"
+                + "\"ts_in_delta\":18456,\"sequence\":1234567,"
+                + "\"levels\":[{\"bid_px\":\"580.110000000\",\"ask_px\":\"580.130000000\",\"bid_sz\":300,\"ask_sz\":200,\"bid_ct\":3,\"ask_ct\":2}]}";
+
+            TbboRecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetTbboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ITbboRecord>(dbn, json);
+        }
+
+        [TestMethod]
+        public async Task Cmbp1_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPXW  261016P06500000";
+            Cmbp1RecordDbn dbn = new Cmbp1RecordDbn
+            {
+                RecordType = RType.Cmbp1,
+                PublisherId = 30,
+                InstrumentId = 7654321,
+                TsEventUtc = Utc(2026, 10, 16, 14, 30, 5).AddTicks(1),
+                TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 5).AddTicks(1234),
+                Price = 4.05,
+                Size = 2,
+                Action = OrderBookAction.Add,
+                Side = TradeAggressor.Seller,
+                Flags = MessageInfoBits.Last,
+                TsInDelta = 1500,
+                Level = new CbboLevelDbn
+                {
+                    BidPrice = 4.0,
+                    AskPrice = 4.1,
+                    BidSize = 7,
+                    AskSize = 25,
+                    BidPublisherId = 31,
+                    AskPublisherId = 46,
+                },
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T14:30:05.000123400Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:05.000000100Z\",\"rtype\":177,\"publisher_id\":30,\"instrument_id\":7654321},"
+                + "\"action\":\"A\",\"side\":\"A\",\"flags\":128,\"price\":\"4.050000000\",\"size\":2,\"ts_in_delta\":1500,"
+                + "\"levels\":[{\"bid_px\":\"4.000000000\",\"ask_px\":\"4.100000000\",\"bid_sz\":7,\"ask_sz\":25,\"bid_pb\":31,\"ask_pb\":46}]}";
+
+            Cmbp1RecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetCmbp1Async(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ICmbp1Record>(dbn, json);
+        }
+
+        [TestMethod]
+        public void BookRecords_WithoutALevel_MapToNoLevels()
+        {
+            // the decoder always reads the levels, but a record built by hand may have none, which the interfaces read as an empty book
+            Mbp10RecordDbn mbp10 = new Mbp10RecordDbn { TsEventUtc = Utc(2026, 10, 16, 14, 30, 0) };
+            TbboRecordDbn tbbo = new TbboRecordDbn { TsEventUtc = Utc(2026, 10, 16, 14, 30, 0) };
+            Cmbp1RecordDbn cmbp1 = new Cmbp1RecordDbn { TsEventUtc = Utc(2026, 10, 16, 14, 30, 0) };
+
+            Assert.IsNull(mbp10.ToJsonRecord().Levels);
+            Assert.IsNull(tbbo.ToJsonRecord().Levels);
+            Assert.IsNull(cmbp1.ToJsonRecord().Levels);
+            AssertSameThroughInterface<IMbp10Record>(mbp10, mbp10.ToJsonRecord());
+            AssertSameThroughInterface<ITbboRecord>(tbbo, tbbo.ToJsonRecord());
+            AssertSameThroughInterface<ICmbp1Record>(cmbp1, cmbp1.ToJsonRecord());
+        }
+
+        [TestMethod]
+        public void Cmbp1_BookSizeBeyondTheJsonModel_Throws()
+        {
+            // the JSON model holds consolidated book sizes as int
+            Cmbp1RecordDbn record = new Cmbp1RecordDbn { Level = new CbboLevelDbn { AskSize = (uint)int.MaxValue + 1 } };
+
+            Assert.ThrowsException<OverflowException>(() => record.ToJsonRecord());
+        }
+
+        // =====================================================================
+        // Imbalance
+        // =====================================================================
+
+        [TestMethod]
+        public async Task Imbalance_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPY";
+            ImbalanceRecordDbn dbn = new ImbalanceRecordDbn
+            {
+                RecordType = RType.Imbalance,
+                PublisherId = 4,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 19, 55, 0).AddTicks(1234),
+                TsReceivedUtc = Utc(2026, 10, 16, 19, 55, 0).AddTicks(2345),
+                RefPrice = 580.12,
+                AuctionTime = Utc(2026, 10, 16, 16, 0, 0),
+                ContBookClrPrice = 580.2,
+                AuctInterestClrPrice = 580.25,
+                SsrFillingPrice = double.NaN,
+                IndMatchPrice = 580.3,
+                UpperCollar = 609.0,
+                LowerCollar = 551.0,
+                PairedQty = 120000,
+                TotalImbalanceQty = 35000,
+                MarketImbalanceQty = 5000,
+                UnpairedQty = 1000,
+                AuctionType = 'C',
+                Side = 'B',
+                AuctionStatus = 1,
+                FreezeStatus = 2,
+                NumExtensions = 0,
+                UnpairedSide = 'S',
+                SignificantImbalance = 'L',
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T19:55:00.000234500Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T19:55:00.000123400Z\",\"rtype\":20,\"publisher_id\":4,\"instrument_id\":15144},"
+                + "\"ref_price\":\"580.120000000\",\"auction_time\":\"2026-10-16T16:00:00.000000000Z\","
+                + "\"cont_book_clr_price\":\"580.200000000\",\"auct_interest_clr_price\":\"580.250000000\",\"ssr_filling_price\":null,"
+                + "\"ind_match_price\":\"580.300000000\",\"upper_collar\":\"609.000000000\",\"lower_collar\":\"551.000000000\","
+                + "\"paired_qty\":120000,\"total_imbalance_qty\":35000,\"market_imbalance_qty\":5000,\"unpaired_qty\":1000,"
+                + "\"auction_type\":\"C\",\"side\":\"B\",\"auction_status\":1,\"freeze_status\":2,\"num_extensions\":0,"
+                + "\"unpaired_side\":\"S\",\"significant_imbalance\":\"L\"}";
+
+            ImbalanceRecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetImbalanceAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IImbalanceRecord>(dbn, json);
+        }
+
+        [TestMethod]
+        public void Imbalance_UnsetCodeAndAuctionTime_MapToNull()
+        {
+            ImbalanceRecordDbn dbn = new ImbalanceRecordDbn { TsEventUtc = Utc(2026, 10, 16, 19, 55, 0), AuctionType = '\0', AuctionTime = null };
+
+            ImbalanceRecordJson json = dbn.ToJsonRecord();
+
+            Assert.IsNull(json.AuctionType);
+            Assert.IsNull(json.AuctionTime);
+            AssertSameThroughInterface<IImbalanceRecord>(dbn, json);
+        }
+
+        [TestMethod]
+        public void NewRecords_NullRecord_ThrowArgumentNullException()
+        {
+            Assert.ThrowsException<ArgumentNullException>(() => ((MboRecordDbn)null).ToJsonRecord());
+            Assert.ThrowsException<ArgumentNullException>(() => ((Mbp1RecordDbn)null).ToJsonRecord());
+            Assert.ThrowsException<ArgumentNullException>(() => ((Mbp10RecordDbn)null).ToJsonRecord());
+            Assert.ThrowsException<ArgumentNullException>(() => ((TbboRecordDbn)null).ToJsonRecord());
+            Assert.ThrowsException<ArgumentNullException>(() => ((Cmbp1RecordDbn)null).ToJsonRecord());
+            Assert.ThrowsException<ArgumentNullException>(() => ((ImbalanceRecordDbn)null).ToJsonRecord());
+        }
+
+        [TestMethod]
+        public void EveryDbnRecordWithARecordInterface_ButStatusAndDefinition_HasAToJsonRecord()
+        {
+            // status reads a flag sent as not available as false, and a definition lacks fields of the JSON encoding in either
+            // DBN layout, so neither can give the JSON encoding's record
+            Type[] withoutConversion = { typeof(StatusRecordDbn), typeof(DefinitionRecordDbn) };
+            Type[] withInterface = typeof(IRecord).Assembly.GetExportedTypes()
+                .Where(type => type.Namespace == typeof(MboRecordDbn).Namespace && type.IsClass && typeof(IRecord).IsAssignableFrom(type))
+                .ToArray();
+            List<string> missing = withInterface
+                .Where(type => !withoutConversion.Contains(type) && ToJsonRecordOf(type) == null)
+                .Select(type => type.Name)
+                .ToList();
+
+            Assert.AreEqual(14, withInterface.Length);
+            Assert.AreEqual(0, missing.Count, "No ToJsonRecord(): " + string.Join(", ", missing));
+            Assert.IsTrue(withoutConversion.All(type => withInterface.Contains(type) && ToJsonRecordOf(type) == null));
+        }
+
+        private static MethodInfo ToJsonRecordOf(Type record)
+        {
+            return typeof(DbnToJsonExtensions).GetMethod(nameof(DbnToJsonExtensions.ToJsonRecord), new[] { record });
+        }
+
+        // =====================================================================
         // Helpers
         // =====================================================================
 
@@ -490,6 +850,19 @@ namespace Databento.CSharpApiClient.UnitTests
                 .SelectMany(t => t.GetProperties());
             foreach(PropertyInfo property in properties)
             {
+                if(property.PropertyType == typeof(IReadOnlyList<IBookLevel>))
+                {
+                    IReadOnlyList<IBookLevel> dbnLevels = (IReadOnlyList<IBookLevel>)property.GetValue(dbn);
+                    IReadOnlyList<IBookLevel> jsonLevels = (IReadOnlyList<IBookLevel>)property.GetValue(json);
+                    Assert.AreEqual(dbnLevels.Count, jsonLevels.Count, property.Name + ".Count");
+                    for(int i = 0; i < dbnLevels.Count; ++i)
+                    {
+                        AssertSameThroughInterface(dbnLevels[i], jsonLevels[i]);
+                    }
+
+                    continue;
+                }
+
                 Assert.AreEqual(property.GetValue(dbn), property.GetValue(json), property.DeclaringType.Name + "." + property.Name);
             }
         }

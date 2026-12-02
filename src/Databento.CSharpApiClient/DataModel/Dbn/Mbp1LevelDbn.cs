@@ -7,7 +7,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// A single venue-local price level used by MBP-10, BBO, and TBBO DBN records.
     /// Each level occupies exactly 32 bytes on the wire.
     /// </summary>
-    public sealed class Mbp1LevelDbn
+    public sealed class Mbp1LevelDbn : IBookLevel
     {
         /// <summary>Size of a level in bytes.</summary>
         internal const int SizeBytes = 32;
@@ -83,5 +83,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.WriteUInt32(this.BidCount);
             record.WriteUInt32(this.AskCount);
         }
+
+        double? IBookLevel.BidPrice => UndefinedValues.Price(this.BidPrice);
+
+        double? IBookLevel.AskPrice => UndefinedValues.Price(this.AskPrice);
     }
 }

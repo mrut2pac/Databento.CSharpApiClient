@@ -8,10 +8,10 @@ namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
     /// A Trade + venue BBO record from the <c>tbbo</c> schema (JSON encoding).
-    /// Each message records a trade event alongside the resulting top-of-book venue BBO.
+    /// Each message records a trade event alongside the venue's best bid and offer just before it.
     /// Corresponds to DBN rtype <c>Mbp0</c> with BBO context.
     /// </summary>
-    public sealed class TbboRecordJson : ISymbolRecord
+    public sealed class TbboRecordJson : ITbboRecord, ISymbolRecord
     {
         /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
         [JsonPropertyName("hd")]
@@ -61,7 +61,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public uint Sequence { get; set; }
 
-        /// <summary>Venue BBO after the trade. Always length 1; use <see cref="Level1"/> for convenient access.</summary>
+        /// <summary>Venue BBO just before the trade. Always length 1; use <see cref="Level1"/> for convenient access.</summary>
         [JsonPropertyName("levels")]
         public Mbp1LevelJson[] Levels { get; set; }
 
@@ -79,5 +79,33 @@ namespace Databento.CSharpApiClient.DataModel.Json
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }
+
+        RType IRecord.RecordType => this.Header?.RecordType ?? default;
+
+        ushort IRecord.PublisherId => this.Header?.PublisherId ?? 0;
+
+        uint IRecord.InstrumentId => this.Header?.InstrumentId ?? 0;
+
+        DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.Header?.TsEventUtc);
+
+        double? ITbboRecord.Price => UndefinedValues.Price(this.Price);
+
+        byte ITbboRecord.Depth => checked((byte)this.Depth);
+
+        int ITbboRecord.TsInDelta => checked((int)this.TsInDelta);
+
+        DateTime? ITbboRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
+
+        double? ITbboRecord.BidPrice => UndefinedValues.Price(this.Level1?.BidPrice);
+
+        double? ITbboRecord.AskPrice => UndefinedValues.Price(this.Level1?.AskPrice);
+
+        uint ITbboRecord.BidSize => this.Level1?.BidSize ?? 0;
+
+        uint ITbboRecord.AskSize => this.Level1?.AskSize ?? 0;
+
+        uint ITbboRecord.BidCount => this.Level1?.BidCount ?? 0;
+
+        uint ITbboRecord.AskCount => this.Level1?.AskCount ?? 0;
     }
 }

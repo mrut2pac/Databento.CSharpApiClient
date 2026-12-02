@@ -6,6 +6,19 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- Record interfaces for the remaining schemas, implemented explicitly by their JSON and DBN record classes as the existing ones are: `IMboRecord` (`mbo`), `IMbp1Record` (`mbp-1`), `IMbp10Record` (`mbp-10`, its levels as `IBookLevel`, which `Mbp1LevelJson` and `Mbp1LevelDbn` implement), `ITbboRecord` (`tbbo`), `ICmbp1Record` (`cmbp-1`), `IImbalanceRecord` (`imbalance`), `IStatusRecord` (`status`) and `IDefinitionRecord` (`definition`).
+  - Undefined prices and timestamps read as `null`, as in the existing interfaces. A definition's empty text or character code reads as `null` too, and an imbalance character code the venue doesn't set as `'\0'`.
+  - A status flag reads as the DBN record reads it: `true` only for `Y`, so a JSON `~` (not available) reads as `false`.
+  - A DBN definition lacks the leg fields in the older DBN layout and four fields in the newer one; `IDefinitionRecord`'s remarks list them.
+- `IDatabentoTimeseriesClient`: the calls for those schemas (`GetMboAsync`, `GetMbp1Async`, `GetMbp10Async`, `GetTbboAsync`, `GetCmbp1Async`, `GetImbalanceAsync`, `GetStatusAsync`, `GetDefinitionsAsync`), implemented by both clients, with their one-symbol and sync forms in `DatabentoTimeseriesClientExtensions`. Each has a default implementation that throws `NotSupportedException`, so an implementation written against an earlier version keeps compiling. `ohlcv-eod` stays off the interface, since no dataset serves it.
+- `Symbol` on `MboRecordDbn`, `Mbp1RecordDbn`, `Mbp10RecordDbn`, `TbboRecordDbn`, `Cmbp1RecordDbn`, `ImbalanceRecordDbn`, `StatusRecordDbn` and `DefinitionRecordDbn`, from the stream's symbol mappings on the date of the record's `ts_recv`, as the other DBN records get it.
+- `Datasets.XnysTrades` (`XNYS.TRADES`), the one dataset `metadata.list_datasets` lists that `Datasets` had no constant for.
+- `ToJsonRecord()` for `MboRecordDbn`, `Mbp1RecordDbn`, `Mbp10RecordDbn`, `TbboRecordDbn`, `Cmbp1RecordDbn` and `ImbalanceRecordDbn`. Status and definition records have none, since the DBN record holds less than the JSON encoding sends.
+
+### Fixed
+- README: the datasets table named a `Datasets.XnyseTradesplus` constant that doesn't exist; it now names `Datasets.XnysTrades`.
+
 ## [2.9.1] - 2026-12-01
 
 ### Changed

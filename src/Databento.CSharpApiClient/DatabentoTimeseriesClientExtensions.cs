@@ -1,4 +1,4 @@
-// Ignore Spelling: Api Databento Bbo Cbbo Tcbbo Ohlcv
+// Ignore Spelling: Api Databento Bbo Cbbo Tcbbo Ohlcv Mbo Mbp Tbbo Cmbp
 
 using System;
 using System.Collections.Generic;
@@ -509,6 +509,366 @@ namespace Databento.CSharpApiClient
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetStatisticsAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets market-by-order events, each order's adds, cancels, modifications, trades and fills, for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<IMboRecord[]> GetMboAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetMboAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets market-by-order events, each order's adds, cancels, modifications, trades and fills, for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IMboRecord[] GetMbo(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetMboAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets market-by-order events, each order's adds, cancels, modifications, trades and fills, for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IMboRecord[] GetMbo(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetMboAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets order book events with the venue's best bid and offer after each for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<IMbp1Record[]> GetMbp1Async(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetMbp1Async(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets order book events with the venue's best bid and offer after each for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IMbp1Record[] GetMbp1(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetMbp1Async(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets order book events with the venue's best bid and offer after each for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IMbp1Record[] GetMbp1(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetMbp1Async(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets order book events with the venue's top ten price levels after each for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<IMbp10Record[]> GetMbp10Async(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetMbp10Async(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets order book events with the venue's top ten price levels after each for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IMbp10Record[] GetMbp10(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetMbp10Async(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets order book events with the venue's top ten price levels after each for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IMbp10Record[] GetMbp10(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetMbp10Async(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets trades with the venue's best bid and offer just before each for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<ITbboRecord[]> GetTbboAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetTbboAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets trades with the venue's best bid and offer just before each for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static ITbboRecord[] GetTbbo(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetTbboAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets trades with the venue's best bid and offer just before each for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static ITbboRecord[] GetTbbo(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetTbboAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets order book events with the consolidated best bid and offer after each for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<ICmbp1Record[]> GetCmbp1Async(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetCmbp1Async(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets order book events with the consolidated best bid and offer after each for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static ICmbp1Record[] GetCmbp1(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetCmbp1Async(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets order book events with the consolidated best bid and offer after each for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static ICmbp1Record[] GetCmbp1(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetCmbp1Async(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets auction imbalances for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<IImbalanceRecord[]> GetImbalanceAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetImbalanceAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets auction imbalances for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IImbalanceRecord[] GetImbalance(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetImbalanceAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets auction imbalances for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IImbalanceRecord[] GetImbalance(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetImbalanceAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets trading status changes, such as halts, for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<IStatusRecord[]> GetStatusAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetStatusAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets trading status changes, such as halts, for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IStatusRecord[] GetStatus(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetStatusAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets trading status changes, such as halts, for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IStatusRecord[] GetStatus(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetStatusAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets instrument definitions for one symbol.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static Task<IDefinitionRecord[]> GetDefinitionsAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetDefinitionsAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets instrument definitions for one symbol, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
+        /// <param name="symbol">Databento raw symbol.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IDefinitionRecord[] GetDefinitions(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            return client.GetDefinitionsAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
+        }
+
+        /// <summary>
+        /// Gets instrument definitions for several symbols, synchronously.
+        /// </summary>
+        /// <param name="client">The client.</param>
+        /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
+        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="startUtc">Start of the range, inclusive.</param>
+        /// <param name="endUtc">End of the range, exclusive.</param>
+        /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
+        public static IDefinitionRecord[] GetDefinitions(this IDatabentoTimeseriesClient client, string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
+        {
+            ArgumentNullException.ThrowIfNull(client);
+            return client.GetDefinitionsAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
         }
     }
 }

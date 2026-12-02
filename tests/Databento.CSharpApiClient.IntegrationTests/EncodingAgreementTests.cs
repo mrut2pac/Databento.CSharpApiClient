@@ -99,10 +99,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
             Assert.True(problems.Count == 0, method + " " + dataset + ":" + Environment.NewLine + string.Join(Environment.NewLine, problems));
 
             // a DBN record that maps to the JSON model must map to the very record the JSON encoding gives, serialized alike; the
-            // records with a record interface are the ones that map, so a renamed method can't switch this check off unnoticed
+            // records with a record interface are the ones that map, so a renamed method can't switch this check off unnoticed.
+            // Status and definition records hold less than the JSON encoding sends (see DbnToJsonExtensions), so they don't map.
             MethodInfo toJsonRecord = typeof(DbnToJsonExtensions).GetMethod(nameof(DbnToJsonExtensions.ToJsonRecord), new[] { dbnRecords[0].GetType() });
+            bool maps = dbnRecords[0] is IRecord && !(dbnRecords[0] is StatusRecordDbn || dbnRecords[0] is DefinitionRecordDbn);
             Assert.True(
-                (dbnRecords[0] is IRecord) == (toJsonRecord != null),
+                maps == (toJsonRecord != null),
                 dbnRecords[0].GetType().Name + (toJsonRecord == null ? " has a record interface but no ToJsonRecord()" : " has ToJsonRecord() but no record interface"));
             if(toJsonRecord != null)
             {

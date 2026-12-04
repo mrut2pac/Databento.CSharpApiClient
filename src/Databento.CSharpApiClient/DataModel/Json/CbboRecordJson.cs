@@ -8,8 +8,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Consolidated/National Best Bid and Offer (CBBO) snapshot record from the
-    /// <c>cbbo-1s</c> or <c>cbbo-1m</c> schema (JSON encoding).
+    /// A Consolidated/National Best Bid and Offer (CBBO) snapshot record from the <c>cbbo-1s</c> or <c>cbbo-1m</c> schema (JSON encoding).
     /// </summary>
     [DebuggerDisplay("{Header.RecordType} | {Header.TsEventUtc} | ({Level1.BidSize}) {Level1.BidPrice} - {Level1.AskPrice} ({Level1.AskSize})")]
     public sealed class CbboRecordJson : ICbboRecord, ISymbolRecord
@@ -42,8 +41,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public MessageInfoBits Flags { get; set; }
 
         /// <summary>
-        /// BBO levels array. Always length 1 for CBBO schemas; use <see cref="Level1"/>
-        /// for convenient access.
+        /// BBO levels array. Always length 1 for CBBO schemas; use <see cref="Level1"/> for convenient access.
         /// </summary>
         [JsonPropertyName("levels")]
         public CbboLevel1RecordJson[] Levels { get; set; }
@@ -57,8 +55,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

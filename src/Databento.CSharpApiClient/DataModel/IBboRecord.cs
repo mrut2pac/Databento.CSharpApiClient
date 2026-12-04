@@ -3,8 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// A venue's best bid and offer, sampled each second or minute with the last trade (<c>bbo-1s</c>, <c>bbo-1m</c>).
-    /// Implemented by <see cref="Json.BboRecordJson"/> and <see cref="Dbn.BboRecordDbn"/>.
+    /// A venue's best bid and offer, sampled each second or minute with the last trade (<c>bbo-1s</c>, <c>bbo-1m</c>). Implemented by <see cref="Json.BboRecordJson"/> and
+    /// <see cref="Dbn.BboRecordDbn"/>.
     /// </summary>
     public interface IBboRecord : IRecord
     {

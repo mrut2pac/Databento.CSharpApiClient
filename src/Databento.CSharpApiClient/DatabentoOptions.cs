@@ -3,8 +3,7 @@ using System;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Configuration options passed to <see cref="DatabentoClient"/> and
-    /// <see cref="DatabentoJsonClient"/> at construction time.
+    /// Configuration options passed to <see cref="DatabentoClient"/> and <see cref="DatabentoJsonClient"/> at construction time.
     /// </summary>
     public sealed class DatabentoOptions
     {
@@ -30,10 +29,8 @@ namespace Databento.CSharpApiClient
         public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>
-        /// Whether responses are requested compressed, which the runtime then decodes transparently.
-        /// Default: <c>true</c>, and worth roughly an order of magnitude on a timeseries response. Set it
-        /// to <c>false</c> only to work around an intermediary that mishandles a content encoding. Batch
-        /// artifact downloads never negotiate compression, and this does not affect them.
+        /// Whether responses are requested compressed, which the runtime then decodes transparently. Default: <c>true</c>, and worth roughly an order of magnitude on a timeseries response.
+        /// Set it to <c>false</c> only to work around an intermediary that mishandles a content encoding. Batch artifact downloads never negotiate compression, and this does not affect them.
         /// </summary>
         public bool RequestCompressedResponses { get; set; } = true;
     }

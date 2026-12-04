@@ -4,8 +4,7 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A single venue-local price level used by MBP-10, BBO, and TBBO DBN records.
-    /// Each level occupies exactly 32 bytes on the wire.
+    /// A single venue-local price level used by MBP-10, BBO, and TBBO DBN records. Each level occupies exactly 32 bytes on the wire.
     /// </summary>
     public sealed class Mbp1LevelDbn : IBookLevel
     {
@@ -55,8 +54,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this level in the 32-byte layout <see cref="ReadFromBytes"/> reads; a <see cref="double.NaN"/> price is written as
-        /// DBN's undefined price, and nothing is written when a price is refused.
+        /// Writes this level in the 32-byte layout <see cref="ReadFromBytes"/> reads; a <see cref="double.NaN"/> price is written as DBN's undefined price,
+        /// and nothing is written when a price is refused.
         /// </summary>
         /// <param name="writer">Writer to write the level to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

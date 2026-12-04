@@ -8,10 +8,9 @@ using System.Reflection;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// Compares records decoded from the DBN binary encoding with the JSON encoding of the same request, property by property.
-    /// A misread binary layout yields plausible-looking values, and the JSON encoding reads fields by name and shares no layout code
-    /// with the binary decoders, so agreement on every shared property pins the layout. A property only one model has is reported too,
-    /// so a field the DBN decoder doesn't read shows up.
+    /// Compares records decoded from the DBN binary encoding with the JSON encoding of the same request, property by property. A misread binary layout yields plausible-looking values,
+    /// and the JSON encoding reads fields by name and shares no layout code with the binary decoders, so agreement on every shared property pins the layout.
+    /// A property only one model has is reported too, so a field the DBN decoder doesn't read shows up.
     /// </summary>
     internal static class EncodingComparer
     {

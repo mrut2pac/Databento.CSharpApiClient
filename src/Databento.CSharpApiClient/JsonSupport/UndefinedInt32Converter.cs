@@ -6,8 +6,8 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
-    /// Reads a 32-bit integer field into a <see cref="double"/>, with the venue's "undefined" value
-    /// (<see cref="int.MaxValue"/>) or <c>null</c> as <see cref="double.NaN"/>. Unlike a price, the value is never fixed-point scaled.
+    /// Reads a 32-bit integer field into a <see cref="double"/>, with the venue's "undefined" value (<see cref="int.MaxValue"/>) or <c>null</c> as <see cref="double.NaN"/>.
+    /// Unlike a price, the value is never fixed-point scaled.
     /// </summary>
     internal sealed class UndefinedInt32Converter : JsonConverter<double>
     {

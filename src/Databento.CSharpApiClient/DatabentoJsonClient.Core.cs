@@ -220,8 +220,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Gives a record of a single-symbol request the symbol requested: such a request sends no map_symbols, so the
-        /// response names none, and every record belongs to that symbol.
+        /// Gives a record of a single-symbol request the symbol requested: such a request sends no map_symbols, so the response names none, and every record belongs to that symbol.
         /// </summary>
         private static void AssignRequestedSymbol<T>(T record, string requestedSymbol)
         {
@@ -284,8 +283,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Tells whether a request can return records of more than one symbol, which is the only case where
-        /// a record needs to name the symbol it belongs to.
+        /// Tells whether a request can return records of more than one symbol, which is the only case where a record needs to name the symbol it belongs to.
         /// </summary>
         private static bool CoversMoreThanOneSymbol(IReadOnlyList<string> symbols)
         {

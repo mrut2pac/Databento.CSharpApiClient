@@ -8,8 +8,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// An OHLCV bar record from any of the OHLCV schemas (<c>ohlcv-1s</c>, <c>ohlcv-1m</c>,
-    /// <c>ohlcv-1h</c>, <c>ohlcv-1d</c>, <c>ohlcv-eod</c>) in JSON encoding.
+    /// An OHLCV bar record from any of the OHLCV schemas (<c>ohlcv-1s</c>, <c>ohlcv-1m</c>, <c>ohlcv-1h</c>, <c>ohlcv-1d</c>, <c>ohlcv-eod</c>) in JSON encoding.
     /// </summary>
     [DebuggerDisplay("{Header.RecordType} | {Header.TsEventUtc} | O:{Open} H:{High} L:{Low} C:{Close} V:{Volume}")]
     public sealed class OhlcvRecordJson : IOhlcvRecord, ISymbolRecord
@@ -48,8 +47,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

@@ -3,9 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel.Batch
 {
     /// <summary>
-    /// The values <c>batch.submit_job</c> takes for the batch enums, as Databento's own clients send them. A value outside the enum
-    /// throws <see cref="ArgumentOutOfRangeException"/> naming <paramref name="paramName"/>, so it never reaches the API as text it
-    /// doesn't know.
+    /// The values <c>batch.submit_job</c> takes for the batch enums, as Databento's own clients send them. A value outside the enum throws <see cref="ArgumentOutOfRangeException"/> naming
+    /// <paramref name="paramName"/>, so it never reaches the API as text it doesn't know.
     /// </summary>
     internal static class BatchApiValues
     {

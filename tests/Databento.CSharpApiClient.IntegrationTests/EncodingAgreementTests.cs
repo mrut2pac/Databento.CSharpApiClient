@@ -18,9 +18,8 @@ using Xunit;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// For every schema, decodes the same request from DBN and from JSON and checks the two agree on every field
-    /// (see <see cref="EncodingComparer"/>), so a misread binary layout or a field the DBN decoder skips fails. Where the DBN record
-    /// maps to the JSON model (<see cref="DbnToJsonExtensions"/>), the mapped records must serialize exactly as the JSON encoding's.
+    /// For every schema, decodes the same request from DBN and from JSON and checks the two agree on every field (see <see cref="EncodingComparer"/>), so a misread binary layout
+    /// or a field the DBN decoder skips fails. Where the DBN record maps to the JSON model (<see cref="DbnToJsonExtensions"/>), the mapped records must serialize exactly as the JSON encoding's.
     /// The same request as JSON without pretty prices and timestamps, read by <see cref="JsonRecordReader"/>, must too.
     /// </summary>
     public class EncodingAgreementTests : IntegrationTestBase

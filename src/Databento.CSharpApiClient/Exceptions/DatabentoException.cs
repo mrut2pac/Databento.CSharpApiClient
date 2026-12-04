@@ -3,10 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.Exceptions
 {
     /// <summary>
-    /// Thrown for client-side failures that are not HTTP errors — most notably when a record in an
-    /// otherwise-successful response cannot be deserialized. A parse failure is surfaced rather than
-    /// swallowed so callers can distinguish a genuine empty result from a response whose records failed
-    /// to decode.
+    /// Thrown for client-side failures that are not HTTP errors — most notably when a record in an otherwise-successful response cannot be deserialized.
+    /// A parse failure is surfaced rather than swallowed so callers can distinguish a genuine empty result from a response whose records failed to decode.
     /// </summary>
     public sealed class DatabentoException : Exception
     {

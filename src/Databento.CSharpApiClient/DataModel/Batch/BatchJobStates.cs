@@ -2,8 +2,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
 {
     /// <summary>
     /// The states of a batch job, as <see cref="BatchJob.State"/> names them and
-    /// <see cref="DatabentoJsonClient.ListBatchJobsAsync(System.Collections.Generic.IReadOnlyList{string}, System.DateTimeOffset?, System.Threading.CancellationToken)"/>
-    /// filters on them.
+    /// <see cref="DatabentoJsonClient.ListBatchJobsAsync(System.Collections.Generic.IReadOnlyList{string}, System.DateTimeOffset?, System.Threading.CancellationToken)"/> filters on them.
     /// </summary>
     public static class BatchJobStates
     {

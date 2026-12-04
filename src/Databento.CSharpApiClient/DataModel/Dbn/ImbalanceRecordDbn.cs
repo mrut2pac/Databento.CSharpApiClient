@@ -4,9 +4,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// An auction imbalance message deserialized from a DBN binary stream.
-    /// Schema: <c>imbalance</c> — rtype <c>Imbalance</c> (0x14).
-    /// Record body is 96 bytes; total record = 112 bytes (length_byte = 28).
+    /// An auction imbalance message deserialized from a DBN binary stream. Schema: <c>imbalance</c> — rtype <c>Imbalance</c> (0x14). Record body is 96 bytes;
+    /// total record = 112 bytes (length_byte = 28).
     /// </summary>
     public sealed class ImbalanceRecordDbn : IImbalanceRecord
     {
@@ -35,8 +34,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime AuctionTimeUtc { get; set; }
 
         /// <summary>
-        /// Scheduled time of the auction as the venue sends it; <see langword="null"/> when the venue doesn't set it (e.g. XNAS.ITCH).
-        /// NYSE venues send the date with the exchange-local time, e.g. 16:00 for the close, although it reads as UTC.
+        /// Scheduled time of the auction as the venue sends it; <see langword="null"/> when the venue doesn't set it (e.g. XNAS.ITCH). NYSE venues send the date with the exchange-local time,
+        /// e.g. 16:00 for the close, although it reads as UTC.
         /// </summary>
         public DateTime? AuctionTime { get; set; }
 
@@ -92,14 +91,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public char SignificantImbalance { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
+        /// when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises an imbalance record body from <paramref name="reader"/> using the
-        /// already-parsed <paramref name="header"/>.
+        /// Deserialises an imbalance record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
@@ -151,8 +149,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 112-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are
-        /// written as DBN's undefined values, and nothing is written when a value is refused.
+        /// Writes this record, header first, in the 112-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are written as DBN's undefined values,
+        /// and nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

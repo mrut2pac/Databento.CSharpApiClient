@@ -7,8 +7,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A single trade tick record from the <c>trades</c> schema (JSON encoding).
-    /// Corresponds to DBN rtype <c>Mbp0</c>.
+    /// A single trade tick record from the <c>trades</c> schema (JSON encoding). Corresponds to DBN rtype <c>Mbp0</c>.
     /// </summary>
     public sealed class TradeRecordJson : ITradeRecord, ISymbolRecord
     {
@@ -64,8 +63,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime? TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

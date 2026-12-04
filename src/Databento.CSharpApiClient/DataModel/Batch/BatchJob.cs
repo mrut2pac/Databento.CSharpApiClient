@@ -7,12 +7,11 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Batch
 {
     /// <summary>
-    /// Represents a Databento batch-download job as returned by <c>batch.submit_job</c>,
-    /// <c>batch.list_jobs</c>, and <c>batch.get_job_details</c>.
+    /// Represents a Databento batch-download job as returned by <c>batch.submit_job</c>, <c>batch.list_jobs</c>, and <c>batch.get_job_details</c>.
     /// </summary>
     /// <remarks>
-    /// <c>batch.list_jobs</c> returns a summary of each job: only <see cref="JobId"/>, <see cref="State"/> and
-    /// <see cref="TsReceived"/> are filled. <see cref="DatabentoJsonClient.GetBatchJobDetailsAsync"/> returns the rest.
+    /// <c>batch.list_jobs</c> returns a summary of each job: only <see cref="JobId"/>, <see cref="State"/> and <see cref="TsReceived"/> are filled.
+    /// <see cref="DatabentoJsonClient.GetBatchJobDetailsAsync"/> returns the rest.
     /// </remarks>
     public sealed class BatchJob
     {
@@ -102,8 +101,8 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         public string Delivery { get; set; }
 
         /// <summary>
-        /// Job lifecycle state, one of <see cref="BatchJobStates"/>: <c>"queued"</c>, <c>"processing"</c>, <c>"done"</c> or
-        /// <c>"expired"</c>. It stays a string, so a state the API adds later still reads.
+        /// Job lifecycle state, one of <see cref="BatchJobStates"/>: <c>"queued"</c>, <c>"processing"</c>, <c>"done"</c> or <c>"expired"</c>. It stays a string,
+        /// so a state the API adds later still reads.
         /// </summary>
         [JsonPropertyName("state")]
         public string State { get; set; }
@@ -145,8 +144,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         public long? PackageSize { get; set; }
 
         /// <summary>
-        /// Processing progress in percent (0-100); <see langword="null"/> in the job that submitting returns, which the API sends
-        /// without it.
+        /// Processing progress in percent (0-100); <see langword="null"/> in the job that submitting returns, which the API sends without it.
         /// </summary>
         [JsonPropertyName("progress")]
         public int? Progress { get; set; }

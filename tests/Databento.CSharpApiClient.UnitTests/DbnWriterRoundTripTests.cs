@@ -11,9 +11,8 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Each record type, written by <see cref="DbnWriter"/> in each DBN version and read back by <see cref="DbnReader"/>,
-    /// comes back with every field equal, and so does the metadata. The records are invented and set every field the layout
-    /// carries to a value other than its default, so a field the writer drops or misplaces cannot pass unnoticed.
+    /// Each record type, written by <see cref="DbnWriter"/> in each DBN version and read back by <see cref="DbnReader"/>, comes back with every field equal, and so does the metadata.
+    /// The records are invented and set every field the layout carries to a value other than its default, so a field the writer drops or misplaces cannot pass unnoticed.
     /// </summary>
     [TestClass]
     public class DbnWriterRoundTripTests

@@ -75,6 +75,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 - **Synchronous wrappers** (`GetCbbo1s`, `GetTrades`, …) call the `Async` counterpart via `.GetAwaiter().GetResult()`. Add both for every new endpoint.
 - **XML doc on every public member** — required by `GenerateDocumentationFile=true`. No CS1591 warnings allowed.
 - Allman brace style, 4-space indent.
+- **Line length:** a line of code or comment is at most 200 characters, and no shorter limit applies: a doc comment fills each line to 200 before it wraps, its sentences sharing lines. A longer call or signature breaks after its `(` with one argument per line, and a longer LINQ chain puts each call on its own line starting with `.`, each indented one level (`.editorconfig` sets `max_line_length = 200` for editors' guides; the build does not check it).
 - No `var` — explicit types only.
 
 ---

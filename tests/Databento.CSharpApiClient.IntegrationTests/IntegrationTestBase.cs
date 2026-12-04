@@ -14,10 +14,8 @@ using Xunit;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// Base class for all integration tests.
-    /// Reads the API key from the <c>DATABENTO_API_KEY</c> environment variable.
-    /// Individual tests must call <see cref="SkipIfNoApiKey"/> at their start so
-    /// that tests are cleanly skipped in CI environments without credentials.
+    /// Base class for all integration tests. Reads the API key from the <c>DATABENTO_API_KEY</c> environment variable. Individual tests must call <see cref="SkipIfNoApiKey"/> at their start
+    /// so that tests are cleanly skipped in CI environments without credentials.
     /// </summary>
     public abstract class IntegrationTestBase : IDisposable
     {
@@ -31,8 +29,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Skips the test when <c>DATABENTO_API_KEY</c> is not set.
-        /// Call at the very start of every <c>[SkippableFact]</c> test body.
+        /// Skips the test when <c>DATABENTO_API_KEY</c> is not set. Call at the very start of every <c>[SkippableFact]</c> test body.
         /// </summary>
         protected void SkipIfNoApiKey()
         {
@@ -40,8 +37,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Skips the test when the exception indicates a missing data subscription (403) or a schema the
-        /// dataset doesn't serve. Call in a catch block around calls that may fail for either reason.
+        /// Skips the test when the exception indicates a missing data subscription (403) or a schema the dataset doesn't serve. Call in a catch block around calls that may fail for either reason.
         /// A 404 is not skipped: it means the client calls an endpoint that doesn't exist.
         /// </summary>
         protected static void SkipIfNoLicense(DatabentoHttpException ex)
@@ -54,9 +50,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Creates a JSON client whose responses are captured, so <see cref="Dispose"/> can check each one against
-        /// its response model with <see cref="ResponseModelGuard"/>. The capturing transport mirrors the client's
-        /// default one (decompression, headers); <see cref="CreateDefaultJsonClient"/> keeps that one under test.
+        /// Creates a JSON client whose responses are captured, so <see cref="Dispose"/> can check each one against its response model with <see cref="ResponseModelGuard"/>.
+        /// The capturing transport mirrors the client's default one (decompression, headers); <see cref="CreateDefaultJsonClient"/> keeps that one under test.
         /// </summary>
         protected DatabentoJsonClient CreateJsonClient()
         {
@@ -83,8 +78,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             => new DatabentoClient(new DatabentoOptions { ApiKey = this.ApiKey });
 
         /// <summary>
-        /// Fetches the raw response body for a <c>timeseries.get_range</c> request.
-        /// Used by diagnostic tests to expose the actual API JSON when deserialization fails.
+        /// Fetches the raw response body for a <c>timeseries.get_range</c> request. Used by diagnostic tests to expose the actual API JSON when deserialization fails.
         /// </summary>
         protected string FetchRawTimeseries(string dataset, string schema, string symbol, string start, string end)
         {
@@ -106,8 +100,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Fetches a <c>timeseries.get_range</c> request as JSON without pretty prices and timestamps, as a batch job writes it by
-        /// default, with each record naming its symbol.
+        /// Fetches a <c>timeseries.get_range</c> request as JSON without pretty prices and timestamps, as a batch job writes it by default, with each record naming its symbol.
         /// </summary>
         protected async Task<byte[]> FetchPlainJsonTimeseriesAsync(string dataset, string schema, string symbol, string start, string end)
         {
@@ -129,8 +122,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Fails the test when a response it received doesn't match its model: a key the API sent that no property maps,
-        /// or a mapped property that never arrived.
+        /// Fails the test when a response it received doesn't match its model: a key the API sent that no property maps, or a mapped property that never arrived.
         /// </summary>
         public void Dispose()
         {

@@ -3,8 +3,7 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Symbology
 {
     /// <summary>
-    /// Request body for the <c>symbology.resolve</c> endpoint.
-    /// Maps input symbols from one type to another over a date range.
+    /// Request body for the <c>symbology.resolve</c> endpoint. Maps input symbols from one type to another over a date range.
     /// </summary>
     public sealed class SymbologyRequest
     {

@@ -7,9 +7,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Market-by-Order (L3) record from the <c>mbo</c> schema (JSON encoding).
-    /// Each message represents a single order-book event for one order.
-    /// Corresponds to DBN rtype <c>Mbo</c>.
+    /// A Market-by-Order (L3) record from the <c>mbo</c> schema (JSON encoding). Each message represents a single order-book event for one order. Corresponds to DBN rtype <c>Mbo</c>.
     /// </summary>
     public sealed class MboRecordJson : IMboRecord, ISymbolRecord
     {
@@ -71,8 +69,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime? TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

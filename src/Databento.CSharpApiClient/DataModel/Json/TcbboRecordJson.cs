@@ -7,9 +7,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Trade + Consolidated BBO record from the <c>tcbbo</c> schema (JSON encoding).
-    /// Each message records a trade event alongside the consolidated (national) BBO just before it.
-    /// Corresponds to DBN rtype <c>Tcbbo</c>.
+    /// A Trade + Consolidated BBO record from the <c>tcbbo</c> schema (JSON encoding). Each message records a trade event alongside the consolidated (national) BBO just before
+    /// it. Corresponds to DBN rtype <c>Tcbbo</c>.
     /// </summary>
     public sealed class TcbboRecordJson : ITcbboRecord, ISymbolRecord
     {
@@ -76,8 +75,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public CbboLevel1RecordJson Level1 => this.Levels?.Length > 0 ? this.Levels[0] : null;
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

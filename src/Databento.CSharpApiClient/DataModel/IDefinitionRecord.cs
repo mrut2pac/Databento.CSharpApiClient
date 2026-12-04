@@ -3,16 +3,15 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// An instrument's definition: its symbol, class, expiration, strike, tick size, limits and, for a multi-leg instrument, one of its
-    /// legs (<c>definition</c>). Implemented by <see cref="Json.DefinitionRecordJson"/> and <see cref="Dbn.DefinitionRecordDbn"/>.
+    /// An instrument's definition: its symbol, class, expiration, strike, tick size, limits and, for a multi-leg instrument, one of its legs (<c>definition</c>).
+    /// Implemented by <see cref="Json.DefinitionRecordJson"/> and <see cref="Dbn.DefinitionRecordDbn"/>.
     /// </summary>
     /// <remarks>
-    /// An undefined price, multiplier or timestamp reads as <see langword="null"/>, and so does an empty text or character code. An
-    /// integer the venue doesn't set reads as the largest value of its type, as the venue sends it. The JSON encoding carries every
-    /// field, but the API sends DBN definitions in two layouts: the <c>Leg*</c> fields exist only in the newer one, and
-    /// <see cref="TradingReferencePrice"/>, <see cref="TradingReferenceDate"/>, <see cref="MdSecurityTradingStatus"/> and
-    /// <see cref="SettlementPriceType"/> only in the older one. A DBN record reads a field its layout lacks as undefined, or as 0 or
-    /// <see langword="null"/> where the field has no undefined value, so it can differ there from the JSON record of the same definition.
+    /// An undefined price, multiplier or timestamp reads as <see langword="null"/>, and so does an empty text or character code. An integer the venue doesn't set reads as the largest value of its
+    /// type, as the venue sends it. The JSON encoding carries every field, but the API sends DBN definitions in two layouts: the <c>Leg*</c> fields exist only in the newer one,
+    /// and <see cref="TradingReferencePrice"/>, <see cref="TradingReferenceDate"/>, <see cref="MdSecurityTradingStatus"/> and <see cref="SettlementPriceType"/> only in the older one.
+    /// A DBN record reads a field its layout lacks as undefined, or as 0 or <see langword="null"/> where the field has no undefined value, so it can differ there
+    /// from the JSON record of the same definition.
     /// </remarks>
     public interface IDefinitionRecord : IRecord
     {

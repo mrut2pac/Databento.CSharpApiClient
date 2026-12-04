@@ -3,8 +3,7 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// A change of an instrument's trading status, such as a halt or the start of trading (<c>status</c>). Implemented by
-    /// <see cref="Json.StatusRecordJson"/> and <see cref="Dbn.StatusRecordDbn"/>.
+    /// A change of an instrument's trading status, such as a halt or the start of trading (<c>status</c>). Implemented by <see cref="Json.StatusRecordJson"/> and <see cref="Dbn.StatusRecordDbn"/>.
     /// </summary>
     public interface IStatusRecord : IRecord
     {

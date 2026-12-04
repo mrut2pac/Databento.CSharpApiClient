@@ -5,9 +5,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Reads one DBN record in place, little-endian, field after field from the start of its body: the reverse of
-    /// <see cref="DbnRecordWriter"/>. A read past the end of the body throws <see cref="InvalidDataException"/> with the message
-    /// the reader was given, as the record types' readers report a record shorter than their layout.
+    /// Reads one DBN record in place, little-endian, field after field from the start of its body: the reverse of <see cref="DbnRecordWriter"/>. A read past the end of the body throws
+    /// <see cref="InvalidDataException"/> with the message the reader was given, as the record types' readers report a record shorter than their layout.
     /// </summary>
     internal ref struct DbnRecordReader
     {
@@ -36,8 +35,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Stands at the start of a body whose header was read already, or, with a <see langword="null"/> header, of a part of
-        /// a body, such as a level.
+        /// Stands at the start of a body whose header was read already, or, with a <see langword="null"/> header, of a part of a body, such as a level.
         /// </summary>
         public DbnRecordReader(DbnRecordHeader header, ReadOnlySpan<byte> body, string truncatedMessage)
         {
@@ -70,8 +68,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public readonly ReadOnlySpan<byte> Body => this.body;
 
         /// <summary>
-        /// Reads the body of the record that follows a header read from <paramref name="reader"/>: what the public
-        /// <c>ReadFromBytes(header, BinaryReader)</c> methods read, consuming the record whole.
+        /// Reads the body of the record that follows a header read from <paramref name="reader"/>: what the public <c>ReadFromBytes(header, BinaryReader)</c> methods read, consuming the record whole.
         /// </summary>
         public static DbnRecordReader AfterHeader(DbnRecordHeader header, BinaryReader reader, string truncatedMessage)
         {

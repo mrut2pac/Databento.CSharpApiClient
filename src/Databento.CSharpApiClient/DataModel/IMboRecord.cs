@@ -3,8 +3,7 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// One order book event for one order: an add, cancel, modify, clear, trade or fill (<c>mbo</c>). Implemented by
-    /// <see cref="Json.MboRecordJson"/> and <see cref="Dbn.MboRecordDbn"/>.
+    /// One order book event for one order: an add, cancel, modify, clear, trade or fill (<c>mbo</c>). Implemented by <see cref="Json.MboRecordJson"/> and <see cref="Dbn.MboRecordDbn"/>.
     /// </summary>
     public interface IMboRecord : IRecord
     {

@@ -7,8 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <c>NanoPriceConverter</c> via the public JSON model types —
-    /// read formats (pretty number, nano string, null) and the serialize/deserialize round-trip.
+    /// Unit tests for <c>NanoPriceConverter</c> via the public JSON model types — read formats (pretty number, nano string, null) and the serialize/deserialize round-trip.
     /// </summary>
     [TestClass]
     public class NanoPriceConverterTests

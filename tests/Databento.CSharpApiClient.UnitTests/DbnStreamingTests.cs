@@ -16,8 +16,7 @@ using Databento.CSharpApiClient.Exceptions;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// The DBN client's streaming methods yield records as they are decoded from the response body, retry only before the
-    /// body is read, and dispose the response however the enumeration ends.
+    /// The DBN client's streaming methods yield records as they are decoded from the response body, retry only before the body is read, and dispose the response however the enumeration ends.
     /// </summary>
     [TestClass]
     public class DbnStreamingTests

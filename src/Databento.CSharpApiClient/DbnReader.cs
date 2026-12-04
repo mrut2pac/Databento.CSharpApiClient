@@ -9,9 +9,8 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Reads DBN data the caller already has, such as a downloaded batch file, one record at a time; the record types that
-    /// carry a <c>Symbol</c> get it from the data's own metadata. Zstandard-compressed data (<c>.dbn.zst</c>) must be
-    /// decompressed by the caller: pass a decompressing stream from the zstd library of your choice.
+    /// Reads DBN data the caller already has, such as a downloaded batch file, one record at a time; the record types that carry a <c>Symbol</c> get it from the data's own metadata.
+    /// Zstandard-compressed data (<c>.dbn.zst</c>) must be decompressed by the caller: pass a decompressing stream from the zstd library of your choice.
     /// </summary>
     public static class DbnReader
     {

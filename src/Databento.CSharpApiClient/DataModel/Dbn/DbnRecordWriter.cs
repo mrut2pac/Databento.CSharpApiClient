@@ -5,8 +5,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Lays out one DBN record, little-endian, in a zeroed buffer of the record's length, so reserved bytes stay zero and a
-    /// refused value leaves nothing written: the record reaches the <see cref="BinaryWriter"/> only once it is whole.
+    /// Lays out one DBN record, little-endian, in a zeroed buffer of the record's length, so reserved bytes stay zero and a refused value leaves nothing written:
+    /// the record reaches the <see cref="BinaryWriter"/> only once it is whole.
     /// </summary>
     internal ref struct DbnRecordWriter
     {

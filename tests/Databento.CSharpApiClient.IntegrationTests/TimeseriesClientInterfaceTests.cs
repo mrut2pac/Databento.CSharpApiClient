@@ -17,9 +17,8 @@ using Xunit;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// For each call of <see cref="IDatabentoTimeseriesClient"/> on MBO, MBP-1, MBP-10, TBBO, CMBP-1, imbalance, status and definition
-    /// records, the same request through both clients gives records that read the same on every member of the record interface,
-    /// the symbol included, so the DBN records find their symbol in the stream's mappings as the JSON records are given it.
+    /// For each call of <see cref="IDatabentoTimeseriesClient"/> on MBO, MBP-1, MBP-10, TBBO, CMBP-1, imbalance, status and definition records, the same request through both clients gives records
+    /// that read the same on every member of the record interface, the symbol included, so the DBN records find their symbol in the stream's mappings as the JSON records are given it.
     /// </summary>
     public class TimeseriesClientInterfaceTests : IntegrationTestBase
     {

@@ -11,9 +11,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Pins <see cref="DefinitionRecordDbn"/> against instrument definitions in the layouts the Historical API serves, with their
-    /// timestamps and limit prices invented. The API serves both DBN v1 (360-byte records, e.g. OPRA.PILLAR and XNAS.ITCH) and DBN v3
-    /// (520-byte records, e.g. GLBX.MDP3), whose layouts differ.
+    /// Pins <see cref="DefinitionRecordDbn"/> against instrument definitions in the layouts the Historical API serves, with their timestamps and limit prices invented.
+    /// The API serves both DBN v1 (360-byte records, e.g. OPRA.PILLAR and XNAS.ITCH) and DBN v3 (520-byte records, e.g. GLBX.MDP3), whose layouts differ.
     /// </summary>
     [TestClass]
     public class DefinitionRecordDbnTests

@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// DBN record-type discriminator stored in each record header.
-    /// The <c>rtype</c> byte determines the concrete record layout that follows the 16-byte header.
+    /// DBN record-type discriminator stored in each record header. The <c>rtype</c> byte determines the concrete record layout that follows the 16-byte header.
     /// </summary>
     public enum RType : byte
     {
@@ -16,9 +15,7 @@ namespace Databento.CSharpApiClient.DataModel
         Mbp10 = 0x0A,
 
         /// <summary>
-        /// Trade plus venue BBO snapshot (<c>tbbo</c> schema).
-        /// Note: the live Databento API sends TBBO records with rtype <see cref="Mbp1"/> (0x01),
-        /// sharing the MBP-1 binary layout.
+        /// Trade plus venue BBO snapshot (<c>tbbo</c> schema). Note: the live Databento API sends TBBO records with rtype <see cref="Mbp1"/> (0x01), sharing the MBP-1 binary layout.
         /// </summary>
         Tbbo = 0x03,
 

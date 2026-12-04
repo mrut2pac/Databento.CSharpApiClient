@@ -4,8 +4,7 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Consolidated/National Best Bid and Offer (CBBO) snapshot record, deserialized from
-    /// a DBN binary stream. Corresponds to schemas <c>cbbo-1s</c> and <c>cbbo-1m</c>.
+    /// Consolidated/National Best Bid and Offer (CBBO) snapshot record, deserialized from a DBN binary stream. Corresponds to schemas <c>cbbo-1s</c> and <c>cbbo-1m</c>.
     /// </summary>
     public sealed class CbboRecordDbn : ICbboRecord
     {
@@ -57,14 +56,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public ushort AskPublisherId { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
+        /// when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a CBBO record body from <paramref name="binaryReader"/> using the
-        /// already-parsed <paramref name="header"/>.
+        /// Deserialises a CBBO record body from <paramref name="binaryReader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="binaryReader">Reader positioned immediately after the header bytes.</param>
@@ -106,8 +104,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are
-        /// written as DBN's undefined values, and nothing is written when a value is refused.
+        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are written as DBN's undefined values,
+        /// and nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

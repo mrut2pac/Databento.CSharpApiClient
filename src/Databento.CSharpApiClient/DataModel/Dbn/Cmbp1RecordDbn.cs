@@ -4,10 +4,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A consolidated market-by-price depth-1 record deserialized from a DBN binary stream.
-    /// Schema: <c>cmbp-1</c> — rtype <c>Cmbp1</c> (0xB1).
-    /// Binary layout is identical to TCBBO (<see cref="TcbboRecordDbn"/>); only the rtype differs.
-    /// Record body is 64 bytes (32-byte event + 32-byte consolidated level); total record = 80 bytes (length_byte = 20).
+    /// A consolidated market-by-price depth-1 record deserialized from a DBN binary stream. Schema: <c>cmbp-1</c> — rtype <c>Cmbp1</c> (0xB1). Binary layout is identical to TCBBO
+    /// (<see cref="TcbboRecordDbn"/>); only the rtype differs. Record body is 64 bytes (32-byte event + 32-byte consolidated level); total record = 80 bytes (length_byte = 20).
     /// </summary>
     public sealed class Cmbp1RecordDbn : ICmbp1Record
     {
@@ -58,14 +56,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public CbboLevelDbn Level { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
+        /// when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a CMBP-1 record body from <paramref name="reader"/> using the
-        /// already-parsed <paramref name="header"/>.
+        /// Deserialises a CMBP-1 record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
@@ -102,8 +99,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are
-        /// written as DBN's undefined values, and nothing is written when a value is refused.
+        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are written as DBN's undefined values,
+        /// and nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

@@ -10,18 +10,15 @@ using Databento.CSharpApiClient.DataModel;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// The time-series calls whose records have a record interface (MBO, MBP-1, MBP-10, TBBO, BBO, CBBO, TCBBO, CMBP-1, trades, OHLCV,
-    /// statistics, definition, status and imbalance), returning the interfaces. Code written against it takes either client, or
-    /// another implementation such as a cache, chosen by configuration or replaced by a fake in tests.
-    /// <see cref="DatabentoTimeseriesClientExtensions"/> adds the one-symbol and synchronous forms of each call, so an implementation
-    /// writes only these.
+    /// The time-series calls whose records have a record interface (MBO, MBP-1, MBP-10, TBBO, BBO, CBBO, TCBBO, CMBP-1, trades, OHLCV, statistics, definition, status and imbalance),
+    /// returning the interfaces. Code written against it takes either client, or another implementation such as a cache, chosen by configuration or replaced by a fake in tests.
+    /// <see cref="DatabentoTimeseriesClientExtensions"/> adds the one-symbol and synchronous forms of each call, so an implementation writes only these.
     /// </summary>
     /// <remarks>
-    /// <see cref="DatabentoJsonClient"/> and <see cref="DatabentoClient"/> implement it explicitly; their own methods still return their
-    /// record classes. Each call returns a new array the caller owns and may change, so an implementation that keeps records, such as a
-    /// cache, must not hand out an array it holds. The interface is disposable because whoever creates an implementation owns it; code
-    /// that receives one from elsewhere does not dispose it. A call added in a later version comes with a default implementation that
-    /// throws <see cref="NotSupportedException"/>, so implementations written against this version keep compiling.
+    /// <see cref="DatabentoJsonClient"/> and <see cref="DatabentoClient"/> implement it explicitly; their own methods still return their record classes.
+    /// Each call returns a new array the caller owns and may change, so an implementation that keeps records, such as a cache, must not hand out an array it holds.
+    /// The interface is disposable because whoever creates an implementation owns it; code that receives one from elsewhere does not dispose it. A call added in a later version comes with a default
+    /// implementation that throws <see cref="NotSupportedException"/>, so implementations written against this version keep compiling.
     /// </remarks>
     public interface IDatabentoTimeseriesClient : IDisposable
     {

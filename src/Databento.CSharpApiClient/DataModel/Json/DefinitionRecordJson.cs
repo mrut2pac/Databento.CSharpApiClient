@@ -7,14 +7,11 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// An instrument-definition record from the <c>definition</c> schema (JSON encoding).
-    /// Carries point-in-time contract metadata for an instrument.
-    /// Corresponds to DBN rtype <c>InstrumentDef</c>.
+    /// An instrument-definition record from the <c>definition</c> schema (JSON encoding). Carries point-in-time contract metadata for an instrument. Corresponds to DBN rtype <c>InstrumentDef</c>.
     /// </summary>
     /// <remarks>
-    /// A venue that doesn't set an integer field sends the largest value of its type as "undefined", e.g.
-    /// 2147483647 for an <see cref="int"/>, 4294967295 for a <see cref="uint"/>, 65535 for a <see cref="ushort"/>,
-    /// 255 for a <see cref="byte"/> and 127 for an <see cref="sbyte"/>. An undefined price reads as <see cref="double.NaN"/>.
+    /// A venue that doesn't set an integer field sends the largest value of its type as "undefined", e.g. 2147483647 for an <see cref="int"/>, 4294967295 for a <see cref="uint"/>,
+    /// 65535 for a <see cref="ushort"/>, 255 for a <see cref="byte"/> and 127 for an <see cref="sbyte"/>. An undefined price reads as <see cref="double.NaN"/>.
     /// </remarks>
     public sealed class DefinitionRecordJson : IDefinitionRecord, ISymbolRecord
     {
@@ -65,9 +62,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public double UnitOfMeasureQty { get; set; }
 
         /// <summary>
-        /// Contract size multiplier, of the type given by <see cref="ContractMultiplierUnit"/>; <see cref="double.NaN"/> when undefined.
-        /// Venues often leave it undefined (OPRA.PILLAR options and GLBX.MDP3 futures both do),
-        /// so don't rely on it for contract size.
+        /// Contract size multiplier, of the type given by <see cref="ContractMultiplierUnit"/>; <see cref="double.NaN"/> when undefined. Venues often leave it undefined
+        /// (OPRA.PILLAR options and GLBX.MDP3 futures both do), so don't rely on it for contract size.
         /// </summary>
         [JsonPropertyName("contract_multiplier")]
         [JsonConverter(typeof(UndefinedInt32Converter))]
@@ -99,8 +95,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public string SecurityType { get; set; }
 
         /// <summary>
-        /// Single-character instrument class: 'F' futures, 'C' call option, 'P' put option,
-        /// 'K' FX forward, 'S' stock, 'M' mixed spread.
+        /// Single-character instrument class: 'F' futures, 'C' call option, 'P' put option, 'K' FX forward, 'S' stock, 'M' mixed spread.
         /// </summary>
         [JsonPropertyName("instrument_class")]
         public string InstrumentClass { get; set; }
@@ -377,8 +372,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime? TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

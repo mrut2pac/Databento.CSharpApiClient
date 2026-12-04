@@ -8,9 +8,8 @@ using Databento.CSharpApiClient.DataModel;
 namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
-    /// Reads a record timestamp in either form of the JSON encoding: an ISO-8601 string (<c>pretty_ts</c>), read as the serializer
-    /// reads one by default, or UNIX nanoseconds, as a string or a number. Undefined nanoseconds (0 or u64::MAX) read as
-    /// <see cref="DateTime.MinValue"/>, as the DBN decoder reads them. Writes ISO-8601, as the serializer does by default.
+    /// Reads a record timestamp in either form of the JSON encoding: an ISO-8601 string (<c>pretty_ts</c>), read as the serializer reads one by default, or UNIX nanoseconds, as a string or a number.
+    /// Undefined nanoseconds (0 or u64::MAX) read as <see cref="DateTime.MinValue"/>, as the DBN decoder reads them. Writes ISO-8601, as the serializer does by default.
     /// </summary>
     internal sealed class RecordTimestampConverter : JsonConverter<DateTime>
     {
@@ -25,8 +24,7 @@ namespace Databento.CSharpApiClient.JsonSupport
         }
 
         /// <summary>
-        /// Reads the current token as UNIX nanoseconds when it is a number or a string of digits only; an ISO-8601 string, which
-        /// has separators, is not.
+        /// Reads the current token as UNIX nanoseconds when it is a number or a string of digits only; an ISO-8601 string, which has separators, is not.
         /// </summary>
         internal static bool TryReadUnixNs(ref Utf8JsonReader reader, out ulong ns)
         {
@@ -48,8 +46,7 @@ namespace Databento.CSharpApiClient.JsonSupport
     }
 
     /// <summary>
-    /// Reads an optional record timestamp as <see cref="RecordTimestampConverter"/> does, except that undefined nanoseconds read as
-    /// <see langword="null"/>, as the pretty encoding sends them.
+    /// Reads an optional record timestamp as <see cref="RecordTimestampConverter"/> does, except that undefined nanoseconds read as <see langword="null"/>, as the pretty encoding sends them.
     /// </summary>
     internal sealed class NullableRecordTimestampConverter : JsonConverter<DateTime?>
     {

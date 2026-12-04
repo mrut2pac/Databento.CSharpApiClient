@@ -1,8 +1,8 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// One price level of a venue's order book, its bid and ask side, as <see cref="IMbp10Record.Levels"/> holds them. Implemented
-    /// by <see cref="Json.Mbp1LevelJson"/> and <see cref="Dbn.Mbp1LevelDbn"/>.
+    /// One price level of a venue's order book, its bid and ask side, as <see cref="IMbp10Record.Levels"/> holds them. Implemented by <see cref="Json.Mbp1LevelJson"/> and
+    /// <see cref="Dbn.Mbp1LevelDbn"/>.
     /// </summary>
     public interface IBookLevel
     {

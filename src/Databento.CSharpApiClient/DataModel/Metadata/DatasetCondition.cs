@@ -5,8 +5,7 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Metadata
 {
     /// <summary>
-    /// Data-quality condition of a dataset on one day, as returned by
-    /// <c>metadata.get_dataset_condition</c>.
+    /// Data-quality condition of a dataset on one day, as returned by <c>metadata.get_dataset_condition</c>.
     /// </summary>
     public sealed class DatasetCondition
     {

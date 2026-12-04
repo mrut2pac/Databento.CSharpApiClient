@@ -3,9 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// An auction imbalance a venue publishes before an opening or closing auction (<c>imbalance</c>). Implemented by
-    /// <see cref="Json.ImbalanceRecordJson"/> and <see cref="Dbn.ImbalanceRecordDbn"/>. A character code the venue doesn't set
-    /// reads as <c>'\0'</c>.
+    /// An auction imbalance a venue publishes before an opening or closing auction (<c>imbalance</c>). Implemented by <see cref="Json.ImbalanceRecordJson"/> and <see cref="Dbn.ImbalanceRecordDbn"/>.
+    /// A character code the venue doesn't set reads as <c>'\0'</c>.
     /// </summary>
     public interface IImbalanceRecord : IRecord
     {
@@ -16,8 +15,8 @@ namespace Databento.CSharpApiClient.DataModel
         double? RefPrice { get; }
 
         /// <summary>
-        /// Gets the scheduled auction time as the venue sends it; <see langword="null"/> when the venue doesn't set it. NYSE venues
-        /// send the exchange-local time, e.g. 16:00 for the close, although it reads as UTC.
+        /// Gets the scheduled auction time as the venue sends it; <see langword="null"/> when the venue doesn't set it. NYSE venues send the exchange-local time,
+        /// e.g. 16:00 for the close, although it reads as UTC.
         /// </summary>
         DateTime? AuctionTime { get; }
 

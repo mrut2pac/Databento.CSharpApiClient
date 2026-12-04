@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Dataset identifiers for commonly used Databento venues.
-    /// Full list via <c>metadata.list_datasets</c>.
+    /// Dataset identifiers for commonly used Databento venues. Full list via <c>metadata.list_datasets</c>.
     /// </summary>
     public static class Datasets
     {

@@ -22,9 +22,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="JsonRecordReader"/> reads JSON records the caller already has, such as a downloaded batch file, as
-    /// <see cref="DatabentoJsonClient"/> reads them from a response, whether the data was written with pretty prices and
-    /// timestamps (as the client requests them) or without (a batch job's default).
+    /// <see cref="JsonRecordReader"/> reads JSON records the caller already has, such as a downloaded batch file, as <see cref="DatabentoJsonClient"/> reads them from a response,
+    /// whether the data was written with pretty prices and timestamps (as the client requests them) or without (a batch job's default).
     /// </summary>
     [TestClass]
     public class JsonRecordReaderTests

@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// Order-book action codes as published in DBN messages.
-    /// The underlying byte value equals the ASCII character sent by the venue.
+    /// Order-book action codes as published in DBN messages. The underlying byte value equals the ASCII character sent by the venue.
     /// </summary>
     public enum OrderBookAction : byte
     {

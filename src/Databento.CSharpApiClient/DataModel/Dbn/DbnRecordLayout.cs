@@ -11,8 +11,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     internal delegate TRecord DbnSpanRecordReader<TRecord>(ReadOnlySpan<byte> record);
 
     /// <summary>
-    /// How one DBN schema's records are decoded and encoded: which record types it holds, how a record's body is read, how a
-    /// record is written and, for the records that carry one, how its symbol is found from the stream's symbol mappings.
+    /// How one DBN schema's records are decoded and encoded: which record types it holds, how a record's body is read, how a record is written and, for the records that carry one,
+    /// how its symbol is found from the stream's symbol mappings.
     /// </summary>
     /// <typeparam name="TRecord">Record type</typeparam>
     internal sealed class DbnRecordLayout<TRecord>

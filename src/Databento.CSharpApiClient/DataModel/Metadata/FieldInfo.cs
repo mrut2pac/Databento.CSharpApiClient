@@ -4,8 +4,7 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Metadata
 {
     /// <summary>
-    /// Describes a single field within a Databento schema as returned by
-    /// <c>metadata.list_fields</c>.
+    /// Describes a single field within a Databento schema as returned by <c>metadata.list_fields</c>.
     /// </summary>
     public sealed class FieldInfo
     {

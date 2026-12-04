@@ -4,10 +4,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// An OHLCV bar record deserialized from a DBN binary stream.
-    /// Covers schemas <c>ohlcv-1s</c>, <c>ohlcv-1m</c>, <c>ohlcv-1h</c>,
-    /// <c>ohlcv-1d</c>, and <c>ohlcv-eod</c>.
-    /// Record body is 40 bytes; total record = 56 bytes (length_byte = 14).
+    /// An OHLCV bar record deserialized from a DBN binary stream. Covers schemas <c>ohlcv-1s</c>, <c>ohlcv-1m</c>, <c>ohlcv-1h</c>, <c>ohlcv-1d</c>, and <c>ohlcv-eod</c>. Record body is 40 bytes;
+    /// total record = 56 bytes (length_byte = 14).
     /// </summary>
     public sealed class OhlcvRecordDbn : IOhlcvRecord
     {
@@ -41,14 +39,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public ulong Volume { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
+        /// when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises an OHLCV record body from <paramref name="reader"/> using the
-        /// already-parsed <paramref name="header"/>.
+        /// Deserialises an OHLCV record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
@@ -80,8 +77,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 56-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are
-        /// written as DBN's undefined values, and nothing is written when a value is refused.
+        /// Writes this record, header first, in the 56-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are written as DBN's undefined values,
+        /// and nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

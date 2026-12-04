@@ -17,8 +17,8 @@ namespace Databento.CSharpApiClient
         // =====================================================================================
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<CbboRecordDbn> StreamCbbo1sAsync(
             string dataset,
@@ -37,8 +37,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<CbboRecordDbn> StreamCbbo1sAsync(
             string dataset,
@@ -57,8 +57,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<CbboRecordDbn> StreamCbbo1mAsync(
             string dataset,
@@ -77,8 +77,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<CbboRecordDbn> StreamCbbo1mAsync(
             string dataset,
@@ -97,8 +97,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<TradeRecordDbn> StreamTradesAsync(
             string dataset,
@@ -117,8 +117,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<TradeRecordDbn> StreamTradesAsync(
             string dataset,
@@ -137,8 +137,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<Mbp1RecordDbn> StreamMbp1Async(
             string dataset,
@@ -157,8 +157,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<Mbp1RecordDbn> StreamMbp1Async(
             string dataset,
@@ -177,8 +177,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<MboRecordDbn> StreamMboAsync(
             string dataset,
@@ -197,8 +197,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<MboRecordDbn> StreamMboAsync(
             string dataset,
@@ -217,8 +217,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<Mbp10RecordDbn> StreamMbp10Async(
             string dataset,
@@ -237,8 +237,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<Mbp10RecordDbn> StreamMbp10Async(
             string dataset,
@@ -257,8 +257,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<TbboRecordDbn> StreamTbboAsync(
             string dataset,
@@ -277,8 +277,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<TbboRecordDbn> StreamTbboAsync(
             string dataset,
@@ -297,8 +297,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<BboRecordDbn> StreamBbo1sAsync(
             string dataset,
@@ -317,8 +317,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<BboRecordDbn> StreamBbo1sAsync(
             string dataset,
@@ -337,8 +337,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<BboRecordDbn> StreamBbo1mAsync(
             string dataset,
@@ -357,8 +357,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<BboRecordDbn> StreamBbo1mAsync(
             string dataset,
@@ -377,8 +377,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<TcbboRecordDbn> StreamTcbboAsync(
             string dataset,
@@ -397,8 +397,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<TcbboRecordDbn> StreamTcbboAsync(
             string dataset,
@@ -417,8 +417,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<Cmbp1RecordDbn> StreamCmbp1Async(
             string dataset,
@@ -437,8 +437,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<Cmbp1RecordDbn> StreamCmbp1Async(
             string dataset,
@@ -457,8 +457,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1sAsync(
             string dataset,
@@ -477,8 +477,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the
+        /// response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1sAsync(
             string dataset,
@@ -497,8 +497,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1mAsync(
             string dataset,
@@ -517,8 +517,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the
+        /// response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1mAsync(
             string dataset,
@@ -537,8 +537,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1hAsync(
             string dataset,
@@ -557,8 +557,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the
+        /// response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1hAsync(
             string dataset,
@@ -577,8 +577,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1dAsync(
             string dataset,
@@ -597,8 +597,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the
+        /// response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<OhlcvRecordDbn> StreamOhlcv1dAsync(
             string dataset,
@@ -617,8 +617,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<StatisticsRecordDbn> StreamStatisticsAsync(
             string dataset,
@@ -637,8 +637,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
+        /// one at a time as they are decoded from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<StatisticsRecordDbn> StreamStatisticsAsync(
             string dataset,
@@ -657,8 +657,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<DefinitionRecordDbn> StreamDefinitionsAsync(
             string dataset,
@@ -677,8 +677,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
+        /// one at a time as they are decoded from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<DefinitionRecordDbn> StreamDefinitionsAsync(
             string dataset,
@@ -697,8 +697,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<StatusRecordDbn> StreamStatusAsync(
             string dataset,
@@ -717,8 +717,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<StatusRecordDbn> StreamStatusAsync(
             string dataset,
@@ -737,8 +737,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<ImbalanceRecordDbn> StreamImbalanceAsync(
             string dataset,
@@ -757,8 +757,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Streams the records <see cref="GetImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are decoded from the response. Only the
-        /// HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
+        /// one at a time as they are decoded from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         public IAsyncEnumerable<ImbalanceRecordDbn> StreamImbalanceAsync(
             string dataset,

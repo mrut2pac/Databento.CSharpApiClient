@@ -18,15 +18,13 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public RType RecordType { get; set; }
 
         /// <summary>
-        /// Databento publisher identifier. Maps to a venue/feed via
-        /// <c>metadata.list_publishers</c>.
+        /// Databento publisher identifier. Maps to a venue/feed via <c>metadata.list_publishers</c>.
         /// </summary>
         [JsonPropertyName("publisher_id")]
         public ushort PublisherId { get; set; }
 
         /// <summary>
-        /// Databento numeric instrument identifier (uint32).
-        /// Stable within a dataset and date range; use symbology to convert to ticker.
+        /// Databento numeric instrument identifier (uint32). Stable within a dataset and date range; use symbology to convert to ticker.
         /// </summary>
         [JsonPropertyName("instrument_id")]
         public uint InstrumentId { get; set; }

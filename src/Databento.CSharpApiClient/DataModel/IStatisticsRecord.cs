@@ -3,8 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// A statistic a venue publishes, such as open interest or a settlement price (<c>statistics</c>). Implemented by
-    /// <see cref="Json.StatisticsRecordJson"/> and <see cref="Dbn.StatisticsRecordDbn"/>.
+    /// A statistic a venue publishes, such as open interest or a settlement price (<c>statistics</c>). Implemented by <see cref="Json.StatisticsRecordJson"/>
+    /// and <see cref="Dbn.StatisticsRecordDbn"/>.
     /// </summary>
     public interface IStatisticsRecord : IRecord
     {
@@ -18,9 +18,8 @@ namespace Databento.CSharpApiClient.DataModel
         double? Price { get; }
 
         /// <summary>
-        /// Gets the statistic's quantity, such as the open interest; <see langword="null"/> for a statistic without one. A
-        /// quantity of exactly <see cref="int.MaxValue"/> also reads as <see langword="null"/>, since it is the undefined value of
-        /// the 32-bit quantity in DBN v1 data.
+        /// Gets the statistic's quantity, such as the open interest; <see langword="null"/> for a statistic without one. A quantity of exactly <see cref="int.MaxValue"/> also reads as
+        /// <see langword="null"/>, since it is the undefined value of the 32-bit quantity in DBN v1 data.
         /// </summary>
         long? Quantity { get; }
 

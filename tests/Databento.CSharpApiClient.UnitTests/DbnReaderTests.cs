@@ -11,8 +11,7 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="DbnReader"/> streams the records of DBN data the caller already has, such as a downloaded batch file,
-    /// with each record's symbol taken from the data's own metadata.
+    /// <see cref="DbnReader"/> streams the records of DBN data the caller already has, such as a downloaded batch file, with each record's symbol taken from the data's own metadata.
     /// </summary>
     [TestClass]
     public class DbnReaderTests
@@ -89,7 +88,8 @@ namespace Databento.CSharpApiClient.UnitTests
             // one reader serves every ohlcv schema, as one decoder serves the client's five ohlcv methods
             foreach(byte rtype in new byte[] { 0x20, 0x21, 0x22, 0x23 })
             {
-                using MemoryStream stream = new MemoryStream(DbnBinaryBuilder.BuildOhlcvStream(rtype, new OhlcvSeed { InstrumentId = 800, TsEvent = Start, Open = 1, High = 2, Low = 0.5, Close = 1.5, Volume = 10 }));
+                using MemoryStream stream = new MemoryStream(
+                    DbnBinaryBuilder.BuildOhlcvStream(rtype, new OhlcvSeed { InstrumentId = 800, TsEvent = Start, Open = 1, High = 2, Low = 0.5, Close = 1.5, Volume = 10 }));
                 int count = 0;
                 await foreach(OhlcvRecordDbn record in DbnReader.ReadOhlcvAsync(stream))
                 {

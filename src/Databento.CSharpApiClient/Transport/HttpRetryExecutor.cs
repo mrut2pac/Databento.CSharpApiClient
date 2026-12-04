@@ -7,18 +7,14 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.Transport
 {
     /// <summary>
-    /// Single source of truth for transient-error retry behaviour shared by both clients:
-    /// exponential backoff with equal jitter, an honoured <c>Retry-After</c> header, and a delay cap.
-    /// Retries only idempotent requests — callers performing non-idempotent writes (e.g. batch.submit_job)
-    /// must pass <paramref name="retryEnabled"/> = false.
+    /// Single source of truth for transient-error retry behaviour shared by both clients: exponential backoff with equal jitter, an honoured <c>Retry-After</c> header, and a delay cap.
+    /// Retries only idempotent requests — callers performing non-idempotent writes (e.g. batch.submit_job) must pass <paramref name="retryEnabled"/> = false.
     /// </summary>
     internal static class HttpRetryExecutor
     {
         /// <summary>
-        /// Sends a request (rebuilt per attempt via <paramref name="requestFactory"/>, since an
-        /// <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient
-        /// failures (HTTP 429 and 5xx). Returns the first non-transient or final response, undisposed —
-        /// the caller owns disposal.
+        /// Sends a request (rebuilt per attempt via <paramref name="requestFactory"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient failures
+        /// (HTTP 429 and 5xx). Returns the first non-transient or final response, undisposed — the caller owns disposal.
         /// </summary>
         public static async Task<HttpResponseMessage> SendWithRetryAsync(
             IHttpTransport transport,

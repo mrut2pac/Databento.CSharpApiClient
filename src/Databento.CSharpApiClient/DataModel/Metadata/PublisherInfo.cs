@@ -4,8 +4,7 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Metadata
 {
     /// <summary>
-    /// Describes a single Databento publisher (venue/feed combination) as returned
-    /// by <c>metadata.list_publishers</c>.
+    /// Describes a single Databento publisher (venue/feed combination) as returned by <c>metadata.list_publishers</c>.
     /// </summary>
     public sealed class PublisherInfo
     {

@@ -8,8 +8,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Compares records property by property, descending into their levels, so a round trip is checked on every field the
-    /// record class has rather than on a few picked out by hand.
+    /// Compares records property by property, descending into their levels, so a round trip is checked on every field the record class has rather than on a few picked out by hand.
     /// </summary>
     internal static class RecordAssert
     {
@@ -50,8 +49,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Asserts that no public property of a record is left at the value a new instance has, apart from those named, so a
-        /// round trip of the record exercises every field.
+        /// Asserts that no public property of a record is left at the value a new instance has, apart from those named, so a round trip of the record exercises every field.
         /// </summary>
         public static void NoPropertyAtDefault(object record, params string[] exempt)
         {

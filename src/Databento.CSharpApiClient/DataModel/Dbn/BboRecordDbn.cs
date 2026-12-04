@@ -50,14 +50,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public Mbp1LevelDbn Level { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
+        /// <see langword="null"/> when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a BBO record body from <paramref name="reader"/> using the
-        /// already-parsed <paramref name="header"/>.
+        /// Deserialises a BBO record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
@@ -94,8 +93,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are
-        /// written as DBN's undefined values, and nothing is written when a value is refused.
+        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads.
+        /// Undefined values are written as DBN's undefined values, and nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

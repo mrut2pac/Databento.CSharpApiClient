@@ -17,9 +17,9 @@ namespace Databento.CSharpApiClient
         // ================================================================
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -34,9 +34,9 @@ namespace Databento.CSharpApiClient
             => this.StreamCbbo1sAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -51,9 +51,9 @@ namespace Databento.CSharpApiClient
             => this.StreamCbbo1mAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -68,9 +68,9 @@ namespace Databento.CSharpApiClient
             => this.StreamCbbo1sAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -85,9 +85,9 @@ namespace Databento.CSharpApiClient
             => this.StreamCbbo1mAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -102,9 +102,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1sAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -119,9 +119,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1mAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -136,9 +136,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1hAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -153,9 +153,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1dAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -170,9 +170,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1sAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -187,9 +187,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1mAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -204,9 +204,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1hAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -221,9 +221,9 @@ namespace Databento.CSharpApiClient
             => this.StreamOhlcv1dAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -238,9 +238,9 @@ namespace Databento.CSharpApiClient
             => this.StreamTradesAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -255,9 +255,9 @@ namespace Databento.CSharpApiClient
             => this.StreamTradesAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -272,9 +272,9 @@ namespace Databento.CSharpApiClient
             => this.StreamMbp1Async(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -289,9 +289,9 @@ namespace Databento.CSharpApiClient
             => this.StreamMbp1Async(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -306,14 +306,20 @@ namespace Databento.CSharpApiClient
             => this.StreamStatisticsAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
+        /// one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         /// <param name="ct">Cancellation token.</param>
-        public IAsyncEnumerable<StatisticsRecordJson> StreamStatisticsAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken ct = default)
+        public IAsyncEnumerable<StatisticsRecordJson> StreamStatisticsAsync(
+            string dataset,
+            IReadOnlyList<string> symbols,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken ct = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Statistics, startUtc, endUtc, DeserializeStatisticsJson, ct);
 
         /// <summary>Synchronous counterpart of <see cref="StreamStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
@@ -323,9 +329,9 @@ namespace Databento.CSharpApiClient
             => this.StreamStatisticsAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -340,14 +346,20 @@ namespace Databento.CSharpApiClient
             => this.StreamDefinitionsAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
+        /// one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         /// <param name="ct">Cancellation token.</param>
-        public IAsyncEnumerable<DefinitionRecordJson> StreamDefinitionsAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken ct = default)
+        public IAsyncEnumerable<DefinitionRecordJson> StreamDefinitionsAsync(
+            string dataset,
+            IReadOnlyList<string> symbols,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken ct = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Definition, startUtc, endUtc, DeserializeDefinitionsJson, ct);
 
         /// <summary>Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
@@ -357,9 +369,9 @@ namespace Databento.CSharpApiClient
             => this.StreamDefinitionsAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -374,9 +386,9 @@ namespace Databento.CSharpApiClient
             => this.StreamMboAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -391,9 +403,9 @@ namespace Databento.CSharpApiClient
             => this.StreamMboAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -408,9 +420,9 @@ namespace Databento.CSharpApiClient
             => this.StreamMbp10Async(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -425,9 +437,9 @@ namespace Databento.CSharpApiClient
             => this.StreamMbp10Async(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -442,9 +454,9 @@ namespace Databento.CSharpApiClient
             => this.StreamBbo1sAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -459,9 +471,9 @@ namespace Databento.CSharpApiClient
             => this.StreamBbo1mAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -476,9 +488,9 @@ namespace Databento.CSharpApiClient
             => this.StreamBbo1sAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -493,9 +505,9 @@ namespace Databento.CSharpApiClient
             => this.StreamBbo1mAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -510,9 +522,9 @@ namespace Databento.CSharpApiClient
             => this.StreamTbboAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -527,9 +539,9 @@ namespace Databento.CSharpApiClient
             => this.StreamTbboAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -544,9 +556,9 @@ namespace Databento.CSharpApiClient
             => this.StreamTcbboAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -561,9 +573,9 @@ namespace Databento.CSharpApiClient
             => this.StreamTcbboAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -578,9 +590,9 @@ namespace Databento.CSharpApiClient
             => this.StreamCmbp1Async(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -595,9 +607,9 @@ namespace Databento.CSharpApiClient
             => this.StreamCmbp1Async(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -612,9 +624,9 @@ namespace Databento.CSharpApiClient
             => this.StreamStatusAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -629,9 +641,9 @@ namespace Databento.CSharpApiClient
             => this.StreamStatusAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -646,9 +658,9 @@ namespace Databento.CSharpApiClient
             => this.StreamImbalanceAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a
-        /// time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each
-        /// enumeration sends a new request.
+        /// Streams the records <see cref="GetImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read from the response.
+        /// Only the HTTP status is retried; a failure while reading the body is thrown.
+        /// Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>

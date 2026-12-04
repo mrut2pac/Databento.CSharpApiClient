@@ -11,8 +11,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Decodes every field of DBN v1 (360-byte) and v3 (520-byte) records, both of which the API serves; any other length is refused.
     /// </summary>
     /// <remarks>
-    /// A venue that doesn't set an integer field sends the largest value of its type as "undefined"; an undefined price or
-    /// <see cref="ContractMultiplier"/> reads as <see cref="double.NaN"/>.
+    /// A venue that doesn't set an integer field sends the largest value of its type as "undefined"; an undefined price or <see cref="ContractMultiplier"/> reads as <see cref="double.NaN"/>.
     /// </remarks>
     public sealed class DefinitionRecordDbn : IDefinitionRecord
     {
@@ -80,8 +79,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public string SecurityType { get; set; }
 
         /// <summary>
-        /// Single-character instrument class: 'F' futures, 'C' call option, 'P' put option,
-        /// 'K' FX forward, 'S' stock, 'M' mixed spread. <see langword="null"/> when not set.
+        /// Single-character instrument class: 'F' futures, 'C' call option, 'P' put option, 'K' FX forward, 'S' stock, 'M' mixed spread.
+        /// <see langword="null"/> when not set.
         /// </summary>
         public char? InstrumentClass { get; set; }
 
@@ -217,7 +216,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Tick rule of the spread.</summary>
         public byte TickRule { get; set; }
 
-        /// <summary>Number of legs of a multi-leg instrument; 0 for an outright. The <c>Leg*</c> properties are in the DBN v3 layout only, and keep their defaults (0, NaN or <see langword="null"/>) for a v1 record.</summary>
+        /// <summary>
+        /// Number of legs of a multi-leg instrument; 0 for an outright.
+        /// The <c>Leg*</c> properties are in the DBN v3 layout only, and keep their defaults (0, NaN or <see langword="null"/>) for a v1 record.
+        /// </summary>
         public ushort LegCount { get; set; }
 
         /// <summary>Index of the leg this record describes, for a multi-leg instrument.</summary>
@@ -257,14 +259,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public uint LegUnderlyingId { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
+        /// <see langword="null"/> when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a definition record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>,
-        /// choosing the DBN v1 or v3 layout by record length. Consumes the whole body, so the reader is left at the next record.
+        /// Deserialises a definition record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, choosing the DBN v1 or v3 layout by record length.
+        /// Consumes the whole body, so the reader is left at the next record.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
@@ -458,10 +460,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the layout <see cref="ReadFromBytes"/> reads for the DBN version: 360 bytes in v1,
-        /// 520 in v3. Each layout writes only the fields it has, so the <c>Leg*</c> fields are not written in v1, nor the trading
-        /// reference fields, <see cref="MdSecurityTradingStatus"/> and <see cref="SettlementPriceType"/> in v3. Nothing is written
-        /// when a value is refused.
+        /// Writes this record, header first, in the layout <see cref="ReadFromBytes"/> reads for the DBN version: 360 bytes in v1, 520 in v3.
+        /// Each layout writes only the fields it has, so the <c>Leg*</c> fields are not written in v1, nor the trading reference fields, <see cref="MdSecurityTradingStatus"/>
+        /// and <see cref="SettlementPriceType"/> in v3.
+        /// Nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <param name="dbnVersion">DBN version of the stream: 1 or 3.</param>

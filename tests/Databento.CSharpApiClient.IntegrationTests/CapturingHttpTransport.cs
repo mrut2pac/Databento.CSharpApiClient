@@ -9,8 +9,7 @@ using Databento.CSharpApiClient.Transport;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// Sends requests like the client's own transport and keeps every successful JSON response body,
-    /// so <see cref="ResponseModelGuard"/> can compare what the API sent against the response models.
+    /// Sends requests like the client's own transport and keeps every successful JSON response body, so <see cref="ResponseModelGuard"/> can compare what the API sent against the response models.
     /// </summary>
     internal sealed class CapturingHttpTransport : IHttpTransport
     {

@@ -28,9 +28,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime TsReceivedUtc { get; set; }
 
         /// <summary>
-        /// Trading-status action code, as Databento's <c>StatusAction</c> numbering. Common values: 0=None, 1=PreOpen, 2=PreCross,
-        /// 3=Quoting, 4=Cross, 5=Rotation, 6=NewPriceIndication, 7=Trading, 8=Halt, 9=Pause, 10=Suspend, 11=PreClose,
-        /// 12=Close, 13=PostClose, 14=SsrChange, 15=NotAvailableForTrading.
+        /// Trading-status action code, as Databento's <c>StatusAction</c> numbering.
+        /// Common values: 0=None, 1=PreOpen, 2=PreCross, 3=Quoting, 4=Cross, 5=Rotation, 6=NewPriceIndication, 7=Trading, 8=Halt, 9=Pause, 10=Suspend, 11=PreClose, 12=Close, 13=PostClose,
+        /// 14=SsrChange, 15=NotAvailableForTrading.
         /// </summary>
         public ushort Action { get; set; }
 
@@ -54,14 +54,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public bool IsShortSellRestricted { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's
-        /// metadata; <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
+        /// <see langword="null"/> when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a status record body from <paramref name="reader"/> using the
-        /// already-parsed <paramref name="header"/>.
+        /// Deserialises a status record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>
@@ -95,9 +94,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 40-byte DBN layout <see cref="ReadFromBytes"/> reads, the three flags as
-        /// <c>'Y'</c> or <c>'N'</c>. A flag DBN sent as <c>'~'</c> (not available) was read as <see langword="false"/>, so it is
-        /// written as <c>'N'</c>. Nothing is written when a value is refused.
+        /// Writes this record, header first, in the 40-byte DBN layout <see cref="ReadFromBytes"/> reads, the three flags as <c>'Y'</c> or <c>'N'</c>.
+        /// A flag DBN sent as <c>'~'</c> (not available) was read as <see langword="false"/>, so it is written as <c>'N'</c>.
+        /// Nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

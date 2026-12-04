@@ -24,8 +24,7 @@ using Moq;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <see cref="DatabentoJsonClient"/>: JSON deserialization, path construction,
-    /// and no-data (empty-array) behaviour for every supported schema and metadata endpoint.
+    /// Unit tests for <see cref="DatabentoJsonClient"/>: JSON deserialization, path construction, and no-data (empty-array) behaviour for every supported schema and metadata endpoint.
     /// Each test uses a mock <see cref="IHttpTransport"/> so no network calls are made.
     /// </summary>
     [TestClass]

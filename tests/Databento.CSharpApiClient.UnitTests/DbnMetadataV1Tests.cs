@@ -12,9 +12,8 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// DBN v1 metadata, which the live API serves for XNAS.ITCH and OPRA.PILLAR, carries an 8-byte record_count after the
-    /// limit that later versions dropped. Reading it as the v2 layout misplaces every field after the limit, so stype_out
-    /// reads as Null and no record gets a symbol from the mappings.
+    /// DBN v1 metadata, which the live API serves for XNAS.ITCH and OPRA.PILLAR, carries an 8-byte record_count after the limit that later versions dropped.
+    /// Reading it as the v2 layout misplaces every field after the limit, so stype_out reads as Null and no record gets a symbol from the mappings.
     /// </summary>
     [TestClass]
     public class DbnMetadataV1Tests

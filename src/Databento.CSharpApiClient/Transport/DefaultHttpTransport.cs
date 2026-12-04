@@ -7,8 +7,7 @@ namespace Databento.CSharpApiClient.Transport
 {
     /// <summary>
     /// Default <see cref="IHttpTransport"/> implementation backed by a real <see cref="HttpClient"/>.
-    /// Uses <see cref="HttpCompletionOption.ResponseHeadersRead"/> so large response bodies can be
-    /// streamed without buffering the entire payload in memory.
+    /// Uses <see cref="HttpCompletionOption.ResponseHeadersRead"/> so large response bodies can be streamed without buffering the entire payload in memory.
     /// </summary>
     public sealed class DefaultHttpTransport : IHttpTransport
     {

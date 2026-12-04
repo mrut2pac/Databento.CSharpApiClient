@@ -3,8 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// An order book event with the consolidated best bid and offer across venues after it (<c>cmbp-1</c>). Implemented by
-    /// <see cref="Json.Cmbp1RecordJson"/> and <see cref="Dbn.Cmbp1RecordDbn"/>.
+    /// An order book event with the consolidated best bid and offer across venues after it (<c>cmbp-1</c>).
+    /// Implemented by <see cref="Json.Cmbp1RecordJson"/> and <see cref="Dbn.Cmbp1RecordDbn"/>.
     /// </summary>
     public interface ICmbp1Record : IRecord
     {

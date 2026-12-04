@@ -66,8 +66,8 @@ namespace Databento.CSharpApiClient
         public UnitPriceInfo[] ListUnitPrices(string dataset) => this.ListUnitPricesAsync(dataset).GetAwaiter().GetResult();
 
         /// <summary>
-        /// Returns the data-quality condition of <paramref name="dataset"/> on one day, or <c>null</c> when the dataset has no entry
-        /// for that day (a weekend, or before the dataset starts); a day after its available end throws <see cref="DatabentoHttpException"/>.
+        /// Returns the data-quality condition of <paramref name="dataset"/> on one day, or <c>null</c> when the dataset has no entry for that day (a weekend, or before the dataset starts);
+        /// a day after its available end throws <see cref="DatabentoHttpException"/>.
         /// When <paramref name="dateStr"/> is omitted the most recent day is returned, which downloads the dataset's whole daily history.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
@@ -91,8 +91,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Returns the data-quality condition of <paramref name="dataset"/> on one day, or <c>null</c> when the dataset has no entry
-        /// for that day (a weekend, or before the dataset starts); a day after its available end throws <see cref="DatabentoHttpException"/>.
+        /// Returns the data-quality condition of <paramref name="dataset"/> on one day, or <c>null</c> when the dataset has no entry for that day (a weekend, or before the dataset starts);
+        /// a day after its available end throws <see cref="DatabentoHttpException"/>.
         /// When <paramref name="dateStr"/> is omitted the most recent day is returned, which downloads the dataset's whole daily history.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
@@ -115,8 +115,7 @@ namespace Databento.CSharpApiClient
         public DateRange GetDatasetRange(string dataset) => this.GetDatasetRangeAsync(dataset).GetAwaiter().GetResult();
 
         /// <summary>
-        /// Returns the daily data-quality conditions of <paramref name="dataset"/>, oldest first,
-        /// optionally limited to a date range.
+        /// Returns the daily data-quality conditions of <paramref name="dataset"/>, oldest first, optionally limited to a date range.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="startDateStr">Optional ISO-8601 start date string (inclusive), e.g. <c>"2024-01-01"</c>.</param>
@@ -149,8 +148,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Returns the daily data-quality conditions of <paramref name="dataset"/>, oldest first,
-        /// optionally limited to a date range.
+        /// Returns the daily data-quality conditions of <paramref name="dataset"/>, oldest first, optionally limited to a date range.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="startDateStr">Optional ISO-8601 start date string (inclusive).</param>

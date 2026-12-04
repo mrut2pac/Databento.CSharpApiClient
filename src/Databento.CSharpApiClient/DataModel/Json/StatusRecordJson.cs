@@ -22,8 +22,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime TsReceivedUtc { get; set; }
 
         /// <summary>
-        /// Status action code that generated this update, as Databento's <c>StatusAction</c> numbering
-        /// (e.g. <c>7</c> = trading, <c>8</c> = halt, <c>14</c> = short-sell restriction change).
+        /// Status action code that generated this update, as Databento's <c>StatusAction</c> numbering (e.g. <c>7</c> = trading, <c>8</c> = halt, <c>14</c> = short-sell restriction change).
         /// </summary>
         [JsonPropertyName("action")]
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
@@ -56,8 +55,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime? TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

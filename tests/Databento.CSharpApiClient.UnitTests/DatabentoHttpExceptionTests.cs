@@ -5,8 +5,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <see cref="DatabentoHttpException"/> — error-envelope parsing and the
-    /// raw-case to <see cref="DatabentoErrorCase"/> mapping.
+    /// Unit tests for <see cref="DatabentoHttpException"/> — error-envelope parsing and the raw-case to <see cref="DatabentoErrorCase"/> mapping.
     /// </summary>
     [TestClass]
     public class DatabentoHttpExceptionTests

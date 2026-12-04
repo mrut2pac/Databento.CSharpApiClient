@@ -4,10 +4,9 @@ using System.Text.Json;
 namespace Databento.CSharpApiClient.Exceptions
 {
     /// <summary>
-    /// Thrown when the Databento Historical API returns a non-success HTTP status code. Carries the HTTP
-    /// status, the raw response body, and the error envelope's <c>detail.case</c> in both raw
-    /// (<see cref="ErrorCase"/>) and strongly-typed (<see cref="Code"/>) form, so callers can branch on a
-    /// known case instead of substring-matching the message.
+    /// Thrown when the Databento Historical API returns a non-success HTTP status code.
+    /// Carries the HTTP status, the raw response body, and the error envelope's <c>detail.case</c> in both raw (<see cref="ErrorCase"/>) and strongly-typed
+    /// (<see cref="Code"/>) form, so callers can branch on a known case instead of substring-matching the message.
     /// </summary>
     public sealed class DatabentoHttpException : Exception
     {
@@ -18,16 +17,14 @@ namespace Databento.CSharpApiClient.Exceptions
         public string ResponseBody { get; }
 
         /// <summary>
-        /// Machine-readable error case from the Databento error envelope, e.g.
-        /// <c>"data_end_after_available_end"</c> or <c>"license_not_found_unauthorized"</c>.
+        /// Machine-readable error case from the Databento error envelope, e.g. <c>"data_end_after_available_end"</c> or <c>"license_not_found_unauthorized"</c>.
         /// <see langword="null"/> when the response body is not a structured JSON error object.
         /// </summary>
         public string ErrorCase { get; }
 
         /// <summary>
-        /// Strongly-typed form of <see cref="ErrorCase"/>. <see cref="DatabentoErrorCase.Unknown"/> when
-        /// the case is absent or not recognised by this client version (the raw string is still on
-        /// <see cref="ErrorCase"/>).
+        /// Strongly-typed form of <see cref="ErrorCase"/>.
+        /// <see cref="DatabentoErrorCase.Unknown"/> when the case is absent or not recognised by this client version (the raw string is still on <see cref="ErrorCase"/>).
         /// </summary>
         public DatabentoErrorCase Code { get; }
 
@@ -60,8 +57,7 @@ namespace Databento.CSharpApiClient.Exceptions
         }
 
         /// <summary>
-        /// Extracts the <c>detail.case</c> value from a Databento JSON error envelope, or
-        /// <see langword="null"/> when the body is not a structured error.
+        /// Extracts the <c>detail.case</c> value from a Databento JSON error envelope, or <see langword="null"/> when the body is not a structured error.
         /// </summary>
         /// <param name="body">Raw response body.</param>
         /// <returns>The error case string, or <see langword="null"/>.</returns>
@@ -101,8 +97,7 @@ namespace Databento.CSharpApiClient.Exceptions
         }
 
         /// <summary>
-        /// Maps a raw <c>detail.case</c> string to its <see cref="DatabentoErrorCase"/>, returning
-        /// <see cref="DatabentoErrorCase.Unknown"/> for absent or unrecognised values.
+        /// Maps a raw <c>detail.case</c> string to its <see cref="DatabentoErrorCase"/>, returning <see cref="DatabentoErrorCase.Unknown"/> for absent or unrecognised values.
         /// </summary>
         /// <param name="errorCase">Raw error case string, or <see langword="null"/>.</param>
         /// <returns>The mapped enum value.</returns>

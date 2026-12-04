@@ -5,8 +5,7 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Metadata
 {
     /// <summary>
-    /// Per-schema unit prices for one dataset access mode, as returned by
-    /// <c>metadata.list_unit_prices</c>.
+    /// Per-schema unit prices for one dataset access mode, as returned by <c>metadata.list_unit_prices</c>.
     /// </summary>
     public sealed class UnitPriceInfo
     {

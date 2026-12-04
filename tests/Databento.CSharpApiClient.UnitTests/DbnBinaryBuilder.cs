@@ -8,8 +8,7 @@ namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
     /// Builds a minimal valid DBN v2 binary stream for use in unit tests.
-    /// The produced bytes can be wrapped in an HttpResponseMessage and fed to the clients
-    /// without touching any network.
+    /// The produced bytes can be wrapped in an HttpResponseMessage and fed to the clients without touching any network.
     /// </summary>
     internal static class DbnBinaryBuilder
     {
@@ -79,8 +78,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Returns a DBN v1 byte stream containing the supplied Trades records, as the live API serves XNAS.ITCH and
-        /// OPRA.PILLAR: its metadata carries the v1-only record_count.
+        /// Returns a DBN v1 byte stream containing the supplied Trades records, as the live API serves XNAS.ITCH and OPRA.PILLAR: its metadata carries the v1-only record_count.
         /// </summary>
         public static byte[] BuildTradesStreamV1(params TradesSeed[] records)
         {
@@ -278,8 +276,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Returns a DBN v2 byte stream containing the supplied Definition records, each written in the record layout of
-        /// <paramref name="recordVersion"/> (1 or 3), as the API serves both.
+        /// Returns a DBN v2 byte stream containing the supplied Definition records, each written in the record layout of <paramref name="recordVersion"/> (1 or 3), as the API serves both.
         /// </summary>
         public static byte[] BuildDefinitionStream(byte recordVersion, params DefinitionRecordDbn[] records)
         {
@@ -295,8 +292,8 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends
-        /// them: stype_in raw_symbol and stype_out instrument_id, each interval's symbol the instrument ID as text.
+        /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends them:
+        /// stype_in raw_symbol and stype_out instrument_id, each interval's symbol the instrument ID as text.
         /// </summary>
         public static byte[] WithSymbolMappings(byte[] stream, params SymbolMappingSeed[] mappings)
         {
@@ -310,8 +307,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Returns a copy of a stream built above with symbol mappings in its metadata, its symbols 71 bytes wide as the live API
-        /// sends them in DBN v2 and v3.
+        /// Returns a copy of a stream built above with symbol mappings in its metadata, its symbols 71 bytes wide as the live API sends them in DBN v2 and v3.
         /// </summary>
         public static byte[] WithWideSymbolMappings(byte[] stream, params SymbolMappingSeed[] mappings)
         {

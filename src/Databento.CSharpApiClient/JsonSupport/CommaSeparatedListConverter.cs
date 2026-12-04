@@ -6,8 +6,7 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
-    /// Reads a list the API sends either as one comma-joined string (e.g. <c>"SPY,QQQ"</c>) or as a JSON array of strings,
-    /// and writes it back as the comma-joined string.
+    /// Reads a list the API sends either as one comma-joined string (e.g. <c>"SPY,QQQ"</c>) or as a JSON array of strings, and writes it back as the comma-joined string.
     /// </summary>
     internal sealed class CommaSeparatedListConverter : JsonConverter<string[]>
     {

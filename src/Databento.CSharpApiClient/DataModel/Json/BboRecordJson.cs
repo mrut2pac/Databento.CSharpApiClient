@@ -8,9 +8,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A venue-local Best Bid and Offer snapshot record from the <c>bbo-1s</c> or <c>bbo-1m</c>
-    /// schema (JSON encoding). Contains the last-trade context plus the resulting BBO at the
-    /// venue level.
+    /// A venue-local Best Bid and Offer snapshot record from the <c>bbo-1s</c> or <c>bbo-1m</c> schema (JSON encoding).
+    /// Contains the last-trade context plus the resulting BBO at the venue level.
     /// </summary>
     [DebuggerDisplay("{Header.RecordType} | {Header.TsEventUtc} | ({Level1.BidSize}) {Level1.BidPrice} - {Level1.AskPrice} ({Level1.AskSize})")]
     public sealed class BboRecordJson : IBboRecord, ISymbolRecord
@@ -55,8 +54,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public uint Sequence { get; set; }
 
         /// <summary>
-        /// BBO levels array (always length 1 for BBO schemas); use <see cref="Level1"/>
-        /// for convenient access.
+        /// BBO levels array (always length 1 for BBO schemas); use <see cref="Level1"/> for convenient access.
         /// </summary>
         [JsonPropertyName("levels")]
         public Mbp1LevelJson[] Levels { get; set; }
@@ -70,8 +68,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public Mbp1LevelJson Level1 => this.Levels?.Length > 0 ? this.Levels[0] : null;
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

@@ -7,10 +7,8 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.Transport
 {
     /// <summary>
-    /// Wraps the content stream of an <see cref="HttpResponseMessage"/> and disposes the response
-    /// (releasing the underlying connection) when the stream is disposed. This lets a streaming
-    /// download be handed to a caller with a single <see cref="IDisposable"/> to manage, without
-    /// buffering the (potentially multi-gigabyte) payload into memory.
+    /// Wraps the content stream of an <see cref="HttpResponseMessage"/> and disposes the response (releasing the underlying connection) when the stream is disposed.
+    /// This lets a streaming download be handed to a caller with a single <see cref="IDisposable"/> to manage, without buffering the (potentially multi-gigabyte) payload into memory.
     /// </summary>
     internal sealed class HttpResponseOwningStream : Stream
     {

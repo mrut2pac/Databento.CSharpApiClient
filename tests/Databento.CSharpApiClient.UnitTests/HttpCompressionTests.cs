@@ -13,8 +13,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <see cref="HttpCompression"/>. These drive a real loopback server rather than
-    /// asserting the handler's own settings back, because what matters is what reaches the caller:
+    /// Unit tests for <see cref="HttpCompression"/>.
+    /// These drive a real loopback server rather than asserting the handler's own settings back, because what matters is what reaches the caller:
     /// a negotiated response must decode transparently, and a stored artifact must not be touched.
     /// </summary>
     [TestClass]

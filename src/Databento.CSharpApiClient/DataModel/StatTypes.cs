@@ -1,8 +1,8 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// The <c>stat_type</c> values of the <c>statistics</c> schema, which say what a record's price or quantity is. Compare
-    /// <see cref="IStatisticsRecord.StatType"/> with them; a venue publishes only some of them, and Databento may add more.
+    /// The <c>stat_type</c> values of the <c>statistics</c> schema, which say what a record's price or quantity is.
+    /// Compare <see cref="IStatisticsRecord.StatType"/> with them; a venue publishes only some of them, and Databento may add more.
     /// </summary>
     public static class StatTypes
     {

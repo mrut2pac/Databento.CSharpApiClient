@@ -15,8 +15,8 @@ using Databento.CSharpApiClient.Exceptions;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// The JSON client's streaming methods yield records line by line as the response arrives, retry only before the body
-    /// is read, throw an error answer as <see cref="DatabentoHttpException"/> and dispose the response however the enumeration ends.
+    /// The JSON client's streaming methods yield records line by line as the response arrives, retry only before the body is read, throw an error answer as <see cref="DatabentoHttpException"/>
+    /// and dispose the response however the enumeration ends.
     /// </summary>
     [TestClass]
     public class JsonStreamingTests

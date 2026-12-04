@@ -18,8 +18,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public RType RecordType { get; set; }
 
         /// <summary>
-        /// Databento publisher identifier. Maps to a venue/feed via
-        /// <c>metadata.list_publishers</c>.
+        /// Databento publisher identifier.
+        /// Maps to a venue/feed via <c>metadata.list_publishers</c>.
         /// </summary>
         [JsonPropertyName("publisher_id")]
         public ushort PublisherId { get; set; }

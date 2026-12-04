@@ -5,21 +5,18 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
     /// Fixed 16-byte header that precedes every DBN record body.
-    /// All DBN record types share this layout; the <see cref="RecordType"/> byte
-    /// identifies the concrete record that follows.
+    /// All DBN record types share this layout; the <see cref="RecordType"/> byte identifies the concrete record that follows.
     /// </summary>
     public class DbnRecordHeader
     {
         /// <summary>
         /// Size in bytes of the fixed DBN record header (length, rtype, publisher_id, instrument_id, ts_event).
-        /// The header's <c>length</c> field encodes the TOTAL record size (header + body), so the body size
-        /// is <see cref="RecordLength"/> minus this value.
+        /// The header's <c>length</c> field encodes the TOTAL record size (header + body), so the body size is <see cref="RecordLength"/> minus this value.
         /// </summary>
         public const int SizeBytes = 16;
 
         /// <summary>
-        /// Total record size in bytes (header + body), derived from the 1-byte
-        /// <c>length</c> field multiplied by 4.
+        /// Total record size in bytes (header + body), derived from the 1-byte <c>length</c> field multiplied by 4.
         /// </summary>
         public int RecordLength { get; set; }
 
@@ -27,8 +24,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public RType RecordType { get; set; }
 
         /// <summary>
-        /// Databento publisher identifier. Resolve to venue name via
-        /// <c>metadata.list_publishers</c>.
+        /// Databento publisher identifier.
+        /// Resolve to venue name via <c>metadata.list_publishers</c>.
         /// </summary>
         public ushort PublisherId { get; set; }
 

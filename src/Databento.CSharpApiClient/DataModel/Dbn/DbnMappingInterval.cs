@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A single date interval within a <see cref="DbnSymbolMapping"/> during which
-    /// the output symbol is valid.
+    /// A single date interval within a <see cref="DbnSymbolMapping"/> during which the output symbol is valid.
     /// </summary>
     public sealed class DbnMappingInterval
     {

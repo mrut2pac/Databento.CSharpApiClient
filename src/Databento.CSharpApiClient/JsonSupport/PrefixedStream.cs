@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
-    /// Reads bytes already read from a stream, then the rest of that stream, so a reader can look at the start of data it
-    /// cannot seek back in. Disposing it leaves the stream open.
+    /// Reads bytes already read from a stream, then the rest of that stream, so a reader can look at the start of data it cannot seek back in.
+    /// Disposing it leaves the stream open.
     /// </summary>
     internal sealed class PrefixedStream : Stream
     {

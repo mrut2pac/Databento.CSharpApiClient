@@ -6,10 +6,10 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
-    /// Reads an optional price as <see cref="NanoPriceConverter"/> reads a price, in either form (a display decimal with
-    /// <c>pretty_px</c>, an integer of 1e-9 without), except that an undefined price reads as <see langword="null"/>, as the pretty
-    /// encoding sends it, and a string that is no price throws <see cref="JsonException"/>. Writes a price as a JSON number and an
-    /// undefined one as <see langword="null"/>.
+    /// Reads an optional price as <see cref="NanoPriceConverter"/> reads a price, in either form
+    /// (a display decimal with <c>pretty_px</c>, an integer of 1e-9 without), except that an undefined price reads as <see langword="null"/>, as the pretty encoding sends it,
+    /// and a string that is no price throws <see cref="JsonException"/>.
+    /// Writes a price as a JSON number and an undefined one as <see langword="null"/>.
     /// </summary>
     internal sealed class NullableNanoPriceConverter : JsonConverter<double?>
     {

@@ -1,8 +1,8 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// An open-high-low-close-volume bar (<c>ohlcv-1s</c>, <c>ohlcv-1m</c>, <c>ohlcv-1h</c>, <c>ohlcv-1d</c>, <c>ohlcv-eod</c>);
-    /// its event time is the bar's open. Implemented by <see cref="Json.OhlcvRecordJson"/> and <see cref="Dbn.OhlcvRecordDbn"/>.
+    /// An open-high-low-close-volume bar (<c>ohlcv-1s</c>, <c>ohlcv-1m</c>, <c>ohlcv-1h</c>, <c>ohlcv-1d</c>, <c>ohlcv-eod</c>); its event time is the bar's open.
+    /// Implemented by <see cref="Json.OhlcvRecordJson"/> and <see cref="Dbn.OhlcvRecordDbn"/>.
     /// </summary>
     public interface IOhlcvRecord : IRecord
     {

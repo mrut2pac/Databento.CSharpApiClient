@@ -47,8 +47,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
 
         /// <summary>
         /// Statistic type identifier.
-        /// Common values: 1=OpeningPrice, 2=IndicativeOpeningPrice, 3=SettlementPrice,
-        /// 4=TradingSessionHighPrice, 5=TradingSessionLowPrice, 6=ClearedVolume, 7=LowestOffer,
+        /// Common values: 1=OpeningPrice, 2=IndicativeOpeningPrice, 3=SettlementPrice, 4=TradingSessionHighPrice, 5=TradingSessionLowPrice, 6=ClearedVolume, 7=LowestOffer,
         /// 8=HighestBid, 9=OpenInterest, 10=FixingPrice.
         /// </summary>
         [JsonPropertyName("stat_type")]
@@ -75,8 +74,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public DateTime? TsOutUtc { get; set; }
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

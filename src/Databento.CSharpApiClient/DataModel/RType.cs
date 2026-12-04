@@ -17,8 +17,7 @@ namespace Databento.CSharpApiClient.DataModel
 
         /// <summary>
         /// Trade plus venue BBO snapshot (<c>tbbo</c> schema).
-        /// Note: the live Databento API sends TBBO records with rtype <see cref="Mbp1"/> (0x01),
-        /// sharing the MBP-1 binary layout.
+        /// Note: the live Databento API sends TBBO records with rtype <see cref="Mbp1"/> (0x01), sharing the MBP-1 binary layout.
         /// </summary>
         Tbbo = 0x03,
 

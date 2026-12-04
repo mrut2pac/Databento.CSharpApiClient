@@ -22,8 +22,8 @@ namespace Databento.CSharpApiClient
         // ================================================================
 
         /// <summary>
-        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed
-        /// asynchronously; poll <see cref="GetBatchJobDetailsAsync"/> for status.
+        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID.
+        /// Batch jobs are processed asynchronously; poll <see cref="GetBatchJobDetailsAsync"/> for status.
         /// </summary>
         /// <param name="request">The data, its encoding, and how the output is split into files.</param>
         /// <param name="ct">Cancellation token.</param>
@@ -183,12 +183,12 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Returns a summary of each batch job (its ID, state and received time), optionally limited to some states and to jobs
-        /// received since a time. <see cref="GetBatchJobDetailsAsync"/> returns a job's full details.
+        /// Returns a summary of each batch job (its ID, state and received time), optionally limited to some states and to jobs received since a time.
+        /// <see cref="GetBatchJobDetailsAsync"/> returns a job's full details.
         /// </summary>
         /// <param name="states">
-        /// States to include, from <see cref="BatchJobStates"/>, e.g. <c>"queued"</c> or <c>"done"</c>; <see langword="null"/> or empty
-        /// leaves the filter to the API, which then lists jobs in every state.
+        /// States to include, from <see cref="BatchJobStates"/>, e.g. <c>"queued"</c> or <c>"done"</c>;
+        /// <see langword="null"/> or empty leaves the filter to the API, which then lists jobs in every state.
         /// </param>
         /// <param name="since">Only jobs received at or after this time; <see langword="null"/> for no limit.</param>
         /// <param name="ct">Cancellation token.</param>

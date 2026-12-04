@@ -3,8 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// A trade with the consolidated best bid and offer just before it (<c>tcbbo</c>). Implemented by
-    /// <see cref="Json.TcbboRecordJson"/> and <see cref="Dbn.TcbboRecordDbn"/>.
+    /// A trade with the consolidated best bid and offer just before it (<c>tcbbo</c>).
+    /// Implemented by <see cref="Json.TcbboRecordJson"/> and <see cref="Dbn.TcbboRecordDbn"/>.
     /// </summary>
     public interface ITcbboRecord : IRecord
     {

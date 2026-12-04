@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Decodes a DBN stream one record at a time: the metadata first, then each record as soon as its bytes have arrived, so
-    /// a caller holds one record at a time however long the stream is. The stream is read to its end and left open.
+    /// Decodes a DBN stream one record at a time: the metadata first, then each record as soon as its bytes have arrived, so a caller holds one record at a time however long the stream is.
+    /// The stream is read to its end and left open.
     /// </summary>
     internal static class DbnDecoder
     {

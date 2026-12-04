@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// A venue's order book event with the top ten price levels after the event (<c>mbp-10</c>). Implemented by
-    /// <see cref="Json.Mbp10RecordJson"/> and <see cref="Dbn.Mbp10RecordDbn"/>.
+    /// A venue's order book event with the top ten price levels after the event (<c>mbp-10</c>).
+    /// Implemented by <see cref="Json.Mbp10RecordJson"/> and <see cref="Dbn.Mbp10RecordDbn"/>.
     /// </summary>
     public interface IMbp10Record : IRecord
     {
@@ -37,8 +37,7 @@ namespace Databento.CSharpApiClient.DataModel
         uint Sequence { get; }
 
         /// <summary>
-        /// Gets the book's price levels after the event, the best first: ten in a record the API sends, empty, never
-        /// <see langword="null"/>, when the record holds none.
+        /// Gets the book's price levels after the event, the best first: ten in a record the API sends, empty, never <see langword="null"/>, when the record holds none.
         /// </summary>
         IReadOnlyList<IBookLevel> Levels { get; }
     }

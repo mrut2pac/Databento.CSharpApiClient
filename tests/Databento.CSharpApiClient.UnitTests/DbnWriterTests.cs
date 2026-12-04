@@ -12,8 +12,8 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="DbnWriter"/> writes the DBN its reader reads: the reader's own test streams, read and written again, come
-    /// out byte for byte; the metadata is laid out as each DBN version lays it out; and what DBN cannot hold is refused.
+    /// <see cref="DbnWriter"/> writes the DBN its reader reads: the reader's own test streams, read and written again, come out byte for byte;
+    /// the metadata is laid out as each DBN version lays it out; and what DBN cannot hold is refused.
     /// </summary>
     [TestClass]
     public class DbnWriterTests
@@ -51,8 +51,36 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteCbbo_ReadersStream_IsWrittenAgainByteForByte()
         {
             byte[] original = DbnBinaryBuilder.BuildCbboStream(
-                new CbboSeed { PublisherId = 30, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Price = 12.35, Size = 4, BidPrice = 12.3, AskPrice = 12.4, BidSize = 11, AskSize = 13, BidPublisherId = 39, AskPublisherId = 40 },
-                new CbboSeed { PublisherId = 30, InstrumentId = 801, TsEvent = TsEvent, TsReceived = TsReceived, Price = 0.05, Size = 1, BidPrice = 0.05, AskPrice = 0.1, BidSize = 1, AskSize = 2, BidPublisherId = 41, AskPublisherId = 42 });
+                new CbboSeed
+                {
+                    PublisherId = 30,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    Price = 12.35,
+                    Size = 4,
+                    BidPrice = 12.3,
+                    AskPrice = 12.4,
+                    BidSize = 11,
+                    AskSize = 13,
+                    BidPublisherId = 39,
+                    AskPublisherId = 40,
+                },
+                new CbboSeed
+                {
+                    PublisherId = 30,
+                    InstrumentId = 801,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    Price = 0.05,
+                    Size = 1,
+                    BidPrice = 0.05,
+                    AskPrice = 0.1,
+                    BidSize = 1,
+                    AskSize = 2,
+                    BidPublisherId = 41,
+                    AskPublisherId = 42,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadCbbo, DbnWriter.WriteCbbo);
         }
@@ -61,7 +89,23 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteMbp1_ReadersStream_IsWrittenAgainByteForByte()
         {
             byte[] original = DbnBinaryBuilder.BuildMbp1Stream(
-                new Mbp1Seed { PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Price = 101.25, Size = 5, TsInDelta = 17, Sequence = 99, BidPrice = 101.2, AskPrice = 101.3, BidSize = 7, AskSize = 9, BidCount = 2, AskCount = 3 });
+                new Mbp1Seed
+                {
+                    PublisherId = 2,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    Price = 101.25,
+                    Size = 5,
+                    TsInDelta = 17,
+                    Sequence = 99,
+                    BidPrice = 101.2,
+                    AskPrice = 101.3,
+                    BidSize = 7,
+                    AskSize = 9,
+                    BidCount = 2,
+                    AskCount = 3,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadMbp1, DbnWriter.WriteMbp1);
         }
@@ -70,7 +114,21 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteMbo_ReadersStream_IsWrittenAgainByteForByte()
         {
             byte[] original = DbnBinaryBuilder.BuildMboStream(
-                new MboSeed { PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, OrderId = 6_421_300_117_993UL, Price = 101.25, Size = 5, Flags = 0x80, ChannelId = 7, Action = (byte)'A', TsInDelta = 17, Sequence = 99 });
+                new MboSeed
+                {
+                    PublisherId = 2,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    OrderId = 6_421_300_117_993UL,
+                    Price = 101.25,
+                    Size = 5,
+                    Flags = 0x80,
+                    ChannelId = 7,
+                    Action = (byte)'A',
+                    TsInDelta = 17,
+                    Sequence = 99,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadMbo, DbnWriter.WriteMbo);
         }
@@ -82,7 +140,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 new Mbp10Seed
                 {
                     PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Price = 101.25, Size = 5, TsInDelta = 17, Sequence = 99,
-                    Levels = Enumerable.Range(0, 10).Select(i => new LevelSeed { BidPrice = 101 - i, AskPrice = 102 + i, BidSize = (uint)(10 + i), AskSize = (uint)(20 + i), BidCount = (uint)i, AskCount = (uint)(i + 1) }).ToArray(),
+                    Levels = Enumerable.Range(0, 10)
+                        .Select(i => new LevelSeed { BidPrice = 101 - i, AskPrice = 102 + i, BidSize = (uint)(10 + i), AskSize = (uint)(20 + i), BidCount = (uint)i, AskCount = (uint)(i + 1) })
+                        .ToArray(),
                 });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadMbp10, DbnWriter.WriteMbp10);
@@ -94,7 +154,22 @@ namespace Databento.CSharpApiClient.UnitTests
             // the builder writes ts_in_delta into the field bbo reserves, so it stays 0 here
             byte[] original = DbnBinaryBuilder.BuildBboStream(
                 (byte)RType.Bbo1M,
-                new BboSeed { PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Price = 101.25, Size = 5, Sequence = 99, BidPrice = 101.2, AskPrice = 101.3, BidSize = 7, AskSize = 9, BidCount = 2, AskCount = 3 });
+                new BboSeed
+                {
+                    PublisherId = 2,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    Price = 101.25,
+                    Size = 5,
+                    Sequence = 99,
+                    BidPrice = 101.2,
+                    AskPrice = 101.3,
+                    BidSize = 7,
+                    AskSize = 9,
+                    BidCount = 2,
+                    AskCount = 3,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadBbo, DbnWriter.WriteBbo);
         }
@@ -103,7 +178,23 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteTbbo_ReadersStream_IsWrittenAgainByteForByte()
         {
             byte[] original = DbnBinaryBuilder.BuildTbboStream(
-                new TbboSeed { PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Price = 101.25, Size = 5, TsInDelta = 17, Sequence = 99, BidPrice = 101.2, AskPrice = 101.3, BidSize = 7, AskSize = 9, BidCount = 2, AskCount = 3 });
+                new TbboSeed
+                {
+                    PublisherId = 2,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    Price = 101.25,
+                    Size = 5,
+                    TsInDelta = 17,
+                    Sequence = 99,
+                    BidPrice = 101.2,
+                    AskPrice = 101.3,
+                    BidSize = 7,
+                    AskSize = 9,
+                    BidCount = 2,
+                    AskCount = 3,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadTbbo, DbnWriter.WriteTbbo);
         }
@@ -149,8 +240,37 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteStatistics_ReadersV3Stream_IsWrittenAgainByteForByte()
         {
             byte[] original = DbnBinaryBuilder.BuildStatisticsStreamV3(
-                new StatisticsSeed { PublisherId = 20, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, TsRef = TsEvent.AddHours(-13), Price = 4718.25, Quantity = 5_000_000_000L, Sequence = 99, TsInDelta = 17, StatType = 9, ChannelId = 4, UpdateAction = 1, StatFlags = 8 },
-                new StatisticsSeed { PublisherId = 20, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, TsRefUndefined = true, Price = 4718.5, Quantity = long.MaxValue, Sequence = 100, TsInDelta = 18, StatType = 3, ChannelId = 4, UpdateAction = 1 });
+                new StatisticsSeed
+                {
+                    PublisherId = 20,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    TsRef = TsEvent.AddHours(-13),
+                    Price = 4718.25,
+                    Quantity = 5_000_000_000L,
+                    Sequence = 99,
+                    TsInDelta = 17,
+                    StatType = 9,
+                    ChannelId = 4,
+                    UpdateAction = 1,
+                    StatFlags = 8,
+                },
+                new StatisticsSeed
+                {
+                    PublisherId = 20,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    TsRefUndefined = true,
+                    Price = 4718.5,
+                    Quantity = long.MaxValue,
+                    Sequence = 100,
+                    TsInDelta = 18,
+                    StatType = 3,
+                    ChannelId = 4,
+                    UpdateAction = 1,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadStatistics, DbnWriter.WriteStatistics);
         }
@@ -159,7 +279,19 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteStatus_ReadersStream_IsWrittenAgainByteForByte()
         {
             byte[] original = DbnBinaryBuilder.BuildStatusStream(
-                new StatusSeed { PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Action = 7, Reason = 12, TradingEvent = 3, IsTrading = true, IsQuoting = false, IsShortSellRestricted = true });
+                new StatusSeed
+                {
+                    PublisherId = 2,
+                    InstrumentId = 800,
+                    TsEvent = TsEvent,
+                    TsReceived = TsReceived,
+                    Action = 7,
+                    Reason = 12,
+                    TradingEvent = 3,
+                    IsTrading = true,
+                    IsQuoting = false,
+                    IsShortSellRestricted = true,
+                });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadStatus, DbnWriter.WriteStatus);
         }
@@ -451,7 +583,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void WriteStatistics_QuantityBeyondThirtyTwoBitsInV1_IsRefused()
         {
-            Assert.ThrowsException<ArgumentException>(() => DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(1, DbnSchema.Statistics), new[] { Statistics(5_000_000_000L) }, DbnWriter.WriteStatistics));
+            Assert.ThrowsException<ArgumentException>(
+                () => DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(1, DbnSchema.Statistics), new[] { Statistics(5_000_000_000L) }, DbnWriter.WriteStatistics));
         }
 
         [TestMethod]
@@ -574,7 +707,22 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static TcbboSeed Tcbbo(uint instrumentId)
         {
-            return new TcbboSeed { PublisherId = 30, InstrumentId = instrumentId, TsEvent = TsEvent, TsReceived = TsReceived, Price = 12.35, Size = 6, TsInDelta = 377, BidPrice = 12.3, AskPrice = 12.4, BidSize = 15, AskSize = 17, BidPublisherId = 41, AskPublisherId = 43 };
+            return new TcbboSeed
+            {
+                PublisherId = 30,
+                InstrumentId = instrumentId,
+                TsEvent = TsEvent,
+                TsReceived = TsReceived,
+                Price = 12.35,
+                Size = 6,
+                TsInDelta = 377,
+                BidPrice = 12.3,
+                AskPrice = 12.4,
+                BidSize = 15,
+                AskSize = 17,
+                BidPublisherId = 41,
+                AskPublisherId = 43,
+            };
         }
 
         private static SymbolMappingSeed Mapping(string rawSymbol, string instrumentId)

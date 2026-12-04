@@ -1315,7 +1315,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
                     StartDate = "2024-05-01",
                     EndDate   = "2024-05-02",
                 });
-                string[] instrumentIds = chain.Result.Values.SelectMany(mapped => mapped).Select(mapped => mapped.Symbol).Distinct(StringComparer.Ordinal).OrderBy(id => id, StringComparer.Ordinal).Take(2000).ToArray();
+                string[] instrumentIds = chain.Result.Values.SelectMany(mapped => mapped)
+                    .Select(mapped => mapped.Symbol)
+                    .Distinct(StringComparer.Ordinal)
+                    .OrderBy(id => id, StringComparer.Ordinal)
+                    .Take(2000)
+                    .ToArray();
                 Assert.Equal(2000, instrumentIds.Length);
 
                 SymbologyResolution contracts = await client.ResolveSymbolsAsync(new SymbologyRequest
@@ -1330,7 +1335,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 string[] symbols = contracts.Result.Values.SelectMany(mapped => mapped).Select(mapped => mapped.Symbol).Distinct(StringComparer.Ordinal).ToArray();
                 Assert.Equal(2000, symbols.Length);
 
-                cost = await client.GetCostAsync(Datasets.OpraPillar, symbols, Schema.ConsolidatedBBO1Min, new DateTimeOffset(2024, 5, 1, 14, 30, 0, TimeSpan.Zero), new DateTimeOffset(2024, 5, 1, 14, 31, 0, TimeSpan.Zero));
+                cost = await client.GetCostAsync(
+                    Datasets.OpraPillar,
+                    symbols,
+                    Schema.ConsolidatedBBO1Min,
+                    new DateTimeOffset(2024, 5, 1, 14, 30, 0, TimeSpan.Zero),
+                    new DateTimeOffset(2024, 5, 1, 14, 31, 0, TimeSpan.Zero));
             }
             catch(DatabentoHttpException ex)
             {

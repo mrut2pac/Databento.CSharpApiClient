@@ -14,9 +14,8 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// How the decoder reads each record type from the stream: undefined values, records cut by the end of a read or of the
-    /// decoder's buffer, a stream cut short and a record of another type. Records are written by <see cref="DbnWriter"/>, read
-    /// back by <see cref="DbnReader"/> and compared property by property.
+    /// How the decoder reads each record type from the stream: undefined values, records cut by the end of a read or of the decoder's buffer, a stream cut short and a record of another type.
+    /// Records are written by <see cref="DbnWriter"/>, read back by <see cref="DbnReader"/> and compared property by property.
     /// </summary>
     [TestClass]
     public class DbnDecoderTests
@@ -208,11 +207,41 @@ namespace Databento.CSharpApiClient.UnitTests
                 case "Mbp10": return new Case<Mbp10RecordDbn>(3, DbnSchema.Mbp10, DbnWriterRoundTripTests.Mbp10, DbnWriter.WriteMbp10, DbnReader.ReadMbp10Async, Mbp10RecordDbn.ReadFromBytes);
                 case "Ohlcv": return new Case<OhlcvRecordDbn>(3, DbnSchema.Ohlcv1M, DbnWriterRoundTripTests.Ohlcv, DbnWriter.WriteOhlcv, DbnReader.ReadOhlcvAsync, OhlcvRecordDbn.ReadFromBytes);
                 case "Status": return new Case<StatusRecordDbn>(3, DbnSchema.Status, DbnWriterRoundTripTests.Status, DbnWriter.WriteStatus, DbnReader.ReadStatusAsync, StatusRecordDbn.ReadFromBytes);
-                case "Imbalance": return new Case<ImbalanceRecordDbn>(3, DbnSchema.Imbalance, DbnWriterRoundTripTests.Imbalance, DbnWriter.WriteImbalance, DbnReader.ReadImbalanceAsync, ImbalanceRecordDbn.ReadFromBytes);
-                case "StatisticsV1": return new Case<StatisticsRecordDbn>(1, DbnSchema.Statistics, () => DbnWriterRoundTripTests.Statistics(1_234_567L), DbnWriter.WriteStatistics, DbnReader.ReadStatisticsAsync, StatisticsRecordDbn.ReadFromBytes);
-                case "StatisticsV3": return new Case<StatisticsRecordDbn>(3, DbnSchema.Statistics, () => DbnWriterRoundTripTests.Statistics(5_000_000_000L), DbnWriter.WriteStatistics, DbnReader.ReadStatisticsAsync, StatisticsRecordDbn.ReadFromBytes);
-                case "DefinitionsV1": return new Case<DefinitionRecordDbn>(1, DbnSchema.Definition, DbnWriterRoundTripTests.DefinitionV1, DbnWriter.WriteDefinitions, DbnReader.ReadDefinitionsAsync, DefinitionRecordDbn.ReadFromBytes);
-                case "DefinitionsV3": return new Case<DefinitionRecordDbn>(3, DbnSchema.Definition, DbnWriterRoundTripTests.DefinitionV3, DbnWriter.WriteDefinitions, DbnReader.ReadDefinitionsAsync, DefinitionRecordDbn.ReadFromBytes);
+                case "Imbalance": return new Case<ImbalanceRecordDbn>(
+                    3,
+                    DbnSchema.Imbalance,
+                    DbnWriterRoundTripTests.Imbalance,
+                    DbnWriter.WriteImbalance,
+                    DbnReader.ReadImbalanceAsync,
+                    ImbalanceRecordDbn.ReadFromBytes);
+                case "StatisticsV1": return new Case<StatisticsRecordDbn>(
+                    1,
+                    DbnSchema.Statistics,
+                    () => DbnWriterRoundTripTests.Statistics(1_234_567L),
+                    DbnWriter.WriteStatistics,
+                    DbnReader.ReadStatisticsAsync,
+                    StatisticsRecordDbn.ReadFromBytes);
+                case "StatisticsV3": return new Case<StatisticsRecordDbn>(
+                    3,
+                    DbnSchema.Statistics,
+                    () => DbnWriterRoundTripTests.Statistics(5_000_000_000L),
+                    DbnWriter.WriteStatistics,
+                    DbnReader.ReadStatisticsAsync,
+                    StatisticsRecordDbn.ReadFromBytes);
+                case "DefinitionsV1": return new Case<DefinitionRecordDbn>(
+                    1,
+                    DbnSchema.Definition,
+                    DbnWriterRoundTripTests.DefinitionV1,
+                    DbnWriter.WriteDefinitions,
+                    DbnReader.ReadDefinitionsAsync,
+                    DefinitionRecordDbn.ReadFromBytes);
+                case "DefinitionsV3": return new Case<DefinitionRecordDbn>(
+                    3,
+                    DbnSchema.Definition,
+                    DbnWriterRoundTripTests.DefinitionV3,
+                    DbnWriter.WriteDefinitions,
+                    DbnReader.ReadDefinitionsAsync,
+                    DefinitionRecordDbn.ReadFromBytes);
                 default: throw new ArgumentOutOfRangeException(nameof(name), name, null);
             }
         }

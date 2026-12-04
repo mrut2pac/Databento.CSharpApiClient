@@ -344,8 +344,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// A transport that records each request as it is sent, since the client disposes it afterwards, answers each with a new response,
-        /// and is canceled by the token the client sends with it
+        /// A transport that records each request as it is sent, since the client disposes it afterwards, answers each with a new response, and is canceled by the token the client sends with it
         /// </summary>
         private static IHttpTransport Transport(List<CapturedRequest> captured, Func<HttpResponseMessage> respond)
         {
@@ -442,7 +441,12 @@ namespace Databento.CSharpApiClient.UnitTests
                 return Task.FromResult(Array.Empty<IOhlcvRecord>());
             }
 
-            public Task<IStatisticsRecord[]> GetStatisticsAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+            public Task<IStatisticsRecord[]> GetStatisticsAsync(
+                string dataset,
+                IReadOnlyList<string> symbols,
+                DateTimeOffset startUtc,
+                DateTimeOffset endUtc,
+                CancellationToken cancellationToken = default)
             {
                 return Task.FromResult(Array.Empty<IStatisticsRecord>());
             }

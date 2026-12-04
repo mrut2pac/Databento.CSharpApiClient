@@ -10,9 +10,8 @@ using Databento.CSharpApiClient.DataModel;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// The one-symbol and synchronous forms of the <see cref="IDatabentoTimeseriesClient"/> calls. A one-symbol call asks for a list of
-    /// that one symbol, which both clients send exactly as their own one-symbol calls; on a client's own type its methods are called
-    /// instead of these.
+    /// The one-symbol and synchronous forms of the <see cref="IDatabentoTimeseriesClient"/> calls.
+    /// A one-symbol call asks for a list of that one symbol, which both clients send exactly as their own one-symbol calls; on a client's own type its methods are called instead of these.
     /// </summary>
     public static class DatabentoTimeseriesClientExtensions
     {
@@ -26,7 +25,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<ICbboRecord[]> GetCbbo1sAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<ICbboRecord[]> GetCbbo1sAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetCbbo1sAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -71,7 +76,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<ICbboRecord[]> GetCbbo1mAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<ICbboRecord[]> GetCbbo1mAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetCbbo1mAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -116,7 +127,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IBboRecord[]> GetBbo1sAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IBboRecord[]> GetBbo1sAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetBbo1sAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -161,7 +178,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IBboRecord[]> GetBbo1mAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IBboRecord[]> GetBbo1mAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetBbo1mAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -206,7 +229,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<ITcbboRecord[]> GetTcbboAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<ITcbboRecord[]> GetTcbboAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetTcbboAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -251,7 +280,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<ITradeRecord[]> GetTradesAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<ITradeRecord[]> GetTradesAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetTradesAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -296,7 +331,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IOhlcvRecord[]> GetOhlcv1sAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IOhlcvRecord[]> GetOhlcv1sAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetOhlcv1sAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -341,7 +382,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IOhlcvRecord[]> GetOhlcv1mAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IOhlcvRecord[]> GetOhlcv1mAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetOhlcv1mAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -386,7 +433,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IOhlcvRecord[]> GetOhlcv1hAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IOhlcvRecord[]> GetOhlcv1hAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetOhlcv1hAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -431,7 +484,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IOhlcvRecord[]> GetOhlcv1dAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IOhlcvRecord[]> GetOhlcv1dAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetOhlcv1dAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -476,7 +535,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IStatisticsRecord[]> GetStatisticsAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IStatisticsRecord[]> GetStatisticsAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetStatisticsAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -521,7 +586,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IMboRecord[]> GetMboAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IMboRecord[]> GetMboAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetMboAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -566,7 +637,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IMbp1Record[]> GetMbp1Async(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IMbp1Record[]> GetMbp1Async(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetMbp1Async(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -611,7 +688,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IMbp10Record[]> GetMbp10Async(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IMbp10Record[]> GetMbp10Async(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetMbp10Async(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -656,7 +739,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<ITbboRecord[]> GetTbboAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<ITbboRecord[]> GetTbboAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetTbboAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -701,7 +790,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<ICmbp1Record[]> GetCmbp1Async(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<ICmbp1Record[]> GetCmbp1Async(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetCmbp1Async(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -746,7 +841,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IImbalanceRecord[]> GetImbalanceAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IImbalanceRecord[]> GetImbalanceAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetImbalanceAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -791,7 +892,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IStatusRecord[]> GetStatusAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IStatusRecord[]> GetStatusAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetStatusAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);
@@ -836,7 +943,13 @@ namespace Databento.CSharpApiClient
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
-        public static Task<IDefinitionRecord[]> GetDefinitionsAsync(this IDatabentoTimeseriesClient client, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
+        public static Task<IDefinitionRecord[]> GetDefinitionsAsync(
+            this IDatabentoTimeseriesClient client,
+            string dataset,
+            string symbol,
+            DateTimeOffset startUtc,
+            DateTimeOffset endUtc,
+            CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(client);
             return client.GetDefinitionsAsync(dataset, new[] { symbol }, startUtc, endUtc, cancellationToken);

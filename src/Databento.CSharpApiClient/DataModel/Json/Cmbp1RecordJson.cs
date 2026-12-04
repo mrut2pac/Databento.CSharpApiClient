@@ -8,8 +8,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
     /// A Consolidated MBP depth-1 record from the <c>cmbp-1</c> schema (JSON encoding).
-    /// Each message reflects a single order-book event plus the resulting consolidated
-    /// (national) best bid and offer. Corresponds to DBN rtype <c>Cmbp1</c>.
+    /// Each message reflects a single order-book event plus the resulting consolidated (national) best bid and offer.
+    /// Corresponds to DBN rtype <c>Cmbp1</c>.
     /// </summary>
     public sealed class Cmbp1RecordJson : ICmbp1Record, ISymbolRecord
     {
@@ -76,8 +76,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public CbboLevel1RecordJson Level1 => this.Levels?.Length > 0 ? this.Levels[0] : null;
 
         /// <summary>
-        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than
-        /// one symbol, otherwise the symbol requested. <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
+        /// The requested symbol this record belongs to: from the response's symbol mapping when the request covered more than one symbol, otherwise the symbol requested.
+        /// <see langword="null"/> for an <c>ALL_SYMBOLS</c> record the response leaves unmapped.
         /// </summary>
         [JsonPropertyName("symbol")]
         public string Symbol { get; set; }

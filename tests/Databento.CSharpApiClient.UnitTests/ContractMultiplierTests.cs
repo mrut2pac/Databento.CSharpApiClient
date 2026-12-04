@@ -7,8 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <see cref="DefinitionRecordJson.ContractMultiplier"/>: an integer field whose
-    /// "undefined" value, the largest 32-bit integer, has to read as <see cref="double.NaN"/>.
+    /// Unit tests for <see cref="DefinitionRecordJson.ContractMultiplier"/>: an integer field whose "undefined" value, the largest 32-bit integer, has to read as <see cref="double.NaN"/>.
     /// </summary>
     [TestClass]
     public class ContractMultiplierTests

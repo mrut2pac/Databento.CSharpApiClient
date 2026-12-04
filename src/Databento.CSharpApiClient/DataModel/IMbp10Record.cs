@@ -4,8 +4,7 @@ using System.Collections.Generic;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// A venue's order book event with the top ten price levels after the event (<c>mbp-10</c>).
-    /// Implemented by <see cref="Json.Mbp10RecordJson"/> and <see cref="Dbn.Mbp10RecordDbn"/>.
+    /// A venue's order book event with the top ten price levels after the event (<c>mbp-10</c>). Implemented by <see cref="Json.Mbp10RecordJson"/> and <see cref="Dbn.Mbp10RecordDbn"/>.
     /// </summary>
     public interface IMbp10Record : IRecord
     {

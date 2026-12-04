@@ -16,8 +16,7 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
         public string Mode { get; set; }
 
         /// <summary>
-        /// Price per GB in US dollars, keyed by schema (e.g. <c>"mbo"</c>, <c>"ohlcv-1d"</c>).
-        /// Only the schemas the dataset serves in this mode are present.
+        /// Price per GB in US dollars, keyed by schema (e.g. <c>"mbo"</c>, <c>"ohlcv-1d"</c>). Only the schemas the dataset serves in this mode are present.
         /// </summary>
         [JsonPropertyName("unit_prices")]
         public Dictionary<string, decimal> UnitPrices { get; set; }

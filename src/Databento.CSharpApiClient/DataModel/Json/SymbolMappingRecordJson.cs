@@ -5,9 +5,8 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A symbol mapping record from the <c>symbol_mapping</c> schema (JSON encoding).
-    /// Associates an instrument's <c>stype_in</c> (e.g. raw symbol) to its <c>stype_out</c> (e.g. instrument ID) over a specified date range.
-    /// Corresponds to DBN rtype <c>SymbolMapping</c>.
+    /// A symbol mapping record from the <c>symbol_mapping</c> schema (JSON encoding). Associates an instrument's <c>stype_in</c> (e.g. raw symbol) to its <c>stype_out</c>
+    /// (e.g. instrument ID) over a specified date range. Corresponds to DBN rtype <c>SymbolMapping</c>.
     /// </summary>
     public sealed class SymbolMappingRecordJson
     {

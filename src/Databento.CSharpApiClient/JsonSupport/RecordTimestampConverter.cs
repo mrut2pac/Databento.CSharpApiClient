@@ -9,8 +9,7 @@ namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
     /// Reads a record timestamp in either form of the JSON encoding: an ISO-8601 string (<c>pretty_ts</c>), read as the serializer reads one by default, or UNIX nanoseconds, as a string or a number.
-    /// Undefined nanoseconds (0 or u64::MAX) read as <see cref="DateTime.MinValue"/>, as the DBN decoder reads them.
-    /// Writes ISO-8601, as the serializer does by default.
+    /// Undefined nanoseconds (0 or u64::MAX) read as <see cref="DateTime.MinValue"/>, as the DBN decoder reads them. Writes ISO-8601, as the serializer does by default.
     /// </summary>
     internal sealed class RecordTimestampConverter : JsonConverter<DateTime>
     {

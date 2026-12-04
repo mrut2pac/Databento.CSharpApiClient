@@ -10,8 +10,7 @@ using Databento.CSharpApiClient.Transport;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Databento historical data service DBN-binary client.
-    /// Covers <c>timeseries.get_range</c> for all supported DBN schemas.
+    /// Databento historical data service DBN-binary client. Covers <c>timeseries.get_range</c> for all supported DBN schemas.
     /// </summary>
     public sealed partial class DatabentoClient : IDisposable
     {
@@ -19,8 +18,8 @@ namespace Databento.CSharpApiClient
         private readonly IHttpTransport transport;
 
         /// <summary>
-        /// Initialises a new <see cref="DatabentoClient"/> using the supplied options.
-        /// A default <see cref="HttpClient"/> with Basic authentication is created unless a custom <paramref name="transport"/> is provided (useful for unit testing).
+        /// Initialises a new <see cref="DatabentoClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
+        /// <paramref name="transport"/> is provided (useful for unit testing).
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>
         /// <param name="transport">Optional custom HTTP transport; leave <see langword="null"/> to use the built-in client.</param>

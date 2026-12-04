@@ -15,8 +15,8 @@ using Databento.CSharpApiClient.DataModel.Symbology;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// Compares a live response with the model the client reads it into, key by key and in both directions.
-    /// A key the API sends that no property maps, and a mapped property that no object carries, both read as silent nulls at runtime; this turns them into test failures.
+    /// Compares a live response with the model the client reads it into, key by key and in both directions. A key the API sends that no property maps, and a mapped property that no object carries,
+    /// both read as silent nulls at runtime; this turns them into test failures.
     /// </summary>
     internal static class ResponseModelGuard
     {

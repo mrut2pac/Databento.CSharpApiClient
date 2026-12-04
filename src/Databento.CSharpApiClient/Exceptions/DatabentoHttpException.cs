@@ -4,9 +4,8 @@ using System.Text.Json;
 namespace Databento.CSharpApiClient.Exceptions
 {
     /// <summary>
-    /// Thrown when the Databento Historical API returns a non-success HTTP status code.
-    /// Carries the HTTP status, the raw response body, and the error envelope's <c>detail.case</c> in both raw (<see cref="ErrorCase"/>) and strongly-typed
-    /// (<see cref="Code"/>) form, so callers can branch on a known case instead of substring-matching the message.
+    /// Thrown when the Databento Historical API returns a non-success HTTP status code. Carries the HTTP status, the raw response body, and the error envelope's <c>detail.case</c> in both raw
+    /// (<see cref="ErrorCase"/>) and strongly-typed (<see cref="Code"/>) form, so callers can branch on a known case instead of substring-matching the message.
     /// </summary>
     public sealed class DatabentoHttpException : Exception
     {
@@ -23,8 +22,8 @@ namespace Databento.CSharpApiClient.Exceptions
         public string ErrorCase { get; }
 
         /// <summary>
-        /// Strongly-typed form of <see cref="ErrorCase"/>.
-        /// <see cref="DatabentoErrorCase.Unknown"/> when the case is absent or not recognised by this client version (the raw string is still on <see cref="ErrorCase"/>).
+        /// Strongly-typed form of <see cref="ErrorCase"/>. <see cref="DatabentoErrorCase.Unknown"/> when the case is absent or not recognised by this client version
+        /// (the raw string is still on <see cref="ErrorCase"/>).
         /// </summary>
         public DatabentoErrorCase Code { get; }
 
@@ -44,8 +43,7 @@ namespace Databento.CSharpApiClient.Exceptions
         }
 
         /// <summary>
-        /// Builds the exception for the given HTTP status, parsing the error case out of the response body.
-        /// Both clients route every HTTP failure through this factory.
+        /// Builds the exception for the given HTTP status, parsing the error case out of the response body. Both clients route every HTTP failure through this factory.
         /// </summary>
         /// <param name="statusCode">HTTP status code.</param>
         /// <param name="responseBody">Raw response body (may be <see langword="null"/>).</param>

@@ -4,14 +4,13 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Fixed 16-byte header that precedes every DBN record body.
-    /// All DBN record types share this layout; the <see cref="RecordType"/> byte identifies the concrete record that follows.
+    /// Fixed 16-byte header that precedes every DBN record body. All DBN record types share this layout; the <see cref="RecordType"/> byte identifies the concrete record that follows.
     /// </summary>
     public class DbnRecordHeader
     {
         /// <summary>
-        /// Size in bytes of the fixed DBN record header (length, rtype, publisher_id, instrument_id, ts_event).
-        /// The header's <c>length</c> field encodes the TOTAL record size (header + body), so the body size is <see cref="RecordLength"/> minus this value.
+        /// Size in bytes of the fixed DBN record header (length, rtype, publisher_id, instrument_id, ts_event). The header's <c>length</c> field encodes the TOTAL record size
+        /// (header + body), so the body size is <see cref="RecordLength"/> minus this value.
         /// </summary>
         public const int SizeBytes = 16;
 
@@ -24,8 +23,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public RType RecordType { get; set; }
 
         /// <summary>
-        /// Databento publisher identifier.
-        /// Resolve to venue name via <c>metadata.list_publishers</c>.
+        /// Databento publisher identifier. Resolve to venue name via <c>metadata.list_publishers</c>.
         /// </summary>
         public ushort PublisherId { get; set; }
 
@@ -36,8 +34,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime TsEventUtc { get; set; }
 
         /// <summary>
-        /// Deserialises a record header from <paramref name="binaryReader"/>.
-        /// Returns <see langword="null"/> at end of stream.
+        /// Deserialises a record header from <paramref name="binaryReader"/>. Returns <see langword="null"/> at end of stream.
         /// </summary>
         /// <param name="binaryReader">Reader positioned at the start of a record header.</param>
         public static DbnRecordHeader ReadFromBytes(BinaryReader binaryReader)

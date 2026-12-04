@@ -15,8 +15,8 @@ namespace Databento.CSharpApiClient
 {
     /// <summary>
     /// Reads JSON records the caller already has, such as a downloaded batch file, one line at a time, as <see cref="DatabentoJsonClient"/> reads them from a response.
-    /// Prices and timestamps are read pretty or not; a record names its symbol only when the data does (a batch job's <c>map_symbols</c>).
-    /// Compressed data must be decompressed by the caller: <see cref="System.IO.Compression.GZipStream"/> for gzip, a zstd library of your choice for zstd.
+    /// Prices and timestamps are read pretty or not; a record names its symbol only when the data does (a batch job's <c>map_symbols</c>). Compressed data must be decompressed by the caller:
+    /// <see cref="System.IO.Compression.GZipStream"/> for gzip, a zstd library of your choice for zstd.
     /// </summary>
     public static class JsonRecordReader
     {

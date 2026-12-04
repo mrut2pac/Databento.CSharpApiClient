@@ -12,8 +12,7 @@ using Databento.CSharpApiClient.Transport;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Databento Historical HTTP API client — JSON encoding.
-    /// Covers timeseries (all supported schemas), metadata, batch, and symbology endpoints.
+    /// Databento Historical HTTP API client — JSON encoding. Covers timeseries (all supported schemas), metadata, batch, and symbology endpoints.
     /// </summary>
     public sealed partial class DatabentoJsonClient : IDisposable
     {
@@ -26,8 +25,7 @@ namespace Databento.CSharpApiClient
         private readonly IHttpTransport transport;
 
         /// <summary>
-        /// Transport used for batch artifact downloads, which must deliver a body exactly as stored.
-        /// The same instance as <see cref="transport"/> when the caller supplied its own.
+        /// Transport used for batch artifact downloads, which must deliver a body exactly as stored. The same instance as <see cref="transport"/> when the caller supplied its own.
         /// </summary>
         private readonly IHttpTransport downloadTransport;
 
@@ -35,8 +33,8 @@ namespace Databento.CSharpApiClient
         private static readonly JsonSerializerOptions RecordDeserializeOptions = JsonRecordLines.Options;
 
         /// <summary>
-        /// Initialises a new <see cref="DatabentoJsonClient"/> using the supplied options.
-        /// A default <see cref="HttpClient"/> with Basic authentication is created unless a custom <paramref name="transport"/> is provided (useful for unit testing).
+        /// Initialises a new <see cref="DatabentoJsonClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
+        /// <paramref name="transport"/> is provided (useful for unit testing).
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>
         /// <param name="transport">Optional custom HTTP transport; leave <see langword="null"/> to use the built-in client.</param>

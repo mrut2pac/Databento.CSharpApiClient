@@ -8,9 +8,8 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Encodes a DBN stream, the reverse of <see cref="DbnDecoder"/>:
-    /// the metadata first, then each record as it is enumerated, gathered in blocks so the stream is written in large chunks however many records there are.
-    /// The stream is left open.
+    /// Encodes a DBN stream, the reverse of <see cref="DbnDecoder"/>: the metadata first, then each record as it is enumerated, gathered in blocks so the stream is written in large chunks however
+    /// many records there are. The stream is left open.
     /// </summary>
     internal static class DbnEncoder
     {

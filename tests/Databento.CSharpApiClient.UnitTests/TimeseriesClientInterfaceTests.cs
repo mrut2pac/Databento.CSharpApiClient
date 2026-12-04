@@ -21,8 +21,8 @@ using Databento.CSharpApiClient.Transport;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="IDatabentoTimeseriesClient"/> and its extensions offer every time-series call whose records have a record interface,
-    /// and both clients answer each with what their own call answers, in an array of the interface.
+    /// <see cref="IDatabentoTimeseriesClient"/> and its extensions offer every time-series call whose records have a record interface, and both clients answer each with what their own
+    /// call answers, in an array of the interface.
     /// </summary>
     [TestClass]
     public class TimeseriesClientInterfaceTests

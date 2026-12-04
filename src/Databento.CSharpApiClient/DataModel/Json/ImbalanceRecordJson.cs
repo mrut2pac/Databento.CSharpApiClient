@@ -7,9 +7,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// An auction imbalance record from the <c>imbalance</c> schema (JSON encoding).
-    /// Published by exchanges during opening, closing, and intraday auctions to indicate the current auction state and directional imbalance.
-    /// Corresponds to DBN rtype <c>Imbalance</c>.
+    /// An auction imbalance record from the <c>imbalance</c> schema (JSON encoding). Published by exchanges during opening, closing, and intraday auctions to indicate the current auction state
+    /// and directional imbalance. Corresponds to DBN rtype <c>Imbalance</c>.
     /// </summary>
     public sealed class ImbalanceRecordJson : IImbalanceRecord, ISymbolRecord
     {
@@ -57,9 +56,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public double LowerCollar { get; set; }
 
         /// <summary>
-        /// Scheduled time of the auction as the venue sends it; <see langword="null"/> when the venue doesn't set it (e.g. XNAS.ITCH).
-        /// NYSE venues send the date with the exchange-local time, e.g. 16:00 for the close, although it is labelled UTC
-        /// and reads with <see cref="DateTimeKind.Utc"/>, so converting it to local time shifts it.
+        /// Scheduled time of the auction as the venue sends it; <see langword="null"/> when the venue doesn't set it (e.g. XNAS.ITCH). NYSE venues send the date with the exchange-local time,
+        /// e.g. 16:00 for the close, although it is labelled UTC and reads with <see cref="DateTimeKind.Utc"/>, so converting it to local time shifts it.
         /// </summary>
         [JsonPropertyName("auction_time")]
         public DateTime? AuctionTime { get; set; }

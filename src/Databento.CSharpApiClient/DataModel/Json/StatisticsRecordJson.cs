@@ -7,8 +7,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A publisher-statistics record from the <c>statistics</c> schema (JSON encoding).
-    /// Carries settlement price, open interest, and other per-instrument statistics.
+    /// A publisher-statistics record from the <c>statistics</c> schema (JSON encoding). Carries settlement price, open interest, and other per-instrument statistics.
     /// Corresponds to DBN rtype <c>Statistics</c>.
     /// </summary>
     public sealed class StatisticsRecordJson : IStatisticsRecord, ISymbolRecord
@@ -46,8 +45,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public long TsInDelta { get; set; }
 
         /// <summary>
-        /// Statistic type identifier.
-        /// Common values: 1=OpeningPrice, 2=IndicativeOpeningPrice, 3=SettlementPrice, 4=TradingSessionHighPrice, 5=TradingSessionLowPrice, 6=ClearedVolume, 7=LowestOffer,
+        /// Statistic type identifier. Common values: 1=OpeningPrice, 2=IndicativeOpeningPrice, 3=SettlementPrice, 4=TradingSessionHighPrice, 5=TradingSessionLowPrice, 6=ClearedVolume, 7=LowestOffer,
         /// 8=HighestBid, 9=OpenInterest, 10=FixingPrice.
         /// </summary>
         [JsonPropertyName("stat_type")]

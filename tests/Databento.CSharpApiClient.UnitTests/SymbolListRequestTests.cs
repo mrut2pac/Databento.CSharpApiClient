@@ -18,8 +18,7 @@ namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
     /// The requests that carry a symbol list (timeseries.get_range in both encodings, and the cost, record count and billable size estimates) send their parameters as a POST form,
-    /// as Databento's own client does, so a request can carry the 2,000 symbols the API takes.
-    /// In a GET query string fewer than 300 OPRA symbols already pass the 8 KB a server accepts.
+    /// as Databento's own client does, so a request can carry the 2,000 symbols the API takes. In a GET query string fewer than 300 OPRA symbols already pass the 8 KB a server accepts.
     /// </summary>
     [TestClass]
     public class SymbolListRequestTests

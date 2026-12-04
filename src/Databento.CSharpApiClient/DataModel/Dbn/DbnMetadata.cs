@@ -8,8 +8,7 @@ using System.Text;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Parsed DBN stream metadata header.
-    /// Every DBN stream begins with the magic bytes <c>DBN</c> followed by a version byte, the metadata length and this metadata block.
+    /// Parsed DBN stream metadata header. Every DBN stream begins with the magic bytes <c>DBN</c> followed by a version byte, the metadata length and this metadata block.
     /// </summary>
     public sealed class DbnMetadata
     {
@@ -59,8 +58,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public List<DbnSymbolMapping> Mappings { get; set; } = new List<DbnSymbolMapping>();
 
         /// <summary>
-        /// Parses a <see cref="DbnMetadata"/> instance from the beginning of a DBN stream.
-        /// Reads the 4-byte prelude (<c>DBN</c> magic + version), the metadata-length prefix, and the full metadata block.
+        /// Parses a <see cref="DbnMetadata"/> instance from the beginning of a DBN stream. Reads the 4-byte prelude (<c>DBN</c> magic + version), the
+        /// metadata-length prefix, and the full metadata block.
         /// </summary>
         /// <param name="binaryReader">
         /// A <see cref="BinaryReader"/> positioned at the very start of a DBN stream (little-endian).
@@ -199,15 +198,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="FromBinaryReader"/> reads:
-        /// the <c>DBN</c> prelude, the metadata length and the metadata block, laid out as Databento's encoder lays it out
-        /// (<c>record_count</c> in v1 only, the block padded to a multiple of 8 bytes in v3 only).
+        /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="FromBinaryReader"/> reads: the <c>DBN</c> prelude, the metadata length
+        /// and the metadata block, laid out as Databento's encoder lays it out (<c>record_count</c> in v1 only, the block padded to a multiple of 8 bytes in v3 only).
         /// </summary>
         /// <param name="binaryWriter">Writer positioned at the start of the stream.</param>
         /// <remarks>
-        /// A <see cref="SymbolCStrLen"/> of 0 takes the version's width: 22 in v1, 71 in v2 and v3.
-        /// An open <see cref="End"/> is written as <c>u64::MAX</c>, no <see cref="Limit"/> as 0, and v1's <c>record_count</c> as <c>u64::MAX</c> (unknown).
-        /// Nothing is written when a value is refused.
+        /// A <see cref="SymbolCStrLen"/> of 0 takes the version's width: 22 in v1, 71 in v2 and v3. An open <see cref="End"/> is written as <c>u64::MAX</c>, no <see cref="Limit"/> as 0,
+        /// and v1's <c>record_count</c> as <c>u64::MAX</c> (unknown). Nothing is written when a value is refused.
         /// </remarks>
         /// <exception cref="ArgumentNullException"><paramref name="binaryWriter"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The version is not 1, 2 or 3, the symbols of a v1 stream are not 22 bytes wide, or text is not ASCII or too wide for its field.</exception>

@@ -10,8 +10,8 @@ using Databento.CSharpApiClient.DataModel;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// The one-symbol and synchronous forms of the <see cref="IDatabentoTimeseriesClient"/> calls.
-    /// A one-symbol call asks for a list of that one symbol, which both clients send exactly as their own one-symbol calls; on a client's own type its methods are called instead of these.
+    /// The one-symbol and synchronous forms of the <see cref="IDatabentoTimeseriesClient"/> calls. A one-symbol call asks for a list of that one symbol,
+    /// which both clients send exactly as their own one-symbol calls; on a client's own type its methods are called instead of these.
     /// </summary>
     public static class DatabentoTimeseriesClientExtensions
     {

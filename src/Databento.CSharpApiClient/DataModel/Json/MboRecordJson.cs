@@ -7,9 +7,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Market-by-Order (L3) record from the <c>mbo</c> schema (JSON encoding).
-    /// Each message represents a single order-book event for one order.
-    /// Corresponds to DBN rtype <c>Mbo</c>.
+    /// A Market-by-Order (L3) record from the <c>mbo</c> schema (JSON encoding). Each message represents a single order-book event for one order. Corresponds to DBN rtype <c>Mbo</c>.
     /// </summary>
     public sealed class MboRecordJson : IMboRecord, ISymbolRecord
     {

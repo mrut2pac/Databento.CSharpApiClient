@@ -14,8 +14,8 @@ using Databento.CSharpApiClient.Transport;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// The DBN decoders give each record the requested symbol its instrument ID maps to, on the date of the record's index timestamp
-    /// (ts_recv, or ts_event for a record without one), from the symbol mappings in the stream's metadata.
+    /// The DBN decoders give each record the requested symbol its instrument ID maps to, on the date of the record's index timestamp (ts_recv, or ts_event for a record without one),
+    /// from the symbol mappings in the stream's metadata.
     /// </summary>
     [TestClass]
     public class DbnSymbolTests

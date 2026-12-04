@@ -1,15 +1,13 @@
 namespace Databento.CSharpApiClient.Exceptions
 {
     /// <summary>
-    /// Strongly-typed mapping of the Databento error envelope's <c>detail.case</c> field.
-    /// Lets callers branch on a known case instead of substring-matching the response body.
+    /// Strongly-typed mapping of the Databento error envelope's <c>detail.case</c> field. Lets callers branch on a known case instead of substring-matching the response body.
     /// The raw wire string is always preserved on <see cref="DatabentoHttpException.ErrorCase"/>; unrecognised cases map to <see cref="Unknown"/>.
     /// </summary>
     public enum DatabentoErrorCase
     {
         /// <summary>
-        /// The response carried no <c>detail.case</c>, or its value is not one this client version recognises.
-        /// Inspect <see cref="DatabentoHttpException.ErrorCase"/> for the raw string.
+        /// The response carried no <c>detail.case</c>, or its value is not one this client version recognises. Inspect <see cref="DatabentoHttpException.ErrorCase"/> for the raw string.
         /// </summary>
         Unknown = 0,
 

@@ -13,9 +13,8 @@ namespace Databento.CSharpApiClient.Transport
     internal static class HttpRetryExecutor
     {
         /// <summary>
-        /// Sends a request (rebuilt per attempt via <paramref name="requestFactory"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused)
-        /// and retries transient failures (HTTP 429 and 5xx).
-        /// Returns the first non-transient or final response, undisposed — the caller owns disposal.
+        /// Sends a request (rebuilt per attempt via <paramref name="requestFactory"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient failures
+        /// (HTTP 429 and 5xx). Returns the first non-transient or final response, undisposed — the caller owns disposal.
         /// </summary>
         public static async Task<HttpResponseMessage> SendWithRetryAsync(
             IHttpTransport transport,

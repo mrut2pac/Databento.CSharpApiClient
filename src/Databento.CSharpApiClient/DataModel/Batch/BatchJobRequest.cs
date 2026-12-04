@@ -4,9 +4,8 @@ using System.Collections.Generic;
 namespace Databento.CSharpApiClient.DataModel.Batch
 {
     /// <summary>
-    /// A batch job to submit with <see cref="DatabentoJsonClient.SubmitBatchJobAsync(BatchJobRequest, System.Threading.CancellationToken)"/>:
-    /// the data, its encoding, and how the output is split into files.
-    /// A split option left unset is left to the API's default.
+    /// A batch job to submit with <see cref="DatabentoJsonClient.SubmitBatchJobAsync(BatchJobRequest, System.Threading.CancellationToken)"/>: the data, its encoding,
+    /// and how the output is split into files. A split option left unset is left to the API's default.
     /// </summary>
     public sealed class BatchJobRequest
     {

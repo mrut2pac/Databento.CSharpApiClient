@@ -4,8 +4,8 @@ using System.Globalization;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Converts record values to their DBN fields, the reverse of what the decoders read:
-    /// undefined values become DBN's undefined values, and a value the field cannot hold is refused rather than altered.
+    /// Converts record values to their DBN fields, the reverse of what the decoders read: undefined values become DBN's undefined values, and a value the field
+    /// cannot hold is refused rather than altered.
     /// </summary>
     internal static class DbnFieldWriter
     {
@@ -109,8 +109,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes text as a fixed-width C string into <paramref name="field"/>, which must be zeroed:
-        /// ASCII only, and at most one character less than the width, the last byte kept for the terminating NUL, as Databento's encoder requires.
+        /// Writes text as a fixed-width C string into <paramref name="field"/>, which must be zeroed: ASCII only, and at most one character less than the width,
+        /// the last byte kept for the terminating NUL, as Databento's encoder requires.
         /// </summary>
         public static void CString(Span<byte> field, string value, string name)
         {

@@ -4,10 +4,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A trade-plus-consolidated-BBO record deserialized from a DBN binary stream.
-    /// Schema: <c>tcbbo</c> — rtype <c>Tcbbo</c> (0xC2).
-    /// Carries the last trade event (32 bytes) plus the NBBO level immediately preceding the trade (32 bytes).
-    /// Total record body is 64 bytes (length_byte = 20).
+    /// A trade-plus-consolidated-BBO record deserialized from a DBN binary stream. Schema: <c>tcbbo</c> — rtype <c>Tcbbo</c> (0xC2). Carries the last trade event
+    /// (32 bytes) plus the NBBO level immediately preceding the trade (32 bytes). Total record body is 64 bytes (length_byte = 20).
     /// </summary>
     public sealed class TcbboRecordDbn : ITcbboRecord
     {
@@ -58,8 +56,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public CbboLevelDbn Level { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
-        /// <see langword="null"/> when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
+        /// when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
@@ -101,8 +99,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads.
-        /// Undefined values are written as DBN's undefined values, and nothing is written when a value is refused.
+        /// Writes this record, header first, in the 80-byte DBN layout <see cref="ReadFromBytes"/> reads. Undefined values are written as DBN's undefined values,
+        /// and nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

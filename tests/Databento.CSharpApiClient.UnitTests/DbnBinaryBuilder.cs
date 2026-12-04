@@ -7,8 +7,7 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Builds a minimal valid DBN v2 binary stream for use in unit tests.
-    /// The produced bytes can be wrapped in an HttpResponseMessage and fed to the clients without touching any network.
+    /// Builds a minimal valid DBN v2 binary stream for use in unit tests. The produced bytes can be wrapped in an HttpResponseMessage and fed to the clients without touching any network.
     /// </summary>
     internal static class DbnBinaryBuilder
     {
@@ -292,8 +291,8 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends them:
-        /// stype_in raw_symbol and stype_out instrument_id, each interval's symbol the instrument ID as text.
+        /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends them: stype_in raw_symbol
+        /// and stype_out instrument_id, each interval's symbol the instrument ID as text.
         /// </summary>
         public static byte[] WithSymbolMappings(byte[] stream, params SymbolMappingSeed[] mappings)
         {

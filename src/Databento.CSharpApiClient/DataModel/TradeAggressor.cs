@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// Identifies which side initiated (aggressed) a trade.
-    /// The byte value equals the ASCII character published by the venue.
+    /// Identifies which side initiated (aggressed) a trade. The byte value equals the ASCII character published by the venue.
     /// </summary>
     public enum TradeAggressor : byte
     {

@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Schema identifier stored in <see cref="DbnMetadata"/>.
-    /// Mirrors the <c>schema</c> parameter accepted by <c>timeseries.get_range</c>.
+    /// Schema identifier stored in <see cref="DbnMetadata"/>. Mirrors the <c>schema</c> parameter accepted by <c>timeseries.get_range</c>.
     /// </summary>
     public enum DbnSchema : ushort
     {

@@ -9,15 +9,13 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Writes uncompressed DBN that <see cref="DbnReader"/> and Databento's own tools read:
-    /// the metadata, in the layout of its <see cref="DbnMetadata.Version"/> (1, 2 or 3), then the records in that version's layout.
-    /// The record types' <c>Symbol</c> is not written; the reader takes it from the metadata's symbol mappings again.
+    /// Writes uncompressed DBN that <see cref="DbnReader"/> and Databento's own tools read: the metadata, in the layout of its <see cref="DbnMetadata.Version"/>
+    /// (1, 2 or 3), then the records in that version's layout. The record types' <c>Symbol</c> is not written; the reader takes it from the metadata's symbol mappings again.
     /// To write <c>.dbn.zst</c>, pass a compressing stream from the zstd library of your choice.
     /// </summary>
     /// <remarks>
-    /// Values DBN cannot hold are refused rather than altered:
-    /// text that is not ASCII or too wide for its field, a timestamp before the UNIX epoch or after 2554, an infinite price, or a number too large for the field it goes in.
-    /// A field the version's layout does not have, such as a definition's legs in v1, is not written.
+    /// Values DBN cannot hold are refused rather than altered: text that is not ASCII or too wide for its field, a timestamp before the UNIX epoch or after 2554, an infinite price,
+    /// or a number too large for the field it goes in. A field the version's layout does not have, such as a definition's legs in v1, is not written.
     /// Undefined values are written as DBN's: a <see cref="double.NaN"/> price as <c>i64::MAX</c>, a <see cref="DateTime.MinValue"/> or <see langword="null"/> timestamp as <c>u64::MAX</c>.
     /// Records are held in memory in blocks of 64 KB before they are written, so a refused record stops the write with only the blocks before it in the stream.
     /// </remarks>

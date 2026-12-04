@@ -5,8 +5,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Reads one DBN record in place, little-endian, field after field from the start of its body: the reverse of <see cref="DbnRecordWriter"/>.
-    /// A read past the end of the body throws <see cref="InvalidDataException"/> with the message the reader was given, as the record types' readers report a record shorter than their layout.
+    /// Reads one DBN record in place, little-endian, field after field from the start of its body: the reverse of <see cref="DbnRecordWriter"/>. A read past the end of the body throws
+    /// <see cref="InvalidDataException"/> with the message the reader was given, as the record types' readers report a record shorter than their layout.
     /// </summary>
     internal ref struct DbnRecordReader
     {

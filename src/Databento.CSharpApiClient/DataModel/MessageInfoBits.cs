@@ -3,8 +3,7 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// Bit-flags that convey metadata about a DBN message.
-    /// Multiple flags may be set simultaneously.
+    /// Bit-flags that convey metadata about a DBN message. Multiple flags may be set simultaneously.
     /// </summary>
     [Flags]
     public enum MessageInfoBits : byte

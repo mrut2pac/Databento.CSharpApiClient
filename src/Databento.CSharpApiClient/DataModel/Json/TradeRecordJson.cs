@@ -7,8 +7,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A single trade tick record from the <c>trades</c> schema (JSON encoding).
-    /// Corresponds to DBN rtype <c>Mbp0</c>.
+    /// A single trade tick record from the <c>trades</c> schema (JSON encoding). Corresponds to DBN rtype <c>Mbp0</c>.
     /// </summary>
     public sealed class TradeRecordJson : ITradeRecord, ISymbolRecord
     {

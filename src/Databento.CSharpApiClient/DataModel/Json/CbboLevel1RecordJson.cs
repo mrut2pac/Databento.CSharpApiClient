@@ -5,8 +5,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// The consolidated best-bid-and-offer level embedded in a CBBO record.
-    /// Carries the top-of-book bid and ask from the consolidated feed.
+    /// The consolidated best-bid-and-offer level embedded in a CBBO record. Carries the top-of-book bid and ask from the consolidated feed.
     /// </summary>
     public sealed class CbboLevel1RecordJson
     {

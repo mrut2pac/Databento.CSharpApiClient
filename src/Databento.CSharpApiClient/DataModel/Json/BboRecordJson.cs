@@ -8,8 +8,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A venue-local Best Bid and Offer snapshot record from the <c>bbo-1s</c> or <c>bbo-1m</c> schema (JSON encoding).
-    /// Contains the last-trade context plus the resulting BBO at the venue level.
+    /// A venue-local Best Bid and Offer snapshot record from the <c>bbo-1s</c> or <c>bbo-1m</c> schema (JSON encoding). Contains the last-trade context plus the resulting BBO at the venue level.
     /// </summary>
     [DebuggerDisplay("{Header.RecordType} | {Header.TsEventUtc} | ({Level1.BidSize}) {Level1.BidPrice} - {Level1.AskPrice} ({Level1.AskSize})")]
     public sealed class BboRecordJson : IBboRecord, ISymbolRecord

@@ -1,8 +1,7 @@
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// DBN symbol-type discriminator used in <see cref="DbnMetadata"/> (<c>stype_in</c> / <c>stype_out</c>).
-    /// Identifies the encoding convention used for symbol strings in the stream.
+    /// DBN symbol-type discriminator used in <see cref="DbnMetadata"/> (<c>stype_in</c> / <c>stype_out</c>). Identifies the encoding convention used for symbol strings in the stream.
     /// </summary>
     public enum DbnSType : byte
     {

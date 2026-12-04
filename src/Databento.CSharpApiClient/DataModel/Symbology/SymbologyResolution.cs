@@ -5,14 +5,12 @@ using System.Text.Json.Serialization;
 namespace Databento.CSharpApiClient.DataModel.Symbology
 {
     /// <summary>
-    /// Response from the <c>symbology.resolve</c> endpoint.
-    /// Contains the resolved symbol mappings and any unresolved symbols.
+    /// Response from the <c>symbology.resolve</c> endpoint. Contains the resolved symbol mappings and any unresolved symbols.
     /// </summary>
     public sealed class SymbologyResolution
     {
         /// <summary>
-        /// Maps each input symbol to its time-sliced output mappings.
-        /// Key = input symbol string; Value = ordered, non-overlapping mapping intervals.
+        /// Maps each input symbol to its time-sliced output mappings. Key = input symbol string; Value = ordered, non-overlapping mapping intervals.
         /// </summary>
         [JsonPropertyName("result")]
         public Dictionary<string, MappedSymbol[]> Result { get; set; }

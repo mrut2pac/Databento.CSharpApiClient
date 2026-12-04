@@ -7,8 +7,7 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Trade + venue BBO record from the <c>tbbo</c> schema (JSON encoding).
-    /// Each message records a trade event alongside the venue's best bid and offer just before it.
+    /// A Trade + venue BBO record from the <c>tbbo</c> schema (JSON encoding). Each message records a trade event alongside the venue's best bid and offer just before it.
     /// Corresponds to DBN rtype <c>Mbp0</c> with BBO context.
     /// </summary>
     public sealed class TbboRecordJson : ITbboRecord, ISymbolRecord

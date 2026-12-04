@@ -67,8 +67,8 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// Returns the data-quality condition of <paramref name="dataset"/> on one day, or <c>null</c> when the dataset has no entry for that day (a weekend, or before the dataset starts);
-        /// a day after its available end throws <see cref="DatabentoHttpException"/>.
-        /// When <paramref name="dateStr"/> is omitted the most recent day is returned, which downloads the dataset's whole daily history.
+        /// a day after its available end throws <see cref="DatabentoHttpException"/>. When <paramref name="dateStr"/> is omitted the most recent day is returned,
+        /// which downloads the dataset's whole daily history.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="dateStr">Optional ISO-8601 date string (e.g. <c>"2024-01-15"</c>).</param>
@@ -92,8 +92,8 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// Returns the data-quality condition of <paramref name="dataset"/> on one day, or <c>null</c> when the dataset has no entry for that day (a weekend, or before the dataset starts);
-        /// a day after its available end throws <see cref="DatabentoHttpException"/>.
-        /// When <paramref name="dateStr"/> is omitted the most recent day is returned, which downloads the dataset's whole daily history.
+        /// a day after its available end throws <see cref="DatabentoHttpException"/>. When <paramref name="dateStr"/> is omitted the most recent day is returned,
+        /// which downloads the dataset's whole daily history.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="dateStr">Optional ISO-8601 date string (e.g. <c>"2024-01-15"</c>).</param>
@@ -157,8 +157,7 @@ namespace Databento.CSharpApiClient
             => this.ListConditionsAsync(dataset, startDateStr, endDateStr).GetAwaiter().GetResult();
 
         /// <summary>
-        /// Returns the estimated record count for a query without transferring the actual data.
-        /// Useful for capacity planning and cost estimation before submitting a full request.
+        /// Returns the estimated record count for a query without transferring the actual data. Useful for capacity planning and cost estimation before submitting a full request.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="symbols">Instrument symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full dataset.</param>

@@ -4,9 +4,8 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A single consolidated BBO price level used by TCBBO and CMBP-1 DBN records.
-    /// Carries publisher IDs (bid_pb / ask_pb) instead of order counts.
-    /// Each level occupies 32 bytes on the wire: each publisher ID is followed by 2 reserved bytes.
+    /// A single consolidated BBO price level used by TCBBO and CMBP-1 DBN records. Carries publisher IDs (bid_pb / ask_pb) instead of order counts. Each level occupies 32 bytes on the wire:
+    /// each publisher ID is followed by 2 reserved bytes.
     /// </summary>
     public sealed class CbboLevelDbn
     {
@@ -58,8 +57,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this level in the 32-byte layout <see cref="ReadFromBytes"/> reads;
-        /// a <see cref="double.NaN"/> price is written as DBN's undefined price, and nothing is written when a price is refused.
+        /// Writes this level in the 32-byte layout <see cref="ReadFromBytes"/> reads; a <see cref="double.NaN"/> price is written as DBN's undefined price,
+        /// and nothing is written when a price is refused.
         /// </summary>
         /// <param name="writer">Writer to write the level to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>

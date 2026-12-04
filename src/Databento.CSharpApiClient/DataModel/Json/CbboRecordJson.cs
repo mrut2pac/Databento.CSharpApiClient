@@ -41,8 +41,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public MessageInfoBits Flags { get; set; }
 
         /// <summary>
-        /// BBO levels array.
-        /// Always length 1 for CBBO schemas; use <see cref="Level1"/> for convenient access.
+        /// BBO levels array. Always length 1 for CBBO schemas; use <see cref="Level1"/> for convenient access.
         /// </summary>
         [JsonPropertyName("levels")]
         public CbboLevel1RecordJson[] Levels { get; set; }

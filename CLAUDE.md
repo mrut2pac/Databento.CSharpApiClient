@@ -15,7 +15,8 @@ src/
 tests/
   Databento.CSharpApiClient.UnitTests/          ← deterministic, no network
   Databento.CSharpApiClient.IntegrationTests/   ← live API, skipped without DATABENTO_API_KEY
-.github/workflows/ci.yml            ← CI: build + unit tests on every push/PR; publish on v* tag
+.github/workflows/ci.yml            ← CI: build, unit tests and a pack check on every push/PR to main and release/**
+.github/workflows/publish.yml       ← publish to NuGet.org and create the GitHub Release on a v* tag
 ```
 
 ---
@@ -25,7 +26,7 @@ tests/
 **No one pushes directly to `main`.** Every change — including maintainers — goes through a Pull Request that must be reviewed and approved before merging. Branch protection enforces this.
 
 When working with Claude Code:
-- Create a feature branch off `main` (`git checkout -b feat/my-change`)
+- Create a feature branch off `main` (`git checkout -b feat/my-change`), or off `release/X.Y` for a fix to a released version (see "Patching a released version"), whose PRs go into that branch the same way
 - Make changes, build, test locally
 - Push the branch and open a PR on GitHub
 - Address review comments, then merge via the GitHub UI
@@ -108,10 +109,20 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
    git tag v1.2.3
    git push origin v1.2.3
    ```
-5. The `publish` job in CI fires automatically (triggered by the `v*` tag), builds Release, packs, and pushes to NuGet.org using the `NUGET_API_KEY` repository secret. It then creates the GitHub Release for the tag, with the version's CHANGELOG section as its notes.
+5. The `publish` job in `publish.yml` fires automatically (triggered by the `v*` tag), builds Release, packs, and pushes to NuGet.org through NuGet Trusted Publishing, so no API key is stored: nuget.org holds a Trusted Publishing policy for this repository and `publish.yml`. It then creates the GitHub Release for the tag, with the version's CHANGELOG section as its notes.
 6. The package appears on nuget.org within a few minutes.
 
 > **`--skip-duplicate` is set** — pushing a tag for a version that already exists on NuGet.org is a no-op, not an error.
+
+**A package links its own tag.** Its release notes and its README, the package's NuGet page, link the CHANGELOG and the LICENSE at `blob/v<version>/`, not `blob/main/`, which moves on after the release: the csproj names the tag in `<PackageReleaseNotes>`, and pack writes the README with its `blob/main/` links rewritten, leaving the repository's README as it is. CI packs the package and fails if it still links main. A manual `publish` run must be started on the tag `v<version>` as its ref ("Use workflow from"), not on a branch: on `main` it would build main's code under that version and link a tag that may not exist; a manual run also creates no GitHub Release.
+
+**Tags are the releases.** A `v*` tag is never deleted or moved (a repository ruleset blocks it): the packages link it, and a patch starts from it. No branch is kept for a released version.
+
+**Patching a released version** that main has moved past, such as 2.9 once 2.10 is out:
+1. Branch `release/X.Y` from the version's latest tag only when a fix is needed, and push it: `git switch -c release/2.9 v2.9.1`, `git push -u origin release/2.9`. Its changes go in by PR, as on `main`; branch protection covers `main` only, so this is by convention. CI runs on `release/**` once the branch has this repository's current `ci.yml`: a line released before packages linked their tag (2.10 and earlier) gets that change cherry-picked as the branch's first PR, which brings the CI trigger and keeps the patch from linking main.
+2. Fix it there in a PR against `release/X.Y`. Then release it as steps 1 to 6 above say, with `release/X.Y` in place of `main`: the live-run decision from the diff to the line's last tag, a `chore:` bump PR with its `<PackageReleaseNotes>` entry and CHANGELOG section, and the tag (`v2.9.2`) on the branch's merged commit; the `publish` job publishes it.
+3. Bring the fix to main if main has the bug too, and add the patch's CHANGELOG section to main's CHANGELOG, so main's history lists every release.
+4. Delete the branch: the tag keeps the patch, and the next fix of the line starts from it.
 
 ---
 
@@ -119,5 +130,6 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 
 | Secret | Purpose |
 |--------|---------|
-| `NUGET_API_KEY` | NuGet.org API key scoped to `Databento.CSharpApiClient`. Required for the `publish` CI job. |
 | `DATABENTO_API_KEY` | Optional. If set, integration tests run in CI instead of being skipped. |
+
+No secret is needed to publish: `publish.yml` signs in to NuGet.org through Trusted Publishing.

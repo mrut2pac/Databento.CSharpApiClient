@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+- The package's release notes and README link the CHANGELOG and the LICENSE at its own version's tag. Before, they linked `main`, so a package showed the CHANGELOG of whatever was being made after it.
+
 ## [2.10.0] - 2026-12-02
 
 ### Added

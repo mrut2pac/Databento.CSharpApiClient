@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// A response body for streaming tests: it serves the given bytes, can fail with an <see cref="IOException"/> once a set number of bytes has been read
-    /// (a connection dropping mid-body), and records whether it was disposed.
+    /// A response body for streaming tests: it serves the given bytes, can fail with an <see cref="IOException"/> once a set number of bytes has been read (a connection dropping mid-body),
+    /// and records whether it was disposed.
     /// </summary>
     internal sealed class FakeContentStream : MemoryStream
     {

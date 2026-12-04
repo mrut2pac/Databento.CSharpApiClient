@@ -11,8 +11,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Every timeseries method that returns an array has streaming counterparts, so no schema is left array-only, and every DBN record type the client returns can be read
-    /// from a stream with <see cref="DbnReader"/>.
+    /// Every timeseries method that returns an array has streaming counterparts, so no schema is left array-only, and every DBN record type the client returns can be read from a stream
+    /// with <see cref="DbnReader"/>.
     /// </summary>
     [TestClass]
     public class StreamingApiSurfaceTests

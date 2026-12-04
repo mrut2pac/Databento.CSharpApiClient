@@ -55,8 +55,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public Mbp1LevelDbn[] Levels { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
-        /// when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
+        /// <see langword="null"/> when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 

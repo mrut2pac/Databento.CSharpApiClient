@@ -13,8 +13,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     public static class DbnToJsonExtensions
     {
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="BboRecordJson"/>. An undefined <see cref="BboRecordDbn.Price"/> or event time becomes <see langword="null"/>, and an undefined bid
-        /// or ask price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="BboRecordJson"/>. An undefined <see cref="BboRecordDbn.Price"/> or event time becomes <see langword="null"/>,
+        /// and an undefined bid or ask price stays <see cref="double.NaN"/>, as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -36,8 +36,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="CbboRecordJson"/>. An undefined last trade price or event time becomes <see langword="null"/>, and an undefined bid
-        /// or ask price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="CbboRecordJson"/>. An undefined last trade price or event time becomes <see langword="null"/>,
+        /// and an undefined bid or ask price stays <see cref="double.NaN"/>, as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -59,8 +59,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="TcbboRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="TcbboRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -84,8 +84,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="TradeRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="TradeRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -109,8 +109,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as an <see cref="OhlcvRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as an <see cref="OhlcvRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -131,8 +131,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="StatisticsRecordJson"/>. An undefined event time becomes <see langword="null"/>, and an undefined price stays <see cref="double.NaN"/>
-        /// and an undefined quantity its sentinel, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="StatisticsRecordJson"/>. An undefined event time becomes <see langword="null"/>,
+        /// and an undefined price stays <see cref="double.NaN"/> and an undefined quantity its sentinel, as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -157,8 +157,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as an <see cref="MboRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as an <see cref="MboRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -220,8 +220,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as an <see cref="Mbp10RecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as an <see cref="Mbp10RecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -246,8 +246,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="TbboRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="TbboRecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -272,8 +272,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as a <see cref="Cmbp1RecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays
-        /// <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as a <see cref="Cmbp1RecordJson"/>. An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>,
+        /// as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
@@ -297,8 +297,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Returns <paramref name="record"/> as an <see cref="ImbalanceRecordJson"/>, its character codes as one-letter strings. An undefined event time becomes <see langword="null"/>
-        /// and an undefined price stays <see cref="double.NaN"/>, as the JSON model reads them.
+        /// Returns <paramref name="record"/> as an <see cref="ImbalanceRecordJson"/>, its character codes as one-letter strings.
+        /// An undefined event time becomes <see langword="null"/> and an undefined price stays <see cref="double.NaN"/>, as the JSON model reads them.
         /// </summary>
         /// <param name="record">The DBN record to convert.</param>
         /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>

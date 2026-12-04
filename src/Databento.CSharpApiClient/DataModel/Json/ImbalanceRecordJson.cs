@@ -7,8 +7,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// An auction imbalance record from the <c>imbalance</c> schema (JSON encoding). Published by exchanges during opening, closing, and intraday auctions to indicate the current auction state
-    /// and directional imbalance. Corresponds to DBN rtype <c>Imbalance</c>.
+    /// An auction imbalance record from the <c>imbalance</c> schema (JSON encoding). Published by exchanges during opening, closing, and intraday auctions to indicate the current auction
+    /// state and directional imbalance. Corresponds to DBN rtype <c>Imbalance</c>.
     /// </summary>
     public sealed class ImbalanceRecordJson : IImbalanceRecord, ISymbolRecord
     {

@@ -3,8 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// String constants for Databento symbol type identifiers (stype_in / stype_out parameters). The Historical API takes <see cref="RawSymbol"/>, <see cref="Parent"/>, <see cref="InstrumentId"/>
-    /// and <see cref="Continuous"/>; it refuses the obsolete ones with HTTP 400.
+    /// String constants for Databento symbol type identifiers (stype_in / stype_out parameters). The Historical API takes <see cref="RawSymbol"/>, <see cref="Parent"/>,
+    /// <see cref="InstrumentId"/> and <see cref="Continuous"/>; it refuses the obsolete ones with HTTP 400.
     /// </summary>
     public static class SymbolTypes
     {

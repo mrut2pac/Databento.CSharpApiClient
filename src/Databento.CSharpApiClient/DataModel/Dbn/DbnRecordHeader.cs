@@ -9,8 +9,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     public class DbnRecordHeader
     {
         /// <summary>
-        /// Size in bytes of the fixed DBN record header (length, rtype, publisher_id, instrument_id, ts_event). The header's <c>length</c> field encodes the TOTAL record size
-        /// (header + body), so the body size is <see cref="RecordLength"/> minus this value.
+        /// Size in bytes of the fixed DBN record header (length, rtype, publisher_id, instrument_id, ts_event). The header's <c>length</c> field encodes the TOTAL record size (header + body),
+        /// so the body size is <see cref="RecordLength"/> minus this value.
         /// </summary>
         public const int SizeBytes = 16;
 

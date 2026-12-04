@@ -15,8 +15,8 @@ namespace Databento.CSharpApiClient.DataModel
         double? RefPrice { get; }
 
         /// <summary>
-        /// Gets the scheduled auction time as the venue sends it; <see langword="null"/> when the venue doesn't set it. NYSE venues send the exchange-local time,
-        /// e.g. 16:00 for the close, although it reads as UTC.
+        /// Gets the scheduled auction time as the venue sends it; <see langword="null"/> when the venue doesn't set it. NYSE venues send the exchange-local time, e.g. 16:00 for the close,
+        /// although it reads as UTC.
         /// </summary>
         DateTime? AuctionTime { get; }
 

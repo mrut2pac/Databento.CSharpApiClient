@@ -291,8 +291,8 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>
-        /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends them: stype_in raw_symbol
-        /// and stype_out instrument_id, each interval's symbol the instrument ID as text.
+        /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends them: stype_in raw_symbol and stype_out instrument_id,
+        /// each interval's symbol the instrument ID as text.
         /// </summary>
         public static byte[] WithSymbolMappings(byte[] stream, params SymbolMappingSeed[] mappings)
         {

@@ -15,8 +15,8 @@ namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
     /// Deterministic framing tests: verifies that all N records in a synthetic DBN stream are correctly parsed without off-by-one positioning errors.
-    /// The key regression being guarded is reading <c>RecordLength</c> bytes (total) instead of <c>RecordLength - 16</c> bytes (body only), which caused every record
-    /// after the first to be silently corrupted.
+    /// The key regression being guarded is reading <c>RecordLength</c> bytes (total) instead of <c>RecordLength - 16</c> bytes (body only),
+    /// which caused every record after the first to be silently corrupted.
     /// </summary>
     [TestClass]
     public class DbnFramingTests

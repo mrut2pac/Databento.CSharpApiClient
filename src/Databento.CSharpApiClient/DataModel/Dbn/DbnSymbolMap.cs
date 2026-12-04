@@ -5,8 +5,8 @@ using System.Globalization;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Finds the requested symbol a DBN record belongs to from the symbol mappings in the stream's metadata: the input symbol whose interval maps to the record's instrument ID on the UTC date of the
-    /// record's index timestamp. Only mappings to instrument IDs (stype_out instrument_id, what a historical request sends) can be looked up; any other leaves every record without a symbol.
+    /// Finds the requested symbol a DBN record belongs to from the symbol mappings in the stream's metadata: the input symbol whose interval maps to the record's instrument ID on the UTC date
+    /// of the record's index timestamp. Only mappings to instrument IDs (stype_out instrument_id, what a historical request sends) can be looked up; any other leaves every record without a symbol.
     /// When two input symbols map to the same instrument on a date, the first in the metadata wins.
     /// </summary>
     internal sealed class DbnSymbolMap

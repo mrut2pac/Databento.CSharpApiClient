@@ -2,9 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, 'release/**' ]
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'release/**' ]
 
 jobs:
   build-and-test:
@@ -38,3 +38,14 @@ jobs:
           dotnet pack src/Databento.CSharpApiClient/Databento.CSharpApiClient.csproj \
             -c Release --no-build --no-restore --nologo -o ./nupkg
           echo "Produced:" && ls ./nupkg
+
+      # the package's README and release notes link the CHANGELOG and LICENSE at the version's tag, not at main
+      - name: Package links name the version's tag
+        run: |
+          unzip -q -o nupkg/*.nupkg README.md '*.nuspec' -d nupkg/contents
+          if grep -nE '/(blob|tree|raw)/main/|githubusercontent\.com/[^ )]*/main/' nupkg/contents/README.md nupkg/contents/*.nuspec; then
+            echo "::error::the package links main, not its version's tag"
+            exit 1
+          fi
+          grep -q 'blob/v' nupkg/contents/README.md
+          grep -q 'blob/v' nupkg/contents/*.nuspec

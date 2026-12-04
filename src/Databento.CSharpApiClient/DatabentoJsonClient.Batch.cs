@@ -22,8 +22,8 @@ namespace Databento.CSharpApiClient
         // ================================================================
 
         /// <summary>
-        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed asynchronously; poll
-        /// <see cref="GetBatchJobDetailsAsync"/> for status.
+        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed asynchronously;
+        /// poll <see cref="GetBatchJobDetailsAsync"/> for status.
         /// </summary>
         /// <param name="request">The data, its encoding, and how the output is split into files.</param>
         /// <param name="ct">Cancellation token.</param>
@@ -61,8 +61,8 @@ namespace Databento.CSharpApiClient
             => this.SubmitBatchJobAsync(request).GetAwaiter().GetResult();
 
         /// <summary>
-        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed asynchronously; poll
-        /// <see cref="GetBatchJobDetailsAsync"/> for status.
+        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed asynchronously;
+        /// poll <see cref="GetBatchJobDetailsAsync"/> for status.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param>
         /// <param name="symbols">One or more symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full universe.</param>
@@ -187,8 +187,8 @@ namespace Databento.CSharpApiClient
         /// <see cref="GetBatchJobDetailsAsync"/> returns a job's full details.
         /// </summary>
         /// <param name="states">
-        /// States to include, from <see cref="BatchJobStates"/>, e.g. <c>"queued"</c> or <c>"done"</c>; <see langword="null"/> or empty leaves the filter to the
-        /// API, which then lists jobs in every state.
+        /// States to include, from <see cref="BatchJobStates"/>, e.g. <c>"queued"</c> or <c>"done"</c>; <see langword="null"/> or empty leaves the filter to the API,
+        /// which then lists jobs in every state.
         /// </param>
         /// <param name="since">Only jobs received at or after this time; <see langword="null"/> for no limit.</param>
         /// <param name="ct">Cancellation token.</param>

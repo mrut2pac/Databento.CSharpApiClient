@@ -75,7 +75,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 - **Synchronous wrappers** (`GetCbbo1s`, `GetTrades`, …) call the `Async` counterpart via `.GetAwaiter().GetResult()`. Add both for every new endpoint.
 - **XML doc on every public member** — required by `GenerateDocumentationFile=true`. No CS1591 warnings allowed.
 - Allman brace style, 4-space indent.
-- **Line length:** a line of code or comment is at most 200 characters, and no shorter limit applies: a doc comment fills each line to 200 before it wraps, its sentences sharing lines. A longer call or signature breaks after its `(` with one argument per line, and a longer LINQ chain puts each call on its own line starting with `.`, each indented one level (`.editorconfig` sets `max_line_length = 200` for editors' guides; the build does not check it).
+- **Line length:** a line of code or comment is at most 200 characters, and no shorter limit applies: a doc comment fills each line to about 200, its sentences sharing lines, and wraps at a sentence end or clause near the end of the line rather than inside parentheses or after an article. A longer call or signature breaks after its `(` with one argument per line, and a longer LINQ chain puts each call on its own line starting with `.`, each indented one level (`.editorconfig` sets `max_line_length = 200` for editors' guides; the build does not check it).
 - No `var` — explicit types only.
 
 ---
@@ -115,7 +115,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 
 > **`--skip-duplicate` is set** — pushing a tag for a version that already exists on NuGet.org is a no-op, not an error.
 
-**A package links its own tag.** Its release notes and its README, the package's NuGet page, link the CHANGELOG and the LICENSE at `blob/v<version>/`, not `blob/main/`, which moves on after the release: the csproj names the tag in `<PackageReleaseNotes>`, and pack writes the README with its `blob/main/` links rewritten, leaving the repository's README as it is. CI packs the package and fails if it still links main. A manual `publish` run must be started on the tag `v<version>` as its ref ("Use workflow from"), not on a branch: on `main` it would build main's code under that version and link a tag that may not exist; a manual run also creates no GitHub Release.
+**A package links its own tag.** Its release notes and its README, the package's NuGet page, link the CHANGELOG and the LICENSE at `blob/v<version>/`, not `blob/main/`, which moves on after the release: the csproj names the tag in `<PackageReleaseNotes>`, and pack writes the README with its `blob/main/` links rewritten, leaving the repository's README as it is. CI packs the package and fails if it still links main. A manual `publish` run must be started on the tag `v<version>` as its ref ("Use workflow from"), with its `version` input set to that version without the `v`; nothing checks the two agree. On `main` it would build main's code under that version and link a tag that may not exist. A manual run also creates no GitHub Release.
 
 **Tags are the releases.** A `v*` tag is never deleted or moved (a repository ruleset blocks it): the packages link it, and a patch starts from it. No branch is kept for a released version.
 

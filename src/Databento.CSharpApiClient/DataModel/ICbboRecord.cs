@@ -3,8 +3,8 @@ using System;
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// The consolidated best bid and offer across venues, sampled each second or minute with the last trade (<c>cbbo-1s</c>, <c>cbbo-1m</c>). Implemented by
-    /// <see cref="Json.CbboRecordJson"/> and <see cref="Dbn.CbboRecordDbn"/>.
+    /// The consolidated best bid and offer across venues, sampled each second or minute with the last trade (<c>cbbo-1s</c>, <c>cbbo-1m</c>).
+    /// Implemented by <see cref="Json.CbboRecordJson"/> and <see cref="Dbn.CbboRecordDbn"/>.
     /// </summary>
     public interface ICbboRecord : IRecord
     {

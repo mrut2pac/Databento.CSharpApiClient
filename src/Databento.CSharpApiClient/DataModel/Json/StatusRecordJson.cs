@@ -7,8 +7,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A trading-status / halt message record from the <c>status</c> schema (JSON encoding). Indicates changes to the trading or quoting state of an instrument. Corresponds to DBN rtype
-    /// <c>Status</c>.
+    /// A trading-status / halt message record from the <c>status</c> schema (JSON encoding). Indicates changes to the trading or quoting state of an instrument.
+    /// Corresponds to DBN rtype <c>Status</c>.
     /// </summary>
     public sealed class StatusRecordJson : IStatusRecord, ISymbolRecord
     {

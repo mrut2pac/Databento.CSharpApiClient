@@ -12,8 +12,8 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="DbnWriter"/> writes the DBN its reader reads: the reader's own test streams, read and written again, come out byte for byte; the metadata is laid out as each DBN version lays it
-    /// out; and what DBN cannot hold is refused.
+    /// <see cref="DbnWriter"/> writes the DBN its reader reads: the reader's own test streams, read and written again, come out byte for byte;
+    /// the metadata is laid out as each DBN version lays it out; and what DBN cannot hold is refused.
     /// </summary>
     [TestClass]
     public class DbnWriterTests

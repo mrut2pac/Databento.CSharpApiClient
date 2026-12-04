@@ -7,8 +7,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Consolidated MBP depth-1 record from the <c>cmbp-1</c> schema (JSON encoding). Each message reflects a single order-book event plus the resulting consolidated (national) best bid
-    /// and offer. Corresponds to DBN rtype <c>Cmbp1</c>.
+    /// A Consolidated MBP depth-1 record from the <c>cmbp-1</c> schema (JSON encoding). Each message reflects a single order-book event plus the resulting consolidated (national) best bid and offer.
+    /// Corresponds to DBN rtype <c>Cmbp1</c>.
     /// </summary>
     public sealed class Cmbp1RecordJson : ICmbp1Record, ISymbolRecord
     {

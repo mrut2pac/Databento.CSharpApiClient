@@ -289,8 +289,8 @@ namespace Databento.CSharpApiClient
             => this.StreamStatisticsAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
-        /// one at a time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read
+        /// from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -326,8 +326,8 @@ namespace Databento.CSharpApiClient
             => this.StreamDefinitionsAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
 
         /// <summary>
-        /// Streams the records <see cref="GetDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns,
-        /// one at a time as they are read from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
+        /// Streams the records <see cref="GetDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/> returns, one at a time as they are read
+        /// from the response. Only the HTTP status is retried; a failure while reading the body is thrown. Each enumeration sends a new request.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>

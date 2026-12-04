@@ -36,8 +36,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public double Price { get; set; }
 
         /// <summary>
-        /// Statistic quantity value (e.g. open interest). When the statistic carries no quantity it is <see cref="long.MaxValue"/> in DBN v3 records and
-        /// <see cref="int.MaxValue"/> in the older 32-bit layout.
+        /// Statistic quantity value (e.g. open interest). When the statistic carries no quantity it is <see cref="long.MaxValue"/> in DBN v3 records and <see cref="int.MaxValue"/>
+        /// in the older 32-bit layout.
         /// </summary>
         public long Quantity { get; set; }
 
@@ -63,8 +63,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public MessageInfoBits StatFlags { get; set; }
 
         /// <summary>
-        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata; <see langword="null"/>
-        /// when they do not map the record's instrument on its date.
+        /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
+        /// <see langword="null"/> when they do not map the record's instrument on its date.
         /// </summary>
         public string Symbol { get; set; }
 
@@ -110,8 +110,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>
         /// Writes this record, header first, in the layout <see cref="ReadFromBytes"/> reads for the DBN version: 64 bytes with a 32-bit quantity in v1 and v2, 80 bytes with a 64-bit quantity in v3.
-        /// The undefined quantity is written as the version's: <see cref="long.MaxValue"/> as <see cref="int.MaxValue"/> in v1 and v2, and <see cref="int.MaxValue"/> as <see cref="long.MaxValue"/> in
-        /// v3, as Databento converts between them. Nothing is written when a value is refused.
+        /// The undefined quantity is written as the version's: <see cref="long.MaxValue"/> as <see cref="int.MaxValue"/> in v1 and v2, and <see cref="int.MaxValue"/> as <see cref="long.MaxValue"/>
+        /// in v3, as Databento converts between them. Nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <param name="dbnVersion">DBN version of the stream: 1, 2 or 3.</param>

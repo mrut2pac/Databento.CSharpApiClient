@@ -8,8 +8,8 @@ using Databento.CSharpApiClient.JsonSupport;
 namespace Databento.CSharpApiClient.DataModel.Json
 {
     /// <summary>
-    /// A Market-by-Price depth-10 record from the <c>mbp-10</c> schema (JSON encoding). Each message reflects a single order-book event plus the resulting top-10 bid/ask
-    /// levels. Corresponds to DBN rtype <c>Mbp10</c>.
+    /// A Market-by-Price depth-10 record from the <c>mbp-10</c> schema (JSON encoding). Each message reflects a single order-book event plus the resulting top-10 bid/ask levels.
+    /// Corresponds to DBN rtype <c>Mbp10</c>.
     /// </summary>
     public sealed class Mbp10RecordJson : IMbp10Record, ISymbolRecord
     {

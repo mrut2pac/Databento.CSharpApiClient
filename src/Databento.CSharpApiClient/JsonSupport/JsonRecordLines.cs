@@ -18,8 +18,8 @@ namespace Databento.CSharpApiClient.JsonSupport
     internal static class JsonRecordLines
     {
         /// <summary>
-        /// Gets the options every JSON record, and every other response of the JSON client, is read with. Property names come from the models' <c>[JsonPropertyName]</c>
-        /// attributes, and unknown properties are ignored.
+        /// Gets the options every JSON record, and every other response of the JSON client, is read with. Property names come from the models' <c>[JsonPropertyName]</c> attributes,
+        /// and unknown properties are ignored.
         /// </summary>
         internal static readonly JsonSerializerOptions Options = new JsonSerializerOptions
         {
@@ -37,8 +37,8 @@ namespace Databento.CSharpApiClient.JsonSupport
         /// <summary>
         /// Reads the records of <paramref name="stream"/> one at a time and leaves it open. Newline-delimited JSON, the timeseries and batch encoding, is read one line at a time;
         /// a JSON array document (in UTF-8) one element at a time, as line 1. Blank lines are skipped, and so are records without a header unless <paramref name="requireHeader"/>.
-        /// A line that doesn't parse, or a headerless record when one is required, is thrown as the exception <paramref name="malformedLine"/> makes of the record's
-        /// type name, the line number and the failure.
+        /// A line that doesn't parse, or a headerless record when one is required, is thrown as the exception <paramref name="malformedLine"/> makes of the record's type name,
+        /// the line number and the failure.
         /// </summary>
         internal static async IAsyncEnumerable<T> ReadAsync<T>(
             Stream stream,
@@ -112,8 +112,8 @@ namespace Databento.CSharpApiClient.JsonSupport
         }
 
         /// <summary>
-        /// Reads a JSON array document's elements as they are read; a document that doesn't parse, or isn't one array, is thrown as the exception <paramref name="malformedLine"/> makes of it, as line
-        /// 1.
+        /// Reads a JSON array document's elements as they are read; a document that doesn't parse, or isn't one array,
+        /// is thrown as the exception <paramref name="malformedLine"/> makes of it, as line 1.
         /// </summary>
         private static async IAsyncEnumerable<T> ReadArrayAsync<T>(Stream stream, Func<string, long, Exception, Exception> malformedLine, [EnumeratorCancellation] CancellationToken ct)
         {

@@ -19,8 +19,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="DbnToJsonExtensions"/> gives a DBN record as the record the JSON client reads from the JSON encoding of the same record, so records downloaded as DBN can be saved as JSON
-    /// and read back with no trace of the transport. Each test pairs a DBN record with the JSON line the API sends for it (pretty prices and timestamps, as the client requests them).
+    /// <see cref="DbnToJsonExtensions"/> gives a DBN record as the record the JSON client reads from the JSON encoding of the same record, so records downloaded as DBN can be saved as JSON and read
+    /// back with no trace of the transport. Each test pairs a DBN record with the JSON line the API sends for it (pretty prices and timestamps, as the client requests them).
     /// </summary>
     [TestClass]
     public class DbnToJsonExtensionsTests

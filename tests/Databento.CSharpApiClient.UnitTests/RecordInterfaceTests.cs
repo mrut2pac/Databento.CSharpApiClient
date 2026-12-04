@@ -12,8 +12,8 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// The record interfaces read the same values from a JSON record and a DBN record that carry the same data, and read an undefined price, quantity
-    /// or timestamp as null whatever the concrete record holds for it.
+    /// The record interfaces read the same values from a JSON record and a DBN record that carry the same data, and read an undefined price, quantity or timestamp as null whatever
+    /// the concrete record holds for it.
     /// </summary>
     [TestClass]
     public class RecordInterfaceTests

@@ -14,8 +14,8 @@ using Xunit;
 namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
-    /// Base class for all integration tests. Reads the API key from the <c>DATABENTO_API_KEY</c> environment variable. Individual tests must call <see cref="SkipIfNoApiKey"/> at their start
-    /// so that tests are cleanly skipped in CI environments without credentials.
+    /// Base class for all integration tests. Reads the API key from the <c>DATABENTO_API_KEY</c> environment variable. Individual tests must call <see cref="SkipIfNoApiKey"/> at their start so that
+    /// tests are cleanly skipped in CI environments without credentials.
     /// </summary>
     public abstract class IntegrationTestBase : IDisposable
     {

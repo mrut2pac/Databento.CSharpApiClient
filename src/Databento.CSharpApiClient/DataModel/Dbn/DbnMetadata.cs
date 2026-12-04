@@ -58,8 +58,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public List<DbnSymbolMapping> Mappings { get; set; } = new List<DbnSymbolMapping>();
 
         /// <summary>
-        /// Parses a <see cref="DbnMetadata"/> instance from the beginning of a DBN stream. Reads the 4-byte prelude (<c>DBN</c> magic + version), the
-        /// metadata-length prefix, and the full metadata block.
+        /// Parses a <see cref="DbnMetadata"/> instance from the beginning of a DBN stream. Reads the 4-byte prelude (<c>DBN</c> magic + version), the metadata-length prefix,
+        /// and the full metadata block.
         /// </summary>
         /// <param name="binaryReader">
         /// A <see cref="BinaryReader"/> positioned at the very start of a DBN stream (little-endian).
@@ -198,8 +198,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="FromBinaryReader"/> reads: the <c>DBN</c> prelude, the metadata length
-        /// and the metadata block, laid out as Databento's encoder lays it out (<c>record_count</c> in v1 only, the block padded to a multiple of 8 bytes in v3 only).
+        /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="FromBinaryReader"/> reads:
+        /// the <c>DBN</c> prelude, the metadata length and the metadata block, laid out as Databento's encoder lays it out
+        /// (<c>record_count</c> in v1 only, the block padded to a multiple of 8 bytes in v3 only).
         /// </summary>
         /// <param name="binaryWriter">Writer positioned at the start of the stream.</param>
         /// <remarks>

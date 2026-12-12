@@ -6,7 +6,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
-## [3.0.0] - 2026-12-13
+## [3.0.0] - 2026-12-12
 
 ### Added
 - `ToJsonRecord()` for `StatusRecordDbn`, its flags as `"Y"`, `"N"` or `"~"`, now that the DBN record keeps "not available" ([#77](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/77)). Definition records are the only ones with a record interface that still have none.

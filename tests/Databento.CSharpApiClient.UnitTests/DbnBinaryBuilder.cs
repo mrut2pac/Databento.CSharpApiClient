@@ -745,10 +745,15 @@ namespace Databento.CSharpApiClient.UnitTests
             w.Write(rec.Action);
             w.Write(rec.Reason);
             w.Write(rec.TradingEvent);
-            w.Write((byte)(rec.IsTrading ? 'Y' : 'N'));
-            w.Write((byte)(rec.IsQuoting ? 'Y' : 'N'));
-            w.Write((byte)(rec.IsShortSellRestricted ? 'Y' : 'N'));
+            w.Write(StatusFlag(rec.IsTrading));
+            w.Write(StatusFlag(rec.IsQuoting));
+            w.Write(StatusFlag(rec.IsShortSellRestricted));
             w.Write(new byte[7]); // _reserved
+        }
+
+        private static byte StatusFlag(bool? flag)
+        {
+            return flag == null ? (byte)'~' : flag.Value ? (byte)'Y' : (byte)'N';
         }
 
         private static void WriteImbalanceRecord(BinaryWriter w, ImbalanceSeed rec)
@@ -1011,9 +1016,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public ushort Action { get; set; }
         public ushort Reason { get; set; }
         public ushort TradingEvent { get; set; }
-        public bool IsTrading { get; set; }
-        public bool IsQuoting { get; set; }
-        public bool IsShortSellRestricted { get; set; }
+        public bool? IsTrading { get; set; }
+        public bool? IsQuoting { get; set; }
+        public bool? IsShortSellRestricted { get; set; }
     }
 
     internal sealed class ImbalanceSeed

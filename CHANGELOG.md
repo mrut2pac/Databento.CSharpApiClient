@@ -6,6 +6,12 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- `ToJsonRecord()` for `StatusRecordDbn`, its flags as `"Y"`, `"N"` or `"~"`, now that the DBN record keeps "not available" ([#77](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/77)). Definition records are the only ones with a record interface that still have none.
+
+### Changed
+- **Breaking:** `IStatusRecord.IsTrading`, `IsQuoting` and `IsShortSellRestricted` are `bool?`, `null` when Databento sends `~` (not available), and so are the three flags of `StatusRecordDbn`. Before, `~` read as `false` and a DBN record wrote it back as `N`, so "not available" couldn't be told from "no". A DBN record now writes `null` as `~`, so a record whose flags are `Y`, `N` or `~` keeps its bytes through a round trip; any other flag byte reads as `null`. A `StatusRecordDbn` whose flags are left unset now writes `~` rather than `N`; set them to write `Y` or `N` ([#77](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/77)).
+
 ### Fixed
 - The package's release notes and README link the CHANGELOG and the LICENSE at its own version's tag. Before, they linked `main`, so a package showed the CHANGELOG of whatever was being made after it.
 

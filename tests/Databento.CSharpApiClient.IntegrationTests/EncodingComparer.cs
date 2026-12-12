@@ -150,6 +150,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
         private static bool SameValue(object dbn, object json)
         {
+            // a status flag the JSON encoding sends as "Y", "N" or "~" (not available); the DBN model's bool? reads "~" as null
+            if(json is string yesNo && (dbn is bool || (dbn == null && yesNo == "~")))
+            {
+                return dbn is bool flag ? yesNo == (flag ? "Y" : "N") : true;
+            }
+
             if(dbn == null || json == null)
             {
                 return IsUnset(dbn) && IsUnset(json);
@@ -165,12 +171,6 @@ namespace Databento.CSharpApiClient.IntegrationTests
             if(dbn is DateTime || dbn is DateTimeOffset || json is DateTime || json is DateTimeOffset)
             {
                 return ToUtc(dbn) == ToUtc(json);
-            }
-
-            // a status flag the JSON encoding sends as "Y", "N" or "~" (not available); the DBN model's bool reads "~" as false
-            if(dbn is bool flag && json is string yesNo)
-            {
-                return flag ? yesNo == "Y" : yesNo == "N" || yesNo == "~";
             }
 
             // a character code: a char, a one-letter string, or an enum whose value is the character

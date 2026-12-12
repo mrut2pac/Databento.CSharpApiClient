@@ -6,9 +6,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
     /// Converts the DBN records that have a record interface to the JSON model, with the values <see cref="DatabentoJsonClient"/> reads from the JSON encoding of the same record.
-    /// So records downloaded as DBN can be saved as JSON and read back like records downloaded as JSON. Two DBN records hold less than the JSON encoding sends, so they have no conversion:
-    /// <see cref="StatusRecordDbn"/> reads a flag the venue sends as not available as <see langword="false"/>, and <see cref="DefinitionRecordDbn"/> lacks the leg fields in the older DBN
-    /// layout and four other fields in the newer one.
+    /// So records downloaded as DBN can be saved as JSON and read back like records downloaded as JSON. <see cref="DefinitionRecordDbn"/> holds less than the JSON encoding sends, so it has
+    /// no conversion: it lacks the leg fields in the older DBN layout and four other fields in the newer one.
     /// </summary>
     public static class DbnToJsonExtensions
     {
@@ -329,6 +328,40 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 UnpairedSide = ToJsonCode(record.UnpairedSide),
                 SignificantImbalance = ToJsonCode(record.SignificantImbalance),
                 Symbol = record.Symbol,
+            };
+        }
+
+        /// <summary>
+        /// Returns <paramref name="record"/> as a <see cref="StatusRecordJson"/>, its flags as <c>"Y"</c> or <c>"N"</c>, and <c>"~"</c> (not available) when <see langword="null"/>.
+        /// An undefined event time becomes <see langword="null"/>, as the JSON model reads it.
+        /// </summary>
+        /// <param name="record">The DBN record to convert.</param>
+        /// <exception cref="ArgumentNullException"><paramref name="record"/> is <see langword="null"/>.</exception>
+        public static StatusRecordJson ToJsonRecord(this StatusRecordDbn record)
+        {
+            ArgumentNullException.ThrowIfNull(record);
+            return new StatusRecordJson
+            {
+                Header = ToJsonHeader(record.RecordType, record.PublisherId, record.InstrumentId, record.TsEventUtc),
+                TsReceivedUtc = record.TsReceivedUtc,
+                Action = record.Action,
+                Reason = record.Reason,
+                TradingEvent = record.TradingEvent,
+                IsTrading = ToJsonFlag(record.IsTrading),
+                IsQuoting = ToJsonFlag(record.IsQuoting),
+                IsShortSellRestricted = ToJsonFlag(record.IsShortSellRestricted),
+                Symbol = record.Symbol,
+            };
+        }
+
+        // a status flag as the JSON encoding sends it: "Y", "N" or "~" (not available)
+        private static string ToJsonFlag(bool? flag)
+        {
+            return flag switch
+            {
+                true => "Y",
+                false => "N",
+                null => "~",
             };
         }
 

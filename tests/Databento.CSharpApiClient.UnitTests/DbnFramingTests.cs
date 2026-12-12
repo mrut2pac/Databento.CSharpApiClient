@@ -728,7 +728,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     TsEvent = Start.AddHours(4),
                     TsReceived = Start.AddHours(4).AddMicroseconds(80),
                     Action = 8, Reason = 2, TradingEvent = 1,
-                    IsTrading = false, IsQuoting = false, IsShortSellRestricted = false,
+                    IsTrading = false, IsQuoting = false, IsShortSellRestricted = null,
                 },
             };
 
@@ -753,6 +753,22 @@ namespace Databento.CSharpApiClient.UnitTests
                 AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
                 AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
+        }
+
+        [TestMethod]
+        [DataRow((byte)0x00)]
+        [DataRow((byte)'U')]
+        public async Task GetStatus_FlagByteOtherThanYNOrTilde_ReadsAsNotAvailable(byte flag)
+        {
+            byte[] streamBytes = DbnBinaryBuilder.BuildStatusStream(new StatusSeed { InstrumentId = 3000, TsEvent = Start, TsReceived = Start, IsTrading = true });
+            // the record is the stream's last 40 bytes; is_trading follows the 16-byte header, ts_recv and three u16 codes
+            streamBytes[streamBytes.Length - 40 + 30] = flag;
+            DatabentoClient client = BuildClientWithBytes(streamBytes);
+
+            StatusRecordDbn[] records = await client.GetStatusAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual(1, records.Length);
+            Assert.IsNull(records[0].IsTrading);
         }
 
         // =====================================================================================

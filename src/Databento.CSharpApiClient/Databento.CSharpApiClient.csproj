@@ -31,7 +31,7 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
-v3.0.0 - 2026-12-12
+v3.0.0 - 2026-12-13
 
 Changed
 - Breaking: IStatusRecord.IsTrading, IsQuoting and IsShortSellRestricted are bool?, null when Databento sends ~ (not

@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>2.10.0</Version>
+    <Version>3.0.0</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>Pure-managed C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON), metadata, batch jobs, and symbology. No native dependencies — works on any .NET 8+ runtime.</Description>
     <PackageTags>databento;market-data;trading;options;equities;historical;api-client;dbn</PackageTags>
@@ -31,6 +31,21 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v3.0.0 - 2026-12-12
+
+Changed
+- Breaking: IStatusRecord.IsTrading, IsQuoting and IsShortSellRestricted are bool?, null when Databento sends ~ (not
+  available), and so are StatusRecordDbn's three flags. Before, ~ read as false and was written back as N. A DBN
+  record now writes null as ~, so a record whose flags are Y, N or ~ keeps its bytes through a round trip; any other
+  flag byte reads as null. A StatusRecordDbn whose flags are left unset now writes ~ rather than N.
+
+Added
+- ToJsonRecord() for StatusRecordDbn, its flags as "Y", "N" or "~".
+
+Fixed
+- The package's release notes and README link the CHANGELOG and the LICENSE at the package's own version tag
+  instead of main.
+
 v2.10.0 - 2026-12-02
 
 Added

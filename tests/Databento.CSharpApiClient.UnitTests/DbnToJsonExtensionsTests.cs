@@ -770,6 +770,39 @@ namespace Databento.CSharpApiClient.UnitTests
             AssertSameThroughInterface<IImbalanceRecord>(dbn, json);
         }
 
+        // =====================================================================
+        // Status
+        // =====================================================================
+
+        [TestMethod]
+        public async Task Status_ToJsonRecord_IsTheRecordTheJsonClientReads()
+        {
+            const string symbol = "SPY";
+            StatusRecordDbn dbn = new StatusRecordDbn
+            {
+                RecordType = RType.Status,
+                PublisherId = 2,
+                InstrumentId = 15144,
+                TsEventUtc = Utc(2026, 10, 16, 13, 30, 0).AddTicks(1234),
+                TsReceivedUtc = Utc(2026, 10, 16, 13, 30, 0).AddTicks(2345),
+                Action = 7,
+                Reason = 12,
+                TradingEvent = 3,
+                IsTrading = true,
+                IsQuoting = null,
+                IsShortSellRestricted = false,
+                Symbol = symbol,
+            };
+            string apiLine = "{\"ts_recv\":\"2026-10-16T13:30:00.000234500Z\","
+                + "\"hd\":{\"ts_event\":\"2026-10-16T13:30:00.000123400Z\",\"rtype\":18,\"publisher_id\":2,\"instrument_id\":15144},"
+                + "\"action\":7,\"reason\":12,\"trading_event\":3,\"is_trading\":\"Y\",\"is_quoting\":\"~\",\"is_short_sell_restricted\":\"N\"}";
+
+            StatusRecordJson json = dbn.ToJsonRecord();
+
+            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetStatusAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IStatusRecord>(dbn, json);
+        }
+
         [TestMethod]
         public void NewRecords_NullRecord_ThrowArgumentNullException()
         {
@@ -779,14 +812,14 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.ThrowsException<ArgumentNullException>(() => ((TbboRecordDbn)null).ToJsonRecord());
             Assert.ThrowsException<ArgumentNullException>(() => ((Cmbp1RecordDbn)null).ToJsonRecord());
             Assert.ThrowsException<ArgumentNullException>(() => ((ImbalanceRecordDbn)null).ToJsonRecord());
+            Assert.ThrowsException<ArgumentNullException>(() => ((StatusRecordDbn)null).ToJsonRecord());
         }
 
         [TestMethod]
-        public void EveryDbnRecordWithARecordInterface_ButStatusAndDefinition_HasAToJsonRecord()
+        public void EveryDbnRecordWithARecordInterface_ButDefinition_HasAToJsonRecord()
         {
-            // status reads a flag sent as not available as false, and a definition lacks fields of the JSON encoding in either
-            // DBN layout, so neither can give the JSON encoding's record
-            Type[] withoutConversion = { typeof(StatusRecordDbn), typeof(DefinitionRecordDbn) };
+            // a definition lacks fields of the JSON encoding in either DBN layout, so it cannot give the JSON encoding's record
+            Type[] withoutConversion = { typeof(DefinitionRecordDbn) };
             Type[] withInterface = typeof(IRecord).Assembly.GetExportedTypes()
                 .Where(type => type.Namespace == typeof(MboRecordDbn).Namespace && type.IsClass && typeof(IRecord).IsAssignableFrom(type))
                 .ToArray();

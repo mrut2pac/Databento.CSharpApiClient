@@ -145,7 +145,7 @@ A value DBN cannot hold is refused with `ArgumentException` rather than altered:
 
 ## Saving DBN records as JSON
 
-`ToJsonRecord()` turns a BBO, CBBO, TCBBO, trade, OHLCV or statistics DBN record into its JSON model, with the values `DatabentoJsonClient` reads from the JSON encoding of the same record. Records downloaded as DBN can then be saved as JSON and read back like records downloaded as JSON. The extension methods are in `DbnToJsonExtensions`, in the `Databento.CSharpApiClient.DataModel.Dbn` namespace, and the JSON records in `Databento.CSharpApiClient.DataModel.Json`:
+`ToJsonRecord()` turns every DBN record that has a record interface, except a definition, into its JSON model, with the values `DatabentoJsonClient` reads from the JSON encoding of the same record. Records downloaded as DBN can then be saved as JSON and read back like records downloaded as JSON. The extension methods are in `DbnToJsonExtensions`, in the `Databento.CSharpApiClient.DataModel.Dbn` namespace, and the JSON records in `Databento.CSharpApiClient.DataModel.Json`:
 
 ```csharp
 using System.Text.Json;

@@ -19,13 +19,13 @@ namespace Databento.CSharpApiClient.DataModel
         /// <summary>Gets the trading event the change belongs to, as Databento numbers them.</summary>
         ushort TradingEvent { get; }
 
-        /// <summary>Gets whether the instrument is trading; <see langword="false"/> also when the venue doesn't say.</summary>
-        bool IsTrading { get; }
+        /// <summary>Gets whether the instrument is trading; <see langword="null"/> when the venue doesn't say (<c>~</c>).</summary>
+        bool? IsTrading { get; }
 
-        /// <summary>Gets whether the instrument is quoting; <see langword="false"/> also when the venue doesn't say.</summary>
-        bool IsQuoting { get; }
+        /// <summary>Gets whether the instrument is quoting; <see langword="null"/> when the venue doesn't say (<c>~</c>).</summary>
+        bool? IsQuoting { get; }
 
-        /// <summary>Gets whether short selling is restricted; <see langword="false"/> also when the venue doesn't say.</summary>
-        bool IsShortSellRestricted { get; }
+        /// <summary>Gets whether short selling is restricted; <see langword="null"/> when the venue doesn't say (<c>~</c>).</summary>
+        bool? IsShortSellRestricted { get; }
     }
 }

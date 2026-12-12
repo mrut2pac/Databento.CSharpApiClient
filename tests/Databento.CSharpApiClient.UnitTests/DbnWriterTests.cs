@@ -289,8 +289,8 @@ namespace Databento.CSharpApiClient.UnitTests
                     Reason = 12,
                     TradingEvent = 3,
                     IsTrading = true,
-                    IsQuoting = false,
-                    IsShortSellRestricted = true,
+                    IsQuoting = null,
+                    IsShortSellRestricted = false,
                 });
 
             AssertWrittenAgainByteForByte(original, DbnReader.ReadStatus, DbnWriter.WriteStatus);

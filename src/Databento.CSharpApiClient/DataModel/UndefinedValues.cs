@@ -55,9 +55,14 @@ namespace Databento.CSharpApiClient.DataModel
         }
 
         // a status flag the JSON encoding sends as "Y", "N" or "~" (not available), read as the DBN record reads its byte
-        public static bool Flag(string flag)
+        public static bool? Flag(string flag)
         {
-            return flag == "Y";
+            return flag switch
+            {
+                "Y" => true,
+                "N" => false,
+                _ => null,
+            };
         }
     }
 }

@@ -1144,7 +1144,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 TradingEvent = 3,
                 IsTrading = true,
                 IsQuoting = false,
-                IsShortSellRestricted = false,
+                IsShortSellRestricted = null,
                 Symbol = "SPY",
             };
 
@@ -1157,16 +1157,16 @@ namespace Databento.CSharpApiClient.UnitTests
                 Assert.AreEqual((ushort)3, record.TradingEvent);
                 Assert.IsTrue(record.IsTrading);
                 Assert.IsFalse(record.IsQuoting);
-                Assert.IsFalse(record.IsShortSellRestricted, "not available reads as false, as the DBN record has it");
+                Assert.IsNull(record.IsShortSellRestricted, "not available reads as null");
             }
         }
 
         [TestMethod]
         [DataRow("Y", true)]
         [DataRow("N", false)]
-        [DataRow("~", false)]
-        [DataRow(null, false)]
-        public void Status_JsonFlag_ReadsTrueOnlyForY(string flag, bool expected)
+        [DataRow("~", null)]
+        [DataRow(null, null)]
+        public void Status_JsonFlag_ReadsYesNoOrNotAvailable(string flag, bool? expected)
         {
             IStatusRecord record = new StatusRecordJson { IsTrading = flag, IsQuoting = flag, IsShortSellRestricted = flag };
 

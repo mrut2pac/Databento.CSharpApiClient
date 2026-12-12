@@ -42,14 +42,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public ushort TradingEvent { get; set; }
 
-        /// <summary><see langword="true"/> if trading is currently active for this instrument; "not available" (<c>~</c>) decodes as <see langword="false"/>.</summary>
-        public bool IsTrading { get; set; }
+        /// <summary>Whether trading is currently active for this instrument, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).</summary>
+        public bool? IsTrading { get; set; }
 
-        /// <summary><see langword="true"/> if quoting is currently permitted for this instrument.</summary>
-        public bool IsQuoting { get; set; }
+        /// <summary>Whether quoting is currently permitted for this instrument, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).</summary>
+        public bool? IsQuoting { get; set; }
 
-        /// <summary><see langword="true"/> if short-sell restrictions are in effect.</summary>
-        public bool IsShortSellRestricted { get; set; }
+        /// <summary>Whether short-sell restrictions are in effect, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).</summary>
+        public bool? IsShortSellRestricted { get; set; }
 
         /// <summary>
         /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
@@ -85,15 +85,15 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.Action = reader.ReadUInt16();
             record.Reason = reader.ReadUInt16();
             record.TradingEvent = reader.ReadUInt16();
-            record.IsTrading = reader.ReadByte() == (byte)'Y';
-            record.IsQuoting = reader.ReadByte() == (byte)'Y';
-            record.IsShortSellRestricted = reader.ReadByte() == (byte)'Y';
+            record.IsTrading = ReadFlag(reader.ReadByte());
+            record.IsQuoting = ReadFlag(reader.ReadByte());
+            record.IsShortSellRestricted = ReadFlag(reader.ReadByte());
             return record;
         }
 
         /// <summary>
-        /// Writes this record, header first, in the 40-byte DBN layout <see cref="ReadFromBytes"/> reads, the three flags as <c>'Y'</c> or <c>'N'</c>. A flag DBN sent as <c>'~'</c>
-        /// (not available) was read as <see langword="false"/>, so it is written as <c>'N'</c>. Nothing is written when a value is refused.
+        /// Writes this record, header first, in the 40-byte DBN layout <see cref="ReadFromBytes"/> reads, the three flags as <c>'Y'</c> or <c>'N'</c>, and <c>'~'</c> (not available) when
+        /// <see langword="null"/>. Nothing is written when a value is refused.
         /// </summary>
         /// <param name="writer">Writer to write the record to.</param>
         /// <exception cref="ArgumentNullException"><paramref name="writer"/> is <see langword="null"/>.</exception>
@@ -107,10 +107,31 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.WriteUInt16(this.Action);
             record.WriteUInt16(this.Reason);
             record.WriteUInt16(this.TradingEvent);
-            record.WriteByte(this.IsTrading ? (byte)'Y' : (byte)'N');
-            record.WriteByte(this.IsQuoting ? (byte)'Y' : (byte)'N');
-            record.WriteByte(this.IsShortSellRestricted ? (byte)'Y' : (byte)'N');
+            record.WriteByte(ToFlagByte(this.IsTrading));
+            record.WriteByte(ToFlagByte(this.IsQuoting));
+            record.WriteByte(ToFlagByte(this.IsShortSellRestricted));
             record.WriteTo(writer);
+        }
+
+        // a flag byte: Y, N or ~ (not available); any other byte reads as not available too
+        private static bool? ReadFlag(byte flag)
+        {
+            return flag switch
+            {
+                (byte)'Y' => true,
+                (byte)'N' => false,
+                _ => null,
+            };
+        }
+
+        private static byte ToFlagByte(bool? flag)
+        {
+            return flag switch
+            {
+                true => (byte)'Y',
+                false => (byte)'N',
+                null => (byte)'~',
+            };
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

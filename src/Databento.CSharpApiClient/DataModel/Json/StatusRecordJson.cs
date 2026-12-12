@@ -70,10 +70,10 @@ namespace Databento.CSharpApiClient.DataModel.Json
 
         DateTime? IStatusRecord.TsReceivedUtc => UndefinedValues.Timestamp(this.TsReceivedUtc);
 
-        bool IStatusRecord.IsTrading => UndefinedValues.Flag(this.IsTrading);
+        bool? IStatusRecord.IsTrading => UndefinedValues.Flag(this.IsTrading);
 
-        bool IStatusRecord.IsQuoting => UndefinedValues.Flag(this.IsQuoting);
+        bool? IStatusRecord.IsQuoting => UndefinedValues.Flag(this.IsQuoting);
 
-        bool IStatusRecord.IsShortSellRestricted => UndefinedValues.Flag(this.IsShortSellRestricted);
+        bool? IStatusRecord.IsShortSellRestricted => UndefinedValues.Flag(this.IsShortSellRestricted);
     }
 }

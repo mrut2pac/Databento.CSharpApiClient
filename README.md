@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/main/LICENSE)
 [![Databento](https://img.shields.io/badge/Databento-Historical%20API-474BD7)](https://databento.com)
 
-Pure-managed C# HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical).
+C# HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical).
 
 - Timeseries streaming: DBN binary and JSON — full schema coverage (MBO, MBP-1/10, CBBO, BBO, TBBO, TCBBO, CMBP-1, Trades, OHLCV, Status, Imbalance, Statistics, Definitions, Symbol Mapping)
 - Metadata: datasets, schemas, fields, publishers, unit prices, conditions, date ranges, record count, cost
@@ -23,7 +23,7 @@ See [CHANGELOG.md](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/ma
 dotnet add package Databento.CSharpApiClient
 ```
 
-Targets .NET 8.0 or later.
+Targets .NET 8.0 and .NET 11.0. On .NET 11 the package has no NuGet dependencies, and Zstandard comes from the runtime's own `ZstandardStream`; on .NET 8 it has one, [ZstdSharp.Port](https://www.nuget.org/packages/ZstdSharp.Port), a pure C# port of zstd, since .NET 8 has no built-in Zstandard decoder.
 
 ## Quick start
 
@@ -67,20 +67,17 @@ await foreach (TcbboRecordDbn trade in DbnReader.ReadTcbboAsync(file))
 }
 ```
 
-Batch files are Zstandard-compressed (`.dbn.zst`) by default, and the client has no zstd decoder of its own: pass `DbnReader` a decompressing stream from the zstd library of your choice. For example, with the [ZstdSharp.Port](https://www.nuget.org/packages/ZstdSharp.Port) package:
+Batch files are Zstandard-compressed (`.dbn.zst`) by default. `DbnReader` recognises a zstd frame at the start of the data and decompresses it as it reads, so a `.dbn.zst` file is passed as it is:
 
 ```csharp
-using ZstdSharp;
-
 using FileStream file = File.OpenRead("opra-pillar-20240118.tcbbo.dbn.zst");
-using DecompressionStream dbn = new DecompressionStream(file);
-await foreach (TcbboRecordDbn trade in DbnReader.ReadTcbboAsync(dbn))
+await foreach (TcbboRecordDbn trade in DbnReader.ReadTcbboAsync(file))
 {
     // ...
 }
 ```
 
-Data that is still compressed fails with an `InvalidDataException` saying it does not start with `DBN`.
+Data that is neither DBN nor zstd fails with an `InvalidDataException` saying it does not start with `DBN`.
 
 `JsonRecordReader` does the same for JSON data, such as a batch file submitted with `Encoding = BatchEncoding.Json`. It reads the JSON with or without pretty prices and timestamps, and a record names its symbol when the job was submitted with `MapSymbols`:
 
@@ -202,8 +199,11 @@ var options = new DatabentoHistoricalOptions
     MaxRetries    = 3,                          // default 3
     RetryBaseDelay = TimeSpan.FromSeconds(1),  // default 1s
     MaxRetryDelay  = TimeSpan.FromSeconds(30), // default 30s
+    Compression    = DataCompression.Zstd,     // default: each client's own
 };
 ```
+
+`Compression` is the compression timeseries responses are asked for in (the API's `compression` parameter); the clients decompress them as they read. Left unset, `DatabentoHistoricalClient` asks for zstd, since the API sends DBN uncompressed otherwise: an hour of SPY trades came as 601 KB rather than 1.86 MB. `DatabentoHistoricalJsonClient` asks for none, as JSON is gzipped by the transport (`RequestCompressedResponses`) about as small: 1.05 MB gzipped against 1.11 MB with zstd for the same hour.
 
 ## Clients
 

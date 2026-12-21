@@ -111,7 +111,7 @@ namespace Databento.CSharpApiClient
             DbnRecordLayout<TRecord> layout,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc, SymbolTypes.RawSymbol);
+            List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc, SymbolTypes.RawSymbol, this.options.Compression ?? DataCompression.Zstd);
             using(Stream stream = await this.OpenPostAsync("timeseries.get_range", form, cancellationToken).ConfigureAwait(false))
             {
                 await foreach(TRecord record in DbnDecoder.DecodeAsync(stream, layout, cancellationToken).ConfigureAwait(false))
@@ -188,7 +188,8 @@ namespace Databento.CSharpApiClient
             IReadOnlyList<string> symbols,
             DateTimeOffset startUtc,
             DateTimeOffset endUtc,
-            string stypeIn)
+            string stypeIn,
+            DataCompression compression)
         {
             return new List<KeyValuePair<string, string>>
             {
@@ -199,7 +200,7 @@ namespace Databento.CSharpApiClient
                 new KeyValuePair<string, string>("end", endUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)),
                 new KeyValuePair<string, string>("stype_in", stypeIn ?? SymbolTypes.RawSymbol),
                 new KeyValuePair<string, string>("encoding", "dbn"),
-                new KeyValuePair<string, string>("compression", "none"),
+                new KeyValuePair<string, string>("compression", compression.ToApiValue(nameof(DatabentoHistoricalOptions.Compression))),
             };
         }
     }

@@ -43,7 +43,7 @@ behaviour matches what Databento's own clients do, and that MDS can run long-liv
 
 ## Constraints
 
-- .NET 8 and .NET 11, `System.Text.Json`-only, no runtime dependencies but `ZstdSharp.Port` on .NET 8; zero warnings; XML docs on every public member; repo conventions in `CLAUDE.md`
+- .NET 8 and .NET 11, `System.Text.Json`-only, no NuGet dependencies but `ZstdSharp.Port` on .NET 8; zero warnings; XML docs on every public member; repo conventions in `CLAUDE.md`
   (explicit types, Allman, 200-char lines, `DateTimeOffset` for API parameters).
 - Never commit real market data: unit-test fixtures are invented records; the live test keeps nothing.
 - Code PR and version bump are separate PRs; this work adds a CHANGELOG `[Unreleased]` entry only.
@@ -81,18 +81,18 @@ A is chosen, with heartbeat delivery and auto-reconnect configurable.
 Zstd comes in for the live client and the historical one, as its own `feat:` PR that lands before the live client, which then uses it.
 
 - **Targets:** the library targets `net8.0` and `net11.0`. On .NET 11 it uses the built-in `System.IO.Compression.ZstandardStream` (shipped in
-  .NET 11; checked on runtime 11.0.1: a round trip compiles and runs with no preview or experimental warning), so it has no dependency there. On .NET 8
+  .NET 11; checked on runtime 11.0.1: a round trip compiles and runs with no preview or experimental warning), so it has no NuGet dependency there. On .NET 8
   it uses `ZstdSharp.Port`, a pure C# port of zstd (MIT, no native binaries), referenced for `net8.0` only. One internal `Zstd.CreateDecompressor(Stream)`
   hides the difference.
-- **Zero-dependency claim:** reworded in the README, the package description and `CLAUDE.md`: no dependencies on .NET 11, one managed package
-  (`ZstdSharp.Port`) on .NET 8. The "No external runtime dependencies" rule in `CLAUDE.md` names it as the one allowed exception.
+- **Dependency wording:** reworded in the README, the package description and `CLAUDE.md`: no NuGet dependencies on .NET 11, one managed package
+  (`ZstdSharp.Port`) on .NET 8. The "Keep NuGet dependencies to the minimum" rule in `CLAUDE.md` names it as the one there is.
 - **Live:** `DatabentoLiveOptions.Compression` (`None` default / `Zstd`), sent as `compression=` in the auth request. With zstd the gateway
   compresses everything after the handshake, the DBN metadata and records; the client wraps the socket's read side in the decompressor after the auth
   reply. To verify live while the license lasts: that the stream after `start_session` is one zstd frame stream, and that heartbeats and the silence
   timeout still behave (a decompressor may hold back bytes).
 - **Historical:**
   - `DbnReader` reads zstd-compressed DBN (`.dbn.zst`, such as batch files) itself: it recognises the zstd frame magic (`28 B5 2F FD`) and decompresses;
-    plain DBN reads as before. The docs stop telling callers to bring their own zstd library.
+    plain DBN reads as before. `DbnReader`'s docs stop telling callers to bring their own zstd library; writing `.dbn.zst` and reading zstd JSON still need one.
   - Timeseries requests can ask the API for `compression=zstd` (`DatabentoHistoricalOptions.Compression`, `None` default, keeping today's gzip
     negotiation) for DBN and JSON responses. Whether to make zstd the default is decided by measuring size and time against gzip on a live request; it
     changes the wire, so the release that ships it runs the live tests.

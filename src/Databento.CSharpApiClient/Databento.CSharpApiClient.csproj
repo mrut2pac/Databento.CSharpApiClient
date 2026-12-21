@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFrameworks>net8.0;net11.0</TargetFrameworks>
     <RootNamespace>Databento.CSharpApiClient</RootNamespace>
     <AssemblyName>Databento.CSharpApiClient</AssemblyName>
     <Nullable>disable</Nullable>
@@ -23,7 +23,7 @@
     <PackageId>Databento.CSharpApiClient</PackageId>
     <Version>3.0.0</Version>
     <Authors>Vardan Tovmasyan</Authors>
-    <Description>Pure-managed C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON), metadata, batch jobs, and symbology. No native dependencies — works on any .NET 8+ runtime.</Description>
+    <Description>C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs, and symbology. No package dependencies on .NET 11, which has Zstandard built in; one, ZstdSharp.Port, on .NET 8.</Description>
     <PackageTags>databento;market-data;trading;options;equities;historical;api-client;dbn</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -326,7 +326,11 @@ Full history: https://github.com/mrut2pac/Databento.CSharpApiClient/blob/v$(Vers
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="8.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.116" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0'">
+    <PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
   </ItemGroup>
 
   <!--

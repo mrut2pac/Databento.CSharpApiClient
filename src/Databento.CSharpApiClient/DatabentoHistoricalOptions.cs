@@ -30,9 +30,18 @@ namespace Databento.CSharpApiClient
         public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>
-        /// Whether responses are requested compressed, which the runtime then decodes transparently. Default: <c>true</c>, and worth roughly an order of magnitude on a timeseries response.
-        /// Set it to <c>false</c> only to work around an intermediary that mishandles a content encoding. Batch artifact downloads never negotiate compression, and this does not affect them.
+        /// Whether responses are requested compressed (gzip), which the runtime then decodes transparently. Default: <c>true</c>, and worth roughly an order of magnitude on a JSON timeseries
+        /// response; the API sends DBN uncompressed whatever is asked, which <see cref="Compression"/> covers instead. Set it to <c>false</c> only to work around an intermediary that
+        /// mishandles a content encoding. Batch artifact downloads never negotiate compression, and this does not affect them.
         /// </summary>
         public bool RequestCompressedResponses { get; set; } = true;
+
+        /// <summary>
+        /// The compression timeseries responses are asked for in, as the API's <c>compression</c> parameter; the client decompresses them as it reads. Other requests and batch downloads
+        /// are not affected. Default: <see langword="null"/>, each client's own: <see cref="DataCompression.Zstd"/> for <see cref="DatabentoHistoricalClient"/>, since the API sends DBN
+        /// uncompressed otherwise (a third of the bytes, measured on an hour of trades), and <see cref="DataCompression.None"/> for <see cref="DatabentoHistoricalJsonClient"/>, whose
+        /// responses <see cref="RequestCompressedResponses"/> already gzips about as small.
+        /// </summary>
+        public DataCompression? Compression { get; set; }
     }
 }

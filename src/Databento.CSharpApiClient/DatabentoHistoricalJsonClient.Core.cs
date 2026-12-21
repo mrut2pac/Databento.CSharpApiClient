@@ -188,7 +188,7 @@ namespace Databento.CSharpApiClient
             CancellationToken ct)
         {
             // built here, when the method is called, so bad arguments are refused then rather than on the first MoveNextAsync
-            List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc);
+            List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc, this.Compression);
             string requestedSymbol = CoversMoreThanOneSymbol(symbols) ? null : symbols[0];
             return this.StreamGenericRecordsCoreAsync(form, requestedSymbol, deserialize, ct);
         }
@@ -208,7 +208,9 @@ namespace Databento.CSharpApiClient
                     throw BuildHttpException((int)response.StatusCode, errBody);
                 }
 
-                using(Stream stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
+                // the response is decompressed by its own first bytes, as the DBN decoder does, not by the options, which may have changed since the request was built
+                using(Stream content = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
+                using(Stream stream = await Zstd.DecompressIfFramedAsync(content, ct).ConfigureAwait(false))
                 {
                     await foreach(T record in deserialize(stream, ct).ConfigureAwait(false))
                     {
@@ -236,12 +238,16 @@ namespace Databento.CSharpApiClient
 
         private const string TimeseriesGetRange = "timeseries.get_range";
 
+        // the JSON client's own default: its responses are gzipped by the transport about as small as zstd makes them
+        private DataCompression Compression => this.options.Compression ?? DataCompression.None;
+
         private static List<KeyValuePair<string, string>> BuildTimeseriesForm(
             string dataset,
             string schema,
             IReadOnlyList<string> symbols,
             DateTimeOffset startUtc,
             DateTimeOffset endUtc,
+            DataCompression compression,
             string stypeIn = null)
         {
             if(string.IsNullOrWhiteSpace(dataset)) { throw new ArgumentException("dataset required", nameof(dataset)); }
@@ -263,7 +269,7 @@ namespace Databento.CSharpApiClient
                 new KeyValuePair<string, string>("pretty_px", "true"),
                 new KeyValuePair<string, string>("pretty_ts", "true"),
                 new KeyValuePair<string, string>("encoding", "json"),
-                new KeyValuePair<string, string>("compression", "none"),
+                new KeyValuePair<string, string>("compression", compression.ToApiValue(nameof(DatabentoHistoricalOptions.Compression))),
             };
 
             if(CoversMoreThanOneSymbol(symbols))

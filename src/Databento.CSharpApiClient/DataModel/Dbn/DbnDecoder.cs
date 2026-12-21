@@ -108,7 +108,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
         }
 
-        private static async Task<DbnMetadata> ReadMetadataAsync(Stream stream, CancellationToken cancellationToken)
+        /// <summary>
+        /// Reads a DBN stream's metadata, and nothing past it, so the records that follow are left for the caller to read.
+        /// </summary>
+        internal static async Task<DbnMetadata> ReadMetadataAsync(Stream stream, CancellationToken cancellationToken)
         {
             byte[] prelude = new byte[PreludeBytes];
             await ReadExactlyAsync(stream, prelude, "Truncated DBN metadata.", cancellationToken).ConfigureAwait(false);

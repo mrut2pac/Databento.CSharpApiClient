@@ -3,7 +3,7 @@ using System;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Configuration options of the Historical API clients, <see cref="DatabentoClient"/> and <see cref="DatabentoJsonClient"/>, passed at construction time.
+    /// Configuration options of the Historical API clients, <see cref="DatabentoHistoricalClient"/> and <see cref="DatabentoHistoricalJsonClient"/>, passed at construction time.
     /// Named <c>DatabentoOptions</c> before 4.0.
     /// </summary>
     public sealed class DatabentoHistoricalOptions

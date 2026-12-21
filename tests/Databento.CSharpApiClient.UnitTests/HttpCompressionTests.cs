@@ -68,7 +68,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // the wiring, not just the handler: a batch artifact goes out over the download transport, so a
             // stored .gz must arrive as a .gz even though every other call on this client negotiates gzip
             using LoopbackServer server = new LoopbackServer(compressResponse: true);
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = "db-test" });
+            using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = "db-test" });
 
             using Stream artifact = await client.DownloadBatchFileAsync(server.Uri.ToString());
             using MemoryStream received = new MemoryStream();

@@ -22,7 +22,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// <see cref="JsonRecordReader"/> reads JSON records the caller already has, such as a downloaded batch file, as <see cref="DatabentoJsonClient"/> reads them from a response,
+    /// <see cref="JsonRecordReader"/> reads JSON records the caller already has, such as a downloaded batch file, as <see cref="DatabentoHistoricalJsonClient"/> reads them from a response,
     /// whether the data was written with pretty prices and timestamps (as the client requests them) or without (a batch job's default).
     /// </summary>
     [TestClass]
@@ -569,14 +569,14 @@ namespace Databento.CSharpApiClient.UnitTests
             return list.ToArray();
         }
 
-        private static async Task<T[]> FetchAsync<T>(string body, Func<DatabentoJsonClient, Task<T[]>> fetch)
+        private static async Task<T[]> FetchAsync<T>(string body, Func<DatabentoHistoricalJsonClient, Task<T[]>> fetch)
         {
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
             });
 
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
+            using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
             return await fetch(client);
         }
     }

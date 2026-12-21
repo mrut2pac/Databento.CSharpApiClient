@@ -130,7 +130,7 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 Content = new ByteArrayContent(bytes),
             });
-            using DatabentoClient client = new DatabentoClient(new DatabentoHistoricalOptions { ApiKey = "test-key", MaxRetries = 0 }, transport.Object);
+            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(new DatabentoHistoricalOptions { ApiKey = "test-key", MaxRetries = 0 }, transport.Object);
 
             TradeRecordDbn[] records = await client.GetTradesAsync("XNAS.ITCH", "SPY", Start, Start.AddHours(1));
 

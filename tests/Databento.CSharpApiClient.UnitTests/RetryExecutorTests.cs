@@ -67,7 +67,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 RetryBaseDelay = TimeSpan.FromMilliseconds(1),   // keep tests fast
                 MaxRetryDelay = TimeSpan.FromMilliseconds(10),
             };
-            DatabentoClient client = new DatabentoClient(options, mockTransport.Object);
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, mockTransport.Object);
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -96,7 +96,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 RetryBaseDelay = TimeSpan.FromMilliseconds(1),
                 MaxRetryDelay = TimeSpan.FromMilliseconds(5),
             };
-            DatabentoClient client = new DatabentoClient(options, mockTransport.Object);
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, mockTransport.Object);
 
             await AssertThrowsAsync<DatabentoHttpException>(
                 () => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
@@ -120,7 +120,7 @@ namespace Databento.CSharpApiClient.UnitTests
             mockTransport.Setup(t => t.Dispose());
 
             DatabentoHistoricalOptions options = new DatabentoHistoricalOptions { ApiKey = "test-key", MaxRetries = 3 };
-            DatabentoClient client = new DatabentoClient(options, mockTransport.Object);
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, mockTransport.Object);
 
             await AssertThrowsAsync<DatabentoHttpException>(
                 () => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
@@ -169,7 +169,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 RetryBaseDelay = TimeSpan.FromMilliseconds(1),
                 MaxRetryDelay = TimeSpan.FromMilliseconds(50),
             };
-            DatabentoClient client = new DatabentoClient(options, mockTransport.Object);
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, mockTransport.Object);
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -198,7 +198,7 @@ namespace Databento.CSharpApiClient.UnitTests
             mockTransport.Setup(t => t.Dispose());
 
             DatabentoHistoricalOptions options = new DatabentoHistoricalOptions { ApiKey = "test-key", MaxRetries = 0 };
-            DatabentoClient client = new DatabentoClient(options, mockTransport.Object);
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, mockTransport.Object);
 
             await AssertThrowsAsync<DatabentoHttpException>(
                 () => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
@@ -238,7 +238,7 @@ namespace Databento.CSharpApiClient.UnitTests
             mockTransport.Setup(t => t.Dispose());
 
             DatabentoHistoricalOptions options = new DatabentoHistoricalOptions { ApiKey = "test-key", MaxRetries = 3 };
-            DatabentoClient client = new DatabentoClient(options, mockTransport.Object);
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, mockTransport.Object);
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 

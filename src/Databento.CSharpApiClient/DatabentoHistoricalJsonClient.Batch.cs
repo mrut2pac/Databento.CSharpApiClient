@@ -15,7 +15,7 @@ using Databento.CSharpApiClient.Transport;
 
 namespace Databento.CSharpApiClient
 {
-    public sealed partial class DatabentoJsonClient
+    public sealed partial class DatabentoHistoricalJsonClient
     {
         // ================================================================
         // Batch

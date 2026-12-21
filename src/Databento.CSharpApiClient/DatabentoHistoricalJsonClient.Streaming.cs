@@ -10,7 +10,7 @@ using Databento.CSharpApiClient.DataModel.Json;
 
 namespace Databento.CSharpApiClient
 {
-    public sealed partial class DatabentoJsonClient
+    public sealed partial class DatabentoHistoricalJsonClient
     {
         // ================================================================
         // Timeseries — streaming, one record at a time

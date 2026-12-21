@@ -32,7 +32,7 @@ using Databento.CSharpApiClient;
 using Databento.CSharpApiClient.DataModel.Dbn;
 
 var options = new DatabentoHistoricalOptions { ApiKey = Environment.GetEnvironmentVariable("DATABENTO_API_KEY") };
-using var client = new DatabentoClient(options);
+using var client = new DatabentoHistoricalClient(options);
 
 CbboRecordDbn[] quotes = await client.GetCbbo1sAsync(
     dataset: Datasets.OpraPillar,
@@ -94,10 +94,10 @@ await foreach (TradeRecordJson trade in JsonRecordReader.ReadTradesAsync(file))
 
 ## Metadata
 
-The metadata calls are on `DatabentoJsonClient`. Price a request before sending it, and find how far a dataset's data reaches:
+The metadata calls are on `DatabentoHistoricalJsonClient`. Price a request before sending it, and find how far a dataset's data reaches:
 
 ```csharp
-using var json = new DatabentoJsonClient(options);
+using var json = new DatabentoHistoricalJsonClient(options);
 
 double usd = await json.GetCostAsync(Datasets.XnasItch, new[] { "SPY" }, Schema.Trades, start, end);
 DateRange range = await json.GetDatasetRangeAsync(Datasets.XnasItch);
@@ -145,7 +145,7 @@ A value DBN cannot hold is refused with `ArgumentException` rather than altered:
 
 ## Saving DBN records as JSON
 
-`ToJsonRecord()` turns every DBN record that has a record interface, except a definition, into its JSON model, with the values `DatabentoJsonClient` reads from the JSON encoding of the same record. Records downloaded as DBN can then be saved as JSON and read back like records downloaded as JSON. The extension methods are in `DbnToJsonExtensions`, in the `Databento.CSharpApiClient.DataModel.Dbn` namespace, and the JSON records in `Databento.CSharpApiClient.DataModel.Json`:
+`ToJsonRecord()` turns every DBN record that has a record interface, except a definition, into its JSON model, with the values `DatabentoHistoricalJsonClient` reads from the JSON encoding of the same record. Records downloaded as DBN can then be saved as JSON and read back like records downloaded as JSON. The extension methods are in `DbnToJsonExtensions`, in the `Databento.CSharpApiClient.DataModel.Dbn` namespace, and the JSON records in `Databento.CSharpApiClient.DataModel.Json`:
 
 ```csharp
 using System.Text.Json;
@@ -209,15 +209,15 @@ var options = new DatabentoHistoricalOptions
 
 | Class | Encoding | Use when |
 |---|---|---|
-| `DatabentoClient` | DBN binary | Highest fidelity — nanosecond timestamps, nano-price integers, exact byte layout |
-| `DatabentoJsonClient` | JSON | Simpler integration, all metadata + batch endpoints |
+| `DatabentoHistoricalClient` | DBN binary | Highest fidelity — nanosecond timestamps, nano-price integers, exact byte layout |
+| `DatabentoHistoricalJsonClient` | JSON | Simpler integration, all metadata + batch endpoints |
 
 Both implement `IDatabentoTimeseriesClient`: the MBO, MBP-1, MBP-10, TBBO, BBO, CBBO, TCBBO, CMBP-1, trades, OHLCV, statistics, definition, status and imbalance calls, returning the record interfaces (`IMboRecord`, `ICbboRecord`, ...). Code written against it takes either client, or another implementation such as a cache, and tests can hand it a fake. The interface holds the async calls for several symbols; extension methods add the one-symbol and synchronous forms, so an implementation writes only these 19 methods. Each call added after the first version has a default implementation that throws `NotSupportedException`, so an implementation written earlier keeps compiling.
 
 ```csharp
 using IDatabentoTimeseriesClient client = useDbn
-    ? new DatabentoClient(options)
-    : new DatabentoJsonClient(options);
+    ? new DatabentoHistoricalClient(options)
+    : new DatabentoHistoricalJsonClient(options);
 
 ICbboRecord[] quotes = await client.GetCbbo1mAsync(Datasets.OpraPillar, symbols, startUtc, endUtc);
 ```

@@ -24,11 +24,11 @@ using Moq;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <see cref="DatabentoJsonClient"/>: JSON deserialization, path construction, and no-data (empty-array) behaviour for every supported schema and metadata endpoint.
+    /// Unit tests for <see cref="DatabentoHistoricalJsonClient"/>: JSON deserialization, path construction, and no-data (empty-array) behaviour for every supported schema and metadata endpoint.
     /// Each test uses a mock <see cref="IHttpTransport"/> so no network calls are made.
     /// </summary>
     [TestClass]
-    public class DatabentoJsonClientTests
+    public class DatabentoHistoricalJsonClientTests
     {
         private const string AnyDataset = "XNAS.ITCH";
         private const string AnySymbol = "SPY";
@@ -60,7 +60,7 @@ namespace Databento.CSharpApiClient.UnitTests
         // Helpers
         // =====================================================================
 
-        private static DatabentoJsonClient BuildClient(string jsonLinesResponse)
+        private static DatabentoHistoricalJsonClient BuildClient(string jsonLinesResponse)
         {
             Mock<IHttpTransport> transport = new Mock<IHttpTransport>(MockBehavior.Strict);
             transport
@@ -71,10 +71,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
-        private static DatabentoJsonClient BuildClientWithStatusCode(HttpStatusCode status, string body)
+        private static DatabentoHistoricalJsonClient BuildClientWithStatusCode(HttpStatusCode status, string body)
         {
             Mock<IHttpTransport> transport = new Mock<IHttpTransport>(MockBehavior.Strict);
             transport
@@ -85,13 +85,13 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
-        private static DatabentoJsonClient BuildClientCapturingRequest(out List<HttpRequestMessage> captured)
+        private static DatabentoHistoricalJsonClient BuildClientCapturingRequest(out List<HttpRequestMessage> captured)
             => BuildClientCapturingRequest(string.Empty, out captured);
 
-        private static DatabentoJsonClient BuildClientCapturingRequest(string responseBody, out List<HttpRequestMessage> captured)
+        private static DatabentoHistoricalJsonClient BuildClientCapturingRequest(string responseBody, out List<HttpRequestMessage> captured)
         {
             List<HttpRequestMessage> requests = new List<HttpRequestMessage>();
             captured = requests;
@@ -106,7 +106,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
         // a batch job request that passes validation, with what a test sets on it
@@ -127,13 +127,13 @@ namespace Databento.CSharpApiClient.UnitTests
         // the form a batch job request is submitted with
         private static async Task<Dictionary<string, string>> SubmitAsync(BatchJobRequest request)
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             await client.SubmitBatchJobAsync(request);
             return forms.Single();
         }
 
         // captures each request's form body as its decoded fields
-        private static DatabentoJsonClient BuildClientCapturingForms(string responseBody, out List<Dictionary<string, string>> forms)
+        private static DatabentoHistoricalJsonClient BuildClientCapturingForms(string responseBody, out List<Dictionary<string, string>> forms)
         {
             List<Dictionary<string, string>> captured = new List<Dictionary<string, string>>();
             forms = captured;
@@ -152,7 +152,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
         private static string MakeHeader(int publisherId = 1, int instrumentId = 42, string tsEvent = "2022-05-16T13:30:00.000000000Z", int rtype = 10)
@@ -169,7 +169,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"channel_id\":1,\"order_id\":123456,\"ts_recv\":\"2022-05-16T13:30:00.000000100Z\","
                 + "\"ts_in_delta\":100,\"sequence\":1}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             MboRecordJson[] records = await client.GetMboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -183,7 +183,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetMboAsync_EmptyResponse_ReturnsEmptyArray()
         {
-            using DatabentoJsonClient client = BuildClient(string.Empty);
+            using DatabentoHistoricalJsonClient client = BuildClient(string.Empty);
 
             MboRecordJson[] records = await client.GetMboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
@@ -194,7 +194,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetMboAsync_DataEndAfterAvailableEnd_ThrowsWithTheStatusAndCase()
         {
             string errorBody = "{\"detail\":{\"case\":\"data_end_after_available_end\",\"message\":\"end is after available range\"}}";
-            using DatabentoJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
+            using DatabentoHistoricalJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
 
             DatabentoHttpException ex = await Assert.ThrowsExceptionAsync<DatabentoHttpException>(() =>
                 client.GetMboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd));
@@ -215,7 +215,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"depth\":0,\"ts_recv\":\"2022-05-16T13:30:00.000000100Z\","
                 + "\"ts_in_delta\":50,\"sequence\":1,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             Mbp10RecordJson[] records = await client.GetMbp10Async(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -236,7 +236,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"ts_recv\":\"2022-05-16T13:30:01.000000000Z\","
                 + "\"ts_in_delta\":0,\"sequence\":1,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             BboRecordJson[] records = await client.GetBbo1sAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -252,7 +252,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"ts_recv\":\"2022-05-16T13:31:00.000000000Z\","
                 + "\"ts_in_delta\":0,\"sequence\":2,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             BboRecordJson[] records = await client.GetBbo1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -263,7 +263,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetBbo1sAsync_DataEndAfterAvailableEnd_ThrowsDatabentoHttpException()
         {
             string errorBody = "{\"detail\":{\"case\":\"data_end_after_available_end\",\"message\":\"end is after available range\"}}";
-            using DatabentoJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
+            using DatabentoHistoricalJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
 
             DatabentoHttpException ex = await Assert.ThrowsExceptionAsync<DatabentoHttpException>(() =>
                 client.GetBbo1sAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd));
@@ -284,7 +284,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"depth\":0,\"ts_recv\":\"2022-05-16T13:30:00.000000100Z\","
                 + "\"ts_in_delta\":75,\"sequence\":10,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             TbboRecordJson[] records = await client.GetTbboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -305,7 +305,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"depth\":0,\"ts_recv\":\"2022-05-16T13:30:00.000000100Z\","
                 + "\"ts_in_delta\":50,\"sequence\":5,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             TcbboRecordJson[] records = await client.GetTcbboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -326,7 +326,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"depth\":0,\"ts_recv\":\"2022-05-16T13:30:00.000000100Z\","
                 + "\"ts_in_delta\":25,\"sequence\":7,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             Cmbp1RecordJson[] records = await client.GetCmbp1Async(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -345,7 +345,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":7,\"reason\":2,\"trading_event\":1,"
                 + "\"is_trading\":\"N\",\"is_quoting\":\"~\",\"is_short_sell_restricted\":\"N\"}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             StatusRecordJson[] records = await client.GetStatusAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -369,7 +369,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"publisher_id\":1,\"instrument_id\":17077},\"ts_ref\":null,\"price\":\"4321.750000000\",\"quantity\":\"9223372036854775807\","
                 + "\"sequence\":12345678,\"ts_in_delta\":9000,\"stat_type\":5,\"channel_id\":0,\"update_action\":1,\"stat_flags\":0}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             StatisticsRecordJson[] records = await client.GetStatisticsAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -386,7 +386,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"price\":\"4321.75\",\"quantity\":\"4294967296\",\"sequence\":1,\"ts_in_delta\":0,"
                 + "\"stat_type\":6,\"channel_id\":0,\"update_action\":1,\"stat_flags\":0}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             StatisticsRecordJson[] records = await client.GetStatisticsAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(4294967296L, records[0].Quantity);
@@ -405,7 +405,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"instrument_class\":\"C\",\"expiration\":\"2022-02-07T00:00:00.000000000Z\",\"activation\":null,\"exchange\":\"OPRA\","
                 + "\"asset\":\"SPXW\",\"security_type\":\"OPT\",\"underlying\":\"SPXW\",\"strike_price\":\"4295.000000000\"}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             DefinitionRecordJson[] records = await client.GetDefinitionsAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -440,7 +440,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"leg_ratio_price_numerator\":0,\"leg_ratio_price_denominator\":0,\"leg_ratio_qty_numerator\":0,"
                 + "\"leg_ratio_qty_denominator\":0,\"leg_underlying_id\":0}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             DefinitionRecordJson record = (await client.GetDefinitionsAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd))[0];
 
             Assert.AreEqual(5602UL, record.RawInstrumentId);
@@ -490,7 +490,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"maturity_month\":255,\"maturity_day\":255,\"maturity_week\":255,\"user_defined_instrument\":\"N\","
                 + "\"contract_multiplier_unit\":127,\"flow_schedule_type\":127,\"tick_rule\":255}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             DefinitionRecordJson record = (await client.GetDefinitionsAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd))[0];
 
             Assert.AreEqual(1275000001UL, record.RawInstrumentId);
@@ -522,7 +522,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"side\":\"B\",\"auction_status\":0,\"freeze_status\":0,\"num_extensions\":0,"
                 + "\"unpaired_side\":\"B\",\"significant_imbalance\":\"N\"}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             ImbalanceRecordJson[] records = await client.GetImbalanceAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -541,7 +541,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "{\"ts_recv\":\"2024-05-01T19:50:00.000000700Z\",\"hd\":{\"ts_event\":\"2024-05-01T19:50:00.000000500Z\",\"rtype\":20,"
                 + "\"publisher_id\":2,\"instrument_id\":15144},\"auction_time\":null}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             ImbalanceRecordJson[] records = await client.GetImbalanceAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(new DateTime(2024, 5, 1, 16, 0, 0, DateTimeKind.Utc), records[0].AuctionTime.Value.ToUniversalTime());
@@ -587,7 +587,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // timeseries.get_range has no symbol_mapping schema, and no dataset lists ohlcv-eod
             string[] names = { "GetSymbolMappings", "GetSymbolMappingsAsync", "GetOhlcvEod", "GetOhlcvEodAsync" };
             int checkedMethods = 0;
-            foreach(Type type in new[] { typeof(DatabentoJsonClient), typeof(DatabentoClient) })
+            foreach(Type type in new[] { typeof(DatabentoHistoricalJsonClient), typeof(DatabentoHistoricalClient) })
             {
                 foreach(System.Reflection.MethodInfo method in type.GetMethods())
                 {
@@ -644,7 +644,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"depth\":0,\"ts_recv\":\"2022-05-16T13:30:01.000000100Z\","
                 + "\"ts_in_delta\":60,\"sequence\":2,\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(line1 + "\n" + line2);
+            using DatabentoHistoricalJsonClient client = BuildClient(line1 + "\n" + line2);
             TbboRecordJson[] records = await client.GetTbboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(2, records.Length);
@@ -657,7 +657,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetRecordCountAsync_BareLong_ReturnsParsedValue()
         {
-            using DatabentoJsonClient client = BuildClient("22010");
+            using DatabentoHistoricalJsonClient client = BuildClient("22010");
             long count = await client.GetRecordCountAsync(AnyDataset, new[] { AnySymbol }, Schema.Trades, AnyStart, AnyEnd);
 
             Assert.AreEqual(22010L, count);
@@ -670,7 +670,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetBillableSizeAsync_BareLong_ReturnsParsedValue()
         {
-            using DatabentoJsonClient client = BuildClient("4842200");
+            using DatabentoHistoricalJsonClient client = BuildClient("4842200");
             long bytes = await client.GetBillableSizeAsync(AnyDataset, new[] { AnySymbol }, Schema.Trades, AnyStart, AnyEnd);
 
             Assert.AreEqual(4842200L, bytes);
@@ -683,7 +683,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetCostAsync_BareDouble_ReturnsParsedValue()
         {
-            using DatabentoJsonClient client = BuildClient("3.75");
+            using DatabentoHistoricalJsonClient client = BuildClient("3.75");
             double cost = await client.GetCostAsync(AnyDataset, new[] { AnySymbol }, Schema.Trades, AnyStart, AnyEnd);
 
             Assert.AreEqual(3.75, cost, delta: 0.0001);
@@ -700,7 +700,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ListConditionsAsync_ArrayResponse_ReturnsParsedConditions()
         {
-            using DatabentoJsonClient client = BuildClient(TwoDayConditions);
+            using DatabentoHistoricalJsonClient client = BuildClient(TwoDayConditions);
             DatasetCondition[] conditions = await client.ListConditionsAsync("OPRA.PILLAR");
 
             Assert.AreEqual(2, conditions.Length);
@@ -713,7 +713,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ListConditionsAsync_DateRange_RequestsGetDatasetConditionWithTheRange()
         {
             // metadata.list_conditions doesn't exist; the per-day list comes from get_dataset_condition
-            using DatabentoJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
             await client.ListConditionsAsync("XNAS.ITCH", "2026-09-30", "2026-10-02");
 
             Assert.AreEqual(1, captured.Count);
@@ -731,7 +731,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetDatasetConditionAsync_Date_RequestsThatDayOnly()
         {
             // the endpoint ignores "date" and answers every day of the dataset
-            using DatabentoJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
             await client.GetDatasetConditionAsync("XNAS.ITCH", "2022-05-16");
 
             Assert.AreEqual(1, captured.Count);
@@ -746,7 +746,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             string json = "[{\"date\":\"2022-05-16\",\"condition\":\"available\",\"last_modified_date\":\"2025-11-27\"}]";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             DatasetCondition condition = await client.GetDatasetConditionAsync("XNAS.ITCH", "2022-05-16");
 
             Assert.AreEqual("2022-05-16", condition.Date);
@@ -758,7 +758,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetDatasetConditionAsync_NoDate_ReturnsTheMostRecentDay()
         {
-            using DatabentoJsonClient client = BuildClient(TwoDayConditions);
+            using DatabentoHistoricalJsonClient client = BuildClient(TwoDayConditions);
             DatasetCondition condition = await client.GetDatasetConditionAsync("XNAS.ITCH");
 
             Assert.AreEqual("2026-10-07", condition.Date);
@@ -771,7 +771,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string newestFirst = "[{\"date\":\"2026-10-07\",\"condition\":\"degraded\",\"last_modified_date\":\"2026-10-07\"},"
                 + "{\"date\":\"2026-10-06\",\"condition\":\"available\",\"last_modified_date\":\"2026-10-07\"}]";
 
-            using DatabentoJsonClient client = BuildClient(newestFirst);
+            using DatabentoHistoricalJsonClient client = BuildClient(newestFirst);
             DatasetCondition condition = await client.GetDatasetConditionAsync("XNAS.ITCH");
 
             Assert.AreEqual("2026-10-07", condition.Date);
@@ -780,7 +780,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetDatasetConditionAsync_NoDate_RequestsNoRange()
         {
-            using DatabentoJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
             await client.GetDatasetConditionAsync("XNAS.ITCH");
 
             Assert.AreEqual(1, captured.Count);
@@ -792,7 +792,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetDatasetConditionAsync_NoDays_ReturnsNull()
         {
-            using DatabentoJsonClient client = BuildClient("[]");
+            using DatabentoHistoricalJsonClient client = BuildClient("[]");
 
             Assert.IsNull(await client.GetDatasetConditionAsync("XNAS.ITCH", "2022-05-15"));
         }
@@ -809,7 +809,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"mbo\":{\"start\":\"2018-05-01T00:00:00.000000000Z\",\"end\":\"2026-10-07T04:00:00.000000000Z\"},"
                 + "\"ohlcv-1d\":{\"start\":\"2018-05-01T00:00:00.000000000Z\",\"end\":\"2026-10-06T00:00:00.000000000Z\"}}}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             DateRange range = await client.GetDatasetRangeAsync("XNAS.ITCH");
 
             Assert.AreEqual(new DateTimeOffset(2018, 5, 1, 0, 0, 0, TimeSpan.Zero), range.Start);
@@ -829,7 +829,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "[{\"mode\":\"historical\",\"unit_prices\":{\"mbo\":1.2,\"trades\":6.0,\"ohlcv-1d\":30.0}},"
                 + "{\"mode\":\"live\",\"unit_prices\":{\"mbo\":0.6,\"trades\":3.0}}]";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             UnitPriceInfo[] prices = await client.ListUnitPricesAsync("XNAS.ITCH");
 
             Assert.AreEqual(2, prices.Length);
@@ -848,7 +848,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetMboAsync_UnrecognisedError422_ThrowsDatabentoHttpException()
         {
             string errorBody = "{\"detail\":{\"case\":\"symbology_invalid_request\",\"message\":\"none resolved\"}}";
-            using DatabentoJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
+            using DatabentoHistoricalJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
 
             await Assert.ThrowsExceptionAsync<DatabentoHttpException>(() =>
                 client.GetMboAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd));
@@ -866,7 +866,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // client to return zero rows for responses that actually contained data.
             string json = "{" + MakeHeader(rtype: 193) + ",\"side\":\"N\",\"price\":\"not_a_number\",\"size\":1,\"flags\":200}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
 
             await Assert.ThrowsExceptionAsync<DatabentoException>(() =>
                 client.GetCbbo1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd));
@@ -878,7 +878,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // a response read whole as a JSON array fails as a malformed line does
             string json = "[{" + MakeHeader(rtype: 193) + ",\"side\":\"N\",\"size\":1},{\"hd\":";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
 
             await Assert.ThrowsExceptionAsync<DatabentoException>(() =>
                 client.GetCbbo1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd));
@@ -898,7 +898,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "{" + MakeHeader(rtype: 193) + ",\"side\":\"N\",\"price\":\"4.000000000\",\"size\":18,\"flags\":200,"
                 + "\"ts_recv\":\"2023-11-08T14:31:00.000000000Z\",\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             CbboRecordJson[] records = await client.GetCbbo1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -916,7 +916,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // The caller already knows the symbol, and map_symbols repeats it on every record rather
             // than sending it once - so asking for it here is pure payload for no information.
-            using DatabentoJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetCbbo1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, forms.Count);
@@ -929,7 +929,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // The response interleaves the symbols, so without this each record could only be attributed
             // by resolving instrument ids through a second symbology call.
-            using DatabentoJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetCbbo1mAsync(AnyDataset, new[] { "SPY", "QQQ" }, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, forms.Count);
@@ -940,7 +940,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetCbbo1mAsync_AllSymbols_RequestsMapSymbols()
         {
             // One entry, but it stands for the whole dataset - so the response is multi-symbol.
-            using DatabentoJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetCbbo1mAsync(AnyDataset, new[] { "ALL_SYMBOLS" }, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, forms.Count);
@@ -952,7 +952,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // The single-symbol overload wraps its argument into a one-element list, so ALL_SYMBOLS has to
             // be recognised there too - it is one entry that stands for the whole dataset.
-            using DatabentoJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetCbbo1mAsync(AnyDataset, "ALL_SYMBOLS", AnyStart, AnyEnd);
 
             Assert.AreEqual(1, forms.Count);
@@ -964,7 +964,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // ALL_SYMBOLS is documented as the sole entry, but a list carrying it alongside another symbol
             // is still multi-symbol, so the records must name themselves either way.
-            using DatabentoJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetCbbo1mAsync(AnyDataset, new[] { "SPY", "ALL_SYMBOLS" }, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, forms.Count);
@@ -975,7 +975,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetOhlcv1mAsync_SeveralSymbols_RequestsMapSymbols()
         {
             // The rule lives in the shared form builder, so it holds for every timeseries schema.
-            using DatabentoJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetOhlcv1mAsync(AnyDataset, new[] { "SPY", "QQQ" }, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, forms.Count);
@@ -989,7 +989,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "{" + MakeHeader(rtype: 193) + ",\"side\":\"N\",\"price\":\"4.00\",\"size\":18,\"flags\":200,"
                 + "\"ts_recv\":\"2023-11-08T14:31:00.000000000Z\",\"levels\":[" + level + "],\"symbol\":\"QQQ\"}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             CbboRecordJson[] records = await client.GetCbbo1mAsync(AnyDataset, new[] { "SPY", "QQQ" }, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -1005,7 +1005,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "{" + MakeHeader(rtype: 193) + ",\"side\":\"N\",\"price\":\"4.00\",\"size\":18,\"flags\":200,"
                 + "\"ts_recv\":\"2023-11-08T14:31:00.000000000Z\",\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             CbboRecordJson[] records = await client.GetCbbo1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(1, records.Length);
@@ -1017,7 +1017,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             string json = "{" + MakeHeader(rtype: 33) + ",\"open\":\"1.00\",\"high\":\"2.00\",\"low\":\"0.50\",\"close\":\"1.50\",\"volume\":10}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             OhlcvRecordJson[] records = await client.GetOhlcv1mAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(AnySymbol, records[0].Symbol);
@@ -1029,7 +1029,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "{" + MakeHeader(rtype: 0) + ",\"price\":\"4.00\",\"size\":1,\"action\":\"T\",\"side\":\"N\",\"flags\":0,\"depth\":0,"
                 + "\"ts_recv\":\"2023-11-08T14:31:00.000000000Z\",\"ts_in_delta\":0,\"sequence\":1}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             TradeRecordJson[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(AnySymbol, records[0].Symbol);
@@ -1043,7 +1043,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "{" + MakeHeader(rtype: 193) + ",\"side\":\"N\",\"price\":\"4.00\",\"size\":18,\"flags\":200,"
                 + "\"ts_recv\":\"2023-11-08T14:31:00.000000000Z\",\"levels\":[" + level + "]}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             CbboRecordJson[] records = await client.GetCbbo1mAsync(AnyDataset, "ALL_SYMBOLS", AnyStart, AnyEnd);
 
             Assert.IsNull(records[0].Symbol);
@@ -1061,7 +1061,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"flags\":0,\"depth\":0,\"ts_recv\":\"2022-05-16T13:30:00.000000100Z\",\"ts_in_delta\":50,\"sequence\":1,\"levels\":[" + level + "]}";
             string none = cancel.Replace("\"action\":\"C\"", "\"action\":\"N\"", StringComparison.Ordinal);
 
-            using DatabentoJsonClient client = BuildClient(cancel + "\n" + none);
+            using DatabentoHistoricalJsonClient client = BuildClient(cancel + "\n" + none);
             Mbp1RecordJson[] records = await client.GetMbp1Async(AnyDataset, AnySymbol, AnyStart, AnyEnd);
 
             Assert.AreEqual(OrderBookAction.Cancel, records[0].Action);
@@ -1086,7 +1086,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"ts_process_start\":\"2026-10-07T15:32:41.530682000Z\",\"ts_process_done\":\"2026-10-07T15:32:52.567753000Z\","
                 + "\"ts_expiration\":\"2026-11-06T15:40:00.000000000Z\",\"progress\":100}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             BatchJob job = await client.GetBatchJobDetailsAsync("XNAS-20261007-QNNA8K8TYH");
 
             Assert.AreEqual("XNAS-20261007-QNNA8K8TYH", job.JobId);
@@ -1103,7 +1103,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string json = "[{\"filename\":\"manifest.json\",\"size\":1925,\"hash\":\"sha256:ada9\","
                 + "\"urls\":{\"https\":\"https://api.databento.com/v0/batch/download/U/J/manifest.json\",\"ftp\":\"ftp://ftp.databento.com/U/J/manifest.json\"}}]";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             BatchFile file = (await client.ListBatchFilesAsync("J"))[0];
 
             Assert.AreEqual("https://api.databento.com/v0/batch/download/U/J/manifest.json", file.HttpsUrl);
@@ -1113,7 +1113,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ListBatchJobsAsync_NoFilter_SendsNoQuery()
         {
-            using DatabentoJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
             await client.ListBatchJobsAsync();
 
             StringAssert.EndsWith(captured[0].RequestUri.ToString(), "batch.list_jobs");
@@ -1122,7 +1122,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ListBatchJobsAsync_ObsoleteOverload_SendsTheStateAsStatesAndNoDataset()
         {
-            using DatabentoJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
 #pragma warning disable CS0618 // the obsolete overload's forwarding is what is under test
             await client.ListBatchJobsAsync("XNAS.ITCH", "done");
             await client.ListBatchJobsAsync("XNAS.ITCH");
@@ -1136,7 +1136,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ListBatchJobsAsync_States_SendsThemAsStates()
         {
             // the API ignores "state" and has no dataset filter
-            using DatabentoJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
             await client.ListBatchJobsAsync(new[] { "queued", "done" }, new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero));
 
             string uri = WebUtility.UrlDecode(captured[0].RequestUri.ToString());
@@ -1146,7 +1146,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_SplitOptions_SendsThemInTheForm()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             await client.SubmitBatchJobAsync(new BatchJobRequest
             {
                 Dataset = Datasets.XnasItch,
@@ -1175,7 +1175,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_NoSplitOptions_LeavesThemToTheApi()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             await client.SubmitBatchJobAsync(new BatchJobRequest
             {
                 Dataset = Datasets.XnasItch,
@@ -1247,7 +1247,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_UndefinedEnumValue_ThrowsBeforeSending()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
 
             ArgumentOutOfRangeException encoding = await Assert.ThrowsExceptionAsync<ArgumentOutOfRangeException>(
                 () => client.SubmitBatchJobAsync(ValidRequest(r => r.Encoding = (BatchEncoding)99)));
@@ -1269,7 +1269,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow(false, false, true)]
         public async Task SubmitBatchJobAsync_PositionalArguments_SendTheFormTheySentBefore(bool prettyPx, bool prettyTs, bool mapSymbols)
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             await client.SubmitBatchJobAsync(Datasets.XnasItch, new[] { "SPY", "QQQ" }, Schema.Trades, BatchStart, BatchEnd, "json", "none", prettyPx, prettyTs, mapSymbols);
 
             Dictionary<string, string> expected = new Dictionary<string, string>
@@ -1295,7 +1295,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task SubmitBatchJobAsync_PositionalStringsNoEnumHolds_AreSentAsGiven(string encoding, string compression)
         {
             // the positional overloads pass their strings through, so a value only the API knows (or doesn't) still goes out as given
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             await client.SubmitBatchJobAsync(Datasets.XnasItch, new[] { "SPY" }, Schema.Trades, BatchStart, BatchEnd, encoding, compression);
 
             Assert.AreEqual(encoding ?? string.Empty, forms.Single()["encoding"]);
@@ -1305,7 +1305,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_PositionalDefaults_SendDbnZstdAndNoSplitOptions()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             await client.SubmitBatchJobAsync(Datasets.XnasItch, new[] { "SPY" }, Schema.Trades, BatchStart, BatchEnd);
 
             Dictionary<string, string> form = forms.Single();
@@ -1318,7 +1318,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_PositionalArgumentsWithoutDatasetOrSymbol_NameTheArgument()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
 
             ArgumentException noDataset = await Assert.ThrowsExceptionAsync<ArgumentException>(
                 () => client.SubmitBatchJobAsync(" ", new[] { "SPY" }, Schema.Trades, BatchStart, BatchEnd));
@@ -1333,7 +1333,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void SubmitBatchJob_Sync_SendsTheSplitOptions()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
             BatchJob job = client.SubmitBatchJob(new BatchJobRequest
             {
                 Dataset = Datasets.XnasItch,
@@ -1351,7 +1351,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_SubmittedJob_ReadsItsSplitOptions()
         {
-            using DatabentoJsonClient client = BuildClient(SubmittedJobJson);
+            using DatabentoHistoricalJsonClient client = BuildClient(SubmittedJobJson);
             BatchJob job = await client.SubmitBatchJobAsync(new BatchJobRequest
             {
                 Dataset = Datasets.XnasItch,
@@ -1369,7 +1369,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task SubmitBatchJobAsync_InvalidRequest_ThrowsBeforeSending()
         {
-            using DatabentoJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
+            using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(SubmittedJobJson, out List<Dictionary<string, string>> forms);
 
             await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => client.SubmitBatchJobAsync((BatchJobRequest)null));
             await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.SubmitBatchJobAsync(new BatchJobRequest
@@ -1401,7 +1401,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
+            using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
             await client.ResolveSymbolsAsync(new SymbologyRequest
             {
                 Dataset = Datasets.OpraPillar,
@@ -1425,7 +1425,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"start_date\":\"2016-05-20\",\"end_date\":\"2022-05-21\",\"partial\":[\"SPY   220520P00450000\"],\"not_found\":[],"
                 + "\"message\":\"Partially resolved\",\"status\":1}";
 
-            using DatabentoJsonClient client = BuildClient(json);
+            using DatabentoHistoricalJsonClient client = BuildClient(json);
             SymbologyResolution resolution = await client.ResolveSymbolsAsync(new SymbologyRequest
             {
                 Dataset = Datasets.OpraPillar,

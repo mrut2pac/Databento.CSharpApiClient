@@ -14,7 +14,7 @@ namespace Databento.CSharpApiClient
     /// <summary>
     /// Databento Historical HTTP API client — JSON encoding. Covers timeseries (all supported schemas), metadata, batch, and symbology endpoints.
     /// </summary>
-    public sealed partial class DatabentoJsonClient : IDisposable
+    public sealed partial class DatabentoHistoricalJsonClient : IDisposable
     {
         /// <summary>
         /// The symbol a caller passes as the sole entry to request the whole dataset.
@@ -33,12 +33,12 @@ namespace Databento.CSharpApiClient
         private static readonly JsonSerializerOptions RecordDeserializeOptions = JsonRecordLines.Options;
 
         /// <summary>
-        /// Initialises a new <see cref="DatabentoJsonClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
+        /// Initialises a new <see cref="DatabentoHistoricalJsonClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
         /// <paramref name="transport"/> is provided (useful for unit testing).
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>
         /// <param name="transport">Optional custom HTTP transport; leave <see langword="null"/> to use the built-in client.</param>
-        public DatabentoJsonClient(DatabentoHistoricalOptions options, IHttpTransport transport = null)
+        public DatabentoHistoricalJsonClient(DatabentoHistoricalOptions options, IHttpTransport transport = null)
         {
             this.options = options ?? throw new ArgumentNullException(nameof(options));
 

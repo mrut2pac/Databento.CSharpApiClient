@@ -10,7 +10,7 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 
 namespace Databento.CSharpApiClient
 {
-    public sealed partial class DatabentoClient
+    public sealed partial class DatabentoHistoricalClient
     {
         // =====================================================================================
         // Streaming: every schema, one record at a time

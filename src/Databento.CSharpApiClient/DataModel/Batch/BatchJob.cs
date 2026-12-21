@@ -11,7 +11,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
     /// </summary>
     /// <remarks>
     /// <c>batch.list_jobs</c> returns a summary of each job: only <see cref="JobId"/>, <see cref="State"/> and <see cref="TsReceived"/> are filled.
-    /// <see cref="DatabentoJsonClient.GetBatchJobDetailsAsync"/> returns the rest.
+    /// <see cref="DatabentoHistoricalJsonClient.GetBatchJobDetailsAsync"/> returns the rest.
     /// </remarks>
     public sealed class BatchJob
     {
@@ -153,7 +153,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         [JsonPropertyName("cost_usd")]
         public decimal? CostUsd { get; set; }
 
-        /// <summary>Always <c>null</c>: the job responses list no files. Use <see cref="DatabentoJsonClient.ListBatchFilesAsync"/>.</summary>
+        /// <summary>Always <c>null</c>: the job responses list no files. Use <see cref="DatabentoHistoricalJsonClient.ListBatchFilesAsync"/>.</summary>
         [Obsolete("The batch job responses list no files, so this is always null. Use ListBatchFiles.")]
         [JsonPropertyName("files")]
         public BatchFile[] Files { get; set; }

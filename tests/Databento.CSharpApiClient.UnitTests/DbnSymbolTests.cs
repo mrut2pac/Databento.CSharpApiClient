@@ -403,7 +403,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static DatabentoClient BuildClientWithBytes(byte[] bytes)
+        private static DatabentoHistoricalClient BuildClientWithBytes(byte[] bytes)
         {
             Mock<IHttpTransport> mockTransport = new Mock<IHttpTransport>(MockBehavior.Strict);
             mockTransport
@@ -421,7 +421,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 ApiKey = "test-key",
                 MaxRetries = 0,
             };
-            return new DatabentoClient(options, mockTransport.Object);
+            return new DatabentoHistoricalClient(options, mockTransport.Object);
         }
     }
 }

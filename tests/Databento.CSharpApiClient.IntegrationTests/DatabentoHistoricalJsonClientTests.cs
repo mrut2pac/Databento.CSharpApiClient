@@ -14,7 +14,7 @@ using Xunit;
 
 namespace Databento.CSharpApiClient.IntegrationTests
 {
-    public class DatabentoJsonClientTests : IntegrationTestBase
+    public class DatabentoHistoricalJsonClientTests : IntegrationTestBase
     {
         // =====================================================================
         // Metadata
@@ -24,7 +24,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListDatasets_ReturnsNonEmptyArrayContainingOpraPillar()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             string[] datasets = await client.ListDatasetsAsync();
 
@@ -37,7 +37,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListSchemas_OpraPillar_ReturnsNonEmptyArray()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             string[] schemas = await client.ListSchemasAsync(Datasets.OpraPillar);
 
@@ -49,7 +49,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListPublishers_ReturnsNonEmptyArray()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             PublisherInfo[] publishers = await client.ListPublishersAsync();
 
@@ -61,7 +61,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListFields_Trades_ReturnsNonEmptyArray()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             FieldInfo[] fields = await client.ListFieldsAsync(Schema.Trades);
 
@@ -73,7 +73,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListUnitPrices_XnasItch_ReturnsNonEmptyArray()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             UnitPriceInfo[] prices = await client.ListUnitPricesAsync(Datasets.XnasItch);
 
@@ -88,7 +88,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDatasetCondition_OpraPillar_ReturnsNonNullWithDataset()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DatasetCondition condition = await client.GetDatasetConditionAsync(Datasets.OpraPillar);
 
@@ -104,7 +104,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDatasetCondition_XnasItchOnADate_ReturnsThatDay()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DatasetCondition condition = await client.GetDatasetConditionAsync(Datasets.XnasItch, "2022-05-16");
 
@@ -117,7 +117,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDatasetCondition_XnasItchOnASunday_ReturnsNull()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             Assert.Null(await client.GetDatasetConditionAsync(Datasets.XnasItch, "2022-05-15"));
         }
@@ -126,7 +126,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDatasetCondition_XnasItchAfterItsAvailableEnd_Throws()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DatabentoHttpException ex = await Assert.ThrowsAsync<DatabentoHttpException>(
                 () => client.GetDatasetConditionAsync(Datasets.XnasItch, "2099-01-02"));
@@ -138,7 +138,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDatasetRange_OpraPillar_ReturnsValidRange()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateRange range = await client.GetDatasetRangeAsync(Datasets.OpraPillar);
 
@@ -154,7 +154,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ResolveSymbols_SpxwOption_ReturnsResolution()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -188,7 +188,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // symbology.resolve is not billed; refusing a symbology type, it lists the ones it takes, which are what SymbolTypes
             // offers without [Obsolete]. A type the API adds shows up here.
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DatabentoHttpException ex = await Assert.ThrowsAsync<DatabentoHttpException>(() => client.ResolveSymbolsAsync(new SymbologyRequest
             {
@@ -219,7 +219,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ResolveSymbols_SeveralListedOptions_ResolvesEveryOne()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // three contracts listed on their 2014-02-07 expiration; a request carrying only the last would resolve one
             string[] symbols = ["SPXW  140207C01275000", "SPXW  140207C01300000", "SPXW  140207P02050000"];
@@ -263,7 +263,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListBatchJobs_StatesFilter_ReturnsOnlyThoseStates()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             BatchJob[] all = await client.ListBatchJobsAsync();
             Skip.If(all.Length == 0, "The account has no batch jobs.");
@@ -279,7 +279,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         {
             // reads a job the account already has; submitting one per run would be billed every run
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             BatchJob summary = (await client.ListBatchJobsAsync(new[] { "done" })).FirstOrDefault();
             Skip.If(summary == null, "The account has no batch job in state done.");
@@ -305,7 +305,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // submitting a job is billed every run, so this runs only when asked for
             this.SkipIfNoApiKey();
             Skip.IfNot(Environment.GetEnvironmentVariable(SubmitBatchJobVariable) == "1", "Set " + SubmitBatchJobVariable + "=1 to submit a billed batch job.");
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end = start.AddMinutes(1);
@@ -353,7 +353,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         // the files a batch job writes beside its data
         private static readonly string[] BatchMetadataFiles = { "metadata.json", "symbology.json", "condition.json", "manifest.json" };
 
-        private static async Task WaitUntilDoneAsync(DatabentoJsonClient client, string jobId, TimeSpan timeout)
+        private static async Task WaitUntilDoneAsync(DatabentoHistoricalJsonClient client, string jobId, TimeSpan timeout)
         {
             DateTime giveUp = DateTime.UtcNow + timeout;
             while(true)
@@ -378,7 +378,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1s_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -402,7 +402,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1m_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -430,7 +430,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1m_SpxwOption_StringEncodedPrices_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2023, 11, 8, 5, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2023, 11, 9, 4, 59, 59, TimeSpan.Zero);
@@ -457,7 +457,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1m_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -487,7 +487,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // A multi-symbol response interleaves the symbols, so each record must name its own or the
             // caller cannot attribute it without a second symbology call.
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -520,7 +520,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // transferred. Pinned here because the client does not pre-validate the combination - this
             // records what a caller actually gets back if they try it.
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 14, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 5, 14, 31, 0, TimeSpan.Zero);
@@ -542,7 +542,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // The field is not requested for a single symbol, so the extra bytes are not paid on every record; the client
             // fills in the symbol requested, which is the one every record belongs to.
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -566,7 +566,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1m_SpxwOption_SundayReturnsEmpty()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // Sept 7 2025 is a Sunday — options market is closed, no data expected.
             DateTimeOffset start = new DateTimeOffset(2025, 9, 7, 0, 0, 0, TimeSpan.Zero);
@@ -591,7 +591,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1s_MostRecentTradingDate_ThrowsDataStartAfterAvailableEnd()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // Historical data for tomorrow is never available — the API pushes back with a
             // descriptive 422 rather than a generic error. This documents that behavior.
@@ -613,7 +613,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1s_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -647,7 +647,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1m_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -672,7 +672,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1h_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -697,7 +697,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1d_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 1, 1, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 6, 1, 0, 0, 0, TimeSpan.Zero);
@@ -725,7 +725,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTrades_Spy_ReturnsRecordsWithPriceAndSize()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -752,7 +752,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         {
             // the other tests run on a capturing transport for the response guard; this one keeps the client's own under test
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateDefaultJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateDefaultJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -767,7 +767,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTrades_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -799,7 +799,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp1_Spy_ReturnsRecordsWithBidOrAsk()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -825,7 +825,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp1_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -857,7 +857,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetStatistics_Es_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // ESH4 = E-mini S&P 500, March 2024 expiry (raw symbol, GLBX.MDP3).
             DateTimeOffset start = new DateTimeOffset(2024, 3, 15, 0, 0, 0, TimeSpan.Zero);
@@ -886,7 +886,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDefinitions_SpxwOption_ReturnsRecordsWithRawSymbol()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -915,7 +915,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDefinitions_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -947,7 +947,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbo_Es_ReturnsRecordsWithOrderId()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // ESH4 on GLBX.MDP3 — CME has full MBO (L3) data.
             DateTimeOffset start = new DateTimeOffset(2024, 3, 15, 13, 30, 0, TimeSpan.Zero);
@@ -977,7 +977,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp10_Spy_ReturnsRecordsWithLevels()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 31, 0, TimeSpan.Zero);
@@ -1006,7 +1006,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetBbo1s_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -1032,7 +1032,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetBbo1m_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -1060,7 +1060,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTbbo_Spy_ReturnsRecordsWithBboLevel()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -1090,7 +1090,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTcbbo_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -1119,7 +1119,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCmbp1_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -1148,7 +1148,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetStatus_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -1177,7 +1177,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetImbalance_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // NASDAQ publishes closing-auction imbalance messages for SPY around 16:00 ET.
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
@@ -1207,7 +1207,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         {
             // why GetSymbolMappings is obsolete: this test fails once the API starts serving the schema
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -1229,7 +1229,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetRecordCount_SpyTrades_ReturnsPositiveCount()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -1252,7 +1252,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetBillableSize_SpyTrades_ReturnsPositiveBytes()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -1275,7 +1275,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCost_SpyTrades_ReturnsNonNegativeCost()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -1300,7 +1300,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // Both calls are free: symbology.resolve and metadata.get_cost are not billed. Databento takes 2,000 symbols a request,
             // which fit a POST form; in a GET query string fewer than 300 OPRA symbols already passed what a server accepts.
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             double cost;
             try
@@ -1359,7 +1359,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListConditions_OpraPillar_ReturnsNonEmptyArray()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DatasetCondition[] conditions = await client.ListConditionsAsync(Datasets.OpraPillar);
 
@@ -1373,7 +1373,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ListConditions_XnasItchDateRange_ReturnsEachTradingDayInTheRange()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             // Friday 2022-05-13 through Tuesday 2022-05-17, both ends inclusive; no weekend entries
             DatasetCondition[] conditions = await client.ListConditionsAsync(Datasets.XnasItch, "2022-05-13", "2022-05-17");
@@ -1390,7 +1390,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task StreamTrades_Spy_YieldsRecordsWithPriceAndSymbol()
         {
             this.SkipIfNoApiKey();
-            using DatabentoJsonClient client = this.CreateJsonClient();
+            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);

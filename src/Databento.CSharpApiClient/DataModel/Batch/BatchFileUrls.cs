@@ -7,7 +7,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
     /// </summary>
     public sealed class BatchFileUrls
     {
-        /// <summary>HTTPS download URL. Use with <see cref="DatabentoJsonClient.DownloadBatchFileAsync"/>.</summary>
+        /// <summary>HTTPS download URL. Use with <see cref="DatabentoHistoricalJsonClient.DownloadBatchFileAsync"/>.</summary>
         [JsonPropertyName("https")]
         public string Https { get; set; }
 

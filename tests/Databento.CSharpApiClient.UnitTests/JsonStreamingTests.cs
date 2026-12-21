@@ -213,7 +213,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static DatabentoJsonClient BuildClient(FakeTransport transport, int maxRetries = 0)
+        private static DatabentoHistoricalJsonClient BuildClient(FakeTransport transport, int maxRetries = 0)
         {
             DatabentoHistoricalOptions options = new DatabentoHistoricalOptions
             {
@@ -222,7 +222,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 RetryBaseDelay = TimeSpan.FromMilliseconds(1),
                 MaxRetryDelay = TimeSpan.FromMilliseconds(10),
             };
-            return new DatabentoJsonClient(options, transport.Object);
+            return new DatabentoHistoricalJsonClient(options, transport.Object);
         }
 
         private static async Task<List<T>> ToListAsync<T>(IAsyncEnumerable<T> records)

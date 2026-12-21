@@ -17,7 +17,7 @@ using Databento.CSharpApiClient.Transport;
 
 namespace Databento.CSharpApiClient
 {
-    public sealed partial class DatabentoClient
+    public sealed partial class DatabentoHistoricalClient
     {
         // =====================================================================================
         // Core fetch: CBBO (shared by cbbo-1s and cbbo-1m)

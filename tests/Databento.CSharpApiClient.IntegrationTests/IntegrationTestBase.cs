@@ -53,7 +53,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         /// Creates a JSON client whose responses are captured, so <see cref="Dispose"/> can check each one against its response model with <see cref="ResponseModelGuard"/>.
         /// The capturing transport mirrors the client's default one (decompression, headers); <see cref="CreateDefaultJsonClient"/> keeps that one under test.
         /// </summary>
-        protected DatabentoJsonClient CreateJsonClient()
+        protected DatabentoHistoricalJsonClient CreateJsonClient()
         {
             DatabentoHistoricalOptions options = new DatabentoHistoricalOptions { ApiKey = this.ApiKey };
             HttpClient http = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All }, disposeHandler: true)
@@ -67,15 +67,15 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             CapturingHttpTransport transport = new CapturingHttpTransport(http);
             this.capturingTransports.Add(transport);
-            return new DatabentoJsonClient(options, transport);
+            return new DatabentoHistoricalJsonClient(options, transport);
         }
 
         /// <summary>Creates a JSON client on its own default transport, which the response guard doesn't see.</summary>
-        protected DatabentoJsonClient CreateDefaultJsonClient()
-            => new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
+        protected DatabentoHistoricalJsonClient CreateDefaultJsonClient()
+            => new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
 
-        protected DatabentoClient CreateBinaryClient()
-            => new DatabentoClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
+        protected DatabentoHistoricalClient CreateBinaryClient()
+            => new DatabentoHistoricalClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
 
         /// <summary>
         /// Fetches the raw response body for a <c>timeseries.get_range</c> request. Used by diagnostic tests to expose the actual API JSON when deserialization fails.

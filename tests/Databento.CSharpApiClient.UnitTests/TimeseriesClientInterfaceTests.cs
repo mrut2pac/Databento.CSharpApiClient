@@ -50,8 +50,8 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        [DataRow(typeof(DatabentoClient))]
-        [DataRow(typeof(DatabentoJsonClient))]
+        [DataRow(typeof(DatabentoHistoricalClient))]
+        [DataRow(typeof(DatabentoHistoricalJsonClient))]
         public void InterfaceAndExtensions_OfferEveryCallOfTheClientWhoseRecordsHaveARecordInterface(Type client)
         {
             Assert.IsTrue(typeof(IDatabentoTimeseriesClient).IsAssignableFrom(client));
@@ -81,8 +81,8 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        [DataRow(typeof(DatabentoClient))]
-        [DataRow(typeof(DatabentoJsonClient))]
+        [DataRow(typeof(DatabentoHistoricalClient))]
+        [DataRow(typeof(DatabentoHistoricalJsonClient))]
         public async Task EveryOfferedCall_SendsTheRequestOfTheClientsOwnCall(Type clientType)
         {
             List<string> different = new List<string>();
@@ -101,8 +101,8 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        [DataRow(typeof(DatabentoClient))]
-        [DataRow(typeof(DatabentoJsonClient))]
+        [DataRow(typeof(DatabentoHistoricalClient))]
+        [DataRow(typeof(DatabentoHistoricalJsonClient))]
         public async Task EveryOfferedAsyncCall_PassesItsCancellationTokenOn(Type clientType)
         {
             List<string> notCanceled = new List<string>();
@@ -130,7 +130,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetCbbo1mAsync_DbnClientThroughTheInterface_ReturnsItsRecordsInAnArrayOfTheInterface()
         {
             byte[] stream = DbnBinaryBuilder.BuildCbboStream(Cbbo(6475.25), Cbbo(6475.50));
-            using(DatabentoClient client = new DatabentoClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
+            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
             {
                 ICbboRecord[] records = await ((IDatabentoTimeseriesClient)client).GetCbbo1mAsync(Dataset, Symbols, Start, End).ConfigureAwait(false);
 
@@ -146,7 +146,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string line = "{\"hd\":{\"rtype\":194,\"publisher_id\":1,\"instrument_id\":42,\"ts_event\":\"2026-10-16T13:30:00.000000000Z\"},"
                 + "\"price\":\"12.35\",\"size\":3,\"action\":\"T\",\"side\":\"B\",\"flags\":0,\"ts_recv\":\"2026-10-16T13:30:00.000000100Z\","
                 + "\"levels\":[{\"bid_px\":\"12.30\",\"ask_px\":\"12.40\",\"bid_sz\":7,\"ask_sz\":9,\"bid_pb\":1,\"ask_pb\":2}]}";
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(new List<CapturedRequest>(), () => Text(line))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(new List<CapturedRequest>(), () => Text(line))))
             {
                 ITcbboRecord[] records = ((IDatabentoTimeseriesClient)client).GetTcbbo(Dataset, Symbol, Start, End);
 
@@ -165,7 +165,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Select(i => new LevelSeed { BidPrice = 500.0 - i, AskPrice = 501.0 + i, BidSize = 1, AskSize = 2, BidCount = 1, AskCount = 1 })
                 .ToArray();
             byte[] stream = DbnBinaryBuilder.BuildMbp10Stream(new Mbp10Seed { InstrumentId = 42, TsEvent = Start, TsReceived = Start, Price = 500.0, Levels = levels });
-            using(DatabentoClient client = new DatabentoClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
+            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
             {
                 IMbp10Record[] records = await ((IDatabentoTimeseriesClient)client).GetMbp10Async(Dataset, Symbols, Start, End).ConfigureAwait(false);
 
@@ -184,7 +184,7 @@ namespace Databento.CSharpApiClient.UnitTests
             string line = "{\"hd\":{\"rtype\":160,\"publisher_id\":2,\"instrument_id\":42,\"ts_event\":\"2026-10-16T13:30:00.000000000Z\"},"
                 + "\"order_id\":\"77\",\"price\":\"501.25\",\"size\":100,\"flags\":128,\"channel_id\":3,\"action\":\"A\",\"side\":\"B\","
                 + "\"ts_recv\":\"2026-10-16T13:30:00.000000100Z\",\"ts_in_delta\":900,\"sequence\":61}";
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(new List<CapturedRequest>(), () => Text(line))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(new List<CapturedRequest>(), () => Text(line))))
             {
                 IMboRecord[] records = ((IDatabentoTimeseriesClient)client).GetMbo(Dataset, Symbol, Start, End);
 
@@ -248,7 +248,7 @@ namespace Databento.CSharpApiClient.UnitTests
         private static async Task<CapturedRequest> CaptureAsync(Type clientType, MethodInfo call, CancellationToken cancellationToken)
         {
             List<CapturedRequest> captured = new List<CapturedRequest>();
-            IHttpTransport transport = clientType == typeof(DatabentoClient)
+            IHttpTransport transport = clientType == typeof(DatabentoHistoricalClient)
                 ? Transport(captured, () => Bytes(DbnBinaryBuilder.BuildCbboStream()))
                 : Transport(captured, () => Text(string.Empty));
             using(IDisposable client = (IDisposable)Activator.CreateInstance(clientType, Options(), transport))

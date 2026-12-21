@@ -23,7 +23,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         [JsonPropertyName("urls")]
         public BatchFileUrls Urls { get; set; }
 
-        /// <summary>HTTPS download URL, from <see cref="Urls"/>. Use with <see cref="DatabentoJsonClient.DownloadBatchFileAsync"/>.</summary>
+        /// <summary>HTTPS download URL, from <see cref="Urls"/>. Use with <see cref="DatabentoHistoricalJsonClient.DownloadBatchFileAsync"/>.</summary>
         [JsonIgnore]
         public string HttpsUrl
         {

@@ -69,7 +69,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildCbboStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             CbboRecordDbn[] records = await client.GetCbbo1sAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -130,7 +130,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildTradesStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -184,7 +184,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildMbp1Stream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             Mbp1RecordDbn[] records = await client.GetMbp1Async(AnyDataset, AnySymbol, Start, End);
 
@@ -239,7 +239,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildMboStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             MboRecordDbn[] records = await client.GetMboAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -296,7 +296,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildMbp10Stream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             Mbp10RecordDbn[] records = await client.GetMbp10Async(AnyDataset, AnySymbol, Start, End);
 
@@ -358,7 +358,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildBboStream(0xC3 /*Bbo1S*/, seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             BboRecordDbn[] records = await client.GetBbo1sAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -415,7 +415,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildTbboStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             TbboRecordDbn[] records = await client.GetTbboAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -471,7 +471,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildTcbboStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             TcbboRecordDbn[] records = await client.GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -528,7 +528,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildCmbp1Stream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             Cmbp1RecordDbn[] records = await client.GetCmbp1Async(AnyDataset, AnySymbol, Start, End);
 
@@ -573,7 +573,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildOhlcvStream(0x20 /*Ohlcv1S*/, seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             OhlcvRecordDbn[] records = await client.GetOhlcv1sAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -625,7 +625,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildStatisticsStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             StatisticsRecordDbn[] records = await client.GetStatisticsAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -677,7 +677,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildStatisticsStreamV3(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             StatisticsRecordDbn[] records = await client.GetStatisticsAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -733,7 +733,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildStatusStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             StatusRecordDbn[] records = await client.GetStatusAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -763,7 +763,7 @@ namespace Databento.CSharpApiClient.UnitTests
             byte[] streamBytes = DbnBinaryBuilder.BuildStatusStream(new StatusSeed { InstrumentId = 3000, TsEvent = Start, TsReceived = Start, IsTrading = true });
             // the record is the stream's last 40 bytes; is_trading follows the 16-byte header, ts_recv and three u16 codes
             streamBytes[streamBytes.Length - 40 + 30] = flag;
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             StatusRecordDbn[] records = await client.GetStatusAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -813,7 +813,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
 
             byte[] streamBytes = DbnBinaryBuilder.BuildImbalanceStream(seeds);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             ImbalanceRecordDbn[] records = await client.GetImbalanceAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -847,7 +847,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 AuctionTime = DateTimeOffset.MinValue,
             };
 
-            DatabentoClient client = BuildClientWithBytes(DbnBinaryBuilder.BuildImbalanceStream(seed));
+            DatabentoHistoricalClient client = BuildClientWithBytes(DbnBinaryBuilder.BuildImbalanceStream(seed));
             ImbalanceRecordDbn record = (await client.GetImbalanceAsync(AnyDataset, AnySymbol, Start, End))[0];
 
             Assert.IsNull(record.AuctionTime);
@@ -861,7 +861,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetTrades_EmptyStream_ReturnsEmptyArray()
         {
             byte[] streamBytes = DbnBinaryBuilder.BuildTradesStream();
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -873,7 +873,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetOhlcv1s_EmptyStream_ReturnsEmptyArray()
         {
             byte[] streamBytes = DbnBinaryBuilder.BuildOhlcvStream(0x20 /*Ohlcv1S*/);
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             OhlcvRecordDbn[] records = await client.GetOhlcv1sAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -902,7 +902,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 BidSize = 2,
                 AskSize = 3,
             });
-            DatabentoClient client = BuildClientWithBytes(streamBytes);
+            DatabentoHistoricalClient client = BuildClientWithBytes(streamBytes);
 
             CbboRecordDbn[] records = await client.GetCbbo1sAsync(AnyDataset, AnySymbol, Start, End);
 
@@ -915,7 +915,7 @@ namespace Databento.CSharpApiClient.UnitTests
         // Helpers
         // =====================================================================================
 
-        private static DatabentoClient BuildClientWithBytes(byte[] bytes)
+        private static DatabentoHistoricalClient BuildClientWithBytes(byte[] bytes)
         {
             Mock<IHttpTransport> mockTransport = new Mock<IHttpTransport>(MockBehavior.Strict);
             mockTransport
@@ -928,12 +928,12 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             mockTransport.Setup(t => t.Dispose());
 
-            DatabentoOptions options = new DatabentoOptions
+            DatabentoHistoricalOptions options = new DatabentoHistoricalOptions
             {
                 ApiKey = "test-key",
                 MaxRetries = 0,
             };
-            return new DatabentoClient(options, mockTransport.Object);
+            return new DatabentoHistoricalClient(options, mockTransport.Object);
         }
 
         private static void AssertPriceEqual(double expected, double actual, string label)

@@ -15,7 +15,7 @@ namespace Databento.CSharpApiClient
     /// <see cref="DatabentoTimeseriesClientExtensions"/> adds the one-symbol and synchronous forms of each call, so an implementation writes only these.
     /// </summary>
     /// <remarks>
-    /// <see cref="DatabentoJsonClient"/> and <see cref="DatabentoClient"/> implement it explicitly; their own methods still return their record classes.
+    /// <see cref="DatabentoHistoricalJsonClient"/> and <see cref="DatabentoHistoricalClient"/> implement it explicitly; their own methods still return their record classes.
     /// Each call returns a new array the caller owns and may change, so an implementation that keeps records, such as a cache, must not hand out an array it holds.
     /// The interface is disposable because whoever creates an implementation owns it; code that receives one from elsewhere does not dispose it.
     /// A call added in a later version comes with a default implementation that throws <see cref="NotSupportedException"/>, so implementations written against this version keep compiling.

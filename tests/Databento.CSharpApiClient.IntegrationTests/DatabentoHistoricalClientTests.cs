@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Databento.CSharpApiClient.IntegrationTests
 {
-    public class DatabentoClientTests : IntegrationTestBase
+    public class DatabentoHistoricalClientTests : IntegrationTestBase
     {
         // =====================================================================
         // CBBO (DBN binary)
@@ -19,7 +19,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1s_SpxwOption_ReturnsRecordsWithBidOrAsk()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -36,7 +36,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1m_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -51,7 +51,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1s_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -70,7 +70,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1m_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -89,7 +89,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCbbo1s_MostRecentTradingDate_ThrowsDataStartAfterAvailableEnd()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset tomorrow = new DateTimeOffset(DateTime.UtcNow.Date.AddDays(1), TimeSpan.Zero);
             DateTimeOffset dayAfter = tomorrow.AddDays(1);
@@ -109,7 +109,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTrades_Spy_ReturnsRecordsWithPriceAndSize()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -126,7 +126,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTrades_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -149,7 +149,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp1_Spy_ReturnsRecordsWithBidOrAsk()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -165,7 +165,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp1_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -188,7 +188,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbo_Spy_ReturnsRecordsWithPriceAndSize()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -207,7 +207,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbo_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -233,7 +233,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp10_Spy_ReturnsRecordsWithLevels()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 31, 0, TimeSpan.Zero);
@@ -253,7 +253,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetMbp10_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 31, 0, TimeSpan.Zero);
@@ -279,7 +279,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetBbo1s_Spy_ReturnsRecordsWithBidOrAsk()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -298,7 +298,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetBbo1m_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -316,7 +316,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetBbo1s_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -342,7 +342,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTbbo_Spy_ReturnsRecordsWithPriceAndLevel()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -362,7 +362,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTbbo_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 13, 35, 0, TimeSpan.Zero);
@@ -388,7 +388,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTcbbo_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -407,7 +407,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetTcbbo_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -433,7 +433,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCmbp1_SpxwOption_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -453,7 +453,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetCmbp1_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
@@ -479,7 +479,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1s_Spy_ReturnsRecordsWithOhlc()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -499,7 +499,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1m_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -518,7 +518,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1h_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -537,7 +537,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1d_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 1, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 31, 0, 0, 0, TimeSpan.Zero);
@@ -557,7 +557,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         {
             // why GetOhlcvEod is obsolete: this test fails once the dataset starts serving ohlcv-eod
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 1, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 31, 0, 0, 0, TimeSpan.Zero);
@@ -574,7 +574,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetOhlcv1s_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
@@ -600,7 +600,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetStatistics_EsH4_MatchesTheJsonEncoding()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             // GLBX.MDP3 2024 data is served as DBN v3 (80-byte Statistics records); older XNAS.ITCH data still comes back as v1.
             DateTimeOffset start = new DateTimeOffset(2024, 3, 15, 0, 0, 0, TimeSpan.Zero);
@@ -614,7 +614,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
                 // A misread binary layout shifts the fields after quantity while staying plausible, so pin every decoded field to the
                 // JSON encoding of the same request, which shares no layout code with the binary decoder.
-                using DatabentoJsonClient jsonClient = this.CreateJsonClient();
+                using DatabentoHistoricalJsonClient jsonClient = this.CreateJsonClient();
                 StatisticsRecordJson[] jsonRecords = await jsonClient.GetStatisticsAsync(Datasets.GlbxMdp3, "ESH4", start, end);
 
                 Assert.Equal(jsonRecords.Length, records.Length);
@@ -635,7 +635,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetStatistics_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -661,7 +661,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDefinitions_Spy_ReturnsRecordsWithSymbol()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -680,7 +680,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetDefinitions_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -730,8 +730,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
         private async Task AssertDefinitionsMatchTheJsonEncoding(string dataset, string symbol, DateTimeOffset day)
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
-            using DatabentoJsonClient jsonClient = this.CreateJsonClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalJsonClient jsonClient = this.CreateJsonClient();
 
             try
             {
@@ -773,7 +773,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetStatus_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -792,7 +792,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetStatus_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -818,7 +818,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetImbalance_Spy_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -837,7 +837,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task GetImbalance_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 0, 0, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 17, 0, 0, 0, TimeSpan.Zero);
@@ -863,7 +863,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task StreamTrades_Spy_YieldsRecordsWithPriceAndSize()
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient client = this.CreateBinaryClient();
+            using DatabentoHistoricalClient client = this.CreateBinaryClient();
 
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);

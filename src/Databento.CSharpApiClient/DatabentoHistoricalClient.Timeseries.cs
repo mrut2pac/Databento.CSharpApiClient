@@ -10,7 +10,7 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 
 namespace Databento.CSharpApiClient
 {
-    public sealed partial class DatabentoClient
+    public sealed partial class DatabentoHistoricalClient
     {
         // =====================================================================================
         // CBBO 1-second / 1-minute

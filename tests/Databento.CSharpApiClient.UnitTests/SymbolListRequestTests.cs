@@ -33,7 +33,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetCbbo1mAsync_SeveralSymbols_PostsItsParametersAsAForm()
         {
             List<CapturedRequest> captured = new List<CapturedRequest>();
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
             {
                 await client.GetCbbo1mAsync("OPRA.PILLAR", new[] { "SPXW  261016C06600000", "SPXW  261016P06600000" }, Start, End);
             }
@@ -65,7 +65,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // Databento takes 2,000 symbols a request; an OPRA symbol escapes to about 30 bytes of a query string
             string[] symbols = Enumerable.Range(0, 2000).Select(strike => FormattableString.Invariant($"SPXW  261016C{strike * 1000:00000000}")).ToArray();
             List<CapturedRequest> captured = new List<CapturedRequest>();
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
             {
                 await client.GetCbbo1mAsync("OPRA.PILLAR", symbols, Start, End);
             }
@@ -81,7 +81,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // a request's content is read when it is sent, so each attempt needs its own
             List<CapturedRequest> captured = new List<CapturedRequest>();
             IHttpTransport transport = Transport(captured, call => call == 1 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("busy") } : Ok(string.Empty));
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(maxRetries: 1), transport))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(maxRetries: 1), transport))
             {
                 await client.GetCbbo1mAsync("OPRA.PILLAR", new[] { "SPXW  261016C06600000" }, Start, End);
             }
@@ -95,7 +95,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task StreamCbbo1mAsync_SingleSymbol_PostsItsParametersAsAFormWithoutMapSymbols()
         {
             List<CapturedRequest> captured = new List<CapturedRequest>();
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
             {
                 await foreach(object _ in client.StreamCbbo1mAsync("OPRA.PILLAR", "SPXW  261016C06600000", Start, End))
                 {
@@ -117,7 +117,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             List<CapturedRequest> captured = new List<CapturedRequest>();
             string[] symbols = { "SPXW  261016C06600000", "SPXW  261016P06600000" };
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(captured, _ => Ok(answer))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(captured, _ => Ok(answer))))
             {
                 switch(endpoint)
                 {
@@ -154,7 +154,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             List<CapturedRequest> captured = new List<CapturedRequest>();
             IHttpTransport transport = Transport(captured, _ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(DbnBinaryBuilder.BuildTcbboStream()) });
-            using(DatabentoClient client = new DatabentoClient(Options(), transport))
+            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), transport))
             {
                 await foreach(TcbboRecordDbn _ in client.StreamTcbboAsync("OPRA.PILLAR", new[] { "SPXW  261016C06600000", "SPXW  261016P06600000" }, Start, End))
                 {
@@ -187,7 +187,7 @@ namespace Databento.CSharpApiClient.UnitTests
             IHttpTransport transport = Transport(captured, call => call == 1
                 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = new StringContent("busy") }
                 : new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(DbnBinaryBuilder.BuildTcbboStream()) });
-            using(DatabentoClient client = new DatabentoClient(Options(maxRetries: 1), transport))
+            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(maxRetries: 1), transport))
             {
                 await foreach(TcbboRecordDbn _ in client.StreamTcbboAsync("OPRA.PILLAR", new[] { "SPXW  261016C06600000" }, Start, End))
                 {
@@ -203,7 +203,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // a form parser reads no other content type
             List<CapturedRequest> captured = new List<CapturedRequest>();
-            using(DatabentoJsonClient client = new DatabentoJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
+            using(DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(Options(), Transport(captured, _ => Ok(string.Empty))))
             {
                 await client.GetCbbo1mAsync("OPRA.PILLAR", new[] { "SPXW  261016C06600000" }, Start, End);
             }
@@ -211,9 +211,9 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.AreEqual("application/x-www-form-urlencoded", captured.Single().ContentType);
         }
 
-        private static DatabentoOptions Options(int maxRetries = 0)
+        private static DatabentoHistoricalOptions Options(int maxRetries = 0)
         {
-            return new DatabentoOptions
+            return new DatabentoHistoricalOptions
             {
                 ApiKey = ApiKey,
                 MaxRetries = maxRetries,

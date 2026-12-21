@@ -13,7 +13,7 @@ using Databento.CSharpApiClient.Exceptions;
 
 namespace Databento.CSharpApiClient
 {
-    public sealed partial class DatabentoJsonClient
+    public sealed partial class DatabentoHistoricalJsonClient
     {
         // ================================================================
         // Metadata

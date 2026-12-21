@@ -74,8 +74,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task DbnAndJsonEncodings_SameRequest_AgreeOnEveryField(string method, string dataset, string symbol, string start, string end, string ignored)
         {
             this.SkipIfNoApiKey();
-            using DatabentoClient binaryClient = this.CreateBinaryClient();
-            using DatabentoJsonClient jsonClient = this.CreateJsonClient();
+            using DatabentoHistoricalClient binaryClient = this.CreateBinaryClient();
+            using DatabentoHistoricalJsonClient jsonClient = this.CreateJsonClient();
 
             DateTimeOffset from = DateTimeOffset.Parse(start, CultureInfo.InvariantCulture);
             DateTimeOffset to = DateTimeOffset.Parse(end, CultureInfo.InvariantCulture);

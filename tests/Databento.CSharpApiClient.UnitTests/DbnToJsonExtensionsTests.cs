@@ -848,7 +848,7 @@ namespace Databento.CSharpApiClient.UnitTests
         // The mapped record serializes exactly as the record the JSON client reads from the API's line, and what it serializes
         // to reads back as the same record, through the client and through plain System.Text.Json alike, so a saved DBN download
         // is indistinguishable from a JSON one.
-        private static async Task AssertIsTheJsonClientsRecordAsync<TJson>(TJson mapped, string apiLine, Func<DatabentoJsonClient, Task<TJson[]>> fetch)
+        private static async Task AssertIsTheJsonClientsRecordAsync<TJson>(TJson mapped, string apiLine, Func<DatabentoHistoricalJsonClient, Task<TJson[]>> fetch)
         {
             string fromApi = JsonSerializer.Serialize(await FetchOneAsync(apiLine, fetch));
             string fromDbn = JsonSerializer.Serialize(mapped);
@@ -861,14 +861,14 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.AreEqual(fromApi, readBackPlain);
         }
 
-        private static async Task<TJson> FetchOneAsync<TJson>(string responseLine, Func<DatabentoJsonClient, Task<TJson[]>> fetch)
+        private static async Task<TJson> FetchOneAsync<TJson>(string responseLine, Func<DatabentoHistoricalJsonClient, Task<TJson[]>> fetch)
         {
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(responseLine, Encoding.UTF8, "application/json"),
             });
 
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
             TJson[] records = await fetch(client);
             Assert.AreEqual(1, records.Length);
             return records[0];

@@ -5,7 +5,7 @@ using Databento.CSharpApiClient.DataModel.Json;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// Converts the DBN records that have a record interface to the JSON model, with the values <see cref="DatabentoJsonClient"/> reads from the JSON encoding of the same record.
+    /// Converts the DBN records that have a record interface to the JSON model, with the values <see cref="DatabentoHistoricalJsonClient"/> reads from the JSON encoding of the same record.
     /// So records downloaded as DBN can be saved as JSON and read back like records downloaded as JSON. <see cref="DefinitionRecordDbn"/> holds less than the JSON encoding sends, so it has
     /// no conversion: it lacks the leg fields in the older DBN layout and four other fields in the newer one.
     /// </summary>

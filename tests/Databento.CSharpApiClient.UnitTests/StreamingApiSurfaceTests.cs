@@ -18,8 +18,8 @@ namespace Databento.CSharpApiClient.UnitTests
     public class StreamingApiSurfaceTests
     {
         [TestMethod]
-        [DataRow(typeof(DatabentoClient))]
-        [DataRow(typeof(DatabentoJsonClient))]
+        [DataRow(typeof(DatabentoHistoricalClient))]
+        [DataRow(typeof(DatabentoHistoricalJsonClient))]
         public void EveryTimeseriesGetAsync_HasAsyncAndSyncStreamingCounterparts(Type client)
         {
             List<string> missing = new List<string>();
@@ -49,7 +49,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void EveryDbnRecordType_CanBeReadWithDbnReader()
         {
-            HashSet<Type> records = TimeseriesGetMethods(typeof(DatabentoClient))
+            HashSet<Type> records = TimeseriesGetMethods(typeof(DatabentoHistoricalClient))
                 .Select(get => get.ReturnType.GetGenericArguments()[0].GetElementType())
                 .ToHashSet();
             List<string> missing = new List<string>();

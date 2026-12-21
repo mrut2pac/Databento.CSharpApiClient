@@ -13,7 +13,7 @@ using Databento.CSharpApiClient.DataModel.Json;
 namespace Databento.CSharpApiClient.JsonSupport
 {
     /// <summary>
-    /// Reads Databento's JSON records from a stream as the client models them, for <see cref="DatabentoJsonClient"/>'s responses and <see cref="JsonRecordReader"/>'s data alike.
+    /// Reads Databento's JSON records from a stream as the client models them, for <see cref="DatabentoHistoricalJsonClient"/>'s responses and <see cref="JsonRecordReader"/>'s data alike.
     /// </summary>
     internal static class JsonRecordLines
     {

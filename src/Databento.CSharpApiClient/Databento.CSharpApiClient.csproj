@@ -23,7 +23,7 @@
     <PackageId>Databento.CSharpApiClient</PackageId>
     <Version>3.0.0</Version>
     <Authors>Vardan Tovmasyan</Authors>
-    <Description>Pure-managed C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs, and symbology. No native dependencies: no package dependencies at all on .NET 11, and one managed package (ZstdSharp.Port, for Zstandard) on .NET 8.</Description>
+    <Description>C# HTTP client for the Databento Historical API. Covers timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs, and symbology. No package dependencies on .NET 11, which has Zstandard built in; one, ZstdSharp.Port, on .NET 8.</Description>
     <PackageTags>databento;market-data;trading;options;equities;historical;api-client;dbn</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

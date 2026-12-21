@@ -8,7 +8,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 - Zstandard support. `DbnReader`, and the DBN client's timeseries calls, recognise a zstd frame at the start of the data and decompress it as they read, so a `.dbn.zst` file (as batch files are by default) is passed as it is; plain DBN reads as before. `DatabentoHistoricalOptions.Compression` (`DataCompression.None` or `Zstd`) sets the compression timeseries responses are asked for in, which both clients decompress.
-- The package targets .NET 11 beside .NET 8. On .NET 11 it uses the built-in `System.IO.Compression.ZstandardStream` and has no dependencies; on .NET 8 it depends on one managed package, `ZstdSharp.Port`, a pure C# port of zstd.
+- The package targets .NET 11 beside .NET 8. On .NET 11 it uses the built-in `System.IO.Compression.ZstandardStream` and has no NuGet dependencies; on .NET 8 it depends on one managed package, `ZstdSharp.Port`, a pure C# port of zstd.
 - DBN's symbol-mapping, system and error records, which the live gateway sends among the data records: `SymbolMappingRecordDbn` (`STypeIn`, `STypeInSymbol`, `STypeOut`, `STypeOutSymbol`, `StartUtc`, `EndUtc`), `SystemRecordDbn` (`Message`, `Code`, `IsHeartbeat`) and `ErrorRecordDbn` (`Message`, `Code`, `IsLast`), each read and written in its DBN v1 layout (80 bytes) and its v2 and v3 layout (176 bytes for a mapping, 320 for the other two). `LiveSystemCode` and `LiveErrorCode` hold DBN's system and error codes; a code DBN leaves unset (255), and every code in v1, reads as `null`.
 
 ### Changed

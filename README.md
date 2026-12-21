@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/main/LICENSE)
 [![Databento](https://img.shields.io/badge/Databento-Historical%20API-474BD7)](https://databento.com)
 
-Pure-managed C# HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical).
+C# HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical).
 
 - Timeseries streaming: DBN binary and JSON — full schema coverage (MBO, MBP-1/10, CBBO, BBO, TBBO, TCBBO, CMBP-1, Trades, OHLCV, Status, Imbalance, Statistics, Definitions, Symbol Mapping)
 - Metadata: datasets, schemas, fields, publishers, unit prices, conditions, date ranges, record count, cost
@@ -23,7 +23,7 @@ See [CHANGELOG.md](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/ma
 dotnet add package Databento.CSharpApiClient
 ```
 
-Targets .NET 8.0 and .NET 11.0. On .NET 11 the package has no dependencies; on .NET 8 it has one, [ZstdSharp.Port](https://www.nuget.org/packages/ZstdSharp.Port), a pure C# port of zstd, since .NET 8 has no built-in Zstandard decoder.
+Targets .NET 8.0 and .NET 11.0. On .NET 11 the package has no NuGet dependencies, and Zstandard comes from the runtime's own `ZstandardStream`; on .NET 8 it has one, [ZstdSharp.Port](https://www.nuget.org/packages/ZstdSharp.Port), a pure C# port of zstd, since .NET 8 has no built-in Zstandard decoder.
 
 ## Quick start
 

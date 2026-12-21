@@ -40,7 +40,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>
         /// Requested symbol this record belongs to, in the request's input symbology, from the symbol mappings in the stream's metadata;
-        /// <see langword="null"/> when they do not map the record's instrument on its date.
+        /// <see langword="null"/> when they do not map the record's instrument on its date. A record from the live gateway carries its contract's raw symbol instead, from the session's
+        /// symbol-mapping records, such as <c>ESH7</c> for an <c>ES.FUT</c> subscription; <see langword="null"/> until a mapping names its instrument.
         /// </summary>
         public string Symbol { get; set; }
 

@@ -6,8 +6,8 @@ Guidelines for working on this repository with Claude Code or any AI coding assi
 
 ## Repo overview
 
-Pure-managed C# (.NET 8) HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical).
-No external runtime dependencies — only `System.Text.Json` (inbox on .NET 8+).
+Pure-managed C# HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical), targeting .NET 8 and .NET 11.
+No external runtime dependencies on .NET 11. On .NET 8 there is one, `ZstdSharp.Port` (a pure C# port of zstd), since .NET 8 has no built-in Zstandard decoder; .NET 11 uses `System.IO.Compression.ZstandardStream`.
 
 ```
 src/
@@ -68,7 +68,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 
 ## Coding conventions
 
-- **No external runtime dependencies.** If you're tempted to add a NuGet package, think twice. The whole value proposition is zero deps on .NET 8+.
+- **No external runtime dependencies.** If you're tempted to add a NuGet package, think twice. The whole value proposition is zero deps. The one exception is `ZstdSharp.Port`, referenced for `net8.0` only, behind the internal `Zstd` class, which uses the built-in `ZstandardStream` on .NET 11.
 - **`DateTimeOffset` for all API parameters**, not `DateTime`. Converts to `yyyy-MM-ddTHH:mm:ssZ` before sending.
 - **DBN's own values come from DBN's source.** An enum or constant that mirrors DBN (record types, symbol types, schemas, actions, flags, statistic types and the rest) takes its names and values from `rust/dbn/src/enums.rs` and `flags.rs` in [databento/dbn](https://github.com/databento/dbn), never from memory, and `DbnEnumValuesTests` lists them; values from the HTTP API come from its docs or the official clients.
 - **`System.Text.Json` only** — no Newtonsoft, no other JSON lib.

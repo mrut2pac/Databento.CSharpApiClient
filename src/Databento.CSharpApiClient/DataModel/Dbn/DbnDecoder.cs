@@ -12,7 +12,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
     /// Decodes a DBN stream one record at a time: the metadata first, then each record as soon as its bytes have arrived, so a caller holds one record at a time however long the stream is.
-    /// The stream is read to its end and left open.
+    /// A stream that starts with a zstd frame, such as a <c>.dbn.zst</c> file or a zstd-compressed response, is decompressed as it is read. The stream is read to its end and left open.
     /// </summary>
     internal static class DbnDecoder
     {
@@ -24,6 +24,20 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private const int PreludeBytes = 8;
 
         public static async IAsyncEnumerable<TRecord> DecodeAsync<TRecord>(
+            Stream stream,
+            DbnRecordLayout<TRecord> layout,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
+        {
+            using(Stream data = await Zstd.DecompressIfFramedAsync(stream, cancellationToken).ConfigureAwait(false))
+            {
+                await foreach(TRecord record in DecodeDataAsync(data, layout, cancellationToken).ConfigureAwait(false))
+                {
+                    yield return record;
+                }
+            }
+        }
+
+        private static async IAsyncEnumerable<TRecord> DecodeDataAsync<TRecord>(
             Stream stream,
             DbnRecordLayout<TRecord> layout,
             [EnumeratorCancellation] CancellationToken cancellationToken)
@@ -99,11 +113,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             byte[] prelude = new byte[PreludeBytes];
             await ReadExactlyAsync(stream, prelude, "Truncated DBN metadata.", cancellationToken).ConfigureAwait(false);
 
-            // checked before the length is trusted: anything else, such as zstd-compressed DBN or an HTML error page, would
-            // otherwise have its bytes read as a metadata length of up to 2 GB
+            // checked before the length is trusted: anything else, such as an HTML error page, would otherwise have its bytes
+            // read as a metadata length of up to 2 GB
             if(prelude[0] != (byte)'D' || prelude[1] != (byte)'B' || prelude[2] != (byte)'N')
             {
-                throw new InvalidDataException("Not DBN data: it does not start with 'DBN'. Zstandard-compressed data must be decompressed first.");
+                throw new InvalidDataException("Not DBN data: it does not start with 'DBN', neither as it is nor once Zstandard-decompressed.");
             }
 
             uint metadataLength = BinaryPrimitives.ReadUInt32LittleEndian(prelude.AsSpan(4));

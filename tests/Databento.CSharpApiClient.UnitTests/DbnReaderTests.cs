@@ -103,11 +103,20 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void ReadTcbbo_NotDbnData_ThrowsInvalidDataBeforeReadingFurther()
         {
-            // a zstd frame starts 28 B5 2F FD; read as DBN, its bytes 4-7 would claim a metadata block of up to 2 GB
-            byte[] zstd = new byte[] { 0x28, 0xB5, 0x2F, 0xFD, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00 };
+            // read as DBN, bytes 4-7 of data that is neither DBN nor zstd, such as an error page, would claim a metadata block of up to 2 GB
+            byte[] notDbn = new byte[] { (byte)'<', (byte)'h', (byte)'t', (byte)'m', 0x00, 0x00, 0x00, 0x10, 0x00, 0x00 };
 
-            InvalidDataException exception = Assert.ThrowsException<InvalidDataException>(() => DbnReader.ReadTcbbo(new MemoryStream(zstd)).ToList());
+            InvalidDataException exception = Assert.ThrowsException<InvalidDataException>(() => DbnReader.ReadTcbbo(new MemoryStream(notDbn)).ToList());
             StringAssert.Contains(exception.Message, "does not start with");
+        }
+
+        [TestMethod]
+        public void ReadTcbbo_CorruptZstdFrame_ThrowsInvalidData()
+        {
+            // the zstd frame magic, 28 B5 2F FD, then a frame header descriptor with its reserved bit (0x08) set, which every decoder refuses
+            byte[] corrupt = new byte[] { 0x28, 0xB5, 0x2F, 0xFD, 0x08, 0x00, 0x00, 0x10, 0x00, 0x00 };
+
+            Assert.ThrowsException<InvalidDataException>(() => DbnReader.ReadTcbbo(new MemoryStream(corrupt)).ToList());
         }
 
         [TestMethod]

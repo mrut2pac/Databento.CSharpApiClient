@@ -174,7 +174,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     ["end"] = "2026-10-16T20:15:00Z",
                     ["stype_in"] = "raw_symbol",
                     ["encoding"] = "dbn",
-                    ["compression"] = "none",
+                    ["compression"] = "zstd",
                 }.ToList(),
                 request.Form.ToList());
         }

@@ -576,7 +576,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),
             });
 
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
             return await fetch(client);
         }
     }

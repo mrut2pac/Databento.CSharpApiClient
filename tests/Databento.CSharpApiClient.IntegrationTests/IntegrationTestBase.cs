@@ -55,7 +55,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         /// </summary>
         protected DatabentoJsonClient CreateJsonClient()
         {
-            DatabentoOptions options = new DatabentoOptions { ApiKey = this.ApiKey };
+            DatabentoHistoricalOptions options = new DatabentoHistoricalOptions { ApiKey = this.ApiKey };
             HttpClient http = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All }, disposeHandler: true)
             {
                 BaseAddress = options.BaseUri,
@@ -72,10 +72,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
         /// <summary>Creates a JSON client on its own default transport, which the response guard doesn't see.</summary>
         protected DatabentoJsonClient CreateDefaultJsonClient()
-            => new DatabentoJsonClient(new DatabentoOptions { ApiKey = this.ApiKey });
+            => new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
 
         protected DatabentoClient CreateBinaryClient()
-            => new DatabentoClient(new DatabentoOptions { ApiKey = this.ApiKey });
+            => new DatabentoClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
 
         /// <summary>
         /// Fetches the raw response body for a <c>timeseries.get_range</c> request. Used by diagnostic tests to expose the actual API JSON when deserialization fails.

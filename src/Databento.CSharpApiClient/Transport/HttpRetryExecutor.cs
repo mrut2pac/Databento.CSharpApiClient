@@ -19,7 +19,7 @@ namespace Databento.CSharpApiClient.Transport
         public static async Task<HttpResponseMessage> SendWithRetryAsync(
             IHttpTransport transport,
             Func<HttpRequestMessage> requestFactory,
-            DatabentoOptions options,
+            DatabentoHistoricalOptions options,
             bool retryEnabled,
             CancellationToken cancellationToken)
         {
@@ -45,7 +45,7 @@ namespace Databento.CSharpApiClient.Transport
             }
         }
 
-        private static TimeSpan ComputeDelay(int attempt, DatabentoOptions options, HttpResponseMessage response)
+        private static TimeSpan ComputeDelay(int attempt, DatabentoHistoricalOptions options, HttpResponseMessage response)
         {
             TimeSpan cap = options.MaxRetryDelay > TimeSpan.Zero ? options.MaxRetryDelay : TimeSpan.FromSeconds(30);
 

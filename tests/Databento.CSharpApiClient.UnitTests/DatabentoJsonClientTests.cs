@@ -71,7 +71,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
         private static DatabentoJsonClient BuildClientWithStatusCode(HttpStatusCode status, string body)
@@ -85,7 +85,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
         private static DatabentoJsonClient BuildClientCapturingRequest(out List<HttpRequestMessage> captured)
@@ -106,7 +106,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
         // a batch job request that passes validation, with what a test sets on it
@@ -152,7 +152,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            return new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            return new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
         }
 
         private static string MakeHeader(int publisherId = 1, int instrumentId = 42, string tsEvent = "2022-05-16T13:30:00.000000000Z", int rtype = 10)
@@ -1401,7 +1401,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             transport.Setup(t => t.Dispose());
 
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
             await client.ResolveSymbolsAsync(new SymbologyRequest
             {
                 Dataset = Datasets.OpraPillar,

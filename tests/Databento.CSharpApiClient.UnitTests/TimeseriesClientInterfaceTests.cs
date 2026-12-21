@@ -324,9 +324,9 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static DatabentoOptions Options()
+        private static DatabentoHistoricalOptions Options()
         {
-            return new DatabentoOptions
+            return new DatabentoHistoricalOptions
             {
                 ApiKey = "test-api-key-0000",
                 MaxRetries = 0,

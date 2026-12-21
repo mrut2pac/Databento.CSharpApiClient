@@ -287,7 +287,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static DatabentoClient BuildClient(FakeTransport transport, int maxRetries = 0)
         {
-            DatabentoOptions options = new DatabentoOptions
+            DatabentoHistoricalOptions options = new DatabentoHistoricalOptions
             {
                 ApiKey = "test-key",
                 MaxRetries = maxRetries,

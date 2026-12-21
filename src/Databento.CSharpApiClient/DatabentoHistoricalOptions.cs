@@ -3,9 +3,10 @@ using System;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// Configuration options passed to <see cref="DatabentoClient"/> and <see cref="DatabentoJsonClient"/> at construction time.
+    /// Configuration options of the Historical API clients, <see cref="DatabentoClient"/> and <see cref="DatabentoJsonClient"/>, passed at construction time.
+    /// Named <c>DatabentoOptions</c> before 4.0.
     /// </summary>
-    public sealed class DatabentoOptions
+    public sealed class DatabentoHistoricalOptions
     {
         /// <summary>Historical API base URL. Defaults to <c>https://hist.databento.com/v0/</c>.</summary>
         public Uri BaseUri { get; set; } = new Uri("https://hist.databento.com/v0/");

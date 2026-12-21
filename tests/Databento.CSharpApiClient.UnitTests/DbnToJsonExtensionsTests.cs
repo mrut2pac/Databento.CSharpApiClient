@@ -868,7 +868,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Content = new StringContent(responseLine, Encoding.UTF8, "application/json"),
             });
 
-            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoOptions { ApiKey = AnyApiKey }, transport.Object);
+            using DatabentoJsonClient client = new DatabentoJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
             TJson[] records = await fetch(client);
             Assert.AreEqual(1, records.Length);
             return records[0];

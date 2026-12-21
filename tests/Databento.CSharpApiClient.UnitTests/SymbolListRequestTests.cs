@@ -211,9 +211,9 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.AreEqual("application/x-www-form-urlencoded", captured.Single().ContentType);
         }
 
-        private static DatabentoOptions Options(int maxRetries = 0)
+        private static DatabentoHistoricalOptions Options(int maxRetries = 0)
         {
-            return new DatabentoOptions
+            return new DatabentoHistoricalOptions
             {
                 ApiKey = ApiKey,
                 MaxRetries = maxRetries,

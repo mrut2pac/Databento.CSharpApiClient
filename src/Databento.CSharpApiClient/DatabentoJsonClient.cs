@@ -21,7 +21,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         private const string AllSymbols = "ALL_SYMBOLS";
 
-        private readonly DatabentoOptions options;
+        private readonly DatabentoHistoricalOptions options;
         private readonly IHttpTransport transport;
 
         /// <summary>
@@ -38,7 +38,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>
         /// <param name="transport">Optional custom HTTP transport; leave <see langword="null"/> to use the built-in client.</param>
-        public DatabentoJsonClient(DatabentoOptions options, IHttpTransport transport = null)
+        public DatabentoJsonClient(DatabentoHistoricalOptions options, IHttpTransport transport = null)
         {
             this.options = options ?? throw new ArgumentNullException(nameof(options));
 

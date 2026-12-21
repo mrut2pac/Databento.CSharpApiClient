@@ -928,7 +928,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             mockTransport.Setup(t => t.Dispose());
 
-            DatabentoOptions options = new DatabentoOptions
+            DatabentoHistoricalOptions options = new DatabentoHistoricalOptions
             {
                 ApiKey = "test-key",
                 MaxRetries = 0,

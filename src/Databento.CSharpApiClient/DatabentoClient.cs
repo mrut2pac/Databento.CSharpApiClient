@@ -14,7 +14,7 @@ namespace Databento.CSharpApiClient
     /// </summary>
     public sealed partial class DatabentoClient : IDisposable
     {
-        private readonly DatabentoOptions options;
+        private readonly DatabentoHistoricalOptions options;
         private readonly IHttpTransport transport;
 
         /// <summary>
@@ -23,7 +23,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>
         /// <param name="transport">Optional custom HTTP transport; leave <see langword="null"/> to use the built-in client.</param>
-        public DatabentoClient(DatabentoOptions options, IHttpTransport transport = null)
+        public DatabentoClient(DatabentoHistoricalOptions options, IHttpTransport transport = null)
         {
             this.options = options ?? throw new ArgumentNullException(nameof(options));
 

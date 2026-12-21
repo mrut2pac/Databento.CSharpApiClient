@@ -11,7 +11,7 @@ Pure-managed C# HTTP client for the [Databento Historical API](https://databento
 - Metadata: datasets, schemas, fields, publishers, unit prices, conditions, date ranges, record count, cost
 - Symbology: symbol resolution across SType encodings
 - Batch jobs: submit, list, download files
-- Retry / backoff: exponential + equal jitter, honours `Retry-After`, configurable via `DatabentoOptions`
+- Retry / backoff: exponential + equal jitter, honours `Retry-After`, configurable via `DatabentoHistoricalOptions`
 
 See [CHANGELOG.md](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/main/CHANGELOG.md) for the full version history.
 
@@ -31,7 +31,7 @@ Targets .NET 8.0 or later.
 using Databento.CSharpApiClient;
 using Databento.CSharpApiClient.DataModel.Dbn;
 
-var options = new DatabentoOptions { ApiKey = Environment.GetEnvironmentVariable("DATABENTO_API_KEY") };
+var options = new DatabentoHistoricalOptions { ApiKey = Environment.GetEnvironmentVariable("DATABENTO_API_KEY") };
 using var client = new DatabentoClient(options);
 
 CbboRecordDbn[] quotes = await client.GetCbbo1sAsync(
@@ -195,7 +195,7 @@ Poll `GetBatchJobDetailsAsync(job.JobId)` until its `State` is `"done"`, then li
 ## Configuration
 
 ```csharp
-var options = new DatabentoOptions
+var options = new DatabentoHistoricalOptions
 {
     ApiKey        = Environment.GetEnvironmentVariable("DATABENTO_API_KEY"),
     Timeout       = TimeSpan.FromMinutes(10),  // default 5m

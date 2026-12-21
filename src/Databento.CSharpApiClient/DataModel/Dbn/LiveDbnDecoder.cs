@@ -14,8 +14,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// skipped, since it means a record the client cannot read in a stream it subscribed to itself.
     /// </summary>
     /// <remarks>
-    /// Records are read from a rented buffer, many at a time, and parsed in place, as <see cref="DbnDecoder"/> reads them. The decoder does not own the stream; one caller reads at a time,
-    /// and disposing returns the buffer, so it waits for no read in progress.
+    /// Records are read from a rented buffer, many at a time, and parsed in place, as <see cref="DbnDecoder"/> reads them. The decoder does not own the stream, and one caller reads at a time.
+    /// Disposing during a read is safe: the buffer goes back to the pool once the read returns, and the read ends with <see cref="ObjectDisposedException"/>. After any read throws, the decoder
+    /// refuses further reads, since its place in the stream is lost; a new connection gets a new decoder, as the gateway sends a new session's metadata and mappings again.
     /// </remarks>
     internal sealed class LiveDbnDecoder : IDisposable
     {
@@ -25,6 +26,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private int end;
         private int currentLength;
         private bool metadataRead;
+        private bool reading;
+        private bool disposed;
+        private bool faulted;
 
         /// <summary>
         /// Initialises a decoder of the stream, which it reads but does not dispose.
@@ -51,40 +55,73 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>
         /// Gets the bytes of the record <see cref="NextRecordAsync"/> last returned, valid until it is called again.
         /// </summary>
-        public ReadOnlyMemory<byte> CurrentRecordBytes => this.buffer == null ? ReadOnlyMemory<byte>.Empty : this.buffer.AsMemory(this.start, this.currentLength);
+        public ReadOnlyMemory<byte> CurrentRecordBytes => this.disposed ? ReadOnlyMemory<byte>.Empty : this.buffer.AsMemory(this.start, this.currentLength);
 
         /// <summary>
         /// Reads the stream's metadata, which comes before its records.
         /// </summary>
         /// <param name="cancellationToken">Cancels the read</param>
-        /// <exception cref="InvalidOperationException">The metadata has been read already.</exception>
+        /// <exception cref="InvalidOperationException">The metadata has been read already, or an earlier read failed.</exception>
         /// <exception cref="InvalidDataException">The stream is not DBN, or its metadata is cut short or malformed.</exception>
         public async Task<DbnMetadata> ReadMetadataAsync(CancellationToken cancellationToken)
         {
-            ObjectDisposedException.ThrowIf(this.buffer == null, this);
+            this.ThrowIfUnusable();
             if(this.metadataRead)
             {
                 throw new InvalidOperationException("The live stream's metadata has been read already.");
             }
 
             this.metadataRead = true;
-            return await DbnDecoder.ReadMetadataAsync(this.stream, cancellationToken).ConfigureAwait(false);
+            try
+            {
+                return await DbnDecoder.ReadMetadataAsync(this.stream, cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                this.faulted = true;
+                throw;
+            }
         }
 
         /// <summary>
         /// Reads the next record, waiting for its bytes; <see langword="null"/> when the stream ends cleanly, between two records.
         /// </summary>
         /// <param name="cancellationToken">Cancels the wait</param>
-        /// <exception cref="InvalidOperationException">The metadata has not been read yet.</exception>
+        /// <exception cref="InvalidOperationException">The metadata has not been read yet, or an earlier read failed.</exception>
         /// <exception cref="InvalidDataException">A record is cut short by the end of the stream, has a length shorter than its header, or has an rtype the decoder does not know.</exception>
         public async ValueTask<IRecord> NextRecordAsync(CancellationToken cancellationToken)
         {
-            ObjectDisposedException.ThrowIf(this.buffer == null, this);
+            this.ThrowIfUnusable();
             if(!this.metadataRead)
             {
                 throw new InvalidOperationException("Read the live stream's metadata before its records.");
             }
 
+            try
+            {
+                return await this.ReadRecordAsync(cancellationToken).ConfigureAwait(false);
+            }
+            catch(Exception ex) when(!(ex is ObjectDisposedException))
+            {
+                this.faulted = true;
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Returns the decoder's buffer, or has the read in progress return it when it ends; the stream is left open.
+        /// </summary>
+        public void Dispose()
+        {
+            this.disposed = true;
+            if(!this.reading)
+            {
+                this.ReturnBuffer();
+            }
+        }
+
+        private async ValueTask<IRecord> ReadRecordAsync(CancellationToken cancellationToken)
+        {
             this.start += this.currentLength;
             this.currentLength = 0;
             while(true)
@@ -112,7 +149,22 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 this.end -= this.start;
                 this.start = 0;
 
-                int read = await this.stream.ReadAsync(this.buffer.AsMemory(this.end), cancellationToken).ConfigureAwait(false);
+                int read;
+                this.reading = true;
+                try
+                {
+                    read = await this.stream.ReadAsync(this.buffer.AsMemory(this.end), cancellationToken).ConfigureAwait(false);
+                }
+                finally
+                {
+                    this.reading = false;
+                    if(this.disposed)
+                    {
+                        this.ReturnBuffer();
+                    }
+                }
+
+                ObjectDisposedException.ThrowIf(this.disposed, this);
                 if(read == 0)
                 {
                     if(this.end > 0)
@@ -127,10 +179,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
         }
 
-        /// <summary>
-        /// Returns the decoder's buffer; the stream is left open.
-        /// </summary>
-        public void Dispose()
+        private void ThrowIfUnusable()
+        {
+            ObjectDisposedException.ThrowIf(this.disposed, this);
+            if(this.faulted)
+            {
+                throw new InvalidOperationException("An earlier read of the live stream failed, so the decoder no longer knows where its records start; a new connection takes a new decoder.");
+            }
+        }
+
+        private void ReturnBuffer()
         {
             byte[] rented = this.buffer;
             this.buffer = null;

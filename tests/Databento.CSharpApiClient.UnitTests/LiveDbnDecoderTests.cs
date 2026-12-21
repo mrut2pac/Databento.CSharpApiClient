@@ -314,6 +314,48 @@ namespace Databento.CSharpApiClient.UnitTests
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(async () => await decoder.NextRecordAsync(CancellationToken.None));
         }
 
+        [TestMethod]
+        public async Task DisposedWhileReading_TheReadEndsDisposed_NotWithItsBytesInAFreedBuffer()
+        {
+            GatedStream stream = new GatedStream(LiveStreamBuilder.Build(3));
+            LiveDbnDecoder decoder = new LiveDbnDecoder(stream);
+            await decoder.ReadMetadataAsync(CancellationToken.None);
+            ValueTask<IRecord> pending = decoder.NextRecordAsync(CancellationToken.None);
+            Assert.IsFalse(pending.IsCompleted, "the read waits for the stream");
+
+            decoder.Dispose();
+            stream.Release(LiveStreamBuilder.Trade(1));
+
+            await Assert.ThrowsExceptionAsync<ObjectDisposedException>(async () => await pending);
+        }
+
+        [TestMethod]
+        public async Task AfterMalformedMetadata_RecordsAreRefused()
+        {
+            byte[] notDbn = new byte[64];
+            notDbn[0] = (byte)'X';
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(notDbn)))
+            {
+                await Assert.ThrowsExceptionAsync<InvalidDataException>(() => decoder.ReadMetadataAsync(CancellationToken.None));
+
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(async () => await decoder.NextRecordAsync(CancellationToken.None));
+            }
+        }
+
+        [TestMethod]
+        public async Task AfterARecordFailsToDecode_TheNextReadIsRefused()
+        {
+            // a CBBO record whose side is 0, which the CBBO reader refuses
+            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw(RType.Cbbo1S, 80, 1), LiveStreamBuilder.Trade(1));
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(stream)))
+            {
+                await decoder.ReadMetadataAsync(CancellationToken.None);
+                await Assert.ThrowsExceptionAsync<InvalidDataException>(async () => await decoder.NextRecordAsync(CancellationToken.None));
+
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(async () => await decoder.NextRecordAsync(CancellationToken.None));
+            }
+        }
+
         private static Task<List<IRecord>> ReadAllAsync(byte[] stream, bool mbp1RecordsAreTbbo = false)
         {
             return ReadAllAsync(new MemoryStream(stream), mbp1RecordsAreTbbo);
@@ -352,6 +394,35 @@ namespace Databento.CSharpApiClient.UnitTests
             public override int Read(byte[] buffer, int offset, int count)
             {
                 return base.Read(buffer, offset, Math.Min(1, count));
+            }
+        }
+
+        /// <summary>Serves its bytes, then holds the next read until the test releases more, as a socket does when data arrives late.</summary>
+        private sealed class GatedStream : MemoryStream
+        {
+            private readonly TaskCompletionSource<byte[]> next = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+
+            public GatedStream(byte[] bytes)
+                : base(bytes, writable: false)
+            {
+            }
+
+            public void Release(byte[] bytes)
+            {
+                this.next.SetResult(bytes);
+            }
+
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                int read = await base.ReadAsync(buffer, cancellationToken);
+                if(read > 0)
+                {
+                    return read;
+                }
+
+                byte[] late = await this.next.Task;
+                late.CopyTo(buffer);
+                return late.Length;
             }
         }
 

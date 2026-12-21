@@ -6,6 +6,16 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** `DbnSType` has DBN's names and values. Only `InstrumentId` (0), `RawSymbol` (1) and `Null` (0xFF) were right before: `Continuous` and `Parent` were 2 and 3 rather than 3 and 4, so a stream whose metadata named either read as the wrong symbol type, and the members at 4 to 15 (`Cfi`, `ISIN`, `SEDOL`, `RIC`, `Bloomberg`, `Cusip`, `Ocid`, `Composite`, `Root`, `OccSymbol`, `SecurityId`, `Ticker`) were none of DBN's. It now holds `Smart` (2), `Continuous` (3), `Parent` (4), `NasdaqSymbol`, `CmsSymbol`, `Isin`, `UsCode`, `BbgCompId`, `BbgCompTicker`, `Figi`, `FigiTicker`, `ListingId`, `IssuerId` and `SecurityId` (15).
+- **Breaking:** `OrderBookAction` has DBN's actions. `Reset` is `Clear` (`'R'`), as DBN names it, and `Delete` (`'D'`) and `Update` (`'U'`), which DBN doesn't define, are gone: a JSON record with either action now reads as `Unknown`.
+- **Breaking:** `RType.Tbbo` is 0xC5, DBN's TBBO record type from DBN version 4 on; it was 0x03, which DBN doesn't define. Versions 1 to 3 send TBBO records as `Mbp1`, as before, and a TBBO stream now accepts both.
+- **Breaking:** `SymbolTypes.OccSymbol` (`occ_symbol`) and `SymbolTypes.Cfi` (`cfi`) are gone: neither is a DBN symbol type, and the API refused both.
+
+### Fixed
+- The docs of the instrument class on definition records list DBN's classes: `'K'` is a stock and `'S'` a future spread, not an FX forward and a stock, and the bond, index, option-spread, FX-spot and commodity-spot classes were missing.
+- The docs of `StatusRecordDbn.Reason` and `TradingEvent` say they are Databento's numberings, the same for every venue, rather than exchange-defined codes.
+
 ## [3.0.0] - 2026-12-12
 
 ### Added

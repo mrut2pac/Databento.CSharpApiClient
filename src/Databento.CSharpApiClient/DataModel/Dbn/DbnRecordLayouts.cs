@@ -40,10 +40,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             (record, writer, version) => record.WriteToBytes(writer),
             (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));
 
-        // the tbbo schema sends its records with the MBP-1 record type and layout
+        // the tbbo schema sends its records in the MBP-1 layout: with the MBP-1 record type up to DBN version 3, with its own from version 4
         public static readonly DbnRecordLayout<TbboRecordDbn> Tbbo = new DbnRecordLayout<TbboRecordDbn>(
             "TBBO",
-            type => type == RType.Mbp1,
+            type => type == RType.Mbp1 || type == RType.Tbbo,
             TbboRecordDbn.Read,
             (record, writer, version) => record.WriteToBytes(writer),
             (record, map) => record.Symbol = map.Find(record.InstrumentId, DbnSymbolMap.IndexTime(record.TsReceivedUtc, record.TsEventUtc)));

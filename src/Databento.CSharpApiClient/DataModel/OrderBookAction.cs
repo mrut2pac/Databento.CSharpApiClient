@@ -1,12 +1,12 @@
 namespace Databento.CSharpApiClient.DataModel
 {
     /// <summary>
-    /// Order-book action codes as published in DBN messages. The underlying byte value equals the ASCII character sent by the venue.
+    /// Order-book action codes as published in DBN messages, with DBN's own names and values (<c>Action</c> in the DBN source). The underlying byte value equals the ASCII character sent.
     /// </summary>
     public enum OrderBookAction : byte
     {
 #pragma warning disable IDE0055
-        /// <summary>Unknown or unrecognised action.</summary>
+        /// <summary>The client's own value, not DBN's: a JSON record without an action, or with one DBN does not define.</summary>
         Unknown =    0,
 
         /// <summary>A new order was added to the book ('A').</summary>
@@ -15,14 +15,8 @@ namespace Databento.CSharpApiClient.DataModel
         /// <summary>An existing order was modified ('M').</summary>
         Modify =     (byte)'M',
 
-        /// <summary>An order was removed/cancelled ('D').</summary>
-        Delete =     (byte)'D',
-
-        /// <summary>The order book was cleared/reset ('R').</summary>
-        Reset =      (byte)'R',
-
-        /// <summary>An order was updated in place ('U').</summary>
-        Update =     (byte)'U',
+        /// <summary>The order book was cleared ('R').</summary>
+        Clear =      (byte)'R',
 
         /// <summary>An order was fully or partially filled ('F').</summary>
         Fill =       (byte)'F',

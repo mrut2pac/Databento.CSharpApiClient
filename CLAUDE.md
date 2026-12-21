@@ -70,6 +70,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 
 - **No external runtime dependencies.** If you're tempted to add a NuGet package, think twice. The whole value proposition is zero deps on .NET 8+.
 - **`DateTimeOffset` for all API parameters**, not `DateTime`. Converts to `yyyy-MM-ddTHH:mm:ssZ` before sending.
+- **DBN's own values come from DBN's source.** An enum or constant that mirrors DBN (record types, symbol types, schemas, actions, flags, statistic types and the rest) takes its names and values from `rust/dbn/src/enums.rs` and `flags.rs` in [databento/dbn](https://github.com/databento/dbn), never from memory, and `DbnEnumValuesTests` lists them; values from the HTTP API come from its docs or the official clients.
 - **`System.Text.Json` only** — no Newtonsoft, no other JSON lib.
 - **`[JsonPropertyName("snake_case")]`** on every deserialized property — Databento sends snake_case; don't rely on case-insensitive matching alone.
 - **Synchronous wrappers** (`GetCbbo1s`, `GetTrades`, …) call the `Async` counterpart via `.GetAwaiter().GetResult()`. Add both for every new endpoint.

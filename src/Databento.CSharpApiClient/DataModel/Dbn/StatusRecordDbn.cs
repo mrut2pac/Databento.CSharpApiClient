@@ -33,12 +33,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public ushort Action { get; set; }
 
         /// <summary>
-        /// Reason code for the status change. Exchange-defined; varies by venue.
+        /// Reason for the status change, as Databento's <c>StatusReason</c> numbering, the same for every venue (<c>0</c> = none, <c>1</c> = scheduled, <c>50</c> = LULD pause, ...).
         /// </summary>
         public ushort Reason { get; set; }
 
         /// <summary>
-        /// Exchange-specific trading event code that triggered this status.
+        /// Further detail on the trading event, as Databento's <c>TradingEvent</c> numbering: 0=None, 1=NoCancel, 2=ChangeTradingSession, 3=ImpliedMatchingOn, 4=ImpliedMatchingOff.
         /// </summary>
         public ushort TradingEvent { get; set; }
 

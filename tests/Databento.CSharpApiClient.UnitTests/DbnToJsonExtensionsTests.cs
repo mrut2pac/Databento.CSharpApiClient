@@ -495,7 +495,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 TsEventUtc = Utc(2026, 10, 16, 14, 30, 0),
                 TsReceivedUtc = Utc(2026, 10, 16, 14, 30, 0),
                 Price = double.NaN,
-                Action = OrderBookAction.Reset,
+                Action = OrderBookAction.Clear,
                 Side = TradeAggressor.None,
                 Symbol = symbol,
             };

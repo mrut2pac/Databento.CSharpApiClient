@@ -569,7 +569,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .ToArray();
 
             CollectionAssert.AreEqual(new[] { "continuous", "instrument_id", "parent", "raw_symbol" }, usable);
-            CollectionAssert.AreEqual(new[] { "Cfi", "Isin", "Nasdaq", "OccSymbol" }, obsolete);
+            CollectionAssert.AreEqual(new[] { "Isin", "Nasdaq" }, obsolete);
         }
 
         [TestMethod]

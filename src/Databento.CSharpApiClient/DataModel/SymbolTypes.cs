@@ -20,17 +20,9 @@ namespace Databento.CSharpApiClient.DataModel
         /// <summary>Continuous front-month contract (e.g. "ES.c.0").</summary>
         public const string Continuous = "continuous";
 
-        /// <summary>Nasdaq-style symbol with expiry and strike encoding.</summary>
+        /// <summary>The symbol in Nasdaq Integrated's suffix convention: <c>nasdaq</c>, which DBN reads as <c>nasdaq_symbol</c>.</summary>
         [Obsolete("The Historical API refuses it: it takes only raw_symbol, parent, instrument_id and continuous.")]
         public const string Nasdaq = "nasdaq";
-
-        /// <summary>OCC option symbol (e.g. "SPY   250101C00400000").</summary>
-        [Obsolete("The Historical API refuses it: it takes only raw_symbol, parent, instrument_id and continuous. An OPRA raw symbol is the OCC symbol.")]
-        public const string OccSymbol = "occ_symbol";
-
-        /// <summary>CFI code (ISO 10962).</summary>
-        [Obsolete("The Historical API refuses it: it takes only raw_symbol, parent, instrument_id and continuous.")]
-        public const string Cfi = "cfi";
 
         /// <summary>ISIN (ISO 6166).</summary>
         [Obsolete("The Historical API refuses it: it takes only raw_symbol, parent, instrument_id and continuous.")]

@@ -78,9 +78,16 @@ namespace Databento.CSharpApiClient.UnitTests
             return Write(writer => record.WriteToBytes(writer, dbnVersion));
         }
 
-        internal static byte[] Error(byte dbnVersion, string message)
+        internal static byte[] Error(byte dbnVersion, string message, LiveErrorCode? code = null, bool isLast = false)
         {
-            ErrorRecordDbn record = new ErrorRecordDbn { RecordType = RType.Error, TsEventUtc = SessionStart.UtcDateTime, Message = message };
+            ErrorRecordDbn record = new ErrorRecordDbn
+            {
+                RecordType = RType.Error,
+                TsEventUtc = SessionStart.UtcDateTime,
+                Message = message,
+                Code = code,
+                IsLast = isLast,
+            };
             return Write(writer => record.WriteToBytes(writer, dbnVersion));
         }
 

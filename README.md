@@ -189,6 +189,25 @@ The encoding, compression and split duration are enums of the values the API tak
 
 Poll `GetBatchJobDetailsAsync(job.JobId)` until its `State` is `"done"`, then list its files with `ListBatchFilesAsync` and download each with `DownloadBatchFileAsync`.
 
+## Live data
+
+`DatabentoLiveClient` holds one session of the Live API: connect, subscribe, start, then read one stream of every subscribed schema's records. It needs a live license for the dataset.
+
+```csharp
+await using var live = new DatabentoLiveClient(new DatabentoLiveOptions { ApiKey = Environment.GetEnvironmentVariable("DATABENTO_API_KEY") });
+await live.ConnectAsync(Datasets.GlbxMdp3);
+await live.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" });
+await live.StartAsync();
+
+await foreach (IRecord record in live.ReadAllAsync(ct))
+{
+    if (record is TradeRecordDbn trade)
+        Console.WriteLine($"{trade.Symbol} {trade.Price} x {trade.Size}");   // Symbol is the contract's raw symbol, such as ESH7
+}
+```
+
+A subscription's `start` replays from a time, or from `DatabentoLiveClient.ReplayWindowStart` for everything the gateway holds (about 24 hours). Heartbeats are dropped unless `DeliverHeartbeats` is set. `Compression = DataCompression.Zstd` has the gateway send the session zstd-compressed, which the client decompresses as it reads. Symbol-mapping, system (subscription acks, replay completed) and error records come in the stream and are told apart by type. A session that fails throws `DatabentoLiveException`, whose `Reason` tells a missing license from a dropped connection or a silent gateway, and it is then closed.
+
 ## Configuration
 
 ```csharp

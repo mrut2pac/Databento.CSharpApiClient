@@ -4,14 +4,14 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A trade-plus-venue-BBO record deserialized from a DBN binary stream. Schema: <c>tbbo</c> — rtype <c>Tbbo</c> (0x03). Binary layout is identical to MBP-1 (<see cref="Mbp1RecordDbn"/>);
-    /// only the rtype differs. Record body is 64 bytes; total record = 80 bytes (length_byte = 20).
+    /// A trade-plus-venue-BBO record deserialized from a DBN binary stream. Schema: <c>tbbo</c> — rtype <c>Mbp1</c> (0x01) up to DBN version 3, <c>Tbbo</c> (0xC5) from version 4.
+    /// Binary layout is identical to MBP-1 (<see cref="Mbp1RecordDbn"/>). Record body is 64 bytes; total record = 80 bytes (length_byte = 20).
     /// </summary>
     public sealed class TbboRecordDbn : ITbboRecord
     {
         private const string TruncatedMessage = "Truncated DBN TBBO record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Tbbo"/>).</summary>
+        /// <summary>DBN record-type discriminator: <see cref="RType.Mbp1"/> up to DBN version 3, <see cref="RType.Tbbo"/> from version 4.</summary>
         public RType RecordType { get; set; }
 
         /// <summary>Publisher that sourced this message.</summary>

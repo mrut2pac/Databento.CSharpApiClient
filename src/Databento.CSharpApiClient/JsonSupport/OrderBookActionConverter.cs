@@ -37,9 +37,7 @@ namespace Databento.CSharpApiClient.JsonSupport
             {
                 case 'A': return OrderBookAction.Add;
                 case 'M': return OrderBookAction.Modify;
-                case 'D': return OrderBookAction.Delete;
-                case 'R': return OrderBookAction.Reset;
-                case 'U': return OrderBookAction.Update;
+                case 'R': return OrderBookAction.Clear;
                 case 'F': return OrderBookAction.Fill;
                 case 'T': return OrderBookAction.Trade;
                 case 'C': return OrderBookAction.Cancel;

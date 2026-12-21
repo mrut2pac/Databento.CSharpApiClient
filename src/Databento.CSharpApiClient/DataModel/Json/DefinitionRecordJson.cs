@@ -95,7 +95,8 @@ namespace Databento.CSharpApiClient.DataModel.Json
         public string SecurityType { get; set; }
 
         /// <summary>
-        /// Single-character instrument class: 'F' futures, 'C' call option, 'P' put option, 'K' FX forward, 'S' stock, 'M' mixed spread.
+        /// Single-character instrument class, as DBN's <c>InstrumentClass</c>: 'B' bond, 'C' call, 'F' future, 'I' index, 'K' stock, 'M' mixed spread, 'P' put, 'S' future spread,
+        /// 'T' option spread, 'X' FX spot, 'Y' commodity spot.
         /// </summary>
         [JsonPropertyName("instrument_class")]
         public string InstrumentClass { get; set; }

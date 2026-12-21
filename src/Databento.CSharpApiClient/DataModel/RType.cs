@@ -15,9 +15,9 @@ namespace Databento.CSharpApiClient.DataModel
         Mbp10 = 0x0A,
 
         /// <summary>
-        /// Trade plus venue BBO snapshot (<c>tbbo</c> schema). Note: the live Databento API sends TBBO records with rtype <see cref="Mbp1"/> (0x01), sharing the MBP-1 binary layout.
+        /// Trade plus venue BBO snapshot (<c>tbbo</c> schema), from DBN version 4 on. DBN versions 1 to 3 send TBBO records as <see cref="Mbp1"/> (0x01), in the same layout.
         /// </summary>
-        Tbbo = 0x03,
+        Tbbo = 0xC5,
 
         /// <summary>Deprecated OHLCV record type. Use <see cref="Ohlcv1S"/>–<see cref="OhlcvEod"/> instead.</summary>
         OhlcvDeprecated = 0x11,

@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- DBN's symbol-mapping, system and error records, which the live gateway sends among the data records: `SymbolMappingRecordDbn` (`STypeIn`, `STypeInSymbol`, `STypeOut`, `STypeOutSymbol`, `StartUtc`, `EndUtc`), `SystemRecordDbn` (`Message`, `Code`, `IsHeartbeat`) and `ErrorRecordDbn` (`Message`, `Code`, `IsLast`), each read and written in its DBN v1 layout (80 bytes) and its v2 and v3 layout (176 bytes for a mapping, 320 for the other two). `LiveSystemCode` and `LiveErrorCode` hold DBN's system and error codes; a code DBN leaves unset (255), and every code in v1, reads as `null`.
+
 ### Changed
 - **Breaking:** the Historical API's clients and options say so in their names, beside the coming live client's: `DatabentoClient` is `DatabentoHistoricalClient`, `DatabentoJsonClient` is `DatabentoHistoricalJsonClient`, and `DatabentoOptions` is `DatabentoHistoricalOptions`. Their members are unchanged, so code needs only the new names; the default `User-Agent` values stay `DatabentoClient/1.0` and `DatabentoJsonClient/1.0`.
 - **Breaking:** `DbnSType` has DBN's names and values. Only `InstrumentId` (0), `RawSymbol` (1) and `Null` (0xFF) were right before: `Continuous` and `Parent` were 2 and 3 rather than 3 and 4, so a stream whose metadata named either read as the wrong symbol type, and the members at 4 to 15 (`Cfi`, `ISIN`, `SEDOL`, `RIC`, `Bloomberg`, `Cusip`, `Ocid`, `Composite`, `Root`, `OccSymbol`, `SecurityId`, `Ticker`) were none of DBN's. It now holds `Smart` (2), `Continuous` (3), `Parent` (4), `NasdaqSymbol`, `CmsSymbol`, `Isin`, `UsCode`, `BbgCompId`, `BbgCompTicker`, `Figi`, `FigiTicker`, `ListingId`, `IssuerId` and `SecurityId` (15).

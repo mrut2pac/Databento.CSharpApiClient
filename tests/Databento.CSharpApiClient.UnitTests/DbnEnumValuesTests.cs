@@ -82,6 +82,42 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public void LiveSystemCode_Values_MatchDbnSystemCode()
+        {
+            // DBN's Unset (255) is not a member: the record's Code is null for it
+            Dictionary<string, long> expected = new Dictionary<string, long>
+            {
+                ["Heartbeat"] = 0,
+                ["SubscriptionAck"] = 1,
+                ["SlowReaderWarning"] = 2,
+                ["ReplayCompleted"] = 3,
+                ["EndOfInterval"] = 4,
+                ["UnsubscribeAck"] = 5,
+            };
+
+            AssertEnum<LiveSystemCode>(expected);
+        }
+
+        [TestMethod]
+        public void LiveErrorCode_Values_MatchDbnErrorCode()
+        {
+            // DBN's Unset (255) is not a member: the record's Code is null for it
+            Dictionary<string, long> expected = new Dictionary<string, long>
+            {
+                ["AuthFailed"] = 1,
+                ["ApiKeyDeactivated"] = 2,
+                ["ConnectionLimitExceeded"] = 3,
+                ["SymbolResolutionFailed"] = 4,
+                ["InvalidSubscription"] = 5,
+                ["InternalError"] = 6,
+                ["SkippedRecordsAfterSlowReading"] = 7,
+                ["ReplayDataAgedOut"] = 8,
+            };
+
+            AssertEnum<LiveErrorCode>(expected);
+        }
+
+        [TestMethod]
         public void OrderBookAction_Values_MatchDbnAction()
         {
             // DBN's Action, plus the client's own Unknown for an action a JSON record leaves out or one DBN doesn't define

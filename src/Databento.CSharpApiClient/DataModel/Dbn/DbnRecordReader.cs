@@ -1,6 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using System.IO;
+using System.Text;
 
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
@@ -75,6 +76,18 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return new DbnRecordReader(header, reader.ReadBytes(header.RecordLength - DbnRecordHeader.SizeBytes), truncatedMessage);
         }
 
+        /// <summary>
+        /// Refuses a record whose length is neither its DBN v1 layout's nor its v2 and v3 layout's, as a corrupt length byte or a later DBN version would give, rather than read it in the wrong layout.
+        /// </summary>
+        public static void CheckLength(int recordLength, int v1Bytes, int v2Bytes, string recordName)
+        {
+            if(recordLength != v1Bytes && recordLength != v2Bytes)
+            {
+                throw new InvalidDataException(
+                    $"Unsupported DBN {recordName} record length {recordLength}: only DBN v1 ({v1Bytes} bytes) and v2 and v3 ({v2Bytes} bytes) are decoded.");
+            }
+        }
+
         public void Skip(int bytes)
         {
             this.Take(bytes);
@@ -138,6 +151,21 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime ReadTimestamp()
         {
             return Utils.FromUnixNs(this.ReadUInt64()).UtcDateTime;
+        }
+
+        /// <summary>Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see langword="null"/>.</summary>
+        public DateTime? ReadOptionalTimestamp()
+        {
+            ulong ns = this.ReadUInt64();
+            return ns == 0 || ns == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(ns).UtcDateTime;
+        }
+
+        /// <summary>Reads a fixed-width C string: its ASCII text up to the first NUL, or the whole field when it has none.</summary>
+        public string ReadCString(int width)
+        {
+            ReadOnlySpan<byte> field = this.Take(width);
+            int nul = field.IndexOf((byte)0);
+            return Encoding.ASCII.GetString(nul < 0 ? field : field.Slice(0, nul));
         }
 
         private ReadOnlySpan<byte> Take(int bytes)

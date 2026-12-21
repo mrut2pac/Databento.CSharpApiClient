@@ -148,8 +148,7 @@ namespace Databento.CSharpApiClient
             // with zstd the gateway compresses everything after its reply
             this.connectionRead = lines.RestOfStream();
             Stream data = this.options.Compression == DataCompression.Zstd ? Zstd.CreateDecompressor(this.connectionRead, leaveOpen: false) : this.connectionRead;
-            this.silence = new CancellationTokenSource();
-            this.records = new SilenceWatchdogStream(data, this.silence, () => this.SilenceTimeout);
+            this.records = new SilenceWatchdogStream(data, () => this.SilenceTimeout);
         }
 
         private string AuthRequest(string dataset, string challenge)
@@ -284,30 +283,30 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Runs a read of the session's stream with <paramref name="token"/>, which the silence watchdog cancels too, and turns its failures into the client's: a silence is a heartbeat timeout,
-        /// a broken connection is closed, and the caller's cancellation stays one. Any failure closes the session, since the stream's place is lost.
+        /// Runs a read of the session's stream and turns its failures into the client's: the watchdog's timeout is a heartbeat timeout, a broken connection is closed, and the caller's
+        /// cancellation stays one. Any failure closes the session, since the stream's place is lost.
         /// </summary>
-        private async ValueTask<T> ReadGuardedAsync<T>(Func<CancellationToken, ValueTask<T>> read, CancellationToken token, CancellationToken callerToken)
+        private async ValueTask<T> ReadGuardedAsync<T>(Func<CancellationToken, ValueTask<T>> read, CancellationToken ct)
         {
             try
             {
-                return await read(token).ConfigureAwait(false);
+                return await read(ct).ConfigureAwait(false);
             }
             catch(Exception ex) when(!(ex is DatabentoLiveException))
             {
-                bool silent = this.silence != null && this.silence.IsCancellationRequested && !callerToken.IsCancellationRequested;
                 this.Close();
                 ObjectDisposedException.ThrowIf(this.disposed, this);
+                if(ex is TimeoutException)
+                {
+                    throw new DatabentoLiveException(
+                        LiveFailureReason.HeartbeatTimeout,
+                        "The live gateway sent nothing for " + this.SilenceTimeout + ", the heartbeat interval and 5 seconds, so the session is taken as dead.",
+                        ex);
+                }
+
                 if(ex is OperationCanceledException)
                 {
-                    if(silent)
-                    {
-                        throw new DatabentoLiveException(
-                            LiveFailureReason.HeartbeatTimeout,
-                            "The live gateway sent nothing for " + this.SilenceTimeout + ", the heartbeat interval and 5 seconds, so the session is taken as dead.");
-                    }
-
-                    throw new OperationCanceledException("Reading the live session was cancelled, which closed it.", ex, callerToken);
+                    throw new OperationCanceledException("Reading the live session was cancelled, which closed it.", ex, ct);
                 }
 
                 // a session closed by a failed send has its connection, or the decoder, disposed under the read
@@ -326,13 +325,10 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Runs a read of the session's stream under the silence watchdog and the caller's token, as <see cref="ReadAllAsync"/> does for its records.</summary>
-        private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> read, CancellationToken callerToken)
+        /// <summary>Runs a read of the session's stream that returns a task, as <see cref="StartAsync"/> reads the metadata, with the failures mapped as for the records.</summary>
+        private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> read, CancellationToken ct)
         {
-            using(CancellationTokenSource token = CancellationTokenSource.CreateLinkedTokenSource(callerToken, this.silence.Token))
-            {
-                return await this.ReadGuardedAsync(t => new ValueTask<T>(read(t)), token.Token, callerToken).ConfigureAwait(false);
-            }
+            return await this.ReadGuardedAsync(t => new ValueTask<T>(read(t)), ct).ConfigureAwait(false);
         }
 
         private void ThrowIfNotOpen()
@@ -370,7 +366,6 @@ namespace Databento.CSharpApiClient
             // the connection first, which ends a read in progress, so the decompressor under it can be disposed
             this.connection?.Dispose();
             this.records?.Dispose();
-            this.silence?.Dispose();
         }
     }
 }

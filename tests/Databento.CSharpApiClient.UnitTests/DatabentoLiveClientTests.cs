@@ -21,11 +21,12 @@ namespace Databento.CSharpApiClient.UnitTests
     [TestClass]
     public class DatabentoLiveClientTests
     {
-        private const string ApiKey = "db-AbCdEfGhIjKlMnOpQrStUvWxYz012";
+        // not a key: any text does, since the client only hashes it into the CRAM reply and sends its last 5 characters
+        private const string ApiKey = "databento-fake-key";
         private const string Challenge = "Vh8Qk3mZpR7tW2xY9bN4cL6dF1gJ5sA0";
 
         // sha256("{challenge}|{api key}") in lower-case hex, then '-' and the key's last 5 characters
-        private const string CramReply = "fac4e9d27d682ff5634b54bfb271f48170e1b9a023d4e8226b75cef53cf23be4-Yz012";
+        private const string CramReply = "9feeea04ef2cb4842e69680c4d586b27623c489ebc0f0271cf0421fd1a0d1d2e-e-key";
         private const string Accepted = "success=1|session_id=1766400000";
 
         // =====================================================================

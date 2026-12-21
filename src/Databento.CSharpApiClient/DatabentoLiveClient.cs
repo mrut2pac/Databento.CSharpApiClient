@@ -41,7 +41,6 @@ namespace Databento.CSharpApiClient
         private Stream connection;
         private LiveConnectionReadStream connectionRead;
         private Stream records;
-        private CancellationTokenSource silence;
         private LiveDbnDecoder decoder;
         private int subscriptionId;
         private bool reading;

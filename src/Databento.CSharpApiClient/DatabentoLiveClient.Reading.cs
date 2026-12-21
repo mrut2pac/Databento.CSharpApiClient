@@ -41,42 +41,39 @@ namespace Databento.CSharpApiClient
 
             try
             {
-                using(CancellationTokenSource readToken = CancellationTokenSource.CreateLinkedTokenSource(ct, this.silence.Token))
+                string lastFatalError = null;
+                while(true)
                 {
-                    string lastFatalError = null;
-                    while(true)
+                    IRecord record = await this.ReadGuardedAsync(token => this.decoder.NextRecordAsync(token), ct).ConfigureAwait(false);
+                    if(record == null)
                     {
-                        IRecord record = await this.ReadGuardedAsync(token => this.decoder.NextRecordAsync(token), readToken.Token, ct).ConfigureAwait(false);
-                        if(record == null)
+                        this.Close();
+                        throw new DatabentoLiveException(
+                            LiveFailureReason.ConnectionClosed,
+                            lastFatalError == null
+                                ? "The live gateway closed the connection."
+                                : "The live gateway closed the connection after its error: " + lastFatalError);
+                    }
+
+                    if(record is ErrorRecordDbn error)
+                    {
+                        if(IsUnlicensedSchema(error))
                         {
                             this.Close();
-                            throw new DatabentoLiveException(
-                                LiveFailureReason.ConnectionClosed,
-                                lastFatalError == null
-                                    ? "The live gateway closed the connection."
-                                    : "The live gateway closed the connection after its error: " + lastFatalError);
+                            throw new DatabentoLiveException(LiveFailureReason.LicenseRequired, "The live gateway refused a subscription the license does not cover: " + error.Message);
                         }
 
-                        if(record is ErrorRecordDbn error)
+                        if(error.Code != LiveErrorCode.SymbolResolutionFailed && error.Code != LiveErrorCode.SkippedRecordsAfterSlowReading)
                         {
-                            if(IsUnlicensedSchema(error))
-                            {
-                                this.Close();
-                                throw new DatabentoLiveException(LiveFailureReason.LicenseRequired, "The live gateway refused a subscription the license does not cover: " + error.Message);
-                            }
-
-                            if(error.Code != LiveErrorCode.SymbolResolutionFailed && error.Code != LiveErrorCode.SkippedRecordsAfterSlowReading)
-                            {
-                                lastFatalError = error.Message;
-                            }
+                            lastFatalError = error.Message;
                         }
-                        else if(record is SystemRecordDbn system && system.IsHeartbeat && !this.options.DeliverHeartbeats)
-                        {
-                            continue;
-                        }
-
-                        yield return record;
                     }
+                    else if(record is SystemRecordDbn system && system.IsHeartbeat && !this.options.DeliverHeartbeats)
+                    {
+                        continue;
+                    }
+
+                    yield return record;
                 }
             }
             finally

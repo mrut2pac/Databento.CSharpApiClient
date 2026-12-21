@@ -816,10 +816,11 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public void EveryDbnRecordWithARecordInterface_ButDefinition_HasAToJsonRecord()
+        public void EveryDbnRecordWithARecordInterface_ButDefinitionAndTheLiveOnes_HasAToJsonRecord()
         {
-            // a definition lacks fields of the JSON encoding in either DBN layout, so it cannot give the JSON encoding's record
-            Type[] withoutConversion = { typeof(DefinitionRecordDbn) };
+            // a definition lacks fields of the JSON encoding in either DBN layout, so it cannot give the JSON encoding's record; the symbol-mapping, system and error records
+            // come from the live gateway, which sends no JSON encoding of them
+            Type[] withoutConversion = { typeof(DefinitionRecordDbn), typeof(SymbolMappingRecordDbn), typeof(SystemRecordDbn), typeof(ErrorRecordDbn) };
             Type[] withInterface = typeof(IRecord).Assembly.GetExportedTypes()
                 .Where(type => type.Namespace == typeof(MboRecordDbn).Namespace && type.IsClass && typeof(IRecord).IsAssignableFrom(type))
                 .ToArray();
@@ -828,7 +829,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Select(type => type.Name)
                 .ToList();
 
-            Assert.AreEqual(14, withInterface.Length);
+            Assert.AreEqual(17, withInterface.Length);
             Assert.AreEqual(0, missing.Count, "No ToJsonRecord(): " + string.Join(", ", missing));
             Assert.IsTrue(withoutConversion.All(type => withInterface.Contains(type) && ToJsonRecordOf(type) == null));
         }

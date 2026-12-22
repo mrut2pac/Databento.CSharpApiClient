@@ -40,7 +40,8 @@ namespace Databento.CSharpApiClient
         /// <param name="transport">Optional custom HTTP transport; leave <see langword="null"/> to use the built-in client.</param>
         public DatabentoHistoricalJsonClient(DatabentoHistoricalOptions options, IHttpTransport transport = null)
         {
-            this.options = options ?? throw new ArgumentNullException(nameof(options));
+            // a copy, so options changed after this do not reach the client
+            this.options = options?.Clone() ?? throw new ArgumentNullException(nameof(options));
 
             if(string.IsNullOrWhiteSpace(this.options.ApiKey))
             {

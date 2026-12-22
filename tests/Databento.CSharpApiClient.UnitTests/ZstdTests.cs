@@ -181,6 +181,19 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task DbnClient_OptionsChangedAfterConstruction_DoNotReachItsRequests()
+        {
+            DatabentoHistoricalOptions options = Options(DataCompression.None);
+            List<Dictionary<string, string>> forms = new List<Dictionary<string, string>>();
+            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, Transport(TradesDbn(), forms));
+
+            options.Compression = DataCompression.Zstd;
+            await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("none", forms.Single()["compression"]);
+        }
+
+        [TestMethod]
         public async Task DbnClient_ZstdCompression_AsksForZstdAndDecodesTheResponse()
         {
             byte[] plain = TradesDbn();
@@ -253,6 +266,19 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual("none", forms.Single()["compression"]);
             Assert.AreEqual(2, records.Count);
+        }
+
+        [TestMethod]
+        public async Task JsonClient_OptionsChangedAfterConstruction_DoNotReachItsRequests()
+        {
+            DatabentoHistoricalOptions options = Options(compression: null);
+            List<Dictionary<string, string>> forms = new List<Dictionary<string, string>>();
+            using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(options, Transport(Encoding.UTF8.GetBytes(TradesJson()), forms));
+
+            options.Compression = DataCompression.Zstd;
+            await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual("none", forms.Single()["compression"]);
         }
 
         [TestMethod]

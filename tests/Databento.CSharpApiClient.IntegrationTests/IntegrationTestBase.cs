@@ -50,6 +50,15 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
+        /// Skips the test when the live gateway refused for a missing license: the login for a dataset without a live license, or a schema the license does not cover. Call in a catch block
+        /// around the live calls; xUnit has no inconclusive outcome, so a skip shows it, as it does for <see cref="SkipIfNoLicense"/>.
+        /// </summary>
+        protected static void SkipIfNoLiveLicense(DatabentoLiveException ex)
+        {
+            Skip.If(ex.Reason == LiveFailureReason.LicenseRequired, "Skipped — not covered by this account's live license: " + ex.Message);
+        }
+
+        /// <summary>
         /// Creates a JSON client whose responses are captured, so <see cref="Dispose"/> can check each one against its response model with <see cref="ResponseModelGuard"/>.
         /// The capturing transport mirrors the client's default one (decompression, headers); <see cref="CreateDefaultJsonClient"/> keeps that one under test.
         /// </summary>

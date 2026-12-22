@@ -1,20 +1,23 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
 using Databento.CSharpApiClient.DataModel;
 using Databento.CSharpApiClient.DataModel.Dbn;
 using Databento.CSharpApiClient.Exceptions;
+using Databento.CSharpApiClient.Live;
 
 namespace Databento.CSharpApiClient
 {
     public sealed partial class DatabentoLiveClient
     {
+        private const string ConnectedAlready = "The client has connected already; ReconnectAsync opens a new session with the same dataset.";
+
         /// <summary>
-        /// Connects to the dataset's gateway over TCP and authenticates by the gateway's challenge (CRAM), so the session can subscribe. A client connects once.
+        /// Connects to the dataset's gateway over TCP and authenticates by the gateway's challenge (CRAM), so the session can subscribe. A client connects once; after
+        /// that, <see cref="ReconnectAsync"/> opens a new session.
         /// </summary>
         /// <param name="dataset">Dataset of the session, such as <see cref="Datasets.GlbxMdp3"/>.</param>
         /// <param name="ct">Cancels the connection and the authentication.</param>
@@ -29,80 +32,49 @@ namespace Databento.CSharpApiClient
         {
             ObjectDisposedException.ThrowIf(this.disposed, this);
             CheckControlValue(dataset, nameof(dataset));
-            lock(this.stateGate)
+            if(this.Dataset != null)
+            {
+                throw new InvalidOperationException(ConnectedAlready);
+            }
+
+            // under the send lock, so a reconnect meanwhile waits for this connection, and closes it
+            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            try
             {
                 if(this.Dataset != null)
                 {
-                    throw new InvalidOperationException("The client has connected already; a client holds one session.");
+                    throw new InvalidOperationException(ConnectedAlready);
                 }
 
                 this.Dataset = dataset;
+                await this.ConnectSessionAsync(ct).ConfigureAwait(false);
             }
-
-            string host = this.options.GatewayHost ?? GatewayHostOf(dataset);
-            bool authenticating = false;
-            try
+            finally
             {
-                using(CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
-                {
-                    timeout.CancelAfter(this.options.ConnectTimeout);
-                    this.connection = await this.connect(host, this.options.GatewayPort, timeout.Token).ConfigureAwait(false);
-                }
-
-                // a Dispose during the connection found nothing to close, so the late connection is closed here, before anything is sent on it
-                ObjectDisposedException.ThrowIf(this.disposed, this);
-                authenticating = true;
-                using(CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(ct))
-                {
-                    timeout.CancelAfter(this.options.AuthTimeout);
-                    await this.AuthenticateAsync(dataset, timeout.Token).ConfigureAwait(false);
-                }
-
-                ObjectDisposedException.ThrowIf(this.disposed, this);
-            }
-            catch(Exception ex)
-            {
-                this.Close();
-                ObjectDisposedException.ThrowIf(this.disposed, this);
-                if(ex is OperationCanceledException && !ct.IsCancellationRequested)
-                {
-                    throw new TimeoutException(
-                        authenticating
-                            ? "The live gateway " + host + " did not complete the authentication within " + this.options.AuthTimeout + "."
-                            : "Could not connect to the live gateway " + host + " within " + this.options.ConnectTimeout + ".",
-                        ex);
-                }
-
-                if(ex is IOException || ex is SocketException)
-                {
-                    throw new DatabentoLiveException(
-                        LiveFailureReason.ConnectionClosed,
-                        authenticating
-                            ? "The connection to the live gateway broke during the authentication: " + ex.Message
-                            : "Could not connect to the live gateway " + host + ":" + this.options.GatewayPort + ": " + ex.Message,
-                        ex);
-                }
-
-                throw;
+                this.sending.Release();
             }
         }
 
         /// <summary>
         /// Subscribes the session to a schema's records for the given symbols, live only or replayed from <paramref name="start"/>. A session takes any number of subscriptions, before and after
         /// <see cref="StartAsync"/>; more than 500 symbols are sent in several requests, as the gateway takes them. tbbo and mbp-1 cannot both be subscribed in one session, since up to DBN
-        /// version 3 their records cannot be told apart.
+        /// version 3 their records cannot be told apart. While <see cref="ReadAllAsync"/> reconnects this waits, and subscribes on the new session.
         /// </summary>
         /// <param name="schema">Schema of the records, such as <see cref="Schema.Trades"/>.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>, such as <see cref="SymbolTypes.RawSymbol"/> or <see cref="SymbolTypes.Parent"/>.</param>
         /// <param name="symbols">Symbols to subscribe to, such as <c>ESH7</c>, or <c>ES.FUT</c> for every ES contract.</param>
         /// <param name="start">
-        /// <see langword="null"/> for live records only; a time to replay records from, by their event time (<c>ts_event</c>), inclusive; <see cref="ReplayWindowStart"/> for everything the
+        /// <see langword="null"/> for live records only; before <see cref="StartAsync"/>, a time to replay records from, by their event time (<c>ts_event</c>, or for bbo and cbbo bars their
+        /// receive time), inclusive; <see cref="ReplayWindowStart"/> for everything the
         /// gateway still holds. The gateway refuses a start older than its window, about 24 hours, with an error record and closes the connection.
         /// </param>
         /// <param name="ct">Cancels the sending.</param>
         /// <exception cref="ArgumentException">A value is empty or holds a character of the protocol's framing (<c>|</c>, <c>,</c> in a symbol, or a line break), or no symbol is given.</exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is before <see cref="DateTimeOffset.UnixEpoch"/>, or after what DBN's nanoseconds hold (2262).</exception>
-        /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or the subscription would put tbbo and mbp-1 in one session.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// The client is not connected, its session is closed, or the subscription is one it cannot take: a symbol subscribed already in the same
+        /// schema and symbology, a <paramref name="start"/> after <see cref="StartAsync"/>, for which the gateway replays nothing, or tbbo and mbp-1 in one session.
+        /// </exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">
         /// <paramref name="ct"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, since the gateway may hold half a subscription.
@@ -130,7 +102,7 @@ namespace Databento.CSharpApiClient
         /// <param name="symbols">Symbols to subscribe to.</param>
         /// <param name="ct">Cancels the sending.</param>
         /// <exception cref="ArgumentException"><paramref name="schema"/> is not mbo, a value is empty or holds a character of the protocol's framing, or no symbol is given.</exception>
-        /// <exception cref="InvalidOperationException">The client is not connected, or its session is closed.</exception>
+        /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or a symbol is subscribed to mbo in the same symbology already.</exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">
         /// <paramref name="ct"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, since the gateway may hold half a subscription.
@@ -156,29 +128,22 @@ namespace Databento.CSharpApiClient
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
         public async Task<DbnMetadata> StartAsync(CancellationToken ct = default)
         {
-            this.ThrowIfNotOpen();
+            ObjectDisposedException.ThrowIf(this.disposed, this);
             ct.ThrowIfCancellationRequested();
+            LiveSession current;
             await this.sending.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                // under the send lock, so a second start sees the first, and a tbbo subscription is either in the decoder's flag or sets it
-                if(this.decoder != null)
-                {
-                    throw new InvalidOperationException("The session has started already.");
-                }
-
-                await this.WriteLineAsync("start_session", ct).ConfigureAwait(false);
-                this.decoder = new LiveDbnDecoder(this.records)
-                {
-                    Mbp1RecordsAreTbbo = this.subscribedSchemas.Contains(Schema.Tbbo),
-                };
+                // under the send lock, so a second start sees the first, and a tbbo subscription is either in the list or tells the started session
+                current = this.OpenSession();
+                await current.StartAsync(this.IsSubscribed(Schema.Tbbo), ct).ConfigureAwait(false);
             }
             finally
             {
                 this.sending.Release();
             }
 
-            this.Metadata = await this.ReadGuardedAsync(token => this.decoder.ReadMetadataAsync(token), ct).ConfigureAwait(false);
+            this.Metadata = await current.ReadMetadataAsync(ct).ConfigureAwait(false);
             return this.Metadata;
         }
 

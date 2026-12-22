@@ -65,6 +65,34 @@ namespace Databento.CSharpApiClient.UnitTests
             return Raw(RType.Mbp0, 48, instrumentId);
         }
 
+        /// <summary>
+        /// A record with its own event time and, for the types that have one, receive time, at the offset DBN gives it: 32 for trades, bbo and mbp-1, 40 for mbo, 16 for definitions.
+        /// </summary>
+        internal static byte[] Timed(RType recordType, int length, uint instrumentId, DateTimeOffset tsEvent, DateTimeOffset? tsReceived = null, int receivedOffset = 32)
+        {
+            byte[] record = Raw(recordType, length, instrumentId);
+            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(8), Nanoseconds(tsEvent));
+            if(tsReceived.HasValue)
+            {
+                BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(receivedOffset), Nanoseconds(tsReceived.Value));
+            }
+
+            return record;
+        }
+
+        /// <summary>A trade at a time, received a millisecond later unless told otherwise, with a sequence that tells it from the others.</summary>
+        internal static byte[] Trade(uint instrumentId, DateTimeOffset tsEvent, uint sequence, double receivedAfterMilliseconds = 1)
+        {
+            byte[] record = Timed(RType.Mbp0, 48, instrumentId, tsEvent, tsEvent.AddMilliseconds(receivedAfterMilliseconds));
+            BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(44), sequence);
+            return record;
+        }
+
+        internal static ulong Nanoseconds(DateTimeOffset time)
+        {
+            return (ulong)(time - DateTimeOffset.UnixEpoch).Ticks * 100;
+        }
+
         internal static byte[] Mapping(byte dbnVersion, uint instrumentId, DbnSType stypeIn, string inputSymbol, string rawSymbol)
         {
             SymbolMappingRecordDbn mapping = LiveSymbolMapTests.Mapping(instrumentId, stypeIn, inputSymbol, rawSymbol);

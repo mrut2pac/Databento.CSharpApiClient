@@ -101,7 +101,7 @@ namespace Databento.CSharpApiClient
         /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or the subscription would put tbbo and mbp-1 in one session.</exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">
-        /// <paramref name="ct"/> was cancelled: before anything was sent, the session is kept; once a request was sent in part, it is closed, since the gateway may hold half a subscription.
+        /// <paramref name="ct"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, since the gateway may hold half a subscription.
         /// </exception>
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
         public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken ct = default)
@@ -129,7 +129,7 @@ namespace Databento.CSharpApiClient
         /// <exception cref="InvalidOperationException">The client is not connected, or its session is closed.</exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">
-        /// <paramref name="ct"/> was cancelled: before anything was sent, the session is kept; once a request was sent in part, it is closed, since the gateway may hold half a subscription.
+        /// <paramref name="ct"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, since the gateway may hold half a subscription.
         /// </exception>
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
         public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken ct = default)

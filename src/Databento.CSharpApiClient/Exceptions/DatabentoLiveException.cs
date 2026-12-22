@@ -9,7 +9,7 @@ namespace Databento.CSharpApiClient.Exceptions
     public sealed class DatabentoLiveException : Exception
     {
         /// <summary>
-        /// Initialises a new instance with the given reason and message.
+        /// Initializes a new instance with the given reason and message.
         /// </summary>
         /// <param name="reason">Why the session failed.</param>
         /// <param name="message">Description of the failure, with the gateway's own message when it sent one.</param>
@@ -20,7 +20,7 @@ namespace Databento.CSharpApiClient.Exceptions
         }
 
         /// <summary>
-        /// Initialises a new instance with the given reason, message and underlying cause.
+        /// Initializes a new instance with the given reason, message and underlying cause.
         /// </summary>
         /// <param name="reason">Why the session failed.</param>
         /// <param name="message">Description of the failure.</param>

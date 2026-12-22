@@ -16,7 +16,7 @@ namespace Databento.CSharpApiClient
     /// </summary>
     /// <remarks>
     /// The client is not thread-safe, but <see cref="SubscribeAsync"/> may be called while <see cref="ReadAllAsync"/> is being read, since one writes to the connection and the other reads
-    /// from it. A session that fails, or whose reading is cancelled, is closed; a closed or disposed client cannot be used again.
+    /// from it. A session that fails, or whose reading is canceled, is closed; a closed or disposed client cannot be used again.
     /// </remarks>
     public sealed partial class DatabentoLiveClient : IDisposable, IAsyncDisposable
     {
@@ -34,6 +34,12 @@ namespace Databento.CSharpApiClient
         private static readonly TimeSpan GatewayHeartbeatInterval = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan HeartbeatGrace = TimeSpan.FromSeconds(5);
 
+        // the handshake's keys the client reads, from lines of key=value pairs joined by '|'
+        private const string CramKey = "cram";
+        private const string ErrorKey = "error";
+        private const string SuccessKey = "success";
+        private const string SessionIdKey = "session_id";
+
         private readonly DatabentoLiveOptions options;
         private readonly Func<string, int, CancellationToken, Task<Stream>> connect;
         private readonly HashSet<string> subscribedSchemas = new HashSet<string>(StringComparer.Ordinal);
@@ -48,7 +54,7 @@ namespace Databento.CSharpApiClient
         private bool disposed;
 
         /// <summary>
-        /// Initialises a client with the given options, which are checked and copied here, so later changes to them do not reach it; it connects only when <see cref="ConnectAsync"/> is called.
+        /// Initializes a client with the given options, which are checked and copied here, so later changes to them do not reach it; it connects only when <see cref="ConnectAsync"/> is called.
         /// </summary>
         /// <param name="options">Authentication, gateway and session settings.</param>
         /// <exception cref="ArgumentNullException"><paramref name="options"/> is <see langword="null"/>.</exception>
@@ -60,7 +66,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Initialises a client that opens its connection with <paramref name="connect"/>, which the tests give a fake gateway's stream.
+        /// Initializes a client that opens its connection with <paramref name="connect"/>, which the tests give a fake gateway's stream.
         /// </summary>
         internal DatabentoLiveClient(DatabentoLiveOptions options, Func<string, int, CancellationToken, Task<Stream>> connect)
         {

@@ -733,7 +733,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task ReadAll_Cancelled_ClosesTheConnection()
+        public async Task ReadAll_Canceled_ClosesTheConnection()
         {
             FakeGatewayStream gateway = Gateway();
             AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11)));
@@ -744,7 +744,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 {
                     await foreach(IRecord record in client.ReadAllAsync(cancel.Token))
                     {
-                        // the first record is read; the wait for the next is cancelled
+                        // the first record is read; the wait for the next is canceled
                         cancel.CancelAfter(50);
                     }
                 });
@@ -1071,7 +1071,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task Subscribe_AlreadyCancelled_ThrowsAndKeepsTheSession()
+        public async Task Subscribe_AlreadyCanceled_ThrowsAndKeepsTheSession()
         {
             FakeGatewayStream gateway = Gateway();
             using(DatabentoLiveClient client = await ConnectedAsync(gateway))
@@ -1086,7 +1086,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task Subscribe_CancelledBetweenChunks_ClosesTheSession()
+        public async Task Subscribe_CanceledBetweenChunks_ClosesTheSession()
         {
             FakeGatewayStream gateway = Gateway();
             using(CancellationTokenSource cancel = new CancellationTokenSource())

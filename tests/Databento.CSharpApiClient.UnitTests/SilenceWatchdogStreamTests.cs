@@ -71,6 +71,23 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task Check_BeforeTheFirstRead_DoesNotCancelIt()
+        {
+            using(FakeGatewayStream inner = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            {
+                // the session subscribes for longer than the timeout after the stream is made, while the timer checks
+                this.now += 5 * TimeoutMs;
+                watchdog.CheckSilence();
+                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
+                watchdog.CheckSilence();
+                inner.Send(new byte[] { 1 });
+
+                Assert.AreEqual(1, await read);
+            }
+        }
+
+        [TestMethod]
         public async Task Check_BetweenReads_DoesNotCancelTheNextRead()
         {
             using(FakeGatewayStream inner = new FakeGatewayStream())
@@ -143,6 +160,24 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task Dispose_WhileReading_EndsTheReadAndThenDisposesTheStreamUnderIt()
+        {
+            using(FakeGatewayStream inner = new FakeGatewayStream())
+            {
+                SilenceWatchdogStream watchdog = this.Watchdog(inner);
+                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
+
+                // the connection under it stays open, so only the watchdog itself can end the read
+                watchdog.Dispose();
+
+                Task finished = await Task.WhenAny(read, Task.Delay(TimeSpan.FromSeconds(5)));
+                Assert.AreSame(read, finished, "Disposing the watchdog did not end the read waiting on it.");
+                await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => read);
+                Assert.IsTrue(inner.IsDisposed, "The stream under the watchdog was not disposed once the read ended.");
+            }
+        }
+
+        [TestMethod]
         public async Task Read_TheTimerChecksOnItsOwn()
         {
             using(FakeGatewayStream inner = new FakeGatewayStream())
@@ -163,7 +198,7 @@ namespace Databento.CSharpApiClient.UnitTests
             return new SilenceWatchdogStream(inner, () => TimeSpan.FromMilliseconds(TimeoutMs), () => this.now, TimeSpan.FromHours(1));
         }
 
-        /// <summary>A connection whose read returns when the test says, cancelled or not, as a socket's may when its bytes and the cancellation cross.</summary>
+        /// <summary>A connection whose read returns when the test says, canceled or not, as a socket's may when its bytes and the cancellation cross.</summary>
         private sealed class IgnoresCancellationStream : Stream
         {
             private TaskCompletionSource<int> pending;

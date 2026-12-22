@@ -15,7 +15,7 @@ namespace Databento.CSharpApiClient.Live
         private readonly Stream connection;
         private int prefixPosition;
 
-        /// <summary>Initialises a stream that reads <paramref name="prefix"/>, then <paramref name="connection"/>.</summary>
+        /// <summary>Initializes a stream that reads <paramref name="prefix"/>, then <paramref name="connection"/>.</summary>
         /// <param name="prefix">The bytes already read from the connection after the handshake's last line</param>
         /// <param name="connection">The connection, positioned after them</param>
         public LiveConnectionReadStream(byte[] prefix, Stream connection)

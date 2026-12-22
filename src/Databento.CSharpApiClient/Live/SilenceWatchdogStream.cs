@@ -11,9 +11,9 @@ namespace Databento.CSharpApiClient.Live
     /// read waits counts, not the time between reads, while the reader is busy with its records.
     /// </summary>
     /// <remarks>
-    /// A read whose bytes come as the check cancels it returns them, and the cancelled wait is replaced, so data that came in time never fails the session. The decision is the timestamp's,
-    /// not the timer's: a read is cancelled only once it has waited longer than the timeout. The stream owns the one it reads, the session's decompressor in a zstd session, and disposes it once
-    /// no read is in progress, since a decompressor cannot be disposed under one; the client closes the connection first, which ends the read.
+    /// A read whose bytes come as the check cancels it returns them, and the canceled wait is replaced, so data that came in time never fails the session. The decision is the timestamp's,
+    /// not the timer's: a read is canceled only once it has waited longer than the timeout. The stream owns the one it reads, the session's decompressor in a zstd session, and disposes it once
+    /// no read is in progress, since a decompressor cannot be disposed under one: disposing this stream cancels a pending read, which disposes the stream under it as it ends.
     /// </remarks>
     internal sealed class SilenceWatchdogStream : Stream
     {
@@ -30,7 +30,7 @@ namespace Databento.CSharpApiClient.Live
         private bool reading;
         private bool disposed;
 
-        /// <summary>Initialises a stream that reads <paramref name="inner"/> under the watchdog, on the system's clock.</summary>
+        /// <summary>Initializes a stream that reads <paramref name="inner"/> under the watchdog, on the system's clock.</summary>
         /// <param name="inner">The session's stream, which this one disposes</param>
         /// <param name="timeout">The longest a read may wait, read at each check</param>
         public SilenceWatchdogStream(Stream inner, Func<TimeSpan> timeout)
@@ -38,7 +38,7 @@ namespace Databento.CSharpApiClient.Live
         {
         }
 
-        /// <summary>Initialises a stream on the given clock, checking at the given interval; the tests use a clock they move and an interval long enough to check themselves.</summary>
+        /// <summary>Initializes a stream on the given clock, checking at the given interval; the tests use a clock they move and an interval long enough to check themselves.</summary>
         /// <param name="inner">The session's stream, which this one disposes</param>
         /// <param name="timeout">The longest a read may wait, read at each check</param>
         /// <param name="nowMilliseconds">The clock, in milliseconds</param>
@@ -97,6 +97,11 @@ namespace Databento.CSharpApiClient.Live
             }
             catch(OperationCanceledException ex) when(readWait.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
             {
+                if(this.disposed)
+                {
+                    throw new ObjectDisposedException("The live session's stream was disposed while a read waited on it.", ex);
+                }
+
                 throw new TimeoutException("The live gateway sent nothing for longer than " + this.timeout() + ".", ex);
             }
             finally
@@ -108,7 +113,7 @@ namespace Databento.CSharpApiClient.Live
                     this.reading = false;
                     disposeNow = this.disposed;
 
-                    // a wait cancelled as its bytes came is spent; the next read waits on a new one
+                    // a wait canceled as its bytes came is spent; the next read waits on a new one
                     if(readWait.IsCancellationRequested && !this.disposed)
                     {
                         spent = readWait;
@@ -130,7 +135,7 @@ namespace Databento.CSharpApiClient.Live
         {
             lock(this.gate)
             {
-                // under the lock, so the wait cancelled is the pending read's and not the next one's
+                // under the lock, so the wait canceled is the pending read's and not the next one's
                 if(this.reading && !this.disposed && this.nowMilliseconds() - this.readStartedMs > (long)this.timeout().TotalMilliseconds)
                 {
                     this.wait.Cancel();
@@ -155,8 +160,15 @@ namespace Databento.CSharpApiClient.Live
                 bool disposeNow;
                 lock(this.gate)
                 {
+                    bool cancelRead = !this.disposed && this.reading;
                     disposeNow = !this.disposed && !this.reading;
                     this.disposed = true;
+
+                    // a pending read ends here, whether or not the connection under it was closed first, and disposes the stream under it as it ends
+                    if(cancelRead)
+                    {
+                        this.wait.Cancel();
+                    }
                 }
 
                 this.timer.Dispose();

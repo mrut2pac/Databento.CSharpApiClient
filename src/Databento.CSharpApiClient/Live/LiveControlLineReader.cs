@@ -21,7 +21,7 @@ namespace Databento.CSharpApiClient.Live
         private int start;
         private int end;
 
-        /// <summary>Initialises a reader of the stream's control lines; the stream is left open.</summary>
+        /// <summary>Initializes a reader of the stream's control lines; the stream is left open.</summary>
         /// <param name="stream">The connection to the gateway</param>
         public LiveControlLineReader(Stream stream)
         {

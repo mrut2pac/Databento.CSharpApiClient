@@ -116,11 +116,12 @@ namespace Databento.CSharpApiClient
                     ?? throw new DatabentoLiveException(LiveFailureReason.ConnectionClosed, "The live gateway closed the connection before sending its authentication challenge.");
 
                 // the greeting, lsg_version=..., comes first and is passed over; an error in place of the challenge ends the handshake with its text
-                if(line.StartsWith("cram=", StringComparison.Ordinal))
+                Dictionary<string, string> received = ParseControlLine(line);
+                if(received.TryGetValue(CramKey, out string cram))
                 {
-                    challenge = line.Substring("cram=".Length);
+                    challenge = cram;
                 }
-                else if(ParseControlLine(line).TryGetValue("error", out string error))
+                else if(received.TryGetValue(ErrorKey, out string error))
                 {
                     LiveFailureReason reason = error.Contains("license", StringComparison.OrdinalIgnoreCase) ? LiveFailureReason.LicenseRequired : LiveFailureReason.GatewayError;
                     throw new DatabentoLiveException(reason, "The live gateway sent an error instead of its authentication challenge: " + error);
@@ -132,19 +133,19 @@ namespace Databento.CSharpApiClient
             string reply = await lines.ReadLineAsync(ct).ConfigureAwait(false)
                 ?? throw new DatabentoLiveException(LiveFailureReason.ConnectionClosed, "The live gateway closed the connection before answering the authentication.");
             Dictionary<string, string> fields = ParseControlLine(reply);
-            if(!fields.TryGetValue("success", out string success))
+            if(!fields.TryGetValue(SuccessKey, out string success))
             {
                 throw new DatabentoLiveException(LiveFailureReason.GatewayError, "The live gateway's authentication reply has no success key: " + reply);
             }
 
             if(success != "1")
             {
-                string error = fields.TryGetValue("error", out string message) ? message : reply;
+                string error = fields.TryGetValue(ErrorKey, out string message) ? message : reply;
                 LiveFailureReason reason = error.Contains("license", StringComparison.OrdinalIgnoreCase) ? LiveFailureReason.LicenseRequired : LiveFailureReason.AuthenticationFailed;
                 throw new DatabentoLiveException(reason, "The live gateway refused the authentication: " + error);
             }
 
-            this.SessionId = fields.TryGetValue("session_id", out string sessionId) ? sessionId : null;
+            this.SessionId = fields.TryGetValue(SessionIdKey, out string sessionId) ? sessionId : null;
             // with zstd the gateway compresses everything after its reply
             this.connectionRead = lines.RestOfStream();
             Stream data = this.options.Compression == DataCompression.Zstd ? Zstd.CreateDecompressor(this.connectionRead, leaveOpen: false) : this.connectionRead;
@@ -252,7 +253,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Sends a control line. A send that fails or is cancelled closes the session, as a failed read does: the gateway may hold part of the line, or part of a request split over several, so
+        /// Sends a control line. A send that fails or is canceled closes the session, as a failed read does: the gateway may hold part of the line, or part of a request split over several, so
         /// what it reads next is not known.
         /// </summary>
         private async Task WriteToConnectionAsync(string line, CancellationToken ct)
@@ -269,7 +270,7 @@ namespace Databento.CSharpApiClient
                 ObjectDisposedException.ThrowIf(this.disposed, this);
                 if(ex is OperationCanceledException)
                 {
-                    throw new OperationCanceledException("Sending to the live gateway was cancelled, which closed the session.", ex, ct);
+                    throw new OperationCanceledException("Sending to the live gateway was canceled, which closed the session.", ex, ct);
                 }
 
                 // a session the reader closed has its connection disposed under the write
@@ -306,7 +307,7 @@ namespace Databento.CSharpApiClient
 
                 if(ex is OperationCanceledException)
                 {
-                    throw new OperationCanceledException("Reading the live session was cancelled, which closed it.", ex, ct);
+                    throw new OperationCanceledException("Reading the live session was canceled, which closed it.", ex, ct);
                 }
 
                 // a session closed by a failed send has its connection, or the decoder, disposed under the read

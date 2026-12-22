@@ -11,7 +11,7 @@ C# HTTP client for the [Databento Historical API](https://databento.com/docs/api
 - Metadata: datasets, schemas, fields, publishers, unit prices, conditions, date ranges, record count, cost
 - Symbology: symbol resolution across SType encodings
 - Batch jobs: submit, list, download files
-- Retry / backoff: exponential + equal jitter, honours `Retry-After`, configurable via `DatabentoHistoricalOptions`
+- Retry / backoff: exponential + equal jitter, honors `Retry-After`, configurable via `DatabentoHistoricalOptions`
 
 See [CHANGELOG.md](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/main/CHANGELOG.md) for the full version history.
 
@@ -67,7 +67,7 @@ await foreach (TcbboRecordDbn trade in DbnReader.ReadTcbboAsync(file))
 }
 ```
 
-Batch files are Zstandard-compressed (`.dbn.zst`) by default. `DbnReader` recognises a zstd frame at the start of the data and decompresses it as it reads, so a `.dbn.zst` file is passed as it is:
+Batch files are Zstandard-compressed (`.dbn.zst`) by default. `DbnReader` recognizes a zstd frame at the start of the data and decompresses it as it reads, so a `.dbn.zst` file is passed as it is:
 
 ```csharp
 using FileStream file = File.OpenRead("opra-pillar-20240118.tcbbo.dbn.zst");

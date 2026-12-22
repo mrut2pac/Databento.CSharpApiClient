@@ -77,19 +77,7 @@ namespace Databento.CSharpApiClient
             ArgumentNullException.ThrowIfNull(options);
 
             // a copy, so options changed after this are neither used nor left unchecked
-            this.options = new DatabentoLiveOptions
-            {
-                ApiKey = options.ApiKey,
-                UserAgent = options.UserAgent,
-                GatewayHost = options.GatewayHost,
-                GatewayPort = options.GatewayPort,
-                HeartbeatInterval = options.HeartbeatInterval,
-                DeliverHeartbeats = options.DeliverHeartbeats,
-                SlowReaderBehavior = options.SlowReaderBehavior,
-                Compression = options.Compression,
-                ConnectTimeout = options.ConnectTimeout,
-                AuthTimeout = options.AuthTimeout,
-            };
+            this.options = options.Clone();
             this.connect = connect;
             ValidateOptions(this.options);
             this.SilenceTimeout = (this.options.HeartbeatInterval ?? GatewayHeartbeatInterval) + HeartbeatGrace;

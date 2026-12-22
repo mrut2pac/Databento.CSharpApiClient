@@ -51,5 +51,14 @@ namespace Databento.CSharpApiClient
 
         /// <summary>Longest wait for the whole authentication, from the gateway's greeting to its reply. Default: 30 seconds.</summary>
         public TimeSpan AuthTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// A copy of these options, which a client keeps, so changes made to these after the client was built do not reach it. Every property is copied, those added later too; a shallow copy is
+        /// a whole one while every property is immutable, which a mutable one added later would need a deep copy for.
+        /// </summary>
+        internal DatabentoLiveOptions Clone()
+        {
+            return (DatabentoLiveOptions)this.MemberwiseClone();
+        }
     }
 }

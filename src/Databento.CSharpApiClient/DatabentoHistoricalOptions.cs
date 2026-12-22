@@ -43,5 +43,14 @@ namespace Databento.CSharpApiClient
         /// responses <see cref="RequestCompressedResponses"/> already gzips about as small.
         /// </summary>
         public DataCompression? Compression { get; set; }
+
+        /// <summary>
+        /// A copy of these options, which a client keeps, so changes made to these after the client was built do not reach it. Every property is copied, those added later too; a shallow copy is
+        /// a whole one while every property is immutable, which a mutable one added later would need a deep copy for.
+        /// </summary>
+        internal DatabentoHistoricalOptions Clone()
+        {
+            return (DatabentoHistoricalOptions)this.MemberwiseClone();
+        }
     }
 }

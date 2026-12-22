@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Databento.CSharpApiClient.Transport
 {
     /// <summary>
-    /// Single source of truth for transient-error retry behaviour shared by both clients: exponential backoff with equal jitter, an honoured <c>Retry-After</c> header, and a delay cap.
+    /// Single source of truth for transient-error retry behavior shared by both clients: exponential backoff with equal jitter, an honored <c>Retry-After</c> header, and a delay cap.
     /// Retries only idempotent requests — callers performing non-idempotent writes (e.g. batch.submit_job) must pass <paramref name="retryEnabled"/> = false.
     /// </summary>
     internal static class HttpRetryExecutor

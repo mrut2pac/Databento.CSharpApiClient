@@ -62,7 +62,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises an MBP-10 record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
+        /// Deserializes an MBP-10 record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>

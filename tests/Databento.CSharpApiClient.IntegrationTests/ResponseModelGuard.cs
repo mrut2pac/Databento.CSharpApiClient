@@ -77,7 +77,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         };
 
         /// <summary>Endpoints whose responses are plain values (strings, numbers) with no model to check.</summary>
-        private static readonly HashSet<string> UnmodelledEndpoints = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly HashSet<string> UnmodeledEndpoints = new HashSet<string>(StringComparer.Ordinal)
         {
             "metadata.list_datasets",
             "metadata.list_schemas",
@@ -106,7 +106,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public static IReadOnlyList<string> Check(CapturedResponse response)
         {
             string endpoint = response.RequestUri.AbsolutePath.Substring(response.RequestUri.AbsolutePath.LastIndexOf('/') + 1);
-            if(!ApiEndpointPrefixes.Any(prefix => endpoint.StartsWith(prefix, StringComparison.Ordinal)) || UnmodelledEndpoints.Contains(endpoint))
+            if(!ApiEndpointPrefixes.Any(prefix => endpoint.StartsWith(prefix, StringComparison.Ordinal)) || UnmodeledEndpoints.Contains(endpoint))
             {
                 // a batch file download, or a plain value
                 return Array.Empty<string>();

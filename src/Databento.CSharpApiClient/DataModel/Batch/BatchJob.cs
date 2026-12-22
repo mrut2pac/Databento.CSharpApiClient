@@ -68,11 +68,11 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         [JsonPropertyName("compression")]
         public string Compression { get; set; }
 
-        /// <summary>Whether prices are serialised in display format (true) or nano-integers (false).</summary>
+        /// <summary>Whether prices are serialized in display format (true) or nano-integers (false).</summary>
         [JsonPropertyName("pretty_px")]
         public bool PrettyPx { get; set; }
 
-        /// <summary>Whether timestamps are serialised as ISO 8601 strings (true) or nanoseconds (false).</summary>
+        /// <summary>Whether timestamps are serialized as ISO 8601 strings (true) or nanoseconds (false).</summary>
         [JsonPropertyName("pretty_ts")]
         public bool PrettyTs { get; set; }
 

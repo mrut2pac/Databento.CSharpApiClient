@@ -18,7 +18,7 @@ namespace Databento.CSharpApiClient
         private readonly IHttpTransport transport;
 
         /// <summary>
-        /// Initialises a new <see cref="DatabentoHistoricalClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
+        /// Initializes a new <see cref="DatabentoHistoricalClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
         /// <paramref name="transport"/> is provided (useful for unit testing).
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>

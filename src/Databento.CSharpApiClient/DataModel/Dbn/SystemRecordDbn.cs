@@ -4,7 +4,7 @@ using System.IO;
 namespace Databento.CSharpApiClient.DataModel.Dbn
 {
     /// <summary>
-    /// A system record deserialized from a DBN binary stream, as the live gateway sends one for a heartbeat, a subscription's acknowledgement, the end of a replay and the like:
+    /// A system record deserialized from a DBN binary stream, as the live gateway sends one for a heartbeat, a subscription's acknowledgment, the end of a replay and the like:
     /// rtype <c>System</c> (0x17). The record is 320 bytes in DBN v2 and v3 (a 303-byte message and a code) and 80 bytes in v1 (a 64-byte message, no code).
     /// </summary>
     public sealed class SystemRecordDbn : IRecord
@@ -55,7 +55,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a system record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, in the layout its record length gives.
+        /// Deserializes a system record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, in the layout its record length gives.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>

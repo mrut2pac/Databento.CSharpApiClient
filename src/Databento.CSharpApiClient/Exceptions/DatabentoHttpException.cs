@@ -22,13 +22,13 @@ namespace Databento.CSharpApiClient.Exceptions
         public string ErrorCase { get; }
 
         /// <summary>
-        /// Strongly-typed form of <see cref="ErrorCase"/>. <see cref="DatabentoErrorCase.Unknown"/> when the case is absent or not recognised by this client version
+        /// Strongly-typed form of <see cref="ErrorCase"/>. <see cref="DatabentoErrorCase.Unknown"/> when the case is absent or not recognized by this client version
         /// (the raw string is still on <see cref="ErrorCase"/>).
         /// </summary>
         public DatabentoErrorCase Code { get; }
 
         /// <summary>
-        /// Initialises a new instance with the given HTTP status, body, and optional error case.
+        /// Initializes a new instance with the given HTTP status, body, and optional error case.
         /// </summary>
         /// <param name="statusCode">HTTP status code.</param>
         /// <param name="responseBody">Response body text.</param>
@@ -95,7 +95,7 @@ namespace Databento.CSharpApiClient.Exceptions
         }
 
         /// <summary>
-        /// Maps a raw <c>detail.case</c> string to its <see cref="DatabentoErrorCase"/>, returning <see cref="DatabentoErrorCase.Unknown"/> for absent or unrecognised values.
+        /// Maps a raw <c>detail.case</c> string to its <see cref="DatabentoErrorCase"/>, returning <see cref="DatabentoErrorCase.Unknown"/> for absent or unrecognized values.
         /// </summary>
         /// <param name="errorCase">Raw error case string, or <see langword="null"/>.</param>
         /// <returns>The mapped enum value.</returns>

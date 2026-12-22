@@ -9,7 +9,7 @@ namespace Databento.CSharpApiClient.Exceptions
     public sealed class DatabentoException : Exception
     {
         /// <summary>
-        /// Initialises a new instance with the given message.
+        /// Initializes a new instance with the given message.
         /// </summary>
         /// <param name="message">Description of the failure.</param>
         public DatabentoException(string message)
@@ -18,7 +18,7 @@ namespace Databento.CSharpApiClient.Exceptions
         }
 
         /// <summary>
-        /// Initialises a new instance with the given message and underlying cause.
+        /// Initializes a new instance with the given message and underlying cause.
         /// </summary>
         /// <param name="message">Description of the failure.</param>
         /// <param name="innerException">The exception that triggered this failure.</param>

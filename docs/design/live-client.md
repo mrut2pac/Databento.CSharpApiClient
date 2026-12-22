@@ -8,7 +8,7 @@ Add a client for Databento's Live API (real-time data over the Live Subscription
 client can be built and verified against the real gateway now. The client will be onboarded to MDS, but the CME live subscription will not be kept
 unless futures are actively traded, so everything that needs the real gateway (the live tests, and the open protocol questions below) must be settled
 while the license is active. The goal is a correct, complete client that follows the official C++ client (`databento-cpp`, `LiveBlocking`) closely, so
-behaviour matches what Databento's own clients do, and that MDS can run long-lived, which is why automatic reconnection is in scope.
+behavior matches what Databento's own clients do, and that MDS can run long-lived, which is why automatic reconnection is in scope.
 
 ## Goals
 
@@ -91,7 +91,7 @@ Zstd comes in for the live client and the historical one, as its own `feat:` PR 
   reply. To verify live while the license lasts: that the stream after `start_session` is one zstd frame stream, and that heartbeats and the silence
   timeout still behave (a decompressor may hold back bytes).
 - **Historical:**
-  - `DbnReader` reads zstd-compressed DBN (`.dbn.zst`, such as batch files) itself: it recognises the zstd frame magic (`28 B5 2F FD`) and decompresses;
+  - `DbnReader` reads zstd-compressed DBN (`.dbn.zst`, such as batch files) itself: it recognizes the zstd frame magic (`28 B5 2F FD`) and decompresses;
     plain DBN reads as before. `DbnReader`'s docs stop telling callers to bring their own zstd library; writing `.dbn.zst` and reading zstd JSON still need one.
   - Timeseries requests can ask the API for `compression=zstd` (`DatabentoHistoricalOptions.Compression`, `None` default, keeping today's gzip
     negotiation) for DBN and JSON responses. Whether to make zstd the default is decided by measuring size and time against gzip on a live request; it
@@ -237,7 +237,7 @@ hole. Long outages are not the target; the gateway's replay window is about 24 h
 back replayed; 30 h back was refused with `"Invalid start time. Must be 2026-12-20T10:40:00Z or later, or 0"` (code 5, InvalidSubscription, not
 ReplayDataAgedOut), and the gateway closed the connection; `start=0` asks for the whole window.
 
-- `None` (default, C++ behaviour): resubscribing drops start times; records sent while disconnected are lost, and `Reconnected` says so.
+- `None` (default, C++ behavior): resubscribing drops start times; records sent while disconnected are lost, and `Reconnected` says so.
 - `FromLastRecord`: each subscription made without a snapshot is resubscribed with `start` = the **ts_event** of the last data record delivered before
   the failure. Verified live 2026-12-21: the gateway filters replay on ts_event, inclusively (`start` = a record's ts_event replays that record first;
   `start` = its ts_recv, a little later, leaves it out), replays, then sends a system record code 3, `"Finished trades replay"`, and continues live.

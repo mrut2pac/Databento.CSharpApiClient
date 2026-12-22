@@ -25,7 +25,7 @@ namespace Databento.CSharpApiClient.JsonSupport
         {
             PropertyNameCaseInsensitive = true,
 
-            // The Historical API serialises numeric fields as JSON strings when pretty_px=true
+            // The Historical API serializes numeric fields as JSON strings when pretty_px=true
             // (e.g. "price":"4.000000000", "bid_px":"3.700000000"); read those into the numeric DTO
             // properties instead of throwing on the string token.
             NumberHandling = JsonNumberHandling.AllowReadingFromString,

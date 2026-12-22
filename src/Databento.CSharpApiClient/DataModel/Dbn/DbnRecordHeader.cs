@@ -34,7 +34,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime TsEventUtc { get; set; }
 
         /// <summary>
-        /// Deserialises a record header from <paramref name="binaryReader"/>. Returns <see langword="null"/> when the stream ends before the header's first byte, and throws when it ends inside
+        /// Deserializes a record header from <paramref name="binaryReader"/>. Returns <see langword="null"/> when the stream ends before the header's first byte, and throws when it ends inside
         /// the header, so a stream cut short is not read as one that ended.
         /// </summary>
         /// <param name="binaryReader">Reader positioned at the start of a record header.</param>

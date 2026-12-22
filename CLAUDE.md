@@ -78,6 +78,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 - Allman brace style, 4-space indent.
 - **Line length:** a line of code or comment is at most 200 characters, and no shorter limit applies: a doc comment fills each line to about 200, its sentences sharing lines, and wraps at a sentence end or clause near the end of the line rather than inside parentheses or after an article. A longer call or signature breaks after its `(` with one argument per line, and a longer LINQ chain puts each call on its own line starting with `.`, each indented one level (`.editorconfig` sets `max_line_length = 200` for editors' guides; the build does not check it).
 - No `var` — explicit types only.
+- **US English spelling** in code, comments, XML docs and exception messages: `serialize`, `initialize`, `recognize`, `behavior`, `canceled`, `license` (the noun too), `analyze`, never `serialise`, `initialise`, `recognise`, `behaviour`, `cancelled`, `licence` or `analyse`. A line a change touches is put in US English even if the British spelling was there before it. Before committing, check the added lines with `git diff origin/main...HEAD | grep '^+' | grep -inE '(ali|iali|gani|ogni|imi|omi|eri|oli|ari)s(e|es|ed|ing|ation|ations)\b|behaviour|colour|favour|honour|neighbour|cancell(ed|ing)\b|licence|analys(e|ed|es|ing)\b|centre|catalogue|judgement'` and fix every hit; `cancellation` is US English too, so the pattern leaves it alone.
 
 ---
 

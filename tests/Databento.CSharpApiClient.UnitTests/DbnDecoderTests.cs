@@ -174,6 +174,45 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public void HeaderReadFromBytes_AtTheEndOfTheStream_ReturnsNull()
+        {
+            using BinaryReader reader = new BinaryReader(new MemoryStream(Array.Empty<byte>()));
+
+            Assert.IsNull(DbnRecordHeader.ReadFromBytes(reader));
+        }
+
+        [DataTestMethod]
+        [DataRow(1)]
+        [DataRow(8)]
+        [DataRow(15)]
+        public void HeaderReadFromBytes_HeaderCutShort_Throws(int headerBytes)
+        {
+            byte[] dbn = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
+            byte[] cut = dbn.AsSpan(RecordsStart(dbn), headerBytes).ToArray();
+
+            using BinaryReader reader = new BinaryReader(new MemoryStream(cut));
+            InvalidDataException exception = Assert.ThrowsException<InvalidDataException>(() => DbnRecordHeader.ReadFromBytes(reader));
+
+            Assert.AreEqual("Truncated DBN record header.", exception.Message);
+        }
+
+        [TestMethod]
+        public void HeaderReadFromBytes_WholeHeaderWithoutItsBody_ReadsTheHeader()
+        {
+            byte[] dbn = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
+            byte[] header = dbn.AsSpan(RecordsStart(dbn), DbnRecordHeader.SizeBytes).ToArray();
+
+            using BinaryReader reader = new BinaryReader(new MemoryStream(header));
+            DbnRecordHeader read = DbnRecordHeader.ReadFromBytes(reader);
+
+            Assert.AreEqual(48, read.RecordLength);
+            Assert.AreEqual(RType.Mbp0, read.RecordType);
+            Assert.AreEqual((ushort)2, read.PublisherId);
+            Assert.AreEqual(15144u, read.InstrumentId);
+            Assert.AreEqual(new DateTime(2024, 1, 2, 14, 30, 0, 123, DateTimeKind.Utc).AddTicks(4567), read.TsEventUtc);
+        }
+
+        [TestMethod]
         public void LevelReadFromBytes_ShortLevel_ThrowsWithTheLevelsMessage()
         {
             using BinaryReader mbp = new BinaryReader(new MemoryStream(new byte[31]));

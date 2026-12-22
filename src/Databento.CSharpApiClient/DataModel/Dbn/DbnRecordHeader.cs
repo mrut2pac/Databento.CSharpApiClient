@@ -34,25 +34,28 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime TsEventUtc { get; set; }
 
         /// <summary>
-        /// Deserialises a record header from <paramref name="binaryReader"/>. Returns <see langword="null"/> at end of stream.
+        /// Deserialises a record header from <paramref name="binaryReader"/>. Returns <see langword="null"/> when the stream ends before the header's first byte, and throws when it ends inside
+        /// the header, so a stream cut short is not read as one that ended.
         /// </summary>
         /// <param name="binaryReader">Reader positioned at the start of a record header.</param>
+        /// <exception cref="InvalidDataException">The stream ends after the header's first byte and before its last.</exception>
         public static DbnRecordHeader ReadFromBytes(BinaryReader binaryReader)
         {
-            try
-            {
-                DbnRecordHeader header = new DbnRecordHeader();
-                header.RecordLength = binaryReader.ReadByte() * 4;
-                header.RecordType = (RType)binaryReader.ReadByte();
-                header.PublisherId = binaryReader.ReadUInt16();
-                header.InstrumentId = binaryReader.ReadUInt32();
-                header.TsEventUtc = Utils.FromUnixNs(binaryReader.ReadUInt64()).UtcDateTime;
-                return header;
-            }
-            catch(EndOfStreamException)
+            byte[] bytes = binaryReader.ReadBytes(SizeBytes);
+            if(bytes.Length == 0)
             {
                 return null;
             }
+
+            DbnRecordReader reader = new DbnRecordReader(bytes, "Truncated DBN record header.");
+            return new DbnRecordHeader
+            {
+                RecordLength = reader.RecordLength,
+                RecordType = reader.RecordType,
+                PublisherId = reader.PublisherId,
+                InstrumentId = reader.InstrumentId,
+                TsEventUtc = reader.TsEventUtc,
+            };
         }
     }
 }

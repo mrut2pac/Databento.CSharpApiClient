@@ -30,6 +30,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ### Fixed
 - The docs of the instrument class on definition records list DBN's classes: `'K'` is a stock and `'S'` a future spread, not an FX forward and a stock, and the bond, index, option-spread, FX-spot and commodity-spot classes were missing.
 - The docs of `StatusRecordDbn.Reason` and `TradingEvent` say they are Databento's numberings, the same for every venue, rather than exchange-defined codes.
+- `DbnRecordHeader.ReadFromBytes` throws `InvalidDataException` for a record header cut short by the end of the stream, as a truncated record body does ([#96](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/96)). It returned `null`, its end-of-stream signal, so a read loop over a stream cut 1 to 15 bytes into a record stopped as if the stream were complete. It still returns `null` when the stream ends before a header.
 
 ## [3.0.0] - 2026-12-12
 

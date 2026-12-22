@@ -21,6 +21,8 @@ namespace Databento.CSharpApiClient.UnitTests
         private readonly List<string> lines = new List<string>();
         private byte[] current = Array.Empty<byte>();
         private int currentPosition;
+        private int writesInFlight;
+        private int maxWritesInFlight;
 
         /// <summary>Gets or sets the most bytes one read returns; 0 for no limit.</summary>
         public int MaxReadBytes { get; set; }
@@ -30,6 +32,12 @@ namespace Databento.CSharpApiClient.UnitTests
 
         /// <summary>Gets or sets the gateway's answer to each line the client writes, called with the line without its newline.</summary>
         public Action<string> OnLine { get; set; }
+
+        /// <summary>Gets or sets a wait each write of the client's makes before its bytes arrive, given the text written, so a test can hold a write open while the client is called again.</summary>
+        public Func<string, Task> BeforeWrite { get; set; }
+
+        /// <summary>Gets the most writes of the client's that were in progress at once; a client that sends one request at a time keeps it at 1.</summary>
+        public int MaxWritesInFlight => Volatile.Read(ref this.maxWritesInFlight);
 
         /// <summary>Gets whether the client disposed the stream.</summary>
         public bool IsDisposed => this.closed.IsCancellationRequested;
@@ -182,7 +190,7 @@ namespace Databento.CSharpApiClient.UnitTests
             return this.WriteAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
         }
 
-        public override ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask WriteAsync(ReadOnlyMemory<byte> buffer, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if(this.FailWrites)
@@ -190,8 +198,26 @@ namespace Databento.CSharpApiClient.UnitTests
                 throw new IOException("Connection reset by peer.");
             }
 
-            this.Write(buffer.Span);
-            return ValueTask.CompletedTask;
+            int inFlight = Interlocked.Increment(ref this.writesInFlight);
+            int max;
+            while(inFlight > (max = Volatile.Read(ref this.maxWritesInFlight)) && Interlocked.CompareExchange(ref this.maxWritesInFlight, inFlight, max) != max)
+            {
+            }
+
+            try
+            {
+                Func<string, Task> beforeWrite = this.BeforeWrite;
+                if(beforeWrite != null)
+                {
+                    await beforeWrite(Encoding.UTF8.GetString(buffer.Span)).ConfigureAwait(false);
+                }
+
+                this.Write(buffer.Span);
+            }
+            finally
+            {
+                Interlocked.Decrement(ref this.writesInFlight);
+            }
         }
 
         public override void Flush()

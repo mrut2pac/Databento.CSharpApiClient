@@ -15,8 +15,9 @@ namespace Databento.CSharpApiClient
     /// Data records carry their contract's raw symbol, from the symbol-mapping records the gateway sends before them.
     /// </summary>
     /// <remarks>
-    /// The client is not thread-safe, but <see cref="SubscribeAsync"/> may be called while <see cref="ReadAllAsync"/> is being read, since one writes to the connection and the other reads
-    /// from it. A session that fails, or whose reading is canceled, is closed; a closed or disposed client cannot be used again.
+    /// The client is thread-safe: subscriptions and the start from several threads are sent one at a time, also while <see cref="ReadAllAsync"/> is being read, and <see cref="Dispose"/> from
+    /// another thread ends a read in progress; one enumeration of <see cref="ReadAllAsync"/> reads at a time. A session that fails, or whose reading is canceled, is closed; a closed or
+    /// disposed client cannot be used again.
     /// </remarks>
     public sealed partial class DatabentoLiveClient : IDisposable, IAsyncDisposable
     {
@@ -43,7 +44,10 @@ namespace Databento.CSharpApiClient
         private readonly DatabentoLiveOptions options;
         private readonly Func<string, int, CancellationToken, Task<Stream>> connect;
         private readonly HashSet<string> subscribedSchemas = new HashSet<string>(StringComparer.Ordinal);
-        private readonly object readingGate = new object();
+        private readonly object stateGate = new object();
+
+        // one control request at a time: a subscription's lines, or start_session with its check, reach the gateway whole and in order
+        private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
         private Stream connection;
         private LiveConnectionReadStream connectionRead;
         private Stream records;

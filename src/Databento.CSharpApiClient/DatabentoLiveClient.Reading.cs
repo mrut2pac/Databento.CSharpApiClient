@@ -33,7 +33,7 @@ namespace Databento.CSharpApiClient
 
         private async IAsyncEnumerable<IRecord> ReadRecordsAsync([EnumeratorCancellation] CancellationToken ct)
         {
-            lock(this.readingGate)
+            lock(this.stateGate)
             {
                 this.ThrowIfCannotRead();
                 this.reading = true;
@@ -80,7 +80,7 @@ namespace Databento.CSharpApiClient
             {
                 // a Close on another thread left the decoder to this enumeration, whose reads are over now
                 bool disposeDecoder;
-                lock(this.readingGate)
+                lock(this.stateGate)
                 {
                     this.reading = false;
                     disposeDecoder = this.closed;

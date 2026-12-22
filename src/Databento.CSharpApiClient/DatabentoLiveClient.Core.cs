@@ -208,6 +208,22 @@ namespace Databento.CSharpApiClient
                 }
             }
 
+            // a wait canceled here sends nothing, so the session is kept
+            ct.ThrowIfCancellationRequested();
+            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            try
+            {
+                await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, snapshot, ct).ConfigureAwait(false);
+            }
+            finally
+            {
+                this.sending.Release();
+            }
+        }
+
+        /// <summary>Sends a subscription, under the send lock: its checks against the session's other subscriptions, its id and its requests are one step.</summary>
+        private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken ct)
+        {
             ct.ThrowIfCancellationRequested();
             bool tbbo = string.Equals(schema, Schema.Tbbo, StringComparison.Ordinal);
             bool mbp1 = string.Equals(schema, Schema.Mbp1, StringComparison.Ordinal);
@@ -353,7 +369,7 @@ namespace Databento.CSharpApiClient
         private void Close()
         {
             bool disposeDecoder;
-            lock(this.readingGate)
+            lock(this.stateGate)
             {
                 this.closed = true;
                 disposeDecoder = !this.reading;

@@ -1200,6 +1200,101 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================
+        // Concurrent calls
+        // =====================================================================
+
+        [TestMethod]
+        public async Task Subscribe_ManyAtOnce_SendsOneRequestAtATimeWithItsOwnId()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                TaskCompletionSource firstWrite = HoldFirstWrite(gateway);
+
+                // each subscription takes two requests, which must reach the gateway together
+                Task[] subscribing = Enumerable.Range(0, 20)
+                    .Select(n => Task.Run(() => client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, Enumerable.Range(0, 501).Select(i => "S" + n + "_" + i).ToArray())))
+                    .ToArray();
+                await Task.Delay(100);
+                firstWrite.SetResult();
+                await Task.WhenAll(subscribing);
+
+                Assert.AreEqual(1, gateway.MaxWritesInFlight, "Two requests were written at once.");
+                string[] lines = gateway.Lines.Where(line => line.StartsWith("schema=", StringComparison.Ordinal)).ToArray();
+                Assert.AreEqual(40, lines.Length);
+                for(int i = 0; i < lines.Length; i += 2)
+                {
+                    StringAssert.Contains(lines[i], "|id=" + (i / 2) + "|");
+                    StringAssert.EndsWith(lines[i], "|is_last=0");
+                    StringAssert.Contains(lines[i + 1], "|id=" + (i / 2) + "|");
+                    StringAssert.EndsWith(lines[i + 1], "|is_last=1");
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Start_TwiceAtOnce_SendsOneStartAndRefusesTheOther()
+        {
+            FakeGatewayStream gateway = Gateway();
+            AnswerStart(gateway, LiveStreamBuilder.Build(3));
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                TaskCompletionSource firstWrite = HoldFirstWrite(gateway);
+
+                Task<DbnMetadata> first = client.StartAsync();
+                Task<DbnMetadata> second = client.StartAsync();
+                await Task.Delay(100);
+                firstWrite.SetResult();
+
+                Assert.AreEqual((byte)3, (await first).Version);
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => second);
+                Assert.AreEqual(1, gateway.Lines.Count(line => line == "start_session"));
+            }
+        }
+
+        [TestMethod]
+        public async Task Subscribe_CanceledWhileWaitingForAnotherToSend_SendsNothingAndKeepsTheSession()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(CancellationTokenSource cancel = new CancellationTokenSource())
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                TaskCompletionSource firstWrite = HoldFirstWrite(gateway);
+                Task sending = client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+                Task waiting = client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESM7" }, null, cancel.Token);
+                await Task.Delay(50);
+
+                cancel.Cancel();
+
+                await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => waiting);
+                firstWrite.SetResult();
+                await sending;
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESU7" });
+                Assert.IsFalse(gateway.IsDisposed);
+                Assert.IsFalse(gateway.Lines.Any(line => line.Contains("ESM7", StringComparison.Ordinal)));
+                Assert.IsTrue(gateway.Lines.Last().Contains("|id=1|symbols=ESU7|", StringComparison.Ordinal));
+            }
+        }
+
+        [TestMethod]
+        public async Task Dispose_WithASubscribeWaitingToSend_FailsItWithoutSending()
+        {
+            FakeGatewayStream gateway = Gateway();
+            DatabentoLiveClient client = await ConnectedAsync(gateway);
+            TaskCompletionSource firstWrite = HoldFirstWrite(gateway);
+            Task sending = client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            Task waiting = client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESM7" });
+            await Task.Delay(50);
+
+            client.Dispose();
+            firstWrite.SetResult();
+
+            await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => sending);
+            await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => waiting);
+            Assert.IsFalse(gateway.Lines.Any(line => line.Contains("ESM7", StringComparison.Ordinal)));
+        }
+
+        // =====================================================================
         // Helpers
         // =====================================================================
 
@@ -1248,6 +1343,15 @@ namespace Databento.CSharpApiClient.UnitTests
                     }
                 }
             };
+        }
+
+        /// <summary>Holds the client's next write open until the returned source is set, so the test can call the client again while a send is in progress; later writes go straight through.</summary>
+        private static TaskCompletionSource HoldFirstWrite(FakeGatewayStream gateway)
+        {
+            TaskCompletionSource release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            int writes = 0;
+            gateway.BeforeWrite = text => Interlocked.Increment(ref writes) == 1 ? release.Task : Task.CompletedTask;
+            return release;
         }
 
         private static DatabentoLiveClient Client(FakeGatewayStream gateway, DatabentoLiveOptions options = null)

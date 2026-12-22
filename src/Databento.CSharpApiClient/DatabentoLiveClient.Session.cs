@@ -29,12 +29,16 @@ namespace Databento.CSharpApiClient
         {
             ObjectDisposedException.ThrowIf(this.disposed, this);
             CheckControlValue(dataset, nameof(dataset));
-            if(this.Dataset != null)
+            lock(this.stateGate)
             {
-                throw new InvalidOperationException("The client has connected already; a client holds one session.");
+                if(this.Dataset != null)
+                {
+                    throw new InvalidOperationException("The client has connected already; a client holds one session.");
+                }
+
+                this.Dataset = dataset;
             }
 
-            this.Dataset = dataset;
             string host = this.options.GatewayHost ?? GatewayHostOf(dataset);
             bool authenticating = false;
             try
@@ -153,17 +157,27 @@ namespace Databento.CSharpApiClient
         public async Task<DbnMetadata> StartAsync(CancellationToken ct = default)
         {
             this.ThrowIfNotOpen();
-            if(this.decoder != null)
+            ct.ThrowIfCancellationRequested();
+            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            try
             {
-                throw new InvalidOperationException("The session has started already.");
+                // under the send lock, so a second start sees the first, and a tbbo subscription is either in the decoder's flag or sets it
+                if(this.decoder != null)
+                {
+                    throw new InvalidOperationException("The session has started already.");
+                }
+
+                await this.WriteLineAsync("start_session", ct).ConfigureAwait(false);
+                this.decoder = new LiveDbnDecoder(this.records)
+                {
+                    Mbp1RecordsAreTbbo = this.subscribedSchemas.Contains(Schema.Tbbo),
+                };
+            }
+            finally
+            {
+                this.sending.Release();
             }
 
-            ct.ThrowIfCancellationRequested();
-            await this.WriteLineAsync("start_session", ct).ConfigureAwait(false);
-            this.decoder = new LiveDbnDecoder(this.records)
-            {
-                Mbp1RecordsAreTbbo = this.subscribedSchemas.Contains(Schema.Tbbo),
-            };
             this.Metadata = await this.ReadGuardedAsync(token => this.decoder.ReadMetadataAsync(token), ct).ConfigureAwait(false);
             return this.Metadata;
         }

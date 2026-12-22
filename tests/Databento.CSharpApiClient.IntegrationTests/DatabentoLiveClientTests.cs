@@ -15,7 +15,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
 {
     /// <summary>
     /// Live sessions on GLBX.MDP3's gateway, a few seconds each, keeping nothing they read. They need a CME live license: without one they end skipped, as does the mbo test while the license
-    /// does not cover mbo. Outside trading hours a session may send only its acknowledgement and mappings, so the tests assert what a session sends whenever it runs.
+    /// does not cover mbo. Outside trading hours a session may send only its acknowledgment and mappings, so the tests assert what a session sends whenever it runs.
     /// </summary>
     public class DatabentoLiveClientTests : IntegrationTestBase
     {
@@ -109,7 +109,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             this.SkipIfNoApiKey();
             string contract = await this.FrontEsContractAsync();
 
-            // ohlcv-1h sends nothing for an hour after its acknowledgement and mapping, so only heartbeats come, every 5 seconds; a decompressor holding them back would trip the
+            // ohlcv-1h sends nothing for an hour after its acknowledgment and mapping, so only heartbeats come, every 5 seconds; a decompressor holding them back would trip the
             // 10-second silence timeout, which ReadSessionAsync does not catch
             List<IRecord> records = await this.ReadSessionAsync(
                 (client, ct) => client.SubscribeAsync(Schema.Ohlcv1Hour, SymbolTypes.RawSymbol, new[] { contract }, null, ct),

@@ -31,7 +31,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private bool faulted;
 
         /// <summary>
-        /// Initialises a decoder of the stream, which it reads but does not dispose.
+        /// Initializes a decoder of the stream, which it reads but does not dispose.
         /// </summary>
         /// <param name="stream">The session's stream, positioned at the start of its DBN metadata</param>
         public LiveDbnDecoder(Stream stream)

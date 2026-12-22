@@ -14,7 +14,7 @@ namespace Databento.CSharpApiClient.Transport
         private readonly HttpClient httpClient;
 
         /// <summary>
-        /// Initialises a new instance wrapping the supplied <paramref name="httpClient"/>. The transport takes ownership of the client and disposes it on <see cref="Dispose"/>.
+        /// Initializes a new instance wrapping the supplied <paramref name="httpClient"/>. The transport takes ownership of the client and disposes it on <see cref="Dispose"/>.
         /// </summary>
         /// <param name="httpClient">Configured <see cref="HttpClient"/> with base address and auth headers set.</param>
         public DefaultHttpTransport(HttpClient httpClient)

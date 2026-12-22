@@ -51,7 +51,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises an error record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, in the layout its record length gives.
+        /// Deserializes an error record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, in the layout its record length gives.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="reader">Reader positioned immediately after the header bytes.</param>

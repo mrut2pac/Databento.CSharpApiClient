@@ -4,7 +4,7 @@ using System.Net.Http;
 namespace Databento.CSharpApiClient.Transport
 {
     /// <summary>
-    /// Builds the message handlers the clients send through. The API honours <c>Accept-Encoding</c> for JSON and answers with <c>Content-Encoding: gzip</c>, and market data is highly
+    /// Builds the message handlers the clients send through. The API honors <c>Accept-Encoding</c> for JSON and answers with <c>Content-Encoding: gzip</c>, and market data is highly
     /// repetitive, so negotiating compression makes a JSON timeseries response roughly an order of magnitude smaller on the wire.
     /// </summary>
     /// <remarks>

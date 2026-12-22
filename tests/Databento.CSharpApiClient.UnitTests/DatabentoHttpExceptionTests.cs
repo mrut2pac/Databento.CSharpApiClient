@@ -65,7 +65,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public void Create_UnrecognisedCase_PreservesRawAndMapsUnknown()
+        public void Create_UnrecognizedCase_PreservesRawAndMapsUnknown()
         {
             string body = "{\"detail\":{\"case\":\"some_future_case\",\"message\":\"x\"}}";
 

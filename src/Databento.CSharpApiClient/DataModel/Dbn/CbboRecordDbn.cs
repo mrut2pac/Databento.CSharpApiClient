@@ -63,7 +63,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a CBBO record body from <paramref name="binaryReader"/> using the already-parsed <paramref name="header"/>.
+        /// Deserializes a CBBO record body from <paramref name="binaryReader"/> using the already-parsed <paramref name="header"/>.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>
         /// <param name="binaryReader">Reader positioned immediately after the header bytes.</param>

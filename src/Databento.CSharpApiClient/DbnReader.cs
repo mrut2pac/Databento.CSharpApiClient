@@ -10,7 +10,7 @@ namespace Databento.CSharpApiClient
 {
     /// <summary>
     /// Reads DBN data the caller already has, such as a downloaded batch file, one record at a time; the record types that carry a <c>Symbol</c> get it from the data's own metadata.
-    /// Zstandard-compressed data (<c>.dbn.zst</c>, as batch files are by default) is recognised by its frame and decompressed as it is read, so it is passed as it is, like plain DBN.
+    /// Zstandard-compressed data (<c>.dbn.zst</c>, as batch files are by default) is recognized by its frame and decompressed as it is read, so it is passed as it is, like plain DBN.
     /// </summary>
     public static class DbnReader
     {

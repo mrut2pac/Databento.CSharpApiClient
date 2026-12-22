@@ -33,7 +33,7 @@ namespace Databento.CSharpApiClient
         private static readonly JsonSerializerOptions RecordDeserializeOptions = JsonRecordLines.Options;
 
         /// <summary>
-        /// Initialises a new <see cref="DatabentoHistoricalJsonClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
+        /// Initializes a new <see cref="DatabentoHistoricalJsonClient"/> using the supplied options. A default <see cref="HttpClient"/> with Basic authentication is created unless a custom
         /// <paramref name="transport"/> is provided (useful for unit testing).
         /// </summary>
         /// <param name="options">Connection and authentication settings.</param>

@@ -57,7 +57,7 @@ namespace Databento.CSharpApiClient.DataModel.Json
 
         /// <summary>
         /// Scheduled time of the auction as the venue sends it; <see langword="null"/> when the venue doesn't set it (e.g. XNAS.ITCH). NYSE venues send the date with the exchange-local time,
-        /// e.g. 16:00 for the close, although it is labelled UTC and reads with <see cref="DateTimeKind.Utc"/>, so converting it to local time shifts it.
+        /// e.g. 16:00 for the close, although it is labeled UTC and reads with <see cref="DateTimeKind.Utc"/>, so converting it to local time shifts it.
         /// </summary>
         [JsonPropertyName("auction_time")]
         public DateTime? AuctionTime { get; set; }

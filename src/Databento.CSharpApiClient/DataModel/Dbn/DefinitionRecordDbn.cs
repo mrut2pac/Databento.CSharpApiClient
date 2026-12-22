@@ -265,7 +265,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public string Symbol { get; set; }
 
         /// <summary>
-        /// Deserialises a definition record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, choosing the DBN v1 or v3 layout by record length.
+        /// Deserializes a definition record body from <paramref name="reader"/> using the already-parsed <paramref name="header"/>, choosing the DBN v1 or v3 layout by record length.
         /// Consumes the whole body, so the reader is left at the next record.
         /// </summary>
         /// <param name="header">Pre-read 16-byte record header.</param>

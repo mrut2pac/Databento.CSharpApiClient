@@ -24,7 +24,7 @@ using Moq;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Unit tests for <see cref="DatabentoHistoricalJsonClient"/>: JSON deserialization, path construction, and no-data (empty-array) behaviour for every supported schema and metadata endpoint.
+    /// Unit tests for <see cref="DatabentoHistoricalJsonClient"/>: JSON deserialization, path construction, and no-data (empty-array) behavior for every supported schema and metadata endpoint.
     /// Each test uses a mock <see cref="IHttpTransport"/> so no network calls are made.
     /// </summary>
     [TestClass]
@@ -841,11 +841,11 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================
-        // Error: unrecognised 422 is rethrown
+        // Error: unrecognized 422 is rethrown
         // =====================================================================
 
         [TestMethod]
-        public async Task GetMboAsync_UnrecognisedError422_ThrowsDatabentoHttpException()
+        public async Task GetMboAsync_UnrecognizedError422_ThrowsDatabentoHttpException()
         {
             string errorBody = "{\"detail\":{\"case\":\"symbology_invalid_request\",\"message\":\"none resolved\"}}";
             using DatabentoHistoricalJsonClient client = BuildClientWithStatusCode(HttpStatusCode.UnprocessableEntity, errorBody);
@@ -951,7 +951,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetCbbo1mAsync_AllSymbolsThroughTheSingleSymbolOverload_RequestsMapSymbols()
         {
             // The single-symbol overload wraps its argument into a one-element list, so ALL_SYMBOLS has to
-            // be recognised there too - it is one entry that stands for the whole dataset.
+            // be recognized there too - it is one entry that stands for the whole dataset.
             using DatabentoHistoricalJsonClient client = BuildClientCapturingForms(string.Empty, out List<Dictionary<string, string>> forms);
             await client.GetCbbo1mAsync(AnyDataset, "ALL_SYMBOLS", AnyStart, AnyEnd);
 

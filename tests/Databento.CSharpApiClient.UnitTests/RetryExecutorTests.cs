@@ -16,7 +16,7 @@ using Databento.CSharpApiClient.Transport;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// Tests retry / back-off behaviour of <c>HttpRetryExecutor</c> via the public client API.
+    /// Tests retry / back-off behavior of <c>HttpRetryExecutor</c> via the public client API.
     /// </summary>
     [TestClass]
     public class RetryExecutorTests
@@ -133,7 +133,7 @@ namespace Databento.CSharpApiClient.UnitTests
         // =====================================================================================
 
         [TestMethod]
-        public async Task RetryAfterDeltaSeconds_HonouredOverBackoff()
+        public async Task RetryAfterDeltaSeconds_HonoredOverBackoff()
         {
             // The Retry-After header specifies 1 second but RetryBaseDelay is only 1 ms.
             // We verify the retry does NOT fire before the Retry-After window by capturing the

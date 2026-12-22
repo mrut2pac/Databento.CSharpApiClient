@@ -299,7 +299,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task Cancelled_WhileWaiting_ThrowsAndDisposesCleanly()
+        public async Task Canceled_WhileWaiting_ThrowsAndDisposesCleanly()
         {
             byte[] metadata = LiveStreamBuilder.Build(3);
             LiveDbnDecoder decoder = new LiveDbnDecoder(new PendingStream(metadata));
@@ -426,7 +426,7 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Serves its bytes, then waits for more that never come, as a quiet socket does, until the read is cancelled.</summary>
+        /// <summary>Serves its bytes, then waits for more that never come, as a quiet socket does, until the read is canceled.</summary>
         private sealed class PendingStream : MemoryStream
         {
             public PendingStream(byte[] bytes)

@@ -36,12 +36,12 @@ namespace Databento.CSharpApiClient
 
         private async IAsyncEnumerable<IRecord> ReadRecordsAsync([EnumeratorCancellation] CancellationToken ct)
         {
-            LiveSession current;
-            lock(this.stateGate)
+            LiveSession currentSession;
+            lock(this.stateLock)
             {
-                current = this.ThrowIfCannotRead();
-                this.reading = true;
-                current.BeginReading();
+                currentSession = this.ThrowIfCannotRead();
+                this.isReading = true;
+                currentSession.BeginReading();
             }
 
             try
@@ -52,23 +52,23 @@ namespace Databento.CSharpApiClient
                     DatabentoLiveException failure = null;
                     try
                     {
-                        record = await current.NextRecordAsync(ct).ConfigureAwait(false);
+                        record = await currentSession.NextRecordAsync(ct).ConfigureAwait(false);
                     }
-                    catch(DatabentoLiveException ex) when(this.IsReconnectedAfter(current, ex))
+                    catch(DatabentoLiveException ex) when(this.IsReconnectedAfter(currentSession, ex))
                     {
                         failure = ex;
                     }
 
-                    bool refused = failure == null && IsRefusedReplay(current, record);
-                    this.replayRefused |= refused && !this.options.AutoReconnect;
-                    if(failure != null || (refused && this.options.AutoReconnect))
+                    bool isReplayRefusal = failure == null && IsRefusedReplay(currentSession, record);
+                    this.wasReplayRefused |= isReplayRefusal && !this.options.AutoReconnect;
+                    if(failure != null || (isReplayRefusal && this.options.AutoReconnect))
                     {
-                        current.EndReading();
-                        current = await this.ReconnectSessionAsync(current, failure, ct).ConfigureAwait(false);
+                        currentSession.EndReading();
+                        currentSession = await this.ReconnectSessionAsync(currentSession, failure, ct).ConfigureAwait(false);
                         continue;
                     }
 
-                    if(this.replay != null && !this.replay.Accept(record))
+                    if(this.replayTracker != null && !this.replayTracker.Accept(record))
                     {
                         continue;
                     }
@@ -83,10 +83,10 @@ namespace Databento.CSharpApiClient
             }
             finally
             {
-                current.EndReading();
-                lock(this.stateGate)
+                currentSession.EndReading();
+                lock(this.stateLock)
                 {
-                    this.reading = false;
+                    this.isReading = false;
                 }
             }
         }
@@ -94,18 +94,18 @@ namespace Databento.CSharpApiClient
         /// <summary>The session to read, which must be open and started, and not be read already.</summary>
         private LiveSession ThrowIfCannotRead()
         {
-            LiveSession current = this.OpenSession();
-            if(!current.IsStarted)
+            LiveSession currentSession = this.OpenSession();
+            if(!currentSession.IsStarted)
             {
                 throw new InvalidOperationException("Start the session before reading its records.");
             }
 
-            if(this.reading)
+            if(this.isReading)
             {
                 throw new InvalidOperationException("The session's records are being read already; one reader reads them.");
             }
 
-            return current;
+            return currentSession;
         }
     }
 }

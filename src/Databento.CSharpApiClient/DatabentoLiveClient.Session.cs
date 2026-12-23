@@ -30,7 +30,7 @@ namespace Databento.CSharpApiClient
         /// <exception cref="ObjectDisposedException">The client was disposed, before or during the connection.</exception>
         public async Task ConnectAsync(string dataset, CancellationToken ct = default)
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
             CheckControlValue(dataset, nameof(dataset));
             if(this.Dataset != null)
             {
@@ -38,7 +38,7 @@ namespace Databento.CSharpApiClient
             }
 
             // under the send lock, so a reconnect meanwhile waits for this connection, and closes it
-            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 if(this.Dataset != null)
@@ -51,7 +51,7 @@ namespace Databento.CSharpApiClient
             }
             finally
             {
-                this.sending.Release();
+                this.sendLock.Release();
             }
         }
 
@@ -128,22 +128,22 @@ namespace Databento.CSharpApiClient
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
         public async Task<DbnMetadata> StartAsync(CancellationToken ct = default)
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
             ct.ThrowIfCancellationRequested();
-            LiveSession current;
-            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            LiveSession currentSession;
+            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 // under the send lock, so a second start sees the first, and a tbbo subscription is either in the list or tells the started session
-                current = this.OpenSession();
-                await current.StartAsync(this.IsSubscribed(Schema.Tbbo), ct).ConfigureAwait(false);
+                currentSession = this.OpenSession();
+                await currentSession.StartAsync(this.IsSubscribed(Schema.Tbbo), ct).ConfigureAwait(false);
             }
             finally
             {
-                this.sending.Release();
+                this.sendLock.Release();
             }
 
-            this.Metadata = await current.ReadMetadataAsync(ct).ConfigureAwait(false);
+            this.Metadata = await currentSession.ReadMetadataAsync(ct).ConfigureAwait(false);
             return this.Metadata;
         }
 

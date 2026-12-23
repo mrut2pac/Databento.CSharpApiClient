@@ -115,7 +115,7 @@ namespace Databento.CSharpApiClient
 
         private async Task SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken ct)
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
             CheckControlValue(schema, nameof(schema));
             CheckControlValue(stypeIn, nameof(stypeIn));
             ArgumentNullException.ThrowIfNull(symbols);
@@ -135,71 +135,71 @@ namespace Databento.CSharpApiClient
 
             // a wait canceled here sends nothing, so the session is kept
             ct.ThrowIfCancellationRequested();
-            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
             try
             {
                 await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, snapshot, ct).ConfigureAwait(false);
             }
             finally
             {
-                this.sending.Release();
+                this.sendLock.Release();
             }
         }
 
         /// <summary>Sends a subscription, under the send lock: its checks against the client's other subscriptions, its ID and its requests are one step.</summary>
         private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken ct)
         {
-            LiveSession current = this.OpenSession();
+            LiveSession currentSession = this.OpenSession();
             ct.ThrowIfCancellationRequested();
-            bool tbbo = string.Equals(schema, Schema.Tbbo, StringComparison.Ordinal);
-            bool mbp1 = string.Equals(schema, Schema.Mbp1, StringComparison.Ordinal);
-            if((tbbo && this.IsSubscribed(Schema.Mbp1)) || (mbp1 && this.IsSubscribed(Schema.Tbbo)))
+            bool isTbbo = string.Equals(schema, Schema.Tbbo, StringComparison.Ordinal);
+            bool isMbp1 = string.Equals(schema, Schema.Mbp1, StringComparison.Ordinal);
+            if((isTbbo && this.IsSubscribed(Schema.Mbp1)) || (isMbp1 && this.IsSubscribed(Schema.Tbbo)))
             {
                 throw new InvalidOperationException("A session cannot subscribe to both tbbo and mbp-1: up to DBN version 3 their records have the same type and cannot be told apart.");
             }
 
-            if(start.HasValue && current.IsStarted)
+            if(start.HasValue && currentSession.IsStarted)
             {
                 throw new InvalidOperationException("The session has started, and the gateway replays nothing for a subscription made after that: subscribe with a start before StartAsync.");
             }
 
-            foreach(LiveSubscription existing in this.subscriptions)
+            foreach(LiveSubscription existingSubscription in this.subscriptions)
             {
-                if(string.Equals(existing.Schema, schema, StringComparison.Ordinal) && string.Equals(existing.STypeIn, stypeIn, StringComparison.Ordinal))
+                if(string.Equals(existingSubscription.Schema, schema, StringComparison.Ordinal) && string.Equals(existingSubscription.STypeIn, stypeIn, StringComparison.Ordinal))
                 {
-                    string again = existing.Symbols.Intersect(symbols, StringComparer.Ordinal).FirstOrDefault();
-                    if(again != null)
+                    string duplicateSymbol = existingSubscription.Symbols.Intersect(symbols, StringComparer.Ordinal).FirstOrDefault();
+                    if(duplicateSymbol != null)
                     {
-                        throw new InvalidOperationException("The client has subscribed to " + again + " in " + schema + " already; after ReconnectAsync, ResubscribeAsync sends it again.");
+                        throw new InvalidOperationException("The client has subscribed to " + duplicateSymbol + " in " + schema + " already; after ReconnectAsync, ResubscribeAsync sends it again.");
                     }
                 }
             }
 
             // set before sending, since the records may come at once after it; a send that fails closes the session, so it does not outlive a subscription not sent
-            if(tbbo)
+            if(isTbbo)
             {
-                current.ReadMbp1RecordsAsTbbo();
+                currentSession.ReadMbp1RecordsAsTbbo();
             }
 
             LiveSubscription subscription = new LiveSubscription
             {
-                Id = this.subscriptionId++,
+                Id = this.nextSubscriptionId++,
                 Schema = schema,
                 STypeIn = stypeIn,
                 Symbols = symbols.ToArray(),
                 Start = start,
                 Snapshot = snapshot,
-                SubscribedAt = this.UtcNow(),
+                SubscribedAt = this.UtcNowFunc(),
                 SentStart = start,
-                SentOn = current,
+                SentOnSession = currentSession,
             };
-            await SendSubscriptionLinesAsync(current, subscription, start, snapshot, ct).ConfigureAwait(false);
+            await SendSubscriptionLinesAsync(currentSession, subscription, start, snapshot, ct).ConfigureAwait(false);
 
             // kept only once it was sent whole: the caller of one that failed got the exception, and sends it again if it wants to
             this.subscriptions.Add(subscription);
             if(start.HasValue)
             {
-                this.replay?.ExpectReplay(subscription);
+                this.replayTracker?.ExpectReplay(subscription);
             }
         }
 
@@ -209,7 +209,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends a subscription's requests, 500 symbols in each, the last one marked so.</summary>
-        private static async Task SendSubscriptionLinesAsync(LiveSession target, LiveSubscription subscription, DateTimeOffset? start, bool snapshot, CancellationToken ct)
+        private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool snapshot, CancellationToken ct)
         {
             StringBuilder prefix = new StringBuilder().Append("schema=").Append(subscription.Schema).Append("|stype_in=").Append(subscription.STypeIn);
             if(start.HasValue)
@@ -230,32 +230,32 @@ namespace Databento.CSharpApiClient
                 }
 
                 line.Append("|snapshot=").Append(snapshot ? '1' : '0').Append("|is_last=").Append(first + count == symbols.Count ? '1' : '0');
-                await target.SendLineAsync(line.ToString(), ct).ConfigureAwait(false);
+                await targetSession.SendLineAsync(line.ToString(), ct).ConfigureAwait(false);
             }
         }
 
         /// <summary>The client's session, which must be connected and open.</summary>
         private LiveSession OpenSession()
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
-            LiveSession current = this.session ?? throw new InvalidOperationException("Connect the client before using the session.");
-            current.ThrowIfNotOpen();
-            return current;
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
+            LiveSession currentSession = this.session ?? throw new InvalidOperationException("Connect the client before using the session.");
+            currentSession.ThrowIfNotOpen();
+            return currentSession;
         }
 
         /// <summary>Makes a session, puts it in the place of the client's last one and connects it, so a <see cref="Dispose"/> meanwhile closes it.</summary>
         private async Task<LiveSession> ConnectSessionAsync(CancellationToken ct)
         {
-            LiveSession opened;
-            lock(this.stateGate)
+            LiveSession newSession;
+            lock(this.stateLock)
             {
-                ObjectDisposedException.ThrowIf(this.disposed, this);
-                opened = new LiveSession(this.options, () => this.SilenceTimeout, () => this.UtcNow());
-                this.session = opened;
+                ObjectDisposedException.ThrowIf(this.isDisposed, this);
+                newSession = new LiveSession(this.options, () => this.SilenceTimeout, () => this.UtcNowFunc());
+                this.session = newSession;
             }
 
-            await opened.ConnectAsync(this.connect, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, ct).ConfigureAwait(false);
-            return opened;
+            await newSession.ConnectAsync(this.connectFunc, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, ct).ConfigureAwait(false);
+            return newSession;
         }
     }
 }

@@ -35,16 +35,16 @@ namespace Databento.CSharpApiClient
         private static readonly TimeSpan HeartbeatGrace = TimeSpan.FromSeconds(5);
 
         private readonly DatabentoLiveOptions options;
-        private readonly Func<string, int, CancellationToken, Task<Stream>> connect;
+        private readonly Func<string, int, CancellationToken, Task<Stream>> connectFunc;
         private readonly List<LiveSubscription> subscriptions = new List<LiveSubscription>();
-        private readonly object stateGate = new object();
+        private readonly object stateLock = new object();
 
         // one control request at a time: a subscription's lines, or start_session with its check, reach the gateway whole and in order
-        private readonly SemaphoreSlim sending = new SemaphoreSlim(1, 1);
+        private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1);
         private LiveSession session;
-        private int subscriptionId;
-        private bool reading;
-        private bool disposed;
+        private int nextSubscriptionId;
+        private bool isReading;
+        private bool isDisposed;
 
         /// <summary>
         /// Initializes a client with the given options, which are checked and copied here, so later changes to them do not reach it; it connects only when <see cref="ConnectAsync"/> is called.
@@ -61,17 +61,17 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Initializes a client that opens its connection with <paramref name="connect"/>, which the tests give a fake gateway's stream.
+        /// Initializes a client that opens its connection with <paramref name="connectFunc"/>, which the tests give a fake gateway's stream.
         /// </summary>
-        internal DatabentoLiveClient(DatabentoLiveOptions options, Func<string, int, CancellationToken, Task<Stream>> connect)
+        internal DatabentoLiveClient(DatabentoLiveOptions options, Func<string, int, CancellationToken, Task<Stream>> connectFunc)
         {
             ArgumentNullException.ThrowIfNull(options);
 
             // a copy, so options changed after this are neither used nor left unchecked
             this.options = options.Clone();
-            this.connect = connect;
+            this.connectFunc = connectFunc;
             ValidateOptions(this.options);
-            this.replay = this.options.ReconnectReplay == ReconnectReplay.FromLastRecord ? new LiveReplayTracker() : null;
+            this.replayTracker = this.options.ReconnectReplay == ReconnectReplay.FromLastRecord ? new LiveReplayTracker() : null;
             this.SilenceTimeout = (this.options.HeartbeatInterval ?? GatewayHeartbeatInterval) + HeartbeatGrace;
         }
 
@@ -91,20 +91,20 @@ namespace Databento.CSharpApiClient
         internal TimeSpan SilenceTimeout { get; set; }
 
         /// <summary>Gets or sets the client's clock, which the tests replace.</summary>
-        internal Func<DateTimeOffset> UtcNow { get; set; } = () => DateTimeOffset.UtcNow;
+        internal Func<DateTimeOffset> UtcNowFunc { get; set; } = () => DateTimeOffset.UtcNow;
 
         /// <summary>Closes the connection. A read in progress ends with <see cref="ObjectDisposedException"/>.</summary>
         public void Dispose()
         {
-            LiveSession current;
-            lock(this.stateGate)
+            LiveSession currentSession;
+            lock(this.stateLock)
             {
-                this.disposed = true;
-                current = this.session;
+                this.isDisposed = true;
+                currentSession = this.session;
             }
 
-            this.disposing.Cancel();
-            current?.Dispose();
+            this.disposeCancellation.Cancel();
+            currentSession?.Dispose();
         }
 
         /// <summary>Closes the connection, as <see cref="Dispose"/> does.</summary>

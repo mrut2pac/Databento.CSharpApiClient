@@ -14,16 +14,16 @@ namespace Databento.CSharpApiClient
     public sealed partial class DatabentoLiveClient
     {
         // canceled by Dispose, so a wait to reconnect ends at once
-        private readonly CancellationTokenSource disposing = new CancellationTokenSource();
+        private readonly CancellationTokenSource disposeCancellation = new CancellationTokenSource();
 
         // null unless a reconnect replays the gap, when it is what tells a replayed record from a new one
-        private readonly LiveReplayTracker replay;
+        private readonly LiveReplayTracker replayTracker;
         private DateTimeOffset? failedAt;
         private DateTimeOffset? lastHeardAt;
-        private int attempts;
+        private int reconnectAttempts;
 
         // set when the gateway refused the replay of a reconnect made by hand, so the next one does not ask for the same again
-        private bool replayRefused;
+        private bool wasReplayRefused;
 
         /// <summary>
         /// Raised after an automatic reconnect (<see cref="DatabentoLiveOptions.AutoReconnect"/>), before the new session's first record, from within the read and so possibly on a thread-pool
@@ -43,29 +43,29 @@ namespace Databento.CSharpApiClient
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
         public async Task ReconnectAsync(CancellationToken ct = default)
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
             ct.ThrowIfCancellationRequested();
             this.ThrowIfReading();
-            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                LiveSession previous;
-                lock(this.stateGate)
+                LiveSession previousSession;
+                lock(this.stateLock)
                 {
-                    previous = this.session ?? throw new InvalidOperationException("Connect the client before reconnecting it.");
+                    previousSession = this.session ?? throw new InvalidOperationException("Connect the client before reconnecting it.");
                     this.ThrowIfReading();
 
                     // under the gate, so a reading cannot begin on it in between
-                    previous.Close();
+                    previousSession.Close();
                 }
 
-                this.NoteFailure(previous);
-                this.attempts = 0;
+                this.NoteFailure(previousSession);
+                this.reconnectAttempts = 0;
                 await this.ConnectSessionAsync(ct).ConfigureAwait(false);
             }
             finally
             {
-                this.sending.Release();
+                this.sendLock.Release();
             }
         }
 
@@ -82,34 +82,34 @@ namespace Databento.CSharpApiClient
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
         public async Task<bool> ResubscribeAsync(CancellationToken ct = default)
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
             ct.ThrowIfCancellationRequested();
             this.ThrowIfReading();
-            await this.sending.WaitAsync(ct).ConfigureAwait(false);
+            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
             try
             {
-                LiveSession current = this.OpenSession();
-                if(current.IsStarted)
+                LiveSession currentSession = this.OpenSession();
+                if(currentSession.IsStarted)
                 {
                     throw new InvalidOperationException("Resubscribe before starting the session: the gateway replays nothing for a subscription made after the start.");
                 }
 
-                current.ReplaysGap = await this.ResubscribeLockedAsync(current, replayGap: !this.replayRefused, ct).ConfigureAwait(false);
-                this.replayRefused = false;
-                return current.ReplaysGap;
+                currentSession.ReplaysGap = await this.ResubscribeLockedAsync(currentSession, replayGap: !this.wasReplayRefused, ct).ConfigureAwait(false);
+                this.wasReplayRefused = false;
+                return currentSession.ReplaysGap;
             }
             finally
             {
-                this.sending.Release();
+                this.sendLock.Release();
             }
         }
 
         /// <summary>Throws while the records are being read, whose reader may be reconnecting itself and hold the send lock for as long as that takes.</summary>
         private void ThrowIfReading()
         {
-            lock(this.stateGate)
+            lock(this.stateLock)
             {
-                if(this.reading)
+                if(this.isReading)
                 {
                     throw new InvalidOperationException("The session's records are being read; end the reading before reconnecting by hand, or set AutoReconnect.");
                 }
@@ -130,21 +130,21 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Gets or sets the wait before an attempt to reconnect, which the tests replace.</summary>
-        internal Func<TimeSpan, CancellationToken, Task> Delay { get; set; } = Task.Delay;
+        internal Func<TimeSpan, CancellationToken, Task> DelayFunc { get; set; } = Task.Delay;
 
         /// <summary>Whether a failure of the session is one to reconnect after: the connection dropped or went silent, and not because the gateway ended the session with an error.</summary>
-        private bool IsReconnectedAfter(LiveSession failed, DatabentoLiveException failure)
+        private bool IsReconnectedAfter(LiveSession failedSession, DatabentoLiveException failure)
         {
-            return this.options.AutoReconnect && !failed.EndedByError && (failure.Reason == LiveFailureReason.ConnectionClosed || failure.Reason == LiveFailureReason.HeartbeatTimeout);
+            return this.options.AutoReconnect && !failedSession.EndedByError && (failure.Reason == LiveFailureReason.ConnectionClosed || failure.Reason == LiveFailureReason.HeartbeatTimeout);
         }
 
         /// <summary>
         /// Whether a record is the gateway refusing, or giving up, the replay this client asked for on reconnecting.
         /// The refusal has the code of any invalid subscription and is told by its text: <c>Invalid start time. Must be 2026-12-20T10:40:00Z or later, or 0</c>.
         /// </summary>
-        private static bool IsRefusedReplay(LiveSession current, IRecord record)
+        private static bool IsRefusedReplay(LiveSession currentSession, IRecord record)
         {
-            return current.ReplaysGap
+            return currentSession.ReplaysGap
                 && record is ErrorRecordDbn error
                 && (error.Code == LiveErrorCode.ReplayDataAgedOut
                     || (error.Code == LiveErrorCode.InvalidSubscription && error.Message != null && error.Message.StartsWith("Invalid start time", StringComparison.OrdinalIgnoreCase)));
@@ -154,102 +154,102 @@ namespace Databento.CSharpApiClient
         /// Connects a new session in the place of a failed one, subscribes and starts it, and raises <see cref="Reconnected"/>, trying again as the options say.
         /// The send lock is held throughout, waits included, so a subscription made meanwhile goes to the new session.
         /// </summary>
-        /// <param name="failed">The session that failed, or whose replay was refused</param>
+        /// <param name="failedSession">The session that failed, or whose replay was refused</param>
         /// <param name="failure">Its failure, or <see langword="null"/> when only its replay was refused; the new session then replays nothing, and is no further attempt</param>
         /// <param name="ct">Cancels the reconnecting</param>
-        private async Task<LiveSession> ReconnectSessionAsync(LiveSession failed, DatabentoLiveException failure, CancellationToken ct)
+        private async Task<LiveSession> ReconnectSessionAsync(LiveSession failedSession, DatabentoLiveException failure, CancellationToken ct)
         {
-            LiveSession opened;
-            LiveReconnectedEventArgs reconnected;
-            using(CancellationTokenSource cancel = CancellationTokenSource.CreateLinkedTokenSource(ct, this.disposing.Token))
+            LiveSession newSession;
+            LiveReconnectedEventArgs eventArgs;
+            using(CancellationTokenSource linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, this.disposeCancellation.Token))
             {
-                bool locked = false;
+                bool holdsSendLock = false;
                 try
                 {
-                    await this.sending.WaitAsync(cancel.Token).ConfigureAwait(false);
-                    locked = true;
-                    failed.Close();
+                    await this.sendLock.WaitAsync(linkedCancellation.Token).ConfigureAwait(false);
+                    holdsSendLock = true;
+                    failedSession.Close();
                     bool replayGap = failure != null;
                     if(failure != null)
                     {
-                        this.NoteFailure(failed);
+                        this.NoteFailure(failedSession);
 
                         // a silent session is closed only after the silence was waited out, which is no time it held
-                        TimeSpan silence = failure.Reason == LiveFailureReason.HeartbeatTimeout ? this.SilenceTimeout : TimeSpan.Zero;
-                        if(failed.ClosedAt - failed.StartedAt - silence > this.options.MaxReconnectDelay)
+                        TimeSpan silentTime = failure.Reason == LiveFailureReason.HeartbeatTimeout ? this.SilenceTimeout : TimeSpan.Zero;
+                        if(failedSession.ClosedAt - failedSession.StartedAt - silentTime > this.options.MaxReconnectDelay)
                         {
-                            this.attempts = 0;
+                            this.reconnectAttempts = 0;
                         }
                     }
 
-                    Exception last = failure;
+                    Exception lastFailure = failure;
                     while(true)
                     {
-                        if(last != null)
+                        if(lastFailure != null)
                         {
-                            if(this.attempts >= this.options.MaxReconnectAttempts)
+                            if(this.reconnectAttempts >= this.options.MaxReconnectAttempts)
                             {
-                                ExceptionDispatchInfo.Capture(last).Throw();
+                                ExceptionDispatchInfo.Capture(lastFailure).Throw();
                             }
 
-                            this.attempts++;
+                            this.reconnectAttempts++;
                         }
                         else
                         {
                             // without the replay it is no further attempt, but the first one after a reconnect by hand
-                            this.attempts = Math.Max(this.attempts, 1);
+                            this.reconnectAttempts = Math.Max(this.reconnectAttempts, 1);
                         }
 
-                        await this.Delay(this.DelayBeforeAttempt(last == null ? 1 : this.attempts), cancel.Token).ConfigureAwait(false);
+                        await this.DelayFunc(this.DelayBeforeAttempt(lastFailure == null ? 1 : this.reconnectAttempts), linkedCancellation.Token).ConfigureAwait(false);
                         try
                         {
-                            opened = await this.ConnectSessionAsync(cancel.Token).ConfigureAwait(false);
-                            opened.ReplaysGap = await this.ResubscribeLockedAsync(opened, replayGap, cancel.Token).ConfigureAwait(false);
-                            await opened.StartAsync(this.IsSubscribed(Schema.Tbbo), cancel.Token).ConfigureAwait(false);
-                            this.Metadata = await opened.ReadMetadataAsync(cancel.Token).ConfigureAwait(false);
+                            newSession = await this.ConnectSessionAsync(linkedCancellation.Token).ConfigureAwait(false);
+                            newSession.ReplaysGap = await this.ResubscribeLockedAsync(newSession, replayGap, linkedCancellation.Token).ConfigureAwait(false);
+                            await newSession.StartAsync(this.IsSubscribed(Schema.Tbbo), linkedCancellation.Token).ConfigureAwait(false);
+                            this.Metadata = await newSession.ReadMetadataAsync(linkedCancellation.Token).ConfigureAwait(false);
                             break;
                         }
                         catch(Exception ex) when(IsRetried(ex))
                         {
-                            last = ex;
+                            lastFailure = ex;
                         }
                     }
 
-                    opened.BeginReading();
+                    newSession.BeginReading();
                     bool snapshotReplayed = this.options.ReconnectSnapshot == ReconnectSnapshot.Resend && this.subscriptions.Exists(subscription => subscription.Snapshot);
-                    reconnected = new LiveReconnectedEventArgs(this.failedAt.Value, this.UtcNow(), this.attempts, opened.ReplaysGap, snapshotReplayed);
+                    eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.UtcNowFunc(), this.reconnectAttempts, newSession.ReplaysGap, snapshotReplayed);
                 }
                 catch(OperationCanceledException ex)
                 {
-                    ObjectDisposedException.ThrowIf(this.disposed, this);
+                    ObjectDisposedException.ThrowIf(this.isDisposed, this);
                     throw new OperationCanceledException("Reconnecting to the live gateway was canceled.", ex, ct);
                 }
                 finally
                 {
-                    if(locked)
+                    if(holdsSendLock)
                     {
-                        this.sending.Release();
+                        this.sendLock.Release();
                     }
                 }
             }
 
-            return this.Announced(opened, reconnected);
+            return this.RaiseReconnected(newSession, eventArgs);
         }
 
         /// <summary>Raises <see cref="Reconnected"/>, with the send lock released so a handler can subscribe, and gives the session back; it ends the session's reading if a handler throws.</summary>
-        private LiveSession Announced(LiveSession opened, LiveReconnectedEventArgs reconnected)
+        private LiveSession RaiseReconnected(LiveSession newSession, LiveReconnectedEventArgs eventArgs)
         {
             try
             {
-                this.Reconnected?.Invoke(this, reconnected);
+                this.Reconnected?.Invoke(this, eventArgs);
             }
             catch
             {
-                opened.EndReading();
+                newSession.EndReading();
                 throw;
             }
 
-            return opened;
+            return newSession;
         }
 
         /// <summary>Whether an attempt's failure is worth another attempt. A refused login or a missing license is not: connecting again brings the same answer.</summary>
@@ -263,49 +263,49 @@ namespace Databento.CSharpApiClient
         /// <summary>The wait before an attempt, the first being 1: the base delay doubled each time up to the maximum, and up to a quarter more at random.</summary>
         private TimeSpan DelayBeforeAttempt(int attempt)
         {
-            double doubled = this.options.ReconnectBaseDelay.TotalMilliseconds * Math.Pow(2, attempt - 1);
-            double capped = Math.Min(doubled, this.options.MaxReconnectDelay.TotalMilliseconds);
-            return TimeSpan.FromMilliseconds(capped * (1 + (Random.Shared.NextDouble() / 4)));
+            double doubledMilliseconds = this.options.ReconnectBaseDelay.TotalMilliseconds * Math.Pow(2, attempt - 1);
+            double cappedMilliseconds = Math.Min(doubledMilliseconds, this.options.MaxReconnectDelay.TotalMilliseconds);
+            return TimeSpan.FromMilliseconds(cappedMilliseconds * (1 + (Random.Shared.NextDouble() / 4)));
         }
 
         /// <summary>Keeps when the last session that had started, not an attempt since, was closed, and when it was last heard from, from which records may be missing.</summary>
-        private void NoteFailure(LiveSession failed)
+        private void NoteFailure(LiveSession failedSession)
         {
-            if(failed.StartedAt.HasValue || this.failedAt == null)
+            if(failedSession.StartedAt.HasValue || this.failedAt == null)
             {
-                this.failedAt = failed.ClosedAt;
-                this.lastHeardAt = failed.LastHeardAt;
+                this.failedAt = failedSession.ClosedAt;
+                this.lastHeardAt = failedSession.LastHeardAt;
             }
         }
 
         /// <summary>Sends the subscriptions not made on the session itself, under the send lock, and says whether they replay the gap.</summary>
-        private async Task<bool> ResubscribeLockedAsync(LiveSession target, bool replayGap, CancellationToken ct)
+        private async Task<bool> ResubscribeLockedAsync(LiveSession targetSession, bool replayGap, CancellationToken ct)
         {
             // those made on the session itself, between ReconnectAsync and ResubscribeAsync, have been sent as their caller wanted
-            List<LiveSubscription> unsent = this.subscriptions.FindAll(subscription => subscription.SentOn != target);
-            if(unsent.Count == 0)
+            List<LiveSubscription> unsentSubscriptions = this.subscriptions.FindAll(subscription => subscription.SentOnSession != targetSession);
+            if(unsentSubscriptions.Count == 0)
             {
-                return target.ReplaysGap;
+                return targetSession.ReplaysGap;
             }
 
-            DateTimeOffset now = this.UtcNow();
-            bool replays = this.replay != null && replayGap && this.lastHeardAt.HasValue && now - this.lastHeardAt.Value <= LiveReplayTracker.Window;
-            if(replays)
+            DateTimeOffset now = this.UtcNowFunc();
+            bool canReplay = this.replayTracker != null && replayGap && this.lastHeardAt.HasValue && now - this.lastHeardAt.Value <= LiveReplayTracker.ReplayWindow;
+            if(canReplay)
             {
-                this.replay.PlanReplay(unsent, this.lastHeardAt.Value, now);
+                this.replayTracker.PlanReplay(unsentSubscriptions, this.lastHeardAt.Value, now);
             }
             else
             {
-                this.replay?.CancelReplay(unsent);
-                unsent.ForEach(subscription => subscription.SentStart = null);
+                this.replayTracker?.CancelReplay(unsentSubscriptions);
+                unsentSubscriptions.ForEach(subscription => subscription.SentStart = null);
             }
 
             bool replayed = false;
-            foreach(LiveSubscription subscription in unsent)
+            foreach(LiveSubscription subscription in unsentSubscriptions)
             {
                 bool snapshot = subscription.Snapshot && this.options.ReconnectSnapshot == ReconnectSnapshot.Resend;
-                await SendSubscriptionLinesAsync(target, subscription, subscription.SentStart, snapshot, ct).ConfigureAwait(false);
-                subscription.SentOn = target;
+                await SendSubscriptionLinesAsync(targetSession, subscription, subscription.SentStart, snapshot, ct).ConfigureAwait(false);
+                subscription.SentOnSession = targetSession;
                 replayed |= subscription.SentStart.HasValue;
             }
 

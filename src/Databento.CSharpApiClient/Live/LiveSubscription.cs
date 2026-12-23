@@ -39,6 +39,6 @@ namespace Databento.CSharpApiClient.Live
         public DateTimeOffset? MissingFrom { get; set; }
 
         /// <summary>Gets or sets the session the subscription was last sent on, so sending the subscriptions again leaves out those made on the new session.</summary>
-        public LiveSession SentOn { get; set; }
+        public LiveSession SentOnSession { get; set; }
     }
 }

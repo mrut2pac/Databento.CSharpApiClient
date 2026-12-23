@@ -17,19 +17,19 @@ namespace Databento.CSharpApiClient.Live
     internal sealed class LiveReplayTracker
     {
         /// <summary>The longest replay asked for, an hour less than the gateway holds.</summary>
-        internal static readonly TimeSpan Window = TimeSpan.FromHours(23);
+        internal static readonly TimeSpan ReplayWindow = TimeSpan.FromHours(23);
 
-        private static readonly TimeSpan Overlap = TimeSpan.FromSeconds(1);
+        private static readonly TimeSpan ReplayOverlap = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan ClockMargin = TimeSpan.FromSeconds(5);
 
-        private readonly Dictionary<RType, SchemaPosition> positions = new Dictionary<RType, SchemaPosition>();
+        private readonly Dictionary<RType, SchemaPosition> schemaPositions = new Dictionary<RType, SchemaPosition>();
 
         /// <summary>Takes note that the gateway replays a subscription from the start its caller gave, so a drop before the replay finishes starts it over.</summary>
         /// <param name="subscription">The subscription, sent with its own start</param>
         public void ExpectReplay(LiveSubscription subscription)
         {
             subscription.MissingFrom = subscription.SentStart;
-            this.PositionOf(RecordTypeOf(subscription.Schema)).Replaying.Add(subscription);
+            this.PositionOf(RecordTypeOf(subscription.Schema)).ReplayingSubscriptions.Add(subscription);
         }
 
         /// <summary>
@@ -41,9 +41,9 @@ namespace Databento.CSharpApiClient.Live
         /// <param name="now">The time now</param>
         public void PlanReplay(IReadOnlyList<LiveSubscription> subscriptions, DateTimeOffset lastHeard, DateTimeOffset now)
         {
-            foreach(SchemaPosition position in this.positions.Values)
+            foreach(SchemaPosition schemaPosition in this.schemaPositions.Values)
             {
-                position.StartCounting();
+                schemaPosition.StartCounting();
             }
 
             foreach(LiveSubscription subscription in subscriptions)
@@ -53,23 +53,23 @@ namespace Databento.CSharpApiClient.Live
                     continue;
                 }
 
-                SchemaPosition position = this.PositionOf(RecordTypeOf(subscription.Schema));
+                SchemaPosition schemaPosition = this.PositionOf(RecordTypeOf(subscription.Schema));
                 if(subscription.MissingFrom == null)
                 {
                     subscription.MissingFrom = lastHeard;
-                    subscription.SentStart = StartOf(subscription, position);
+                    subscription.SentStart = StartOf(subscription, schemaPosition);
                 }
 
                 // a start older than the window is moved into it when nothing from before is missing, as for a definition of days ago; otherwise the gateway is asked for all of it, and
                 // refuses if it no longer holds it, so the loss is reported
-                DateTimeOffset oldest = now - Window;
+                DateTimeOffset oldest = now - ReplayWindow;
                 if(subscription.SentStart < oldest && subscription.MissingFrom >= oldest)
                 {
                     subscription.SentStart = oldest;
                 }
 
-                position.Replaying.Add(subscription);
-                position.SkipsRead = true;
+                schemaPosition.ReplayingSubscriptions.Add(subscription);
+                schemaPosition.SkipsReadRecords = true;
             }
         }
 
@@ -77,15 +77,15 @@ namespace Databento.CSharpApiClient.Live
         /// <param name="subscriptions">The subscriptions to send again</param>
         public void CancelReplay(IReadOnlyList<LiveSubscription> subscriptions)
         {
-            foreach(SchemaPosition position in this.positions.Values)
+            foreach(SchemaPosition schemaPosition in this.schemaPositions.Values)
             {
-                position.SkipsRead = false;
+                schemaPosition.SkipsReadRecords = false;
             }
 
             foreach(LiveSubscription subscription in subscriptions)
             {
                 subscription.MissingFrom = null;
-                this.PositionOf(RecordTypeOf(subscription.Schema)).Replaying.Remove(subscription);
+                this.PositionOf(RecordTypeOf(subscription.Schema)).ReplayingSubscriptions.Remove(subscription);
             }
         }
 
@@ -111,7 +111,7 @@ namespace Databento.CSharpApiClient.Live
                 return true;
             }
 
-            SchemaPosition schema = this.PositionOf(record.RecordType);
+            SchemaPosition schemaPosition = this.PositionOf(record.RecordType);
             DateTime time = ReplayTimeOf(record);
             if(time == DateTime.MinValue)
             {
@@ -119,68 +119,68 @@ namespace Databento.CSharpApiClient.Live
                 return true;
             }
 
-            if(time > schema.Newest)
+            if(time > schemaPosition.NewestTime)
             {
-                schema.Newest = time;
+                schemaPosition.NewestTime = time;
             }
 
             ulong key = ((ulong)record.PublisherId << 32) | record.InstrumentId;
-            if(!schema.Instruments.TryGetValue(key, out InstrumentPosition last))
+            if(!schemaPosition.InstrumentPositions.TryGetValue(key, out InstrumentPosition instrumentPosition))
             {
-                last = new InstrumentPosition();
-                schema.Instruments.Add(key, last);
+                instrumentPosition = new InstrumentPosition();
+                schemaPosition.InstrumentPositions.Add(key, instrumentPosition);
             }
 
-            if(time > last.Time)
+            if(time > instrumentPosition.LastTime)
             {
-                last.Time = time;
-                last.Count = 1;
-                last.Skipped = 1;
+                instrumentPosition.LastTime = time;
+                instrumentPosition.CountAtLastTime = 1;
+                instrumentPosition.ResentAtLastTime = 1;
                 return true;
             }
 
-            if(time < last.Time)
+            if(time < instrumentPosition.LastTime)
             {
-                return !schema.SkipsRead;
+                return !schemaPosition.SkipsReadRecords;
             }
 
-            if(schema.SkipsRead && last.Skipped < last.Count)
+            if(schemaPosition.SkipsReadRecords && instrumentPosition.ResentAtLastTime < instrumentPosition.CountAtLastTime)
             {
-                last.Skipped++;
+                instrumentPosition.ResentAtLastTime++;
                 return false;
             }
 
-            last.Count++;
-            last.Skipped++;
+            instrumentPosition.CountAtLastTime++;
+            instrumentPosition.ResentAtLastTime++;
             return true;
         }
 
         /// <summary>A second before the schema's newest record, but no earlier than the subscription was made, by a clock that may be a few seconds fast.</summary>
-        private static DateTimeOffset StartOf(LiveSubscription subscription, SchemaPosition position)
+        private static DateTimeOffset StartOf(LiveSubscription subscription, SchemaPosition schemaPosition)
         {
-            DateTimeOffset made = BarStart(subscription.Schema, subscription.SubscribedAt - ClockMargin);
-            if(position.Newest == DateTime.MinValue)
+            DateTimeOffset earliestStart = BarStart(subscription.Schema, subscription.SubscribedAt - ClockMargin);
+            if(schemaPosition.NewestTime == DateTime.MinValue)
             {
-                return made;
+                return earliestStart;
             }
 
-            DateTimeOffset newest = new DateTimeOffset(position.Newest, TimeSpan.Zero) - Overlap;
-            return newest > made ? newest : made;
+            DateTimeOffset newestStart = new DateTimeOffset(schemaPosition.NewestTime, TimeSpan.Zero) - ReplayOverlap;
+            return newestStart > earliestStart ? newestStart : earliestStart;
         }
 
         private void FinishReplay(string message)
         {
-            foreach(KeyValuePair<RType, SchemaPosition> position in this.positions)
+            foreach(KeyValuePair<RType, SchemaPosition> entry in this.schemaPositions)
             {
-                if(IsFinishOf(message, position.Key))
+                if(IsFinishOf(message, entry.Key))
                 {
-                    position.Value.SkipsRead = false;
-                    foreach(LiveSubscription subscription in position.Value.Replaying)
+                    entry.Value.SkipsReadRecords = false;
+                    foreach(LiveSubscription subscription in entry.Value.ReplayingSubscriptions)
                     {
                         subscription.MissingFrom = null;
                     }
 
-                    position.Value.Replaying.Clear();
+                    entry.Value.ReplayingSubscriptions.Clear();
                 }
             }
         }
@@ -196,13 +196,13 @@ namespace Databento.CSharpApiClient.Live
         {
             // tbbo comes with mbp-1's type up to DBN version 3 and with its own after; a session has only one of the two
             RType key = recordType == RType.Tbbo ? RType.Mbp1 : recordType;
-            if(!this.positions.TryGetValue(key, out SchemaPosition position))
+            if(!this.schemaPositions.TryGetValue(key, out SchemaPosition schemaPosition))
             {
-                position = new SchemaPosition();
-                this.positions.Add(key, position);
+                schemaPosition = new SchemaPosition();
+                this.schemaPositions.Add(key, schemaPosition);
             }
 
-            return position;
+            return schemaPosition;
         }
 
         private static RType RecordTypeOf(string schema)
@@ -267,22 +267,22 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>A schema's place: its newest record's time, as the gateway filters a replay by, and each instrument's.</summary>
         private sealed class SchemaPosition
         {
-            public DateTime Newest { get; set; }
+            public DateTime NewestTime { get; set; }
 
             /// <summary>Gets the subscriptions the gateway is replaying, until it says the schema's replay finished.</summary>
-            public HashSet<LiveSubscription> Replaying { get; } = new HashSet<LiveSubscription>();
+            public HashSet<LiveSubscription> ReplayingSubscriptions { get; } = new HashSet<LiveSubscription>();
 
             /// <summary>Gets or sets whether records the caller has read are left out, from a reconnect until its replay finishes.</summary>
-            public bool SkipsRead { get; set; }
+            public bool SkipsReadRecords { get; set; }
 
-            public Dictionary<ulong, InstrumentPosition> Instruments { get; } = new Dictionary<ulong, InstrumentPosition>();
+            public Dictionary<ulong, InstrumentPosition> InstrumentPositions { get; } = new Dictionary<ulong, InstrumentPosition>();
 
             /// <summary>Counts from zero the records at each instrument's last time, as a new session's replay sends them again.</summary>
             public void StartCounting()
             {
-                foreach(InstrumentPosition instrument in this.Instruments.Values)
+                foreach(InstrumentPosition instrumentPosition in this.InstrumentPositions.Values)
                 {
-                    instrument.Skipped = 0;
+                    instrumentPosition.ResentAtLastTime = 0;
                 }
             }
         }
@@ -290,11 +290,11 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>An instrument's place in a schema: its last record's time, how many had it, and how many of those the current session has sent.</summary>
         private sealed class InstrumentPosition
         {
-            public DateTime Time { get; set; }
+            public DateTime LastTime { get; set; }
 
-            public int Count { get; set; }
+            public int CountAtLastTime { get; set; }
 
-            public int Skipped { get; set; }
+            public int ResentAtLastTime { get; set; }
         }
     }
 }

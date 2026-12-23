@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+- Decoding DBN is as fast as in 3.0.0 again. In 4.0.0 `DbnReader` and `DatabentoHistoricalClient` passed every record through one more async iterator than before, which made decoding with `DbnReader` about a third slower. The records read were the same.
+
 ## [4.0.0] - 2026-12-23
 
 ### Added

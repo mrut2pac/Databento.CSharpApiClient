@@ -28,21 +28,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             DbnRecordLayout<TRecord> layout,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            using(Stream plainDbnStream = await Zstd.DecompressIfFramedAsync(dbnStream, cancellationToken).ConfigureAwait(false))
-            {
-                await foreach(TRecord record in DecodeDataAsync(plainDbnStream, layout, cancellationToken).ConfigureAwait(false))
-                {
-                    yield return record;
-                }
-            }
-        }
-
-        private static async IAsyncEnumerable<TRecord> DecodeDataAsync<TRecord>(
-            Stream dbnStream,
-            DbnRecordLayout<TRecord> layout,
-            [EnumeratorCancellation] CancellationToken cancellationToken)
-        {
-            DbnMetadata metadata = await ReadMetadataAsync(dbnStream, cancellationToken).ConfigureAwait(false);
+            // this method reads the records itself rather than looping over another async iterator, which would cost every record a second MoveNextAsync
+            using Stream plainDbnStream = await Zstd.DecompressIfFramedAsync(dbnStream, cancellationToken).ConfigureAwait(false);
+            DbnMetadata metadata = await ReadMetadataAsync(plainDbnStream, cancellationToken).ConfigureAwait(false);
             DbnSymbolMap symbolMap = layout.AssignSymbol == null ? null : new DbnSymbolMap(metadata);
 
             // each read fills what the buffer has free, and every whole record in it is parsed in place before the next read; a
@@ -88,7 +76,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                     recordStart = 0;
 
                     cancellationToken.ThrowIfCancellationRequested();
-                    int bytesRead = await dbnStream.ReadAsync(readBuffer.AsMemory(bufferedEnd), cancellationToken).ConfigureAwait(false);
+                    int bytesRead = await plainDbnStream.ReadAsync(readBuffer.AsMemory(bufferedEnd), cancellationToken).ConfigureAwait(false);
                     if(bytesRead == 0)
                     {
                         if(bufferedEnd > 0)

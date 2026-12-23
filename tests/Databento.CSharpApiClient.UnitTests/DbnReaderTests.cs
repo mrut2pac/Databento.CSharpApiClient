@@ -70,6 +70,19 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task ReadTcbboAsync_CallerStopsEarly_LeavesTheCallersStreamOpen()
+        {
+            FakeContentStream contentStream = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800), Tcbbo(800)));
+
+            await foreach(TcbboRecordDbn record in DbnReader.ReadTcbboAsync(contentStream))
+            {
+                break;
+            }
+
+            Assert.IsFalse(contentStream.IsDisposed);
+        }
+
+        [TestMethod]
         public async Task ReadTradesAsync_DataOfAnotherSchema_ThrowsInvalidData()
         {
             using MemoryStream dbnStream = new MemoryStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800)));

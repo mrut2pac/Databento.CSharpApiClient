@@ -42,6 +42,9 @@ namespace Databento.CSharpApiClient.Live
         private string fatalError;
         private string unclassifiedError;
         private bool recordsFollowedError;
+
+        // the text of an error the session should survive, while no other record has followed it
+        private string survivableError;
         private bool isReading;
         private bool isClosed;
         private bool isDisposed;
@@ -210,7 +213,7 @@ namespace Databento.CSharpApiClient.Live
             if(record == null)
             {
                 this.Close();
-                string error = this.fatalError ?? this.unclassifiedError;
+                string error = this.fatalError ?? this.survivableError ?? this.unclassifiedError;
                 throw new DatabentoLiveException(
                     LiveFailureReason.ConnectionClosed,
                     error == null ? "The live gateway closed the connection." : "The live gateway closed the connection after its error: " + error);
@@ -231,6 +234,7 @@ namespace Databento.CSharpApiClient.Live
             {
                 // the gateway closes the connection right after a fatal error, so one it sent more records after was not
                 this.recordsFollowedError = true;
+                this.survivableError = null;
             }
 
             return record;
@@ -409,8 +413,10 @@ namespace Databento.CSharpApiClient.Live
                     this.fatalError = error.Message;
                     break;
 
+                // not fatal, so a close right after it is retried; should the gateway close every session over one, the exception that ends the retries names it
                 case LiveErrorCode.SymbolResolutionFailed:
                 case LiveErrorCode.SkippedRecordsAfterSlowReading:
+                    this.survivableError = error.Message;
                     break;
 
                 case LiveErrorCode.AuthFailed:
@@ -423,6 +429,7 @@ namespace Databento.CSharpApiClient.Live
                     break;
 
                 default:
+                    this.survivableError = null;
                     this.unclassifiedError = error.Message ?? string.Empty;
                     this.recordsFollowedError = false;
                     break;

@@ -219,7 +219,8 @@ Symbol-mapping records are always delivered (C++ delivers them).
 - A symbol the gateway cannot parse is another matter. Verified live 2026-12-23, before and after the start: `"Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7"` (also for `nq.fut`) and
   `"Continuous format should be ROOT.[c|n|v].RANKING: NQ"`, both also code 4, and `"Failed to parse instrument_id from abc"` (code 5), each without an acknowledgement and followed by a closed
   connection, though a good symbol was sent with it or streaming already. Auto-reconnect took code 4 as harmless and sent the symbol again, session after session. So `SubscribeAsync` checks the
-  format before sending, and an error text with `" format should be "` is fatal, should the gateway's formats change. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`,
+  format before sending, and an error text with `" format should be "` is fatal, should the gateway's formats change. Should it close every session over a symbol that is valid, with code 4 and another
+  text, the reconnects are retried as after a drop, end after `MaxReconnectAttempts`, and the exception has the gateway's text. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`,
   instrument ID 1, raw `NQ.FUT`) bring only the error record, and the session goes on.
 - A fatal handshake result during a reconnect attempt (auth failed, API key deactivated, connection limit) stops retrying at once and is thrown; it does not
   use up the remaining attempts.

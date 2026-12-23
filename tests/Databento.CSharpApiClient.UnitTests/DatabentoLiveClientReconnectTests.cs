@@ -290,6 +290,41 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task EverySessionClosedAfterRefusingAValidSymbol_UsesUpTheAttemptsAndThrowsTheGatewaysError()
+        {
+            DatabentoLiveOptions options = Auto();
+            options.MaxReconnectAttempts = 2;
+            Harness harness = new Harness(options);
+            for(int i = 0; i < 3; i++)
+            {
+                harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "Failed to resolve symbol: ES.FUT", LiveErrorCode.SymbolResolutionFailed));
+            }
+
+            harness.Gateway(endStream: false, Trade(1, 1));
+            await harness.StartAsync(Schema.Trades);
+
+            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(4));
+
+            Assert.AreEqual(LiveFailureReason.ConnectionClosed, thrown.Reason);
+            StringAssert.Contains(thrown.Message, "Failed to resolve symbol: ES.FUT");
+            Assert.AreEqual(3, harness.Connections);
+        }
+
+        [TestMethod]
+        public async Task ClosedLongAfterASymbolThatDidNotResolve_DoesNotBlameIt()
+        {
+            DatabentoLiveOptions options = Auto();
+            options.AutoReconnect = false;
+            Harness harness = new Harness(options);
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "Failed to resolve symbol: ES.NEW", LiveErrorCode.SymbolResolutionFailed), Trade(0, 1));
+            await harness.StartAsync(Schema.Trades);
+
+            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(3));
+
+            Assert.IsFalse(thrown.Message.Contains("ES.NEW", StringComparison.Ordinal), thrown.Message);
+        }
+
+        [TestMethod]
         public async Task SecondErrorWithoutACode_ThatTheCloseFollowed_IsNotRetried()
         {
             Harness harness = new Harness(Auto());

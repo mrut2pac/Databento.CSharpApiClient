@@ -63,8 +63,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task StreamTradesAsync_ConnectionDropsAfterFirstLine_YieldsItThenFailsWithoutRetrying()
         {
             string first = Trade(1, "4.00") + "\n";
-            byte[] bytes = Encoding.UTF8.GetBytes(first + Trade(2, "4.10") + "\n");
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes, failAfterBytes: Encoding.UTF8.GetByteCount(first))));
+            byte[] jsonBytes = Encoding.UTF8.GetBytes(first + Trade(2, "4.10") + "\n");
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(jsonBytes, failAfterBytes: Encoding.UTF8.GetByteCount(first))));
             List<TradeRecordJson> received = new List<TradeRecordJson>();
 
             await Assert.ThrowsExceptionAsync<IOException>(async () =>
@@ -124,29 +124,29 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTradesAsync_HttpError_ThrowsAndDisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(Encoding.UTF8.GetBytes("{\"detail\":\"bad request\"}"));
+            FakeContentStream bodyStream = new FakeContentStream(Encoding.UTF8.GetBytes("{\"detail\":\"bad request\"}"));
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
             {
-                Content = new StreamContent(body),
+                Content = new StreamContent(bodyStream),
             });
 
             await Assert.ThrowsExceptionAsync<DatabentoHttpException>(() => ToListAsync(BuildClient(transport).StreamTradesAsync(AnyDataset, AnySymbol, Start, End)));
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
         public async Task StreamTradesAsync_DataEndAfterAvailableEnd_DisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(Encoding.UTF8.GetBytes(
+            FakeContentStream bodyStream = new FakeContentStream(Encoding.UTF8.GetBytes(
                 "{\"detail\":{\"case\":\"data_end_after_available_end\",\"message\":\"end is after available range\"}}"));
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage((HttpStatusCode)422)
             {
-                Content = new StreamContent(body),
+                Content = new StreamContent(bodyStream),
             });
 
             await Assert.ThrowsExceptionAsync<DatabentoHttpException>(() => ToListAsync(BuildClient(transport).StreamTradesAsync(AnyDataset, AnySymbol, Start, End)));
 
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
@@ -161,15 +161,15 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTradesAsync_CallerStopsEarly_DisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(Encoding.UTF8.GetBytes(Trade(1, "4.00") + "\n" + Trade(2, "4.10")));
-            FakeTransport transport = new FakeTransport(_ => Ok(body));
+            FakeContentStream bodyStream = new FakeContentStream(Encoding.UTF8.GetBytes(Trade(1, "4.00") + "\n" + Trade(2, "4.10")));
+            FakeTransport transport = new FakeTransport(_ => Ok(bodyStream));
 
             await foreach(TradeRecordJson record in BuildClient(transport).StreamTradesAsync(AnyDataset, AnySymbol, Start, End))
             {
                 break;
             }
 
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
@@ -183,14 +183,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetTradesAsync_CollectsTheStream()
         {
-            FakeContentStream body = new FakeContentStream(Encoding.UTF8.GetBytes(Trade(1, "4.00") + "\n" + Trade(2, "4.10")));
-            FakeTransport transport = new FakeTransport(_ => Ok(body));
+            FakeContentStream bodyStream = new FakeContentStream(Encoding.UTF8.GetBytes(Trade(1, "4.00") + "\n" + Trade(2, "4.10")));
+            FakeTransport transport = new FakeTransport(_ => Ok(bodyStream));
 
             TradeRecordJson[] records = await BuildClient(transport).GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual(2, records.Length);
             Assert.AreEqual(AnySymbol, records[1].Symbol);
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         private static string Trade(uint sequence, string price)
@@ -205,11 +205,11 @@ namespace Databento.CSharpApiClient.UnitTests
             return Ok(new FakeContentStream(Encoding.UTF8.GetBytes(body)));
         }
 
-        private static HttpResponseMessage Ok(Stream body)
+        private static HttpResponseMessage Ok(Stream bodyStream)
         {
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StreamContent(body),
+                Content = new StreamContent(bodyStream),
             };
         }
 

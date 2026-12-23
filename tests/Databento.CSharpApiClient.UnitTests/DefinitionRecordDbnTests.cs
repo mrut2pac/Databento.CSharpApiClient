@@ -129,11 +129,11 @@ namespace Databento.CSharpApiClient.UnitTests
         public void ReadFromBytes_UnknownRecordLength_IsRefused()
         {
             // A DBN v2 definition (400 bytes) has a layout no live response has been seen in, so it is refused rather than misread.
-            byte[] record = new byte[400];
-            record[0] = 400 / 4;
-            record[1] = (byte)RType.InstrumentDef;
+            byte[] recordBytes = new byte[400];
+            recordBytes[0] = 400 / 4;
+            recordBytes[1] = (byte)RType.InstrumentDef;
 
-            Assert.ThrowsException<InvalidDataException>(() => Decode(Convert.ToHexString(record)));
+            Assert.ThrowsException<InvalidDataException>(() => Decode(Convert.ToHexString(recordBytes)));
         }
 
         [TestMethod]
@@ -147,8 +147,8 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static DefinitionRecordDbn Decode(string recordHex)
         {
-            using MemoryStream stream = new MemoryStream(Convert.FromHexString(recordHex));
-            using BinaryReader reader = new BinaryReader(stream);
+            using MemoryStream recordStream = new MemoryStream(Convert.FromHexString(recordHex));
+            using BinaryReader reader = new BinaryReader(recordStream);
             DbnRecordHeader header = DbnRecordHeader.ReadFromBytes(reader);
 
             return DefinitionRecordDbn.ReadFromBytes(header, reader);

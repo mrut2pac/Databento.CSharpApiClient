@@ -18,88 +18,88 @@ namespace Databento.CSharpApiClient.UnitTests
     {
         private const long TimeoutMs = 10_000;
 
-        private long now = 1_000_000;
+        private long nowMilliseconds = 1_000_000;
 
         [TestMethod]
         public async Task Read_WaitingLongerThanTheTimeout_ThrowsTimeout()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream))
             {
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
-                this.now += TimeoutMs + 1;
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
+                this.nowMilliseconds += TimeoutMs + 1;
 
                 watchdog.CheckSilence();
 
-                await Assert.ThrowsExceptionAsync<TimeoutException>(() => read);
+                await Assert.ThrowsExceptionAsync<TimeoutException>(() => readTask);
             }
         }
 
         [TestMethod]
         public async Task Read_WaitingExactlyTheTimeout_IsNotFailed()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream))
             {
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
-                this.now += TimeoutMs;
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
+                this.nowMilliseconds += TimeoutMs;
 
                 watchdog.CheckSilence();
-                inner.Send(new byte[] { 1, 2, 3 });
+                gatewayStream.Send(new byte[] { 1, 2, 3 });
 
-                Assert.AreEqual(3, await read);
+                Assert.AreEqual(3, await readTask);
             }
         }
 
         [TestMethod]
         public async Task Read_TimeBetweenReads_DoesNotCount()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream))
             {
-                inner.Send(new byte[] { 1 });
+                gatewayStream.Send(new byte[] { 1 });
                 Assert.AreEqual(1, await watchdog.ReadAsync(new byte[16]));
 
                 // the reader was busy with its records for longer than the timeout, then reads again: only the new read's own wait counts
-                this.now += 5 * TimeoutMs;
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
+                this.nowMilliseconds += 5 * TimeoutMs;
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
                 watchdog.CheckSilence();
-                inner.Send(new byte[] { 2 });
+                gatewayStream.Send(new byte[] { 2 });
 
-                Assert.AreEqual(1, await read);
+                Assert.AreEqual(1, await readTask);
             }
         }
 
         [TestMethod]
         public async Task Check_BeforeTheFirstRead_DoesNotCancelIt()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream))
             {
                 // the session subscribes for longer than the timeout after the stream is made, while the timer checks
-                this.now += 5 * TimeoutMs;
+                this.nowMilliseconds += 5 * TimeoutMs;
                 watchdog.CheckSilence();
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
                 watchdog.CheckSilence();
-                inner.Send(new byte[] { 1 });
+                gatewayStream.Send(new byte[] { 1 });
 
-                Assert.AreEqual(1, await read);
+                Assert.AreEqual(1, await readTask);
             }
         }
 
         [TestMethod]
         public async Task Check_BetweenReads_DoesNotCancelTheNextRead()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream))
             {
-                inner.Send(new byte[] { 1 });
+                gatewayStream.Send(new byte[] { 1 });
                 Assert.AreEqual(1, await watchdog.ReadAsync(new byte[16]));
 
                 // the timer checks while the reader is busy with its records, long after the last read started
-                this.now += 5 * TimeoutMs;
+                this.nowMilliseconds += 5 * TimeoutMs;
                 watchdog.CheckSilence();
-                inner.Send(new byte[] { 2 });
+                gatewayStream.Send(new byte[] { 2 });
 
                 Assert.AreEqual(1, await watchdog.ReadAsync(new byte[16]));
             }
@@ -108,18 +108,18 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Read_CallerCancelsAsTheCheckFires_StaysACancellation()
         {
-            using(IgnoresCancellationStream inner = new IgnoresCancellationStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(IgnoresCancellationStream uncancelableStream = new IgnoresCancellationStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(uncancelableStream))
             using(CancellationTokenSource cancel = new CancellationTokenSource())
             {
-                Task<int> read = watchdog.ReadAsync(new byte[16], cancel.Token).AsTask();
-                this.now += TimeoutMs + 1;
+                Task<int> readTask = watchdog.ReadAsync(new byte[16], cancel.Token).AsTask();
+                this.nowMilliseconds += TimeoutMs + 1;
 
                 watchdog.CheckSilence();
                 cancel.Cancel();
-                inner.Cancel();
+                uncancelableStream.Cancel();
 
-                Exception ex = await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => read);
+                Exception ex = await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => readTask);
                 Assert.IsNotInstanceOfType(ex, typeof(TimeoutException));
             }
         }
@@ -127,75 +127,75 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Read_BytesComeAsTheCheckCancels_ReturnsThemAndTheNextReadIsUnaffected()
         {
-            using(IgnoresCancellationStream inner = new IgnoresCancellationStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(IgnoresCancellationStream uncancelableStream = new IgnoresCancellationStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(uncancelableStream))
             {
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
-                this.now += TimeoutMs + 1;
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
+                this.nowMilliseconds += TimeoutMs + 1;
 
                 // the check cancels the wait, but the bytes are already on their way and the read returns them
                 watchdog.CheckSilence();
-                inner.Complete(4);
+                uncancelableStream.Complete(4);
 
-                Assert.AreEqual(4, await read);
-                Task<int> next = watchdog.ReadAsync(new byte[16]).AsTask();
-                inner.Complete(2);
-                Assert.AreEqual(2, await next);
+                Assert.AreEqual(4, await readTask);
+                Task<int> nextReadTask = watchdog.ReadAsync(new byte[16]).AsTask();
+                uncancelableStream.Complete(2);
+                Assert.AreEqual(2, await nextReadTask);
             }
         }
 
         [TestMethod]
         public async Task Read_CallersCancellation_StaysOne()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = this.Watchdog(inner))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream))
             using(CancellationTokenSource cancel = new CancellationTokenSource())
             {
-                Task<int> read = watchdog.ReadAsync(new byte[16], cancel.Token).AsTask();
+                Task<int> readTask = watchdog.ReadAsync(new byte[16], cancel.Token).AsTask();
 
                 cancel.Cancel();
 
-                await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => read);
+                await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => readTask);
             }
         }
 
         [TestMethod]
         public async Task Dispose_WhileReading_EndsTheReadAndThenDisposesTheStreamUnderIt()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
             {
-                SilenceWatchdogStream watchdog = this.Watchdog(inner);
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
+                SilenceWatchdogStream watchdog = this.Watchdog(gatewayStream);
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
 
                 // the connection under it stays open, so only the watchdog itself can end the read
                 watchdog.Dispose();
 
-                Task finished = await Task.WhenAny(read, Task.Delay(TimeSpan.FromSeconds(5)));
-                Assert.AreSame(read, finished, "Disposing the watchdog did not end the read waiting on it.");
-                await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => read);
-                Assert.IsTrue(inner.IsDisposed, "The stream under the watchdog was not disposed once the read ended.");
+                Task finished = await Task.WhenAny(readTask, Task.Delay(TimeSpan.FromSeconds(5)));
+                Assert.AreSame(readTask, finished, "Disposing the watchdog did not end the read waiting on it.");
+                await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => readTask);
+                Assert.IsTrue(gatewayStream.IsDisposed, "The stream under the watchdog was not disposed once the read ended.");
             }
         }
 
         [TestMethod]
         public async Task Read_TheTimerChecksOnItsOwn()
         {
-            using(FakeGatewayStream inner = new FakeGatewayStream())
-            using(SilenceWatchdogStream watchdog = new SilenceWatchdogStream(inner, () => TimeSpan.FromMilliseconds(100)))
+            using(FakeGatewayStream gatewayStream = new FakeGatewayStream())
+            using(SilenceWatchdogStream watchdog = new SilenceWatchdogStream(gatewayStream, () => TimeSpan.FromMilliseconds(100)))
             {
-                Task<int> read = watchdog.ReadAsync(new byte[16]).AsTask();
+                Task<int> readTask = watchdog.ReadAsync(new byte[16]).AsTask();
 
-                Task finished = await Task.WhenAny(read, Task.Delay(TimeSpan.FromSeconds(5)));
+                Task finished = await Task.WhenAny(readTask, Task.Delay(TimeSpan.FromSeconds(5)));
 
-                Assert.AreSame(read, finished, "The timer did not end a read that waited 50 times its timeout.");
-                await Assert.ThrowsExceptionAsync<TimeoutException>(() => read);
+                Assert.AreSame(readTask, finished, "The timer did not end a read that waited 50 times its timeout.");
+                await Assert.ThrowsExceptionAsync<TimeoutException>(() => readTask);
             }
         }
 
-        private SilenceWatchdogStream Watchdog(Stream inner)
+        private SilenceWatchdogStream Watchdog(Stream monitoredStream)
         {
             // a timeout far beyond the test's run, so only the test's own checks, on its own clock, decide
-            return new SilenceWatchdogStream(inner, () => TimeSpan.FromMilliseconds(TimeoutMs), () => this.now, TimeSpan.FromHours(1));
+            return new SilenceWatchdogStream(monitoredStream, () => TimeSpan.FromMilliseconds(TimeoutMs), () => this.nowMilliseconds, TimeSpan.FromHours(1));
         }
 
         /// <summary>A connection whose read returns when the test says, canceled or not, as a socket's may when its bytes and the cancellation cross.</summary>
@@ -217,9 +217,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 set => throw new NotSupportedException();
             }
 
-            public void Complete(int bytes)
+            public void Complete(int byteCount)
             {
-                this.pending.SetResult(bytes);
+                this.pending.SetResult(byteCount);
             }
 
             public void Cancel()

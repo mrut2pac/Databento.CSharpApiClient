@@ -28,7 +28,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             string contract = await this.FrontEsContractAsync();
 
             List<IRecord> records = await this.ReadSessionAsync(
-                (client, ct) => client.SubscribeAsync(Schema.Tbbo, SymbolTypes.RawSymbol, new[] { contract }, null, ct),
+                (client, cancellationToken) => client.SubscribeAsync(Schema.Tbbo, SymbolTypes.RawSymbol, new[] { contract }, null, cancellationToken),
                 received => received.OfType<TbboRecordDbn>().Any(),
                 (client, metadata) =>
                 {
@@ -50,7 +50,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             this.SkipIfNoApiKey();
 
             List<IRecord> records = await this.ReadSessionAsync(
-                (client, ct) => client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" }, null, ct),
+                (client, cancellationToken) => client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" }, null, cancellationToken),
                 received => received.OfType<TradeRecordDbn>().Any());
 
             List<SymbolMappingRecordDbn> mappings = records.OfType<SymbolMappingRecordDbn>().ToList();
@@ -74,7 +74,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             // the metadata's start is the replay's, 0 (read as MinValue) for the whole window, so the bars are checked against the session's own start
             List<IRecord> records = await this.ReadSessionAsync(
-                (client, ct) => client.SubscribeAsync(Schema.Ohlcv1Min, SymbolTypes.RawSymbol, new[] { contract }, DatabentoLiveClient.ReplayWindowStart, ct),
+                (client, cancellationToken) => client.SubscribeAsync(Schema.Ohlcv1Min, SymbolTypes.RawSymbol, new[] { contract }, DatabentoLiveClient.ReplayWindowStart, cancellationToken),
                 received => received.OfType<SystemRecordDbn>().Any(system => system.Code == LiveSystemCode.ReplayCompleted),
                 (client, metadata) => Assert.Equal(DateTimeOffset.MinValue, metadata.Start),
                 TimeSpan.FromSeconds(60));
@@ -97,7 +97,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             // the Standard plan has mbo historical only, so the gateway refuses it with an error record and closes, which the helper turns into a skip
             List<IRecord> records = await this.ReadSessionAsync(
-                (client, ct) => client.SubscribeAsync(Schema.Mbo, SymbolTypes.RawSymbol, new[] { contract }, null, ct),
+                (client, cancellationToken) => client.SubscribeAsync(Schema.Mbo, SymbolTypes.RawSymbol, new[] { contract }, null, cancellationToken),
                 received => received.OfType<MboRecordDbn>().Any());
 
             Assert.All(records.OfType<MboRecordDbn>(), mbo => Assert.Equal(contract, mbo.Symbol));
@@ -112,7 +112,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // ohlcv-1h sends nothing for an hour after its acknowledgment and mapping, so only heartbeats come, every 5 seconds; a decompressor holding them back would trip the
             // 10-second silence timeout, which ReadSessionAsync does not catch
             List<IRecord> records = await this.ReadSessionAsync(
-                (client, ct) => client.SubscribeAsync(Schema.Ohlcv1Hour, SymbolTypes.RawSymbol, new[] { contract }, null, ct),
+                (client, cancellationToken) => client.SubscribeAsync(Schema.Ohlcv1Hour, SymbolTypes.RawSymbol, new[] { contract }, null, cancellationToken),
                 received => received.OfType<SystemRecordDbn>().Count(system => system.IsHeartbeat) >= 2,
                 (client, metadata) => Assert.Equal((byte)3, metadata.Version),
                 TimeSpan.FromSeconds(30),
@@ -129,31 +129,31 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Runs a GLBX.MDP3 session: connects, subscribes, starts, and reads until <paramref name="done"/> holds or the time is up, then closes; a missing live license skips the test.
+        /// Runs a GLBX.MDP3 session: connects, subscribes, starts, and reads until <paramref name="isDone"/> holds or the time is up, then closes; a missing live license skips the test.
         /// </summary>
         private async Task<List<IRecord>> ReadSessionAsync(
-            Func<DatabentoLiveClient, CancellationToken, Task> subscribe,
-            Func<List<IRecord>, bool> done,
+            Func<DatabentoLiveClient, CancellationToken, Task> subscribeAsync,
+            Func<List<IRecord>, bool> isDone,
             Action<DatabentoLiveClient, DbnMetadata> onStart = null,
             TimeSpan? readFor = null,
-            Action<DatabentoLiveOptions> configure = null)
+            Action<DatabentoLiveOptions> configureOptions = null)
         {
             List<IRecord> records = new List<IRecord>();
             DatabentoLiveOptions options = new DatabentoLiveOptions { ApiKey = this.ApiKey };
-            configure?.Invoke(options);
+            configureOptions?.Invoke(options);
             await using(DatabentoLiveClient client = new DatabentoLiveClient(options))
             using(CancellationTokenSource time = new CancellationTokenSource(readFor ?? ReadFor))
             {
                 try
                 {
                     await client.ConnectAsync(Datasets.GlbxMdp3, time.Token);
-                    await subscribe(client, time.Token);
+                    await subscribeAsync(client, time.Token);
                     DbnMetadata metadata = await client.StartAsync(time.Token);
                     onStart?.Invoke(client, metadata);
                     await foreach(IRecord record in client.ReadAllAsync(time.Token))
                     {
                         records.Add(record);
-                        if(done(records))
+                        if(isDone(records))
                         {
                             break;
                         }
@@ -194,7 +194,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             });
             string instrumentId = continuous.Result["ES.c.0"].Last().Symbol;
 
-            SymbologyResolution raw = await client.ResolveSymbolsAsync(new SymbologyRequest
+            SymbologyResolution rawResolution = await client.ResolveSymbolsAsync(new SymbologyRequest
             {
                 Dataset   = Datasets.GlbxMdp3,
                 Symbols   = [instrumentId],
@@ -204,7 +204,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 EndDate   = endDate,
             });
 
-            return raw.Result[instrumentId].Last().Symbol;
+            return rawResolution.Result[instrumentId].Last().Symbol;
         }
     }
 }

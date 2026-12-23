@@ -110,7 +110,7 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // a batch job request that passes validation, with what a test sets on it
-        private static BatchJobRequest ValidRequest(Action<BatchJobRequest> set)
+        private static BatchJobRequest ValidRequest(Action<BatchJobRequest> changeRequest)
         {
             BatchJobRequest request = new BatchJobRequest
             {
@@ -120,7 +120,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 StartUtc = BatchStart,
                 EndUtc = BatchEnd,
             };
-            set(request);
+            changeRequest(request);
             return request;
         }
 
@@ -671,9 +671,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetBillableSizeAsync_BareLong_ReturnsParsedValue()
         {
             using DatabentoHistoricalJsonClient client = BuildClient("4842200");
-            long bytes = await client.GetBillableSizeAsync(AnyDataset, new[] { AnySymbol }, Schema.Trades, AnyStart, AnyEnd);
+            long billableBytes = await client.GetBillableSizeAsync(AnyDataset, new[] { AnySymbol }, Schema.Trades, AnyStart, AnyEnd);
 
-            Assert.AreEqual(4842200L, bytes);
+            Assert.AreEqual(4842200L, billableBytes);
         }
 
         // =====================================================================
@@ -717,10 +717,10 @@ namespace Databento.CSharpApiClient.UnitTests
             await client.ListConditionsAsync("XNAS.ITCH", "2026-09-30", "2026-10-02");
 
             Assert.AreEqual(1, captured.Count);
-            string uri = captured[0].RequestUri.ToString();
-            StringAssert.Contains(uri, "metadata.get_dataset_condition?dataset=XNAS.ITCH");
-            StringAssert.Contains(uri, "start_date=2026-09-30");
-            StringAssert.Contains(uri, "end_date=2026-10-02");
+            string requestUri = captured[0].RequestUri.ToString();
+            StringAssert.Contains(requestUri, "metadata.get_dataset_condition?dataset=XNAS.ITCH");
+            StringAssert.Contains(requestUri, "start_date=2026-09-30");
+            StringAssert.Contains(requestUri, "end_date=2026-10-02");
         }
 
         // =====================================================================
@@ -735,10 +735,10 @@ namespace Databento.CSharpApiClient.UnitTests
             await client.GetDatasetConditionAsync("XNAS.ITCH", "2022-05-16");
 
             Assert.AreEqual(1, captured.Count);
-            string uri = captured[0].RequestUri.ToString();
-            StringAssert.Contains(uri, "start_date=2022-05-16");
-            StringAssert.Contains(uri, "end_date=2022-05-16");
-            Assert.IsFalse(uri.Contains("&date="), uri);
+            string requestUri = captured[0].RequestUri.ToString();
+            StringAssert.Contains(requestUri, "start_date=2022-05-16");
+            StringAssert.Contains(requestUri, "end_date=2022-05-16");
+            Assert.IsFalse(requestUri.Contains("&date="), requestUri);
         }
 
         [TestMethod]
@@ -784,9 +784,9 @@ namespace Databento.CSharpApiClient.UnitTests
             await client.GetDatasetConditionAsync("XNAS.ITCH");
 
             Assert.AreEqual(1, captured.Count);
-            string uri = captured[0].RequestUri.ToString();
-            Assert.IsFalse(uri.Contains("start_date"), uri);
-            Assert.IsFalse(uri.Contains("end_date"), uri);
+            string requestUri = captured[0].RequestUri.ToString();
+            Assert.IsFalse(requestUri.Contains("start_date"), requestUri);
+            Assert.IsFalse(requestUri.Contains("end_date"), requestUri);
         }
 
         [TestMethod]
@@ -1139,8 +1139,8 @@ namespace Databento.CSharpApiClient.UnitTests
             using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
             await client.ListBatchJobsAsync(new[] { "queued", "done" }, new DateTimeOffset(2026, 10, 1, 0, 0, 0, TimeSpan.Zero));
 
-            string uri = WebUtility.UrlDecode(captured[0].RequestUri.ToString());
-            StringAssert.Contains(uri, "batch.list_jobs?states=queued,done&since=2026-10-01T00:00:00Z");
+            string requestUri = WebUtility.UrlDecode(captured[0].RequestUri.ToString());
+            StringAssert.Contains(requestUri, "batch.list_jobs?states=queued,done&since=2026-10-01T00:00:00Z");
         }
 
         [TestMethod]

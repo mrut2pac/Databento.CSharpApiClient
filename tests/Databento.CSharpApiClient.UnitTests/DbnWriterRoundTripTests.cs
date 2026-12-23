@@ -215,10 +215,10 @@ namespace Databento.CSharpApiClient.UnitTests
             metadata.End = null;
             metadata.Limit = null;
 
-            DbnMetadata read = ReadMetadata(Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades));
+            DbnMetadata readMetadata = ReadMetadata(Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades));
 
-            Assert.IsNull(read.End);
-            Assert.IsNull(read.Limit);
+            Assert.IsNull(readMetadata.End);
+            Assert.IsNull(readMetadata.Limit);
         }
 
         /// <summary>A stream's metadata, the same in every version but the width of its symbols, which DBN v1 fixes at 22.</summary>
@@ -585,17 +585,17 @@ namespace Databento.CSharpApiClient.UnitTests
             return record;
         }
 
-        internal static byte[] Write<T>(DbnMetadata metadata, IEnumerable<T> records, Action<Stream, DbnMetadata, IEnumerable<T>> write)
+        internal static byte[] Write<T>(DbnMetadata metadata, IEnumerable<T> records, Action<Stream, DbnMetadata, IEnumerable<T>> writeRecords)
         {
-            using MemoryStream stream = new MemoryStream();
-            write(stream, metadata, records);
-            return stream.ToArray();
+            using MemoryStream dbnStream = new MemoryStream();
+            writeRecords(dbnStream, metadata, records);
+            return dbnStream.ToArray();
         }
 
-        internal static DbnMetadata ReadMetadata(byte[] dbn)
+        internal static DbnMetadata ReadMetadata(byte[] dbnBytes)
         {
-            using MemoryStream stream = new MemoryStream(dbn);
-            using BinaryReader reader = new BinaryReader(stream);
+            using MemoryStream dbnStream = new MemoryStream(dbnBytes);
+            using BinaryReader reader = new BinaryReader(dbnStream);
             return DbnMetadata.FromBinaryReader(reader);
         }
 
@@ -603,16 +603,16 @@ namespace Databento.CSharpApiClient.UnitTests
             byte version,
             DbnSchema schema,
             T record,
-            Action<Stream, DbnMetadata, IEnumerable<T>> write,
-            Func<Stream, IEnumerable<T>> read)
+            Action<Stream, DbnMetadata, IEnumerable<T>> writeRecords,
+            Func<Stream, IEnumerable<T>> readRecords)
         {
             DbnMetadata metadata = Metadata(version, schema);
-            byte[] dbn = Write(metadata, new[] { record, record }, write);
+            byte[] dbnBytes = Write(metadata, new[] { record, record }, writeRecords);
 
-            Assert.AreEqual(version, dbn[3], "version byte");
-            RecordAssert.AllPropertiesEqual(metadata, ReadMetadata(dbn), "metadata");
-            using MemoryStream stream = new MemoryStream(dbn);
-            List<T> records = read(stream).ToList();
+            Assert.AreEqual(version, dbnBytes[3], "version byte");
+            RecordAssert.AllPropertiesEqual(metadata, ReadMetadata(dbnBytes), "metadata");
+            using MemoryStream dbnStream = new MemoryStream(dbnBytes);
+            List<T> records = readRecords(dbnStream).ToList();
             Assert.AreEqual(2, records.Count);
             RecordAssert.AllPropertiesEqual(record, records[0]);
             RecordAssert.AllPropertiesEqual(record, records[1]);

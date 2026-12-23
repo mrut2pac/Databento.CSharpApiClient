@@ -33,30 +33,30 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>The gateway's metadata in the given DBN version, then the records' bytes as they are.</summary>
         internal static byte[] Build(byte dbnVersion, params byte[][] records)
         {
-            using(MemoryStream stream = new MemoryStream())
-            using(BinaryWriter writer = new BinaryWriter(stream))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream))
             {
                 Metadata(dbnVersion).WriteToBinaryWriter(writer);
-                foreach(byte[] record in records)
+                foreach(byte[] recordBytes in records)
                 {
-                    writer.Write(record);
+                    writer.Write(recordBytes);
                 }
 
                 writer.Flush();
-                return stream.ToArray();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>A record of the given type and length: its header, then a zeroed body.</summary>
         internal static byte[] Raw(RType recordType, int length, uint instrumentId)
         {
-            byte[] record = new byte[length];
-            record[0] = (byte)(length / 4);
-            record[1] = (byte)recordType;
-            BinaryPrimitives.WriteUInt16LittleEndian(record.AsSpan(2), 1);
-            BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(4), instrumentId);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(8), 1_772_461_800_000_000_123UL);
-            return record;
+            byte[] recordBytes = new byte[length];
+            recordBytes[0] = (byte)(length / 4);
+            recordBytes[1] = (byte)recordType;
+            BinaryPrimitives.WriteUInt16LittleEndian(recordBytes.AsSpan(2), 1);
+            BinaryPrimitives.WriteUInt32LittleEndian(recordBytes.AsSpan(4), instrumentId);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(8), 1_772_461_800_000_000_123UL);
+            return recordBytes;
         }
 
         /// <summary>A trade on the instrument: the 48-byte record with a zeroed body.</summary>
@@ -70,22 +70,22 @@ namespace Databento.CSharpApiClient.UnitTests
         /// </summary>
         internal static byte[] Timed(RType recordType, int length, uint instrumentId, DateTimeOffset tsEvent, DateTimeOffset? tsReceived = null, int receivedOffset = 32)
         {
-            byte[] record = Raw(recordType, length, instrumentId);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(8), Nanoseconds(tsEvent));
+            byte[] recordBytes = Raw(recordType, length, instrumentId);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(8), Nanoseconds(tsEvent));
             if(tsReceived.HasValue)
             {
-                BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(receivedOffset), Nanoseconds(tsReceived.Value));
+                BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(receivedOffset), Nanoseconds(tsReceived.Value));
             }
 
-            return record;
+            return recordBytes;
         }
 
         /// <summary>A trade at a time, received a millisecond later unless told otherwise, with a sequence that tells it from the others.</summary>
         internal static byte[] Trade(uint instrumentId, DateTimeOffset tsEvent, uint sequence, double receivedAfterMilliseconds = 1)
         {
-            byte[] record = Timed(RType.Mbp0, 48, instrumentId, tsEvent, tsEvent.AddMilliseconds(receivedAfterMilliseconds));
-            BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(44), sequence);
-            return record;
+            byte[] recordBytes = Timed(RType.Mbp0, 48, instrumentId, tsEvent, tsEvent.AddMilliseconds(receivedAfterMilliseconds));
+            BinaryPrimitives.WriteUInt32LittleEndian(recordBytes.AsSpan(44), sequence);
+            return recordBytes;
         }
 
         internal static ulong Nanoseconds(DateTimeOffset time)
@@ -119,9 +119,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return Write(writer => record.WriteToBytes(writer, dbnVersion));
         }
 
-        internal static int RecordsStart(byte[] stream)
+        internal static int RecordsStart(byte[] dbnBytes)
         {
-            return 8 + (int)BinaryPrimitives.ReadUInt32LittleEndian(stream.AsSpan(4));
+            return 8 + (int)BinaryPrimitives.ReadUInt32LittleEndian(dbnBytes.AsSpan(4));
         }
 
         internal static byte[] Concat(params byte[][] parts)
@@ -129,14 +129,14 @@ namespace Databento.CSharpApiClient.UnitTests
             return parts.SelectMany(part => part).ToArray();
         }
 
-        private static byte[] Write(Action<BinaryWriter> write)
+        private static byte[] Write(Action<BinaryWriter> writeFields)
         {
-            using(MemoryStream stream = new MemoryStream())
-            using(BinaryWriter writer = new BinaryWriter(stream))
+            using(MemoryStream recordStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(recordStream))
             {
-                write(writer);
+                writeFields(writer);
                 writer.Flush();
-                return stream.ToArray();
+                return recordStream.ToArray();
             }
         }
     }

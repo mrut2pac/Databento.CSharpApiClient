@@ -88,9 +88,9 @@ namespace Databento.CSharpApiClient.UnitTests
             List<string> different = new List<string>();
             foreach(MethodInfo member in OfferedCalls())
             {
-                MethodInfo own = clientType.GetMethod(member.Name, OwnParameters(member));
+                MethodInfo ownMethod = clientType.GetMethod(member.Name, OwnParameters(member));
                 CapturedRequest throughInterface = await CaptureAsync(clientType, member, CancellationToken.None).ConfigureAwait(false);
-                CapturedRequest throughClient = await CaptureAsync(clientType, own, CancellationToken.None).ConfigureAwait(false);
+                CapturedRequest throughClient = await CaptureAsync(clientType, ownMethod, CancellationToken.None).ConfigureAwait(false);
                 if(throughInterface.ToString() != throughClient.ToString())
                 {
                     different.Add(Signature(member) + ": " + throughInterface + " vs " + throughClient);
@@ -129,8 +129,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetCbbo1mAsync_DbnClientThroughTheInterface_ReturnsItsRecordsInAnArrayOfTheInterface()
         {
-            byte[] stream = DbnBinaryBuilder.BuildCbboStream(Cbbo(6475.25), Cbbo(6475.50));
-            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
+            byte[] dbnBytes = DbnBinaryBuilder.BuildCbboStream(Cbbo(6475.25), Cbbo(6475.50));
+            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(dbnBytes))))
             {
                 ICbboRecord[] records = await ((IDatabentoTimeseriesClient)client).GetCbbo1mAsync(Dataset, Symbols, Start, End).ConfigureAwait(false);
 
@@ -164,8 +164,8 @@ namespace Databento.CSharpApiClient.UnitTests
             LevelSeed[] levels = Enumerable.Range(0, 10)
                 .Select(i => new LevelSeed { BidPrice = 500.0 - i, AskPrice = 501.0 + i, BidSize = 1, AskSize = 2, BidCount = 1, AskCount = 1 })
                 .ToArray();
-            byte[] stream = DbnBinaryBuilder.BuildMbp10Stream(new Mbp10Seed { InstrumentId = 42, TsEvent = Start, TsReceived = Start, Price = 500.0, Levels = levels });
-            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(stream))))
+            byte[] dbnBytes = DbnBinaryBuilder.BuildMbp10Stream(new Mbp10Seed { InstrumentId = 42, TsEvent = Start, TsReceived = Start, Price = 500.0, Levels = levels });
+            using(DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(), Transport(new List<CapturedRequest>(), () => Bytes(dbnBytes))))
             {
                 IMbp10Record[] records = await ((IDatabentoTimeseriesClient)client).GetMbp10Async(Dataset, Symbols, Start, End).ConfigureAwait(false);
 
@@ -333,9 +333,9 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static HttpResponseMessage Bytes(byte[] body)
+        private static HttpResponseMessage Bytes(byte[] bodyBytes)
         {
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(body) };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bodyBytes) };
         }
 
         private static HttpResponseMessage Text(string body)
@@ -346,7 +346,7 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>
         /// A transport that records each request as it is sent, since the client disposes it afterwards, answers each with a new response, and is canceled by the token the client sends with it
         /// </summary>
-        private static IHttpTransport Transport(List<CapturedRequest> captured, Func<HttpResponseMessage> respond)
+        private static IHttpTransport Transport(List<CapturedRequest> captured, Func<HttpResponseMessage> createResponse)
         {
             Mock<IHttpTransport> transport = new Mock<IHttpTransport>(MockBehavior.Strict);
             transport
@@ -356,7 +356,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     captured.Add(CapturedRequest.Of(request));
                     return cancellationToken.IsCancellationRequested
                         ? Task.FromCanceled<HttpResponseMessage>(cancellationToken)
-                        : Task.FromResult(respond());
+                        : Task.FromResult(createResponse());
                 });
             transport.Setup(t => t.Dispose());
             return transport.Object;

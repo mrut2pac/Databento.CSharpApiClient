@@ -27,7 +27,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Bbo_JsonAndDbn_ReadTheSameValues()
         {
-            BboRecordJson json = new BboRecordJson
+            BboRecordJson jsonRecord = new BboRecordJson
             {
                 Header = Header(RType.Bbo1S),
                 Price = 21000.25,
@@ -50,7 +50,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 },
                 Symbol = "MNQZ6",
             };
-            BboRecordDbn dbn = new BboRecordDbn
+            BboRecordDbn dbnRecord = new BboRecordDbn
             {
                 RecordType = RType.Bbo1S,
                 PublisherId = 1,
@@ -74,7 +74,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "MNQZ6",
             };
 
-            foreach(IBboRecord record in new IBboRecord[] { json, dbn })
+            foreach(IBboRecord record in new IBboRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Bbo1S, "MNQZ6");
                 Assert.AreEqual(21000.25, record.Price);
@@ -95,7 +95,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Bbo_UndefinedPricesAndNoLevel_ReadAsNull()
         {
-            BboRecordJson json = new BboRecordJson
+            BboRecordJson jsonRecord = new BboRecordJson
             {
                 Header = Header(RType.Bbo1S),
                 Price = null,
@@ -108,7 +108,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     },
                 },
             };
-            BboRecordDbn dbn = new BboRecordDbn
+            BboRecordDbn dbnRecord = new BboRecordDbn
             {
                 Price = double.NaN,
                 Level = new Mbp1LevelDbn
@@ -118,7 +118,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 },
             };
 
-            foreach(IBboRecord record in new IBboRecord[] { json, dbn })
+            foreach(IBboRecord record in new IBboRecord[] { jsonRecord, dbnRecord })
             {
                 Assert.IsNull(record.Price);
                 Assert.IsNull(record.BidPrice);
@@ -139,7 +139,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Cbbo_JsonAndDbn_ReadTheSameValues()
         {
-            CbboRecordJson json = new CbboRecordJson
+            CbboRecordJson jsonRecord = new CbboRecordJson
             {
                 Header = Header(RType.Cbbo1S),
                 Price = 4.05,
@@ -161,7 +161,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 },
                 Symbol = "SPXW  261016C06600000",
             };
-            CbboRecordDbn dbn = new CbboRecordDbn
+            CbboRecordDbn dbnRecord = new CbboRecordDbn
             {
                 RecordType = RType.Cbbo1S,
                 PublisherId = 1,
@@ -181,7 +181,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPXW  261016C06600000",
             };
 
-            foreach(ICbboRecord record in new ICbboRecord[] { json, dbn })
+            foreach(ICbboRecord record in new ICbboRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Cbbo1S, "SPXW  261016C06600000");
                 Assert.AreEqual(4.05, record.Price);
@@ -201,7 +201,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Cbbo_UndefinedPrices_ReadAsNull()
         {
-            CbboRecordJson json = new CbboRecordJson
+            CbboRecordJson jsonRecord = new CbboRecordJson
             {
                 Header = Header(RType.Cbbo1S),
                 Price = null,
@@ -214,14 +214,14 @@ namespace Databento.CSharpApiClient.UnitTests
                     },
                 },
             };
-            CbboRecordDbn dbn = new CbboRecordDbn
+            CbboRecordDbn dbnRecord = new CbboRecordDbn
             {
                 Price = double.NaN,
                 BidPrice = double.NaN,
                 AskPrice = double.NaN,
             };
 
-            foreach(ICbboRecord record in new ICbboRecord[] { json, dbn })
+            foreach(ICbboRecord record in new ICbboRecord[] { jsonRecord, dbnRecord })
             {
                 Assert.IsNull(record.Price);
                 Assert.IsNull(record.BidPrice);
@@ -232,7 +232,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Tcbbo_JsonAndDbn_ReadTheSameValues()
         {
-            TcbboRecordJson json = new TcbboRecordJson
+            TcbboRecordJson jsonRecord = new TcbboRecordJson
             {
                 Header = Header(RType.Tcbbo),
                 Price = 4.05,
@@ -256,7 +256,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 },
                 Symbol = "SPXW  261016C06600000",
             };
-            TcbboRecordDbn dbn = new TcbboRecordDbn
+            TcbboRecordDbn dbnRecord = new TcbboRecordDbn
             {
                 RecordType = RType.Tcbbo,
                 PublisherId = 1,
@@ -281,7 +281,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPXW  261016C06600000",
             };
 
-            foreach(ITcbboRecord record in new ITcbboRecord[] { json, dbn })
+            foreach(ITcbboRecord record in new ITcbboRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Tcbbo, "SPXW  261016C06600000");
                 Assert.AreEqual(4.05, record.Price);
@@ -303,7 +303,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Tcbbo_UndefinedLevelPrices_ReadAsNull()
         {
-            TcbboRecordJson json = new TcbboRecordJson
+            TcbboRecordJson jsonRecord = new TcbboRecordJson
             {
                 Header = Header(RType.Tcbbo),
                 Levels = new[]
@@ -315,7 +315,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     },
                 },
             };
-            TcbboRecordDbn dbn = new TcbboRecordDbn
+            TcbboRecordDbn dbnRecord = new TcbboRecordDbn
             {
                 Level = new CbboLevelDbn
                 {
@@ -324,7 +324,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 },
             };
 
-            foreach(ITcbboRecord record in new ITcbboRecord[] { json, dbn })
+            foreach(ITcbboRecord record in new ITcbboRecord[] { jsonRecord, dbnRecord })
             {
                 Assert.IsNull(record.BidPrice);
                 Assert.IsNull(record.AskPrice);
@@ -334,7 +334,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Trade_JsonAndDbn_ReadTheSameValues()
         {
-            TradeRecordJson json = new TradeRecordJson
+            TradeRecordJson jsonRecord = new TradeRecordJson
             {
                 Header = Header(RType.Mbp0),
                 Price = 6600.25,
@@ -348,7 +348,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Sequence = 123456,
                 Symbol = "SPX",
             };
-            TradeRecordDbn dbn = new TradeRecordDbn
+            TradeRecordDbn dbnRecord = new TradeRecordDbn
             {
                 RecordType = RType.Mbp0,
                 PublisherId = 1,
@@ -366,7 +366,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPX",
             };
 
-            foreach(ITradeRecord record in new ITradeRecord[] { json, dbn })
+            foreach(ITradeRecord record in new ITradeRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Mbp0, "SPX");
                 Assert.AreEqual(6600.25, record.Price);
@@ -397,7 +397,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Ohlcv_JsonAndDbn_ReadTheSameValues()
         {
-            OhlcvRecordJson json = new OhlcvRecordJson
+            OhlcvRecordJson jsonRecord = new OhlcvRecordJson
             {
                 Header = Header(RType.Ohlcv1M),
                 Open = 600.1,
@@ -407,7 +407,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Volume = 125000,
                 Symbol = "QQQ",
             };
-            OhlcvRecordDbn dbn = new OhlcvRecordDbn
+            OhlcvRecordDbn dbnRecord = new OhlcvRecordDbn
             {
                 RecordType = RType.Ohlcv1M,
                 PublisherId = 1,
@@ -421,7 +421,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "QQQ",
             };
 
-            foreach(IOhlcvRecord record in new IOhlcvRecord[] { json, dbn })
+            foreach(IOhlcvRecord record in new IOhlcvRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Ohlcv1M, "QQQ");
                 Assert.AreEqual(600.1, record.Open);
@@ -447,7 +447,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Statistics_JsonAndDbn_ReadTheSameValues()
         {
-            StatisticsRecordJson json = new StatisticsRecordJson
+            StatisticsRecordJson jsonRecord = new StatisticsRecordJson
             {
                 Header = Header(RType.Statistics),
                 TsReceivedUtc = TsReceived,
@@ -462,7 +462,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 StatFlags = MessageInfoBits.Last,
                 Symbol = "SPXW  261016C06600000",
             };
-            StatisticsRecordDbn dbn = new StatisticsRecordDbn
+            StatisticsRecordDbn dbnRecord = new StatisticsRecordDbn
             {
                 RecordType = RType.Statistics,
                 PublisherId = 1,
@@ -481,7 +481,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPXW  261016C06600000",
             };
 
-            foreach(IStatisticsRecord record in new IStatisticsRecord[] { json, dbn })
+            foreach(IStatisticsRecord record in new IStatisticsRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Statistics, "SPXW  261016C06600000");
                 Assert.AreEqual(TsReceived, record.TsReceivedUtc);
@@ -503,19 +503,19 @@ namespace Databento.CSharpApiClient.UnitTests
         public void Statistics_UndefinedPriceAndQuantity_ReadAsNull(long undefinedQuantity)
         {
             // open interest carries no price, and a price statistic no quantity; DBN v1 sends a 32-bit undefined quantity
-            StatisticsRecordJson json = new StatisticsRecordJson
+            StatisticsRecordJson jsonRecord = new StatisticsRecordJson
             {
                 Header = Header(RType.Statistics),
                 Price = double.NaN,
                 Quantity = undefinedQuantity,
             };
-            StatisticsRecordDbn dbn = new StatisticsRecordDbn
+            StatisticsRecordDbn dbnRecord = new StatisticsRecordDbn
             {
                 Price = double.NaN,
                 Quantity = undefinedQuantity,
             };
 
-            foreach(IStatisticsRecord record in new IStatisticsRecord[] { json, dbn })
+            foreach(IStatisticsRecord record in new IStatisticsRecord[] { jsonRecord, dbnRecord })
             {
                 Assert.IsNull(record.Price);
                 Assert.IsNull(record.Quantity);
@@ -525,7 +525,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Mbo_JsonAndDbn_ReadTheSameValues()
         {
-            MboRecordJson json = new MboRecordJson
+            MboRecordJson jsonRecord = new MboRecordJson
             {
                 Header = Header(RType.Mbo),
                 OrderId = 9_000_000_123UL,
@@ -540,7 +540,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Sequence = 88,
                 Symbol = "SPY",
             };
-            MboRecordDbn dbn = new MboRecordDbn
+            MboRecordDbn dbnRecord = new MboRecordDbn
             {
                 RecordType = RType.Mbo,
                 PublisherId = 1,
@@ -559,7 +559,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPY",
             };
 
-            foreach(IMboRecord record in new IMboRecord[] { json, dbn })
+            foreach(IMboRecord record in new IMboRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Mbo, "SPY");
                 Assert.AreEqual(9_000_000_123UL, record.OrderId);
@@ -598,7 +598,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Mbp1_JsonAndDbn_ReadTheSameValues()
         {
-            Mbp1RecordJson json = new Mbp1RecordJson
+            Mbp1RecordJson jsonRecord = new Mbp1RecordJson
             {
                 Header = Header(RType.Mbp1),
                 Price = 501.25,
@@ -613,7 +613,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Levels = new[] { JsonLevel(501.0, 501.5) },
                 Symbol = "SPY",
             };
-            Mbp1RecordDbn dbn = new Mbp1RecordDbn
+            Mbp1RecordDbn dbnRecord = new Mbp1RecordDbn
             {
                 RecordType = RType.Mbp1,
                 PublisherId = 1,
@@ -637,7 +637,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPY",
             };
 
-            foreach(IMbp1Record record in new IMbp1Record[] { json, dbn })
+            foreach(IMbp1Record record in new IMbp1Record[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Mbp1, "SPY");
                 Assert.AreEqual(501.25, record.Price);
@@ -694,7 +694,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Mbp10_JsonAndDbn_ReadTheSameValues()
         {
-            Mbp10RecordJson json = new Mbp10RecordJson
+            Mbp10RecordJson jsonRecord = new Mbp10RecordJson
             {
                 Header = Header(RType.Mbp10),
                 Price = 500.0,
@@ -709,7 +709,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Levels = Enumerable.Range(0, 10).Select(i => JsonLevel(500.0 - i, 501.0 + i)).ToArray(),
                 Symbol = "SPY",
             };
-            Mbp10RecordDbn dbn = new Mbp10RecordDbn
+            Mbp10RecordDbn dbnRecord = new Mbp10RecordDbn
             {
                 RecordType = RType.Mbp10,
                 PublisherId = 1,
@@ -728,7 +728,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPY",
             };
 
-            foreach(IMbp10Record record in new IMbp10Record[] { json, dbn })
+            foreach(IMbp10Record record in new IMbp10Record[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Mbp10, "SPY");
                 Assert.AreEqual(500.0, record.Price);
@@ -786,7 +786,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Tbbo_JsonAndDbn_ReadTheSameValues()
         {
-            TbboRecordJson json = new TbboRecordJson
+            TbboRecordJson jsonRecord = new TbboRecordJson
             {
                 Header = Header(RType.Mbp1),
                 Price = 501.25,
@@ -801,7 +801,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Levels = new[] { JsonLevel(501.0, 501.5) },
                 Symbol = "SPY",
             };
-            TbboRecordDbn dbn = new TbboRecordDbn
+            TbboRecordDbn dbnRecord = new TbboRecordDbn
             {
                 RecordType = RType.Mbp1,
                 PublisherId = 1,
@@ -820,7 +820,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPY",
             };
 
-            foreach(ITbboRecord record in new ITbboRecord[] { json, dbn })
+            foreach(ITbboRecord record in new ITbboRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Mbp1, "SPY");
                 Assert.AreEqual(501.25, record.Price);
@@ -878,7 +878,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Cmbp1_JsonAndDbn_ReadTheSameValues()
         {
-            Cmbp1RecordJson json = new Cmbp1RecordJson
+            Cmbp1RecordJson jsonRecord = new Cmbp1RecordJson
             {
                 Header = Header(RType.Cmbp1),
                 Price = 4.05,
@@ -902,7 +902,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 },
                 Symbol = "SPXW  261016C06600000",
             };
-            Cmbp1RecordDbn dbn = new Cmbp1RecordDbn
+            Cmbp1RecordDbn dbnRecord = new Cmbp1RecordDbn
             {
                 RecordType = RType.Cmbp1,
                 PublisherId = 1,
@@ -927,7 +927,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPXW  261016C06600000",
             };
 
-            foreach(ICmbp1Record record in new ICmbp1Record[] { json, dbn })
+            foreach(ICmbp1Record record in new ICmbp1Record[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Cmbp1, "SPXW  261016C06600000");
                 Assert.AreEqual(4.05, record.Price);
@@ -990,7 +990,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public void Imbalance_JsonAndDbn_ReadTheSameValues()
         {
             DateTime auction = new DateTime(2026, 10, 16, 16, 0, 0, DateTimeKind.Utc);
-            ImbalanceRecordJson json = new ImbalanceRecordJson
+            ImbalanceRecordJson jsonRecord = new ImbalanceRecordJson
             {
                 Header = Header(RType.Imbalance),
                 TsReceivedUtc = TsReceived,
@@ -1015,7 +1015,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 SignificantImbalance = "L",
                 Symbol = "SPY",
             };
-            ImbalanceRecordDbn dbn = new ImbalanceRecordDbn
+            ImbalanceRecordDbn dbnRecord = new ImbalanceRecordDbn
             {
                 RecordType = RType.Imbalance,
                 PublisherId = 1,
@@ -1044,7 +1044,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPY",
             };
 
-            foreach(IImbalanceRecord record in new IImbalanceRecord[] { json, dbn })
+            foreach(IImbalanceRecord record in new IImbalanceRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Imbalance, "SPY");
                 Assert.AreEqual(TsReceived, record.TsReceivedUtc);
@@ -1120,7 +1120,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Status_JsonAndDbn_ReadTheSameValues()
         {
-            StatusRecordJson json = new StatusRecordJson
+            StatusRecordJson jsonRecord = new StatusRecordJson
             {
                 Header = Header(RType.Status),
                 TsReceivedUtc = TsReceived,
@@ -1132,7 +1132,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 IsShortSellRestricted = "~",
                 Symbol = "SPY",
             };
-            StatusRecordDbn dbn = new StatusRecordDbn
+            StatusRecordDbn dbnRecord = new StatusRecordDbn
             {
                 RecordType = RType.Status,
                 PublisherId = 1,
@@ -1148,7 +1148,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Symbol = "SPY",
             };
 
-            foreach(IStatusRecord record in new IStatusRecord[] { json, dbn })
+            foreach(IStatusRecord record in new IStatusRecord[] { jsonRecord, dbnRecord })
             {
                 AssertHeader(record, RType.Status, "SPY");
                 Assert.AreEqual(TsReceived, record.TsReceivedUtc);
@@ -1260,7 +1260,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Definition_UndefinedPricesAndTimesAndEmptyTextsAndCodes_ReadAsNull()
         {
-            DefinitionRecordJson json = new DefinitionRecordJson
+            DefinitionRecordJson jsonRecord = new DefinitionRecordJson
             {
                 Header = Header(RType.InstrumentDef),
                 RawSymbol = string.Empty,
@@ -1268,12 +1268,12 @@ namespace Databento.CSharpApiClient.UnitTests
                 InstrumentClass = string.Empty,
                 LegSide = string.Empty,
             };
-            DefinitionRecordDbn dbn = new DefinitionRecordDbn
+            DefinitionRecordDbn dbnRecord = new DefinitionRecordDbn
             {
                 RawSymbol = string.Empty,
                 SettlementCurrency = string.Empty,
             };
-            foreach(object record in new object[] { json, dbn })
+            foreach(object record in new object[] { jsonRecord, dbnRecord })
             {
                 foreach(PropertyInfo price in record.GetType().GetProperties().Where(property => property.PropertyType == typeof(double)))
                 {
@@ -1281,7 +1281,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 }
             }
 
-            foreach(IDefinitionRecord record in new IDefinitionRecord[] { json, dbn })
+            foreach(IDefinitionRecord record in new IDefinitionRecord[] { jsonRecord, dbnRecord })
             {
                 Assert.IsNull(record.TsReceivedUtc);
                 Assert.IsNull(record.Expiration);

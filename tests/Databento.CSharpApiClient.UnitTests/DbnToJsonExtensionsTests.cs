@@ -39,7 +39,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Cbbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPXW  261016C06600000";
-            CbboRecordDbn dbn = new CbboRecordDbn
+            CbboRecordDbn dbnRecord = new CbboRecordDbn
             {
                 RecordType = RType.Cbbo1M,
                 PublisherId = 30,
@@ -64,10 +64,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"side\":\"A\",\"price\":\"4.010000000\",\"size\":3,\"flags\":130,"
                 + "\"levels\":[{\"bid_px\":\"3.900000000\",\"ask_px\":\"4.100000000\",\"bid_sz\":185,\"ask_sz\":147,\"bid_pb\":31,\"ask_pb\":33}]}";
 
-            CbboRecordJson json = dbn.ToJsonRecord();
+            CbboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetCbbo1mAsync(AnyDataset, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<ICbboRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetCbbo1mAsync(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ICbboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -75,7 +75,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // no trade in the interval and nobody bidding: the API sends null prices, which the DBN decoder reads as NaN
             const string symbol = "SPXW  261016C06600000";
-            CbboRecordDbn dbn = new CbboRecordDbn
+            CbboRecordDbn dbnRecord = new CbboRecordDbn
             {
                 RecordType = RType.Cbbo1M,
                 PublisherId = 30,
@@ -99,13 +99,13 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"side\":\"N\",\"price\":null,\"size\":0,\"flags\":0,"
                 + "\"levels\":[{\"bid_px\":null,\"ask_px\":\"0.050000000\",\"bid_sz\":0,\"ask_sz\":10,\"bid_pb\":0,\"ask_pb\":33}]}";
 
-            CbboRecordJson json = dbn.ToJsonRecord();
+            CbboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            Assert.IsNull(json.Header.TsEventUtc);
-            Assert.IsNull(json.Price);
-            Assert.IsTrue(double.IsNaN(json.Level1.BidPrice));
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetCbbo1mAsync(AnyDataset, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<ICbboRecord>(dbn, json);
+            Assert.IsNull(jsonRecord.Header.TsEventUtc);
+            Assert.IsNull(jsonRecord.Price);
+            Assert.IsTrue(double.IsNaN(jsonRecord.Level1.BidPrice));
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetCbbo1mAsync(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ICbboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -161,7 +161,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Bbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "MNQZ6";
-            BboRecordDbn dbn = new BboRecordDbn
+            BboRecordDbn dbnRecord = new BboRecordDbn
             {
                 RecordType = RType.Bbo1M,
                 PublisherId = 1,
@@ -189,17 +189,17 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"side\":\"B\",\"price\":\"21000.250000000\",\"size\":3,\"flags\":128,\"sequence\":77,"
                 + "\"levels\":[{\"bid_px\":\"21000.000000000\",\"ask_px\":\"21000.500000000\",\"bid_sz\":10,\"ask_sz\":12,\"bid_ct\":4,\"ask_ct\":5}]}";
 
-            BboRecordJson json = dbn.ToJsonRecord();
+            BboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetBbo1mAsync(AnyDataset, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IBboRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetBbo1mAsync(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IBboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
         public async Task Bbo_UndefinedValues_MapAsTheJsonClientReadsThem()
         {
             const string symbol = "MNQZ6";
-            BboRecordDbn dbn = new BboRecordDbn
+            BboRecordDbn dbnRecord = new BboRecordDbn
             {
                 RecordType = RType.Bbo1S,
                 PublisherId = 1,
@@ -227,12 +227,12 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"side\":\"N\",\"price\":null,\"size\":0,\"flags\":0,\"sequence\":78,"
                 + "\"levels\":[{\"bid_px\":\"21000.000000000\",\"ask_px\":null,\"bid_sz\":10,\"ask_sz\":0,\"bid_ct\":4,\"ask_ct\":0}]}";
 
-            BboRecordJson json = dbn.ToJsonRecord();
+            BboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            Assert.IsNull(json.Price);
-            Assert.IsTrue(double.IsNaN(json.Level1.AskPrice));
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetBbo1sAsync(AnyDataset, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IBboRecord>(dbn, json);
+            Assert.IsNull(jsonRecord.Price);
+            Assert.IsTrue(double.IsNaN(jsonRecord.Level1.AskPrice));
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetBbo1sAsync(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IBboRecord>(dbnRecord, jsonRecord);
         }
 
         // =====================================================================
@@ -243,7 +243,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Tcbbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPXW  261016P06500000";
-            TcbboRecordDbn dbn = new TcbboRecordDbn
+            TcbboRecordDbn dbnRecord = new TcbboRecordDbn
             {
                 RecordType = RType.Tcbbo,
                 PublisherId = 30,
@@ -272,10 +272,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":\"T\",\"side\":\"B\",\"flags\":128,\"price\":\"4.050000000\",\"size\":2,\"ts_in_delta\":1500,"
                 + "\"levels\":[{\"bid_px\":\"4.000000000\",\"ask_px\":\"4.100000000\",\"bid_sz\":7,\"ask_sz\":25,\"bid_pb\":31,\"ask_pb\":46}]}";
 
-            TcbboRecordJson json = dbn.ToJsonRecord();
+            TcbboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetTcbboAsync(AnyDataset, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<ITcbboRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetTcbboAsync(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ITcbboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -316,7 +316,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Trade_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            TradeRecordDbn dbn = new TradeRecordDbn
+            TradeRecordDbn dbnRecord = new TradeRecordDbn
             {
                 RecordType = RType.Mbp0,
                 PublisherId = 2,
@@ -338,10 +338,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":\"T\",\"side\":\"A\",\"depth\":1,\"price\":\"580.120000000\",\"size\":100,\"flags\":128,"
                 + "\"ts_in_delta\":18456,\"sequence\":1234567}";
 
-            TradeRecordJson json = dbn.ToJsonRecord();
+            TradeRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetTradesAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<ITradeRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetTradesAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ITradeRecord>(dbnRecord, jsonRecord);
         }
 
         // =====================================================================
@@ -352,7 +352,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Ohlcv_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            OhlcvRecordDbn dbn = new OhlcvRecordDbn
+            OhlcvRecordDbn dbnRecord = new OhlcvRecordDbn
             {
                 RecordType = RType.Ohlcv1M,
                 PublisherId = 2,
@@ -368,10 +368,10 @@ namespace Databento.CSharpApiClient.UnitTests
             string apiLine = "{\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000000000Z\",\"rtype\":33,\"publisher_id\":2,\"instrument_id\":15144},"
                 + "\"open\":\"580.100000000\",\"high\":\"580.500000000\",\"low\":\"579.900000000\",\"close\":\"580.250000000\",\"volume\":\"125300\"}";
 
-            OhlcvRecordJson json = dbn.ToJsonRecord();
+            OhlcvRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetOhlcv1mAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IOhlcvRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetOhlcv1mAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IOhlcvRecord>(dbnRecord, jsonRecord);
         }
 
         // =====================================================================
@@ -382,7 +382,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Statistics_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "ESH4";
-            StatisticsRecordDbn dbn = new StatisticsRecordDbn
+            StatisticsRecordDbn dbnRecord = new StatisticsRecordDbn
             {
                 RecordType = RType.Statistics,
                 PublisherId = 1,
@@ -405,10 +405,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"ts_ref\":\"2024-03-14T00:00:00.000000000Z\",\"price\":\"4321.750000000\",\"quantity\":\"2048000\","
                 + "\"sequence\":12345678,\"ts_in_delta\":9000,\"stat_type\":3,\"channel_id\":2,\"update_action\":1,\"stat_flags\":2}";
 
-            StatisticsRecordJson json = dbn.ToJsonRecord();
+            StatisticsRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetStatisticsAsync(Datasets.GlbxMdp3, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IStatisticsRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetStatisticsAsync(Datasets.GlbxMdp3, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IStatisticsRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -416,7 +416,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // a settlement price has no quantity and an open-interest count no price; this record has neither, nor a reference time
             const string symbol = "ESH4";
-            StatisticsRecordDbn dbn = new StatisticsRecordDbn
+            StatisticsRecordDbn dbnRecord = new StatisticsRecordDbn
             {
                 RecordType = RType.Statistics,
                 PublisherId = 1,
@@ -439,10 +439,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"ts_ref\":null,\"price\":null,\"quantity\":\"9223372036854775807\","
                 + "\"sequence\":12345679,\"ts_in_delta\":0,\"stat_type\":5,\"channel_id\":0,\"update_action\":2,\"stat_flags\":0}";
 
-            StatisticsRecordJson json = dbn.ToJsonRecord();
+            StatisticsRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetStatisticsAsync(Datasets.GlbxMdp3, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IStatisticsRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetStatisticsAsync(Datasets.GlbxMdp3, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IStatisticsRecord>(dbnRecord, jsonRecord);
         }
 
         // =====================================================================
@@ -453,7 +453,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Mbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            MboRecordDbn dbn = new MboRecordDbn
+            MboRecordDbn dbnRecord = new MboRecordDbn
             {
                 RecordType = RType.Mbo,
                 PublisherId = 2,
@@ -476,10 +476,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":\"A\",\"side\":\"B\",\"price\":\"580.120000000\",\"size\":100,\"channel_id\":3,\"order_id\":\"9876543210\","
                 + "\"flags\":128,\"ts_in_delta\":18456,\"sequence\":1234567}";
 
-            MboRecordJson json = dbn.ToJsonRecord();
+            MboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IMboRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetMboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -487,7 +487,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // a book clear carries no price
             const string symbol = "SPY";
-            MboRecordDbn dbn = new MboRecordDbn
+            MboRecordDbn dbnRecord = new MboRecordDbn
             {
                 RecordType = RType.Mbo,
                 PublisherId = 2,
@@ -503,18 +503,18 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"hd\":{\"ts_event\":\"2026-10-16T14:30:00.000000000Z\",\"rtype\":160,\"publisher_id\":2,\"instrument_id\":15144},"
                 + "\"action\":\"R\",\"side\":\"N\",\"price\":null,\"size\":0,\"channel_id\":0,\"order_id\":\"0\",\"flags\":0,\"ts_in_delta\":0,\"sequence\":0}";
 
-            MboRecordJson json = dbn.ToJsonRecord();
+            MboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            Assert.IsTrue(double.IsNaN(json.Price));
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IMboRecord>(dbn, json);
+            Assert.IsTrue(double.IsNaN(jsonRecord.Price));
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetMboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
         public async Task Mbp1_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            Mbp1RecordDbn dbn = new Mbp1RecordDbn
+            Mbp1RecordDbn dbnRecord = new Mbp1RecordDbn
             {
                 RecordType = RType.Mbp1,
                 PublisherId = 2,
@@ -543,17 +543,17 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"ts_in_delta\":18456,\"sequence\":1234567,"
                 + "\"levels\":[{\"bid_px\":\"580.110000000\",\"ask_px\":\"580.130000000\",\"bid_sz\":300,\"ask_sz\":200,\"bid_ct\":3,\"ask_ct\":2}]}";
 
-            Mbp1RecordJson json = dbn.ToJsonRecord();
+            Mbp1RecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMbp1Async(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IMbp1Record>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetMbp1Async(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMbp1Record>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
         public async Task Mbp10_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            Mbp10RecordDbn dbn = new Mbp10RecordDbn
+            Mbp10RecordDbn dbnRecord = new Mbp10RecordDbn
             {
                 RecordType = RType.Mbp10,
                 PublisherId = 2,
@@ -595,17 +595,17 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":\"C\",\"side\":\"B\",\"depth\":4,\"price\":\"580.120000000\",\"size\":100,\"flags\":128,"
                 + "\"ts_in_delta\":18456,\"sequence\":1234567,\"levels\":[" + levels + "]}";
 
-            Mbp10RecordJson json = dbn.ToJsonRecord();
+            Mbp10RecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetMbp10Async(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IMbp10Record>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetMbp10Async(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IMbp10Record>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
         public async Task Tbbo_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            TbboRecordDbn dbn = new TbboRecordDbn
+            TbboRecordDbn dbnRecord = new TbboRecordDbn
             {
                 RecordType = RType.Mbp1,
                 PublisherId = 2,
@@ -637,17 +637,17 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"ts_in_delta\":18456,\"sequence\":1234567,"
                 + "\"levels\":[{\"bid_px\":\"580.110000000\",\"ask_px\":\"580.130000000\",\"bid_sz\":300,\"ask_sz\":200,\"bid_ct\":3,\"ask_ct\":2}]}";
 
-            TbboRecordJson json = dbn.ToJsonRecord();
+            TbboRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetTbboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<ITbboRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetTbboAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ITbboRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
         public async Task Cmbp1_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPXW  261016P06500000";
-            Cmbp1RecordDbn dbn = new Cmbp1RecordDbn
+            Cmbp1RecordDbn dbnRecord = new Cmbp1RecordDbn
             {
                 RecordType = RType.Cmbp1,
                 PublisherId = 30,
@@ -676,10 +676,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":\"A\",\"side\":\"A\",\"flags\":128,\"price\":\"4.050000000\",\"size\":2,\"ts_in_delta\":1500,"
                 + "\"levels\":[{\"bid_px\":\"4.000000000\",\"ask_px\":\"4.100000000\",\"bid_sz\":7,\"ask_sz\":25,\"bid_pb\":31,\"ask_pb\":46}]}";
 
-            Cmbp1RecordJson json = dbn.ToJsonRecord();
+            Cmbp1RecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetCmbp1Async(AnyDataset, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<ICmbp1Record>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetCmbp1Async(AnyDataset, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<ICmbp1Record>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -715,7 +715,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Imbalance_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            ImbalanceRecordDbn dbn = new ImbalanceRecordDbn
+            ImbalanceRecordDbn dbnRecord = new ImbalanceRecordDbn
             {
                 RecordType = RType.Imbalance,
                 PublisherId = 4,
@@ -752,22 +752,22 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"auction_type\":\"C\",\"side\":\"B\",\"auction_status\":1,\"freeze_status\":2,\"num_extensions\":0,"
                 + "\"unpaired_side\":\"S\",\"significant_imbalance\":\"L\"}";
 
-            ImbalanceRecordJson json = dbn.ToJsonRecord();
+            ImbalanceRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetImbalanceAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IImbalanceRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetImbalanceAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IImbalanceRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
         public void Imbalance_UnsetCodeAndAuctionTime_MapToNull()
         {
-            ImbalanceRecordDbn dbn = new ImbalanceRecordDbn { TsEventUtc = Utc(2026, 10, 16, 19, 55, 0), AuctionType = '\0', AuctionTime = null };
+            ImbalanceRecordDbn dbnRecord = new ImbalanceRecordDbn { TsEventUtc = Utc(2026, 10, 16, 19, 55, 0), AuctionType = '\0', AuctionTime = null };
 
-            ImbalanceRecordJson json = dbn.ToJsonRecord();
+            ImbalanceRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            Assert.IsNull(json.AuctionType);
-            Assert.IsNull(json.AuctionTime);
-            AssertSameThroughInterface<IImbalanceRecord>(dbn, json);
+            Assert.IsNull(jsonRecord.AuctionType);
+            Assert.IsNull(jsonRecord.AuctionTime);
+            AssertSameThroughInterface<IImbalanceRecord>(dbnRecord, jsonRecord);
         }
 
         // =====================================================================
@@ -778,7 +778,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Status_ToJsonRecord_IsTheRecordTheJsonClientReads()
         {
             const string symbol = "SPY";
-            StatusRecordDbn dbn = new StatusRecordDbn
+            StatusRecordDbn dbnRecord = new StatusRecordDbn
             {
                 RecordType = RType.Status,
                 PublisherId = 2,
@@ -797,10 +797,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"hd\":{\"ts_event\":\"2026-10-16T13:30:00.000123400Z\",\"rtype\":18,\"publisher_id\":2,\"instrument_id\":15144},"
                 + "\"action\":7,\"reason\":12,\"trading_event\":3,\"is_trading\":\"Y\",\"is_quoting\":\"~\",\"is_short_sell_restricted\":\"N\"}";
 
-            StatusRecordJson json = dbn.ToJsonRecord();
+            StatusRecordJson jsonRecord = dbnRecord.ToJsonRecord();
 
-            await AssertIsTheJsonClientsRecordAsync(json, apiLine, c => c.GetStatusAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
-            AssertSameThroughInterface<IStatusRecord>(dbn, json);
+            await AssertIsTheJsonClientsRecordAsync(jsonRecord, apiLine, c => c.GetStatusAsync(Datasets.XnasItch, symbol, AnyStart, AnyEnd));
+            AssertSameThroughInterface<IStatusRecord>(dbnRecord, jsonRecord);
         }
 
         [TestMethod]
@@ -849,20 +849,20 @@ namespace Databento.CSharpApiClient.UnitTests
         // The mapped record serializes exactly as the record the JSON client reads from the API's line, and what it serializes
         // to reads back as the same record, through the client and through plain System.Text.Json alike, so a saved DBN download
         // is indistinguishable from a JSON one.
-        private static async Task AssertIsTheJsonClientsRecordAsync<TJson>(TJson mapped, string apiLine, Func<DatabentoHistoricalJsonClient, Task<TJson[]>> fetch)
+        private static async Task AssertIsTheJsonClientsRecordAsync<TJson>(TJson mapped, string apiLine, Func<DatabentoHistoricalJsonClient, Task<TJson[]>> fetchAsync)
         {
-            string fromApi = JsonSerializer.Serialize(await FetchOneAsync(apiLine, fetch));
+            string fromApi = JsonSerializer.Serialize(await FetchOneAsync(apiLine, fetchAsync));
             string fromDbn = JsonSerializer.Serialize(mapped);
             Assert.AreEqual(fromApi, fromDbn);
 
-            string readBack = JsonSerializer.Serialize(await FetchOneAsync(fromDbn, fetch));
+            string readBack = JsonSerializer.Serialize(await FetchOneAsync(fromDbn, fetchAsync));
             Assert.AreEqual(fromApi, readBack);
 
             string readBackPlain = JsonSerializer.Serialize(JsonSerializer.Deserialize<TJson>(fromDbn));
             Assert.AreEqual(fromApi, readBackPlain);
         }
 
-        private static async Task<TJson> FetchOneAsync<TJson>(string responseLine, Func<DatabentoHistoricalJsonClient, Task<TJson[]>> fetch)
+        private static async Task<TJson> FetchOneAsync<TJson>(string responseLine, Func<DatabentoHistoricalJsonClient, Task<TJson[]>> fetchAsync)
         {
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -870,13 +870,13 @@ namespace Databento.CSharpApiClient.UnitTests
             });
 
             using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
-            TJson[] records = await fetch(client);
+            TJson[] records = await fetchAsync(client);
             Assert.AreEqual(1, records.Length);
             return records[0];
         }
 
         // every property of the record interface, its base interfaces' included, reads the same from both records
-        private static void AssertSameThroughInterface<TInterface>(TInterface dbn, TInterface json)
+        private static void AssertSameThroughInterface<TInterface>(TInterface dbnRecord, TInterface jsonRecord)
         {
             IEnumerable<PropertyInfo> properties = new[] { typeof(TInterface) }
                 .Concat(typeof(TInterface).GetInterfaces())
@@ -885,8 +885,8 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 if(property.PropertyType == typeof(IReadOnlyList<IBookLevel>))
                 {
-                    IReadOnlyList<IBookLevel> dbnLevels = (IReadOnlyList<IBookLevel>)property.GetValue(dbn);
-                    IReadOnlyList<IBookLevel> jsonLevels = (IReadOnlyList<IBookLevel>)property.GetValue(json);
+                    IReadOnlyList<IBookLevel> dbnLevels = (IReadOnlyList<IBookLevel>)property.GetValue(dbnRecord);
+                    IReadOnlyList<IBookLevel> jsonLevels = (IReadOnlyList<IBookLevel>)property.GetValue(jsonRecord);
                     Assert.AreEqual(dbnLevels.Count, jsonLevels.Count, property.Name + ".Count");
                     for(int i = 0; i < dbnLevels.Count; ++i)
                     {
@@ -896,7 +896,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     continue;
                 }
 
-                Assert.AreEqual(property.GetValue(dbn), property.GetValue(json), property.DeclaringType.Name + "." + property.Name);
+                Assert.AreEqual(property.GetValue(dbnRecord), property.GetValue(jsonRecord), property.DeclaringType.Name + "." + property.Name);
             }
         }
     }

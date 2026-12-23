@@ -233,13 +233,13 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>
         /// A transport that records each request as it is sent, its form read then, since the client disposes the request afterwards
         /// </summary>
-        private static IHttpTransport Transport(List<CapturedRequest> captured, Func<int, HttpResponseMessage> respond)
+        private static IHttpTransport Transport(List<CapturedRequest> captured, Func<int, HttpResponseMessage> createResponse)
         {
             Mock<IHttpTransport> transport = new Mock<IHttpTransport>(MockBehavior.Strict);
             transport
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
                 .Callback<HttpRequestMessage, CancellationToken>((request, _) => captured.Add(CapturedRequest.Of(request)))
-                .ReturnsAsync(() => respond(captured.Count));
+                .ReturnsAsync(() => createResponse(captured.Count));
             transport.Setup(t => t.Dispose());
             return transport.Object;
         }
@@ -249,10 +249,10 @@ namespace Databento.CSharpApiClient.UnitTests
         /// </summary>
         private sealed class CapturedRequest
         {
-            private CapturedRequest(HttpMethod method, string uri, Dictionary<string, string> form, string contentType)
+            private CapturedRequest(HttpMethod method, string requestUri, Dictionary<string, string> form, string contentType)
             {
                 this.Method = method;
-                this.Uri = uri;
+                this.Uri = requestUri;
                 this.Form = form;
                 this.ContentType = contentType;
             }

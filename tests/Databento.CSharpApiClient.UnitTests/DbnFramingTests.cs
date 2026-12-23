@@ -77,20 +77,20 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                CbboSeed s = seeds[i];
-                CbboRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                AssertPriceEqual(s.BidPrice, r.BidPrice, $"records[{i}].BidPrice");
-                AssertPriceEqual(s.AskPrice, r.AskPrice, $"records[{i}].AskPrice");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.BidSize, r.BidSize, $"records[{i}].BidSize");
-                Assert.AreEqual(s.AskSize, r.AskSize, $"records[{i}].AskSize");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                Assert.AreEqual(s.PublisherId, r.PublisherId, $"records[{i}].PublisherId");
-                Assert.AreEqual(s.BidPublisherId, r.BidPublisherId, $"records[{i}].BidPublisherId");
-                Assert.AreEqual(s.AskPublisherId, r.AskPublisherId, $"records[{i}].AskPublisherId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                CbboSeed seed = seeds[i];
+                CbboRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                AssertPriceEqual(seed.BidPrice, record.BidPrice, $"records[{i}].BidPrice");
+                AssertPriceEqual(seed.AskPrice, record.AskPrice, $"records[{i}].AskPrice");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.BidSize, record.BidSize, $"records[{i}].BidSize");
+                Assert.AreEqual(seed.AskSize, record.AskSize, $"records[{i}].AskSize");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                Assert.AreEqual(seed.PublisherId, record.PublisherId, $"records[{i}].PublisherId");
+                Assert.AreEqual(seed.BidPublisherId, record.BidPublisherId, $"records[{i}].BidPublisherId");
+                Assert.AreEqual(seed.AskPublisherId, record.AskPublisherId, $"records[{i}].AskPublisherId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -138,15 +138,15 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                TradesSeed s = seeds[i];
-                TradeRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.AreEqual(s.TsInDelta, r.TsInDelta, $"records[{i}].TsInDelta");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                TradesSeed seed = seeds[i];
+                TradeRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.AreEqual(seed.TsInDelta, record.TsInDelta, $"records[{i}].TsInDelta");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -192,20 +192,20 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                Mbp1Seed s = seeds[i];
-                Mbp1RecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                AssertPriceEqual(s.BidPrice, r.BidPrice, $"records[{i}].BidPrice");
-                AssertPriceEqual(s.AskPrice, r.AskPrice, $"records[{i}].AskPrice");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.BidSize, r.BidSize, $"records[{i}].BidSize");
-                Assert.AreEqual(s.AskSize, r.AskSize, $"records[{i}].AskSize");
-                Assert.AreEqual(s.BidCount, r.BidCount, $"records[{i}].BidCount");
-                Assert.AreEqual(s.AskCount, r.AskCount, $"records[{i}].AskCount");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                Mbp1Seed seed = seeds[i];
+                Mbp1RecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                AssertPriceEqual(seed.BidPrice, record.BidPrice, $"records[{i}].BidPrice");
+                AssertPriceEqual(seed.AskPrice, record.AskPrice, $"records[{i}].AskPrice");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.BidSize, record.BidSize, $"records[{i}].BidSize");
+                Assert.AreEqual(seed.AskSize, record.AskSize, $"records[{i}].AskSize");
+                Assert.AreEqual(seed.BidCount, record.BidCount, $"records[{i}].BidCount");
+                Assert.AreEqual(seed.AskCount, record.AskCount, $"records[{i}].AskCount");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -247,17 +247,17 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                MboSeed s = seeds[i];
-                MboRecordDbn r = records[i];
-                Assert.AreEqual(s.OrderId, r.OrderId, $"records[{i}].OrderId");
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.ChannelId, r.ChannelId, $"records[{i}].ChannelId");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.AreEqual(s.TsInDelta, r.TsInDelta, $"records[{i}].TsInDelta");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                MboSeed seed = seeds[i];
+                MboRecordDbn record = records[i];
+                Assert.AreEqual(seed.OrderId, record.OrderId, $"records[{i}].OrderId");
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.ChannelId, record.ChannelId, $"records[{i}].ChannelId");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.AreEqual(seed.TsInDelta, record.TsInDelta, $"records[{i}].TsInDelta");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -304,17 +304,17 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                Mbp10Seed s = seeds[i];
-                Mbp10RecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.AreEqual(s.TsInDelta, r.TsInDelta, $"records[{i}].TsInDelta");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                Assert.IsNotNull(r.Levels, $"records[{i}].Levels not null");
-                Assert.AreEqual(10, r.Levels.Length, $"records[{i}].Levels.Length = 10");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                Mbp10Seed seed = seeds[i];
+                Mbp10RecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.AreEqual(seed.TsInDelta, record.TsInDelta, $"records[{i}].TsInDelta");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                Assert.IsNotNull(record.Levels, $"records[{i}].Levels not null");
+                Assert.AreEqual(10, record.Levels.Length, $"records[{i}].Levels.Length = 10");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
 
             // Verify level data for first record
@@ -366,18 +366,18 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                BboSeed s = seeds[i];
-                BboRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.IsNotNull(r.Level, $"records[{i}].Level not null");
-                AssertPriceEqual(s.BidPrice, r.Level.BidPrice, $"records[{i}].Level.BidPrice");
-                AssertPriceEqual(s.AskPrice, r.Level.AskPrice, $"records[{i}].Level.AskPrice");
-                Assert.AreEqual(s.BidSize, r.Level.BidSize, $"records[{i}].Level.BidSize");
-                Assert.AreEqual(s.AskSize, r.Level.AskSize, $"records[{i}].Level.AskSize");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                BboSeed seed = seeds[i];
+                BboRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.IsNotNull(record.Level, $"records[{i}].Level not null");
+                AssertPriceEqual(seed.BidPrice, record.Level.BidPrice, $"records[{i}].Level.BidPrice");
+                AssertPriceEqual(seed.AskPrice, record.Level.AskPrice, $"records[{i}].Level.AskPrice");
+                Assert.AreEqual(seed.BidSize, record.Level.BidSize, $"records[{i}].Level.BidSize");
+                Assert.AreEqual(seed.AskSize, record.Level.AskSize, $"records[{i}].Level.AskSize");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -423,17 +423,17 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                TbboSeed s = seeds[i];
-                TbboRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.IsNotNull(r.Level, $"records[{i}].Level not null");
-                AssertPriceEqual(s.BidPrice, r.Level.BidPrice, $"records[{i}].Level.BidPrice");
-                AssertPriceEqual(s.AskPrice, r.Level.AskPrice, $"records[{i}].Level.AskPrice");
-                Assert.AreEqual(s.BidCount, r.Level.BidCount, $"records[{i}].Level.BidCount");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                TbboSeed seed = seeds[i];
+                TbboRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.IsNotNull(record.Level, $"records[{i}].Level not null");
+                AssertPriceEqual(seed.BidPrice, record.Level.BidPrice, $"records[{i}].Level.BidPrice");
+                AssertPriceEqual(seed.AskPrice, record.Level.AskPrice, $"records[{i}].Level.AskPrice");
+                Assert.AreEqual(seed.BidCount, record.Level.BidCount, $"records[{i}].Level.BidCount");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -479,18 +479,18 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                TcbboSeed s = seeds[i];
-                TcbboRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Size, r.Size, $"records[{i}].Size");
-                Assert.AreEqual(s.TsInDelta, r.TsInDelta, $"records[{i}].TsInDelta");
-                Assert.IsNotNull(r.Level, $"records[{i}].Level not null");
-                AssertPriceEqual(s.BidPrice, r.Level.BidPrice, $"records[{i}].Level.BidPrice");
-                AssertPriceEqual(s.AskPrice, r.Level.AskPrice, $"records[{i}].Level.AskPrice");
-                Assert.AreEqual(s.BidPublisherId, r.Level.BidPublisherId, $"records[{i}].Level.BidPublisherId");
-                Assert.AreEqual(s.AskPublisherId, r.Level.AskPublisherId, $"records[{i}].Level.AskPublisherId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                TcbboSeed seed = seeds[i];
+                TcbboRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Size, record.Size, $"records[{i}].Size");
+                Assert.AreEqual(seed.TsInDelta, record.TsInDelta, $"records[{i}].TsInDelta");
+                Assert.IsNotNull(record.Level, $"records[{i}].Level not null");
+                AssertPriceEqual(seed.BidPrice, record.Level.BidPrice, $"records[{i}].Level.BidPrice");
+                AssertPriceEqual(seed.AskPrice, record.Level.AskPrice, $"records[{i}].Level.AskPrice");
+                Assert.AreEqual(seed.BidPublisherId, record.Level.BidPublisherId, $"records[{i}].Level.BidPublisherId");
+                Assert.AreEqual(seed.AskPublisherId, record.Level.AskPublisherId, $"records[{i}].Level.AskPublisherId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -536,14 +536,14 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                TcbboSeed s = seeds[i];
-                Cmbp1RecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.TsInDelta, r.TsInDelta, $"records[{i}].TsInDelta");
-                Assert.IsNotNull(r.Level, $"records[{i}].Level not null");
-                AssertPriceEqual(s.BidPrice, r.Level.BidPrice, $"records[{i}].Level.BidPrice");
-                Assert.AreEqual(s.BidPublisherId, r.Level.BidPublisherId, $"records[{i}].Level.BidPublisherId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
+                TcbboSeed seed = seeds[i];
+                Cmbp1RecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.TsInDelta, record.TsInDelta, $"records[{i}].TsInDelta");
+                Assert.IsNotNull(record.Level, $"records[{i}].Level not null");
+                AssertPriceEqual(seed.BidPrice, record.Level.BidPrice, $"records[{i}].Level.BidPrice");
+                Assert.AreEqual(seed.BidPublisherId, record.Level.BidPublisherId, $"records[{i}].Level.BidPublisherId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
             }
         }
 
@@ -581,15 +581,15 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                OhlcvSeed s = seeds[i];
-                OhlcvRecordDbn r = records[i];
-                AssertPriceEqual(s.Open, r.Open, $"records[{i}].Open");
-                AssertPriceEqual(s.High, r.High, $"records[{i}].High");
-                AssertPriceEqual(s.Low, r.Low, $"records[{i}].Low");
-                AssertPriceEqual(s.Close, r.Close, $"records[{i}].Close");
-                Assert.AreEqual(s.Volume, r.Volume, $"records[{i}].Volume");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
+                OhlcvSeed seed = seeds[i];
+                OhlcvRecordDbn record = records[i];
+                AssertPriceEqual(seed.Open, record.Open, $"records[{i}].Open");
+                AssertPriceEqual(seed.High, record.High, $"records[{i}].High");
+                AssertPriceEqual(seed.Low, record.Low, $"records[{i}].Low");
+                AssertPriceEqual(seed.Close, record.Close, $"records[{i}].Close");
+                Assert.AreEqual(seed.Volume, record.Volume, $"records[{i}].Volume");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
             }
         }
 
@@ -633,17 +633,17 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                StatisticsSeed s = seeds[i];
-                StatisticsRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Quantity, r.Quantity, $"records[{i}].Quantity");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.AreEqual(s.StatType, r.StatType, $"records[{i}].StatType");
-                Assert.AreEqual(s.ChannelId, r.ChannelId, $"records[{i}].ChannelId");
-                Assert.AreEqual(s.UpdateAction, r.UpdateAction, $"records[{i}].UpdateAction");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                StatisticsSeed seed = seeds[i];
+                StatisticsRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Quantity, record.Quantity, $"records[{i}].Quantity");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.AreEqual(seed.StatType, record.StatType, $"records[{i}].StatType");
+                Assert.AreEqual(seed.ChannelId, record.ChannelId, $"records[{i}].ChannelId");
+                Assert.AreEqual(seed.UpdateAction, record.UpdateAction, $"records[{i}].UpdateAction");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -685,19 +685,19 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                StatisticsSeed s = seeds[i];
-                StatisticsRecordDbn r = records[i];
-                AssertPriceEqual(s.Price, r.Price, $"records[{i}].Price");
-                Assert.AreEqual(s.Quantity, r.Quantity, $"records[{i}].Quantity");
-                Assert.AreEqual(s.Sequence, r.Sequence, $"records[{i}].Sequence");
-                Assert.AreEqual(s.TsInDelta, r.TsInDelta, $"records[{i}].TsInDelta");
-                Assert.AreEqual(s.StatType, r.StatType, $"records[{i}].StatType");
-                Assert.AreEqual(s.ChannelId, r.ChannelId, $"records[{i}].ChannelId");
-                Assert.AreEqual(s.UpdateAction, r.UpdateAction, $"records[{i}].UpdateAction");
-                Assert.AreEqual(s.StatFlags, (byte)r.StatFlags, $"records[{i}].StatFlags");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                StatisticsSeed seed = seeds[i];
+                StatisticsRecordDbn record = records[i];
+                AssertPriceEqual(seed.Price, record.Price, $"records[{i}].Price");
+                Assert.AreEqual(seed.Quantity, record.Quantity, $"records[{i}].Quantity");
+                Assert.AreEqual(seed.Sequence, record.Sequence, $"records[{i}].Sequence");
+                Assert.AreEqual(seed.TsInDelta, record.TsInDelta, $"records[{i}].TsInDelta");
+                Assert.AreEqual(seed.StatType, record.StatType, $"records[{i}].StatType");
+                Assert.AreEqual(seed.ChannelId, record.ChannelId, $"records[{i}].ChannelId");
+                Assert.AreEqual(seed.UpdateAction, record.UpdateAction, $"records[{i}].UpdateAction");
+                Assert.AreEqual(seed.StatFlags, (byte)record.StatFlags, $"records[{i}].StatFlags");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
 
             // DBN's undefined timestamp (u64::MAX) is null, as the JSON encoding reports it
@@ -741,17 +741,17 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                StatusSeed s = seeds[i];
-                StatusRecordDbn r = records[i];
-                Assert.AreEqual(s.Action, r.Action, $"records[{i}].Action");
-                Assert.AreEqual(s.Reason, r.Reason, $"records[{i}].Reason");
-                Assert.AreEqual(s.TradingEvent, r.TradingEvent, $"records[{i}].TradingEvent");
-                Assert.AreEqual(s.IsTrading, r.IsTrading, $"records[{i}].IsTrading");
-                Assert.AreEqual(s.IsQuoting, r.IsQuoting, $"records[{i}].IsQuoting");
-                Assert.AreEqual(s.IsShortSellRestricted, r.IsShortSellRestricted, $"records[{i}].IsShortSellRestricted");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                StatusSeed seed = seeds[i];
+                StatusRecordDbn record = records[i];
+                Assert.AreEqual(seed.Action, record.Action, $"records[{i}].Action");
+                Assert.AreEqual(seed.Reason, record.Reason, $"records[{i}].Reason");
+                Assert.AreEqual(seed.TradingEvent, record.TradingEvent, $"records[{i}].TradingEvent");
+                Assert.AreEqual(seed.IsTrading, record.IsTrading, $"records[{i}].IsTrading");
+                Assert.AreEqual(seed.IsQuoting, record.IsQuoting, $"records[{i}].IsQuoting");
+                Assert.AreEqual(seed.IsShortSellRestricted, record.IsShortSellRestricted, $"records[{i}].IsShortSellRestricted");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
             }
         }
 
@@ -821,18 +821,18 @@ namespace Databento.CSharpApiClient.UnitTests
 
             for(int i = 0; i < seeds.Length; i++)
             {
-                ImbalanceSeed s = seeds[i];
-                ImbalanceRecordDbn r = records[i];
-                AssertPriceEqual(s.RefPrice, r.RefPrice, $"records[{i}].RefPrice");
-                AssertPriceEqual(s.IndMatchPrice, r.IndMatchPrice, $"records[{i}].IndMatchPrice");
-                Assert.AreEqual(s.PairedQty, r.PairedQty, $"records[{i}].PairedQty");
-                Assert.AreEqual(s.TotalImbalanceQty, r.TotalImbalanceQty, $"records[{i}].TotalImbalanceQty");
-                Assert.AreEqual(s.Side, r.Side, $"records[{i}].Side");
-                Assert.AreEqual(s.AuctionType, r.AuctionType, $"records[{i}].AuctionType");
-                Assert.AreEqual(s.InstrumentId, r.InstrumentId, $"records[{i}].InstrumentId");
-                AssertUtcClose(s.TsEvent, r.TsEventUtc, $"records[{i}].TsEventUtc");
-                AssertUtcClose(s.TsReceived, r.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
-                AssertUtcClose(s.AuctionTime, r.AuctionTime.Value, $"records[{i}].AuctionTime");
+                ImbalanceSeed seed = seeds[i];
+                ImbalanceRecordDbn record = records[i];
+                AssertPriceEqual(seed.RefPrice, record.RefPrice, $"records[{i}].RefPrice");
+                AssertPriceEqual(seed.IndMatchPrice, record.IndMatchPrice, $"records[{i}].IndMatchPrice");
+                Assert.AreEqual(seed.PairedQty, record.PairedQty, $"records[{i}].PairedQty");
+                Assert.AreEqual(seed.TotalImbalanceQty, record.TotalImbalanceQty, $"records[{i}].TotalImbalanceQty");
+                Assert.AreEqual(seed.Side, record.Side, $"records[{i}].Side");
+                Assert.AreEqual(seed.AuctionType, record.AuctionType, $"records[{i}].AuctionType");
+                Assert.AreEqual(seed.InstrumentId, record.InstrumentId, $"records[{i}].InstrumentId");
+                AssertUtcClose(seed.TsEvent, record.TsEventUtc, $"records[{i}].TsEventUtc");
+                AssertUtcClose(seed.TsReceived, record.TsReceivedUtc, $"records[{i}].TsReceivedUtc");
+                AssertUtcClose(seed.AuctionTime, record.AuctionTime.Value, $"records[{i}].AuctionTime");
             }
         }
 
@@ -915,7 +915,7 @@ namespace Databento.CSharpApiClient.UnitTests
         // Helpers
         // =====================================================================================
 
-        private static DatabentoHistoricalClient BuildClientWithBytes(byte[] bytes)
+        private static DatabentoHistoricalClient BuildClientWithBytes(byte[] dbnBytes)
         {
             Mock<IHttpTransport> mockTransport = new Mock<IHttpTransport>(MockBehavior.Strict);
             mockTransport
@@ -923,7 +923,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .ReturnsAsync(() =>
                 {
                     HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
-                    response.Content = new ByteArrayContent(bytes);
+                    response.Content = new ByteArrayContent(dbnBytes);
                     return response;
                 });
             mockTransport.Setup(t => t.Dispose());

@@ -37,10 +37,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public void FromBinaryReader_BytesAfterTheLastField_OnlyZeroPaddingIsAccepted(byte trailing)
         {
             // one more byte inside the declared metadata length, after the last mapping
-            byte[] header = Convert.FromHexString(LiveXnasItchV1Header);
-            BitConverter.GetBytes(BitConverter.ToUInt32(header, 4) + 1).CopyTo(header, 4);
-            byte[] data = header.Concat(new[] { trailing }).ToArray();
-            using BinaryReader reader = new BinaryReader(new MemoryStream(data));
+            byte[] headerBytes = Convert.FromHexString(LiveXnasItchV1Header);
+            BitConverter.GetBytes(BitConverter.ToUInt32(headerBytes, 4) + 1).CopyTo(headerBytes, 4);
+            byte[] dbnBytes = headerBytes.Concat(new[] { trailing }).ToArray();
+            using BinaryReader reader = new BinaryReader(new MemoryStream(dbnBytes));
 
             if(trailing == 0)
             {
@@ -57,10 +57,10 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)4)]
         public void FromBinaryReader_UnknownVersion_IsRefused(byte version)
         {
-            byte[] header = Convert.FromHexString(LiveXnasItchV1Header);
-            header[3] = version;
+            byte[] headerBytes = Convert.FromHexString(LiveXnasItchV1Header);
+            headerBytes[3] = version;
 
-            Assert.ThrowsException<InvalidDataException>(() => DbnMetadata.FromBinaryReader(new BinaryReader(new MemoryStream(header))));
+            Assert.ThrowsException<InvalidDataException>(() => DbnMetadata.FromBinaryReader(new BinaryReader(new MemoryStream(headerBytes))));
         }
 
         [TestMethod]
@@ -92,7 +92,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public void ReadTrades_LiveV1Header_GivesTheRecordItsSymbol()
         {
             // the live header followed by one trade of instrument 15144 on the mapped date
-            byte[] trade = DbnBinaryBuilder.BuildTradesStream(new TradesSeed
+            byte[] tradeBytes = DbnBinaryBuilder.BuildTradesStream(new TradesSeed
             {
                 InstrumentId = 15144,
                 TsEvent = Start,
@@ -100,9 +100,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 Price = 401.25,
                 Size = 100,
             });
-            byte[] data = Convert.FromHexString(LiveXnasItchV1Header).Concat(trade.Skip(BuilderPreludeAndMetadataBytes)).ToArray();
+            byte[] dbnBytes = Convert.FromHexString(LiveXnasItchV1Header).Concat(tradeBytes.Skip(BuilderPreludeAndMetadataBytes)).ToArray();
 
-            TradeRecordDbn record = DbnReader.ReadTrades(new MemoryStream(data)).Single();
+            TradeRecordDbn record = DbnReader.ReadTrades(new MemoryStream(dbnBytes)).Single();
 
             Assert.AreEqual("SPY", record.Symbol);
         }
@@ -111,7 +111,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GetTradesAsync_V1Stream_GivesRecordsTheirSymbol()
         {
             DateOnly day = DateOnly.FromDateTime(Start.UtcDateTime);
-            byte[] bytes = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTradesStreamV1(new TradesSeed { InstrumentId = 800, TsEvent = Start, TsReceived = Start, Price = 1, Size = 1 }),
                 new SymbolMappingSeed
                 {
@@ -128,7 +128,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 });
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new ByteArrayContent(bytes),
+                Content = new ByteArrayContent(dbnBytes),
             });
             using DatabentoHistoricalClient client = new DatabentoHistoricalClient(new DatabentoHistoricalOptions { ApiKey = "test-key", MaxRetries = 0 }, transport.Object);
 

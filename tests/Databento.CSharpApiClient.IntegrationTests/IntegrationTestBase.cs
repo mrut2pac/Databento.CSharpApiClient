@@ -96,7 +96,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes(this.ApiKey + ":"));
                 http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
 
-                string url = "https://hist.databento.com/v0/timeseries.get_range"
+                string requestUrl = "https://hist.databento.com/v0/timeseries.get_range"
                     + "?dataset=" + Uri.EscapeDataString(dataset)
                     + "&schema=" + Uri.EscapeDataString(schema)
                     + "&symbols=" + Uri.EscapeDataString(symbol)
@@ -104,7 +104,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                     + "&end=" + Uri.EscapeDataString(end)
                     + "&stype_in=raw_symbol&pretty_px=true&pretty_ts=true&encoding=json&compression=none";
 
-                return http.GetStringAsync(url).GetAwaiter().GetResult();
+                return http.GetStringAsync(requestUrl).GetAwaiter().GetResult();
             }
         }
 
@@ -118,7 +118,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes(this.ApiKey + ":"));
                 http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", auth);
 
-                string url = "https://hist.databento.com/v0/timeseries.get_range"
+                string requestUrl = "https://hist.databento.com/v0/timeseries.get_range"
                     + "?dataset=" + Uri.EscapeDataString(dataset)
                     + "&schema=" + Uri.EscapeDataString(schema)
                     + "&symbols=" + Uri.EscapeDataString(symbol)
@@ -126,7 +126,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                     + "&end=" + Uri.EscapeDataString(end)
                     + "&stype_in=raw_symbol&pretty_px=false&pretty_ts=false&map_symbols=true&encoding=json&compression=none";
 
-                return await http.GetByteArrayAsync(url).ConfigureAwait(false);
+                return await http.GetByteArrayAsync(requestUrl).ConfigureAwait(false);
             }
         }
 

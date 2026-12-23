@@ -27,16 +27,16 @@ namespace Databento.CSharpApiClient.UnitTests
             ICase decoderCase = CaseOf(name);
             object record = decoderCase.Sample();
             Undefine(record);
-            byte[] dbn = decoderCase.Write(new[] { record, record });
+            byte[] dbnBytes = decoderCase.Write(new[] { record, record });
 
-            List<object> read = new List<object>();
-            await decoderCase.ReadAsync(new MemoryStream(dbn), read);
+            List<object> decodedRecords = new List<object>();
+            await decoderCase.ReadAsync(new MemoryStream(dbnBytes), decodedRecords);
 
             // with ts_recv and ts_event undefined, the record has no date to look its symbol up on
             SetSymbol(record, null);
-            Assert.AreEqual(2, read.Count);
-            RecordAssert.AllPropertiesEqual(record, read[0]);
-            RecordAssert.AllPropertiesEqual(record, read[1]);
+            Assert.AreEqual(2, decodedRecords.Count);
+            RecordAssert.AllPropertiesEqual(record, decodedRecords[0]);
+            RecordAssert.AllPropertiesEqual(record, decodedRecords[1]);
         }
 
         [DataTestMethod]
@@ -44,16 +44,16 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ManyRecords_SpanSeveralBuffers_EveryRecordEqual(string name)
         {
             ICase decoderCase = CaseOf(name);
-            byte[] one = decoderCase.Write(Records(decoderCase, 1));
-            int recordBytes = one.Length - RecordsStart(one);
-            List<object> records = Records(decoderCase, (3 * DbnDecoder.BufferBytes / recordBytes) + 10);
-            byte[] dbn = decoderCase.Write(records);
-            Assert.IsTrue(dbn.Length - RecordsStart(dbn) > 3 * DbnDecoder.BufferBytes, "the records fill several of the decoder's buffers");
+            byte[] oneRecordBytes = decoderCase.Write(Records(decoderCase, 1));
+            int recordLength = oneRecordBytes.Length - RecordsStart(oneRecordBytes);
+            List<object> records = Records(decoderCase, (3 * DbnDecoder.BufferBytes / recordLength) + 10);
+            byte[] dbnBytes = decoderCase.Write(records);
+            Assert.IsTrue(dbnBytes.Length - RecordsStart(dbnBytes) > 3 * DbnDecoder.BufferBytes, "the records fill several of the decoder's buffers");
 
-            List<object> read = new List<object>();
-            await decoderCase.ReadAsync(new MemoryStream(dbn), read);
+            List<object> decodedRecords = new List<object>();
+            await decoderCase.ReadAsync(new MemoryStream(dbnBytes), decodedRecords);
 
-            AssertEqual(records, read);
+            AssertEqual(records, decodedRecords);
         }
 
         [DataTestMethod]
@@ -62,12 +62,12 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             ICase decoderCase = CaseOf(name);
             List<object> records = Records(decoderCase, 20);
-            byte[] dbn = decoderCase.Write(records);
+            byte[] dbnBytes = decoderCase.Write(records);
 
-            List<object> read = new List<object>();
-            await decoderCase.ReadAsync(new TrickleStream(dbn), read);
+            List<object> decodedRecords = new List<object>();
+            await decoderCase.ReadAsync(new TrickleStream(dbnBytes), decodedRecords);
 
-            AssertEqual(records, read);
+            AssertEqual(records, decodedRecords);
         }
 
         [DataTestMethod]
@@ -76,14 +76,14 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             ICase decoderCase = CaseOf(name);
             List<object> records = Records(decoderCase, 3);
-            byte[] dbn = decoderCase.Write(records);
+            byte[] dbnBytes = decoderCase.Write(records);
 
-            List<object> read = new List<object>();
+            List<object> decodedRecords = new List<object>();
             InvalidDataException exception = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => decoderCase.ReadAsync(new TrickleStream(dbn.AsSpan(0, dbn.Length - 1).ToArray()), read));
+                () => decoderCase.ReadAsync(new TrickleStream(dbnBytes.AsSpan(0, dbnBytes.Length - 1).ToArray()), decodedRecords));
 
             Assert.AreEqual("Truncated DBN record.", exception.Message);
-            AssertEqual(records.Take(2).ToList(), read);
+            AssertEqual(records.Take(2).ToList(), decodedRecords);
         }
 
         [DataTestMethod]
@@ -91,16 +91,16 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task StreamCutInsideAHeader_Throws(string name)
         {
             ICase decoderCase = CaseOf(name);
-            byte[] dbn = decoderCase.Write(Records(decoderCase, 2));
-            int firstRecord = RecordsStart(dbn);
+            byte[] dbnBytes = decoderCase.Write(Records(decoderCase, 2));
+            int firstRecordOffset = RecordsStart(dbnBytes);
 
-            List<object> read = new List<object>();
+            List<object> decodedRecords = new List<object>();
             InvalidDataException exception = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => decoderCase.ReadAsync(new MemoryStream(dbn, 0, firstRecord + 5), read));
+                () => decoderCase.ReadAsync(new MemoryStream(dbnBytes, 0, firstRecordOffset + 5), decodedRecords));
 
             Assert.AreEqual("Truncated DBN record.", exception.Message);
 
-            Assert.AreEqual(0, read.Count);
+            Assert.AreEqual(0, decodedRecords.Count);
         }
 
         [DataTestMethod]
@@ -110,16 +110,16 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             ICase decoderCase = CaseOf("Trades");
             List<object> records = Records(decoderCase, 2);
-            byte[] dbn = decoderCase.Write(records);
-            int secondRecord = RecordsStart(dbn) + (dbn[RecordsStart(dbn)] * 4);
-            dbn[secondRecord] = lengthWords;
+            byte[] dbnBytes = decoderCase.Write(records);
+            int secondRecordOffset = RecordsStart(dbnBytes) + (dbnBytes[RecordsStart(dbnBytes)] * 4);
+            dbnBytes[secondRecordOffset] = lengthWords;
 
-            List<object> read = new List<object>();
+            List<object> decodedRecords = new List<object>();
             InvalidDataException exception = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => decoderCase.ReadAsync(new MemoryStream(dbn), read));
+                () => decoderCase.ReadAsync(new MemoryStream(dbnBytes), decodedRecords));
 
             Assert.AreEqual("Invalid DBN record length " + (lengthWords * 4) + ".", exception.Message);
-            AssertEqual(records.Take(1).ToList(), read);
+            AssertEqual(records.Take(1).ToList(), decodedRecords);
         }
 
         [DataTestMethod]
@@ -128,16 +128,16 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             ICase decoderCase = CaseOf(name);
             List<object> records = Records(decoderCase, 2);
-            byte[] dbn = decoderCase.Write(records);
-            int secondRecord = RecordsStart(dbn) + (dbn[RecordsStart(dbn)] * 4);
-            dbn[secondRecord + 1] = 0xEE; // a record type no schema has
+            byte[] dbnBytes = decoderCase.Write(records);
+            int secondRecordOffset = RecordsStart(dbnBytes) + (dbnBytes[RecordsStart(dbnBytes)] * 4);
+            dbnBytes[secondRecordOffset + 1] = 0xEE; // a record type no schema has
 
-            List<object> read = new List<object>();
+            List<object> decodedRecords = new List<object>();
             InvalidDataException exception = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => decoderCase.ReadAsync(new MemoryStream(dbn), read));
+                () => decoderCase.ReadAsync(new MemoryStream(dbnBytes), decodedRecords));
 
             StringAssert.StartsWith(exception.Message, "Unexpected rtype 0xEE in ");
-            AssertEqual(records.Take(1).ToList(), read);
+            AssertEqual(records.Take(1).ToList(), decodedRecords);
         }
 
         [DataTestMethod]
@@ -146,27 +146,27 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             ICase decoderCase = CaseOf(name);
             object record = decoderCase.Sample();
-            byte[] dbn = decoderCase.Write(new[] { record, record });
+            byte[] dbnBytes = decoderCase.Write(new[] { record, record });
 
-            using MemoryStream stream = new MemoryStream(dbn);
-            stream.Position = RecordsStart(dbn);
-            using BinaryReader reader = new BinaryReader(stream);
+            using MemoryStream dbnStream = new MemoryStream(dbnBytes);
+            dbnStream.Position = RecordsStart(dbnBytes);
+            using BinaryReader reader = new BinaryReader(dbnStream);
             object first = decoderCase.ReadFromBytes(DbnRecordHeader.ReadFromBytes(reader), reader);
             object second = decoderCase.ReadFromBytes(DbnRecordHeader.ReadFromBytes(reader), reader);
 
             SetSymbol(record, null);
             RecordAssert.AllPropertiesEqual(record, first);
             RecordAssert.AllPropertiesEqual(record, second);
-            Assert.AreEqual(stream.Length, stream.Position, "each read consumes its whole record");
+            Assert.AreEqual(dbnStream.Length, dbnStream.Position, "each read consumes its whole record");
         }
 
         [TestMethod]
         public void ReadFromBytes_RecordShorterThanItsLayout_ThrowsWithTheRecordsMessage()
         {
-            byte[] dbn = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
-            byte[] cut = dbn.AsSpan(RecordsStart(dbn), 40).ToArray();
+            byte[] dbnBytes = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
+            byte[] truncatedBytes = dbnBytes.AsSpan(RecordsStart(dbnBytes), 40).ToArray();
 
-            using BinaryReader reader = new BinaryReader(new MemoryStream(cut));
+            using BinaryReader reader = new BinaryReader(new MemoryStream(truncatedBytes));
             DbnRecordHeader header = DbnRecordHeader.ReadFromBytes(reader);
             InvalidDataException exception = Assert.ThrowsException<InvalidDataException>(() => TradeRecordDbn.ReadFromBytes(header, reader));
 
@@ -185,12 +185,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow(1)]
         [DataRow(8)]
         [DataRow(15)]
-        public void HeaderReadFromBytes_HeaderCutShort_Throws(int headerBytes)
+        public void HeaderReadFromBytes_HeaderCutShort_Throws(int headerLength)
         {
-            byte[] dbn = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
-            byte[] cut = dbn.AsSpan(RecordsStart(dbn), headerBytes).ToArray();
+            byte[] dbnBytes = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
+            byte[] truncatedBytes = dbnBytes.AsSpan(RecordsStart(dbnBytes), headerLength).ToArray();
 
-            using BinaryReader reader = new BinaryReader(new MemoryStream(cut));
+            using BinaryReader reader = new BinaryReader(new MemoryStream(truncatedBytes));
             InvalidDataException exception = Assert.ThrowsException<InvalidDataException>(() => DbnRecordHeader.ReadFromBytes(reader));
 
             Assert.AreEqual("Truncated DBN record header.", exception.Message);
@@ -199,27 +199,27 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void HeaderReadFromBytes_WholeHeaderWithoutItsBody_ReadsTheHeader()
         {
-            byte[] dbn = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
-            byte[] header = dbn.AsSpan(RecordsStart(dbn), DbnRecordHeader.SizeBytes).ToArray();
+            byte[] dbnBytes = CaseOf("Trades").Write(new object[] { DbnWriterRoundTripTests.Trade() });
+            byte[] headerBytes = dbnBytes.AsSpan(RecordsStart(dbnBytes), DbnRecordHeader.SizeBytes).ToArray();
 
-            using BinaryReader reader = new BinaryReader(new MemoryStream(header));
-            DbnRecordHeader read = DbnRecordHeader.ReadFromBytes(reader);
+            using BinaryReader reader = new BinaryReader(new MemoryStream(headerBytes));
+            DbnRecordHeader readHeader = DbnRecordHeader.ReadFromBytes(reader);
 
-            Assert.AreEqual(48, read.RecordLength);
-            Assert.AreEqual(RType.Mbp0, read.RecordType);
-            Assert.AreEqual((ushort)2, read.PublisherId);
-            Assert.AreEqual(15144u, read.InstrumentId);
-            Assert.AreEqual(new DateTime(2024, 1, 2, 14, 30, 0, 123, DateTimeKind.Utc).AddTicks(4567), read.TsEventUtc);
+            Assert.AreEqual(48, readHeader.RecordLength);
+            Assert.AreEqual(RType.Mbp0, readHeader.RecordType);
+            Assert.AreEqual((ushort)2, readHeader.PublisherId);
+            Assert.AreEqual(15144u, readHeader.InstrumentId);
+            Assert.AreEqual(new DateTime(2024, 1, 2, 14, 30, 0, 123, DateTimeKind.Utc).AddTicks(4567), readHeader.TsEventUtc);
         }
 
         [TestMethod]
         public void LevelReadFromBytes_ShortLevel_ThrowsWithTheLevelsMessage()
         {
-            using BinaryReader mbp = new BinaryReader(new MemoryStream(new byte[31]));
-            using BinaryReader cbbo = new BinaryReader(new MemoryStream(new byte[31]));
+            using BinaryReader mbpReader = new BinaryReader(new MemoryStream(new byte[31]));
+            using BinaryReader cbboReader = new BinaryReader(new MemoryStream(new byte[31]));
 
-            Assert.AreEqual("Truncated DBN BBO level.", Assert.ThrowsException<InvalidDataException>(() => Mbp1LevelDbn.ReadFromBytes(mbp)).Message);
-            Assert.AreEqual("Truncated DBN consolidated BBO level.", Assert.ThrowsException<InvalidDataException>(() => CbboLevelDbn.ReadFromBytes(cbbo)).Message);
+            Assert.AreEqual("Truncated DBN BBO level.", Assert.ThrowsException<InvalidDataException>(() => Mbp1LevelDbn.ReadFromBytes(mbpReader)).Message);
+            Assert.AreEqual("Truncated DBN consolidated BBO level.", Assert.ThrowsException<InvalidDataException>(() => CbboLevelDbn.ReadFromBytes(cbboReader)).Message);
         }
 
         public static IEnumerable<object[]> CaseNames()
@@ -300,9 +300,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return records;
         }
 
-        private static int RecordsStart(byte[] dbn)
+        private static int RecordsStart(byte[] dbnBytes)
         {
-            return 8 + BitConverter.ToInt32(dbn, 4);
+            return 8 + BitConverter.ToInt32(dbnBytes, 4);
         }
 
         private static void AssertEqual(List<object> expected, List<object> actual)
@@ -361,7 +361,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             byte[] Write(IEnumerable<object> records);
 
-            Task ReadAsync(Stream stream, List<object> into);
+            Task ReadAsync(Stream dbnStream, List<object> into);
 
             object ReadFromBytes(DbnRecordHeader header, BinaryReader reader);
         }
@@ -372,43 +372,43 @@ namespace Databento.CSharpApiClient.UnitTests
 
             private readonly DbnSchema schema;
 
-            private readonly Func<T> sample;
+            private readonly Func<T> createSample;
 
-            private readonly Action<Stream, DbnMetadata, IEnumerable<T>> write;
+            private readonly Action<Stream, DbnMetadata, IEnumerable<T>> writeRecords;
 
-            private readonly Func<Stream, CancellationToken, IAsyncEnumerable<T>> read;
+            private readonly Func<Stream, CancellationToken, IAsyncEnumerable<T>> readRecords;
 
             private readonly Func<DbnRecordHeader, BinaryReader, T> readFromBytes;
 
             public Case(
                 byte version,
                 DbnSchema schema,
-                Func<T> sample,
-                Action<Stream, DbnMetadata, IEnumerable<T>> write,
-                Func<Stream, CancellationToken, IAsyncEnumerable<T>> read,
+                Func<T> createSample,
+                Action<Stream, DbnMetadata, IEnumerable<T>> writeRecords,
+                Func<Stream, CancellationToken, IAsyncEnumerable<T>> readRecords,
                 Func<DbnRecordHeader, BinaryReader, T> readFromBytes)
             {
                 this.version = version;
                 this.schema = schema;
-                this.sample = sample;
-                this.write = write;
-                this.read = read;
+                this.createSample = createSample;
+                this.writeRecords = writeRecords;
+                this.readRecords = readRecords;
                 this.readFromBytes = readFromBytes;
             }
 
             public object Sample()
             {
-                return this.sample();
+                return this.createSample();
             }
 
             public byte[] Write(IEnumerable<object> records)
             {
-                return DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(this.version, this.schema), records.Cast<T>().ToList(), this.write);
+                return DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(this.version, this.schema), records.Cast<T>().ToList(), this.writeRecords);
             }
 
-            public async Task ReadAsync(Stream stream, List<object> into)
+            public async Task ReadAsync(Stream dbnStream, List<object> into)
             {
-                await foreach(T record in this.read(stream, CancellationToken.None))
+                await foreach(T record in this.readRecords(dbnStream, CancellationToken.None))
                 {
                     into.Add(record);
                 }
@@ -425,8 +425,8 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             private int nextReadBytes;
 
-            public TrickleStream(byte[] bytes)
-                : base(bytes, writable: false)
+            public TrickleStream(byte[] dbnBytes)
+                : base(dbnBytes, writable: false)
             {
             }
 
@@ -439,10 +439,10 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public override int Read(Span<byte> buffer)
             {
-                byte[] chunk = new byte[buffer.Length];
-                int read = this.Read(chunk, 0, chunk.Length);
-                chunk.AsSpan(0, read).CopyTo(buffer);
-                return read;
+                byte[] chunkBytes = new byte[buffer.Length];
+                int bytesRead = this.Read(chunkBytes, 0, chunkBytes.Length);
+                chunkBytes.AsSpan(0, bytesRead).CopyTo(buffer);
+                return bytesRead;
             }
 
             public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)

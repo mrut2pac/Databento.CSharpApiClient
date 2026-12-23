@@ -20,36 +20,36 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Apply_ParentMapping_MapsTheContract()
         {
-            LiveSymbolMap map = new LiveSymbolMap();
+            LiveSymbolMap symbolMap = new LiveSymbolMap();
 
-            map.Apply(Mapping(42005347, DbnSType.Parent, "ES.FUT", "ESZ6"));
+            symbolMap.Apply(Mapping(42005347, DbnSType.Parent, "ES.FUT", "ESZ6"));
 
-            Assert.AreEqual("ESZ6", map.Find(42005347));
+            Assert.AreEqual("ESZ6", symbolMap.Find(42005347));
         }
 
         [TestMethod]
         public void Apply_SameIdAgain_LatestWins()
         {
-            LiveSymbolMap map = new LiveSymbolMap();
+            LiveSymbolMap symbolMap = new LiveSymbolMap();
 
-            map.Apply(Mapping(42005347, DbnSType.RawSymbol, "ESZ6", "ESZ6"));
-            map.Apply(Mapping(42005347, DbnSType.RawSymbol, "ESH7", "ESH7"));
+            symbolMap.Apply(Mapping(42005347, DbnSType.RawSymbol, "ESZ6", "ESZ6"));
+            symbolMap.Apply(Mapping(42005347, DbnSType.RawSymbol, "ESH7", "ESH7"));
 
-            Assert.AreEqual("ESH7", map.Find(42005347));
+            Assert.AreEqual("ESH7", symbolMap.Find(42005347));
         }
 
         [TestMethod]
         public void Apply_ManyContracts_EachKeepsItsOwn()
         {
-            LiveSymbolMap map = new LiveSymbolMap();
+            LiveSymbolMap symbolMap = new LiveSymbolMap();
 
-            map.Apply(Mapping(1, DbnSType.Parent, "ES.FUT", "ESH7"));
-            map.Apply(Mapping(2, DbnSType.Parent, "ES.FUT", "ESM7"));
-            map.Apply(Mapping(3, DbnSType.Parent, "ES.FUT", "ESU7"));
+            symbolMap.Apply(Mapping(1, DbnSType.Parent, "ES.FUT", "ESH7"));
+            symbolMap.Apply(Mapping(2, DbnSType.Parent, "ES.FUT", "ESM7"));
+            symbolMap.Apply(Mapping(3, DbnSType.Parent, "ES.FUT", "ESU7"));
 
-            Assert.AreEqual("ESH7", map.Find(1));
-            Assert.AreEqual("ESM7", map.Find(2));
-            Assert.AreEqual("ESU7", map.Find(3));
+            Assert.AreEqual("ESH7", symbolMap.Find(1));
+            Assert.AreEqual("ESM7", symbolMap.Find(2));
+            Assert.AreEqual("ESU7", symbolMap.Find(3));
         }
 
         internal static SymbolMappingRecordDbn Mapping(uint instrumentId, DbnSType stypeIn, string inputSymbol, string rawSymbol)

@@ -184,13 +184,13 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void ReadTbbo_RecordWithDbnV4TbboRType_IsRead()
         {
-            byte[] bytes = DbnBinaryBuilder.BuildTbboStream(new TbboSeed { InstrumentId = 42, TsEvent = new DateTimeOffset(2026, 1, 5, 14, 30, 0, TimeSpan.Zero), Price = 1.5 });
-            int recordStart = bytes.Length - 80;
-            bytes[recordStart + 1] = 0xC5;
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTbboStream(new TbboSeed { InstrumentId = 42, TsEvent = new DateTimeOffset(2026, 1, 5, 14, 30, 0, TimeSpan.Zero), Price = 1.5 });
+            int recordStart = dbnBytes.Length - 80;
+            dbnBytes[recordStart + 1] = 0xC5;
 
-            using(MemoryStream stream = new MemoryStream(bytes))
+            using(MemoryStream dbnStream = new MemoryStream(dbnBytes))
             {
-                TbboRecordDbn record = DbnReader.ReadTbbo(stream).Single();
+                TbboRecordDbn record = DbnReader.ReadTbbo(dbnStream).Single();
 
                 Assert.AreEqual(42u, record.InstrumentId);
                 Assert.AreEqual((byte)0xC5, (byte)record.RecordType);
@@ -204,14 +204,14 @@ namespace Databento.CSharpApiClient.UnitTests
                 .ToDictionary(name => name, name => Convert.ToInt64(Enum.Parse<TEnum>(name), CultureInfo.InvariantCulture));
 
             List<string> wrong = expected.Keys.Union(actual.Keys)
-                .Where(name => !expected.TryGetValue(name, out long e) || !actual.TryGetValue(name, out long a) || e != a)
+                .Where(name => !expected.TryGetValue(name, out long expectedValue) || !actual.TryGetValue(name, out long actualValue) || expectedValue != actualValue)
                 .OrderBy(name => name, StringComparer.Ordinal)
                 .Select(name => string.Format(
                     CultureInfo.InvariantCulture,
                     "{0}: DBN {1}, repo {2}",
                     name,
-                    expected.TryGetValue(name, out long e) ? e.ToString(CultureInfo.InvariantCulture) : "-",
-                    actual.TryGetValue(name, out long a) ? a.ToString(CultureInfo.InvariantCulture) : "-"))
+                    expected.TryGetValue(name, out long expectedValue) ? expectedValue.ToString(CultureInfo.InvariantCulture) : "-",
+                    actual.TryGetValue(name, out long actualValue) ? actualValue.ToString(CultureInfo.InvariantCulture) : "-"))
                 .ToList();
 
             CollectionAssert.AreEqual(new List<string>(), wrong, string.Join("; ", wrong));

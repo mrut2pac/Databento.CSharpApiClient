@@ -41,13 +41,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <exception cref="InvalidDataException">The stream ends after the header's first byte and before its last.</exception>
         public static DbnRecordHeader ReadFromBytes(BinaryReader binaryReader)
         {
-            byte[] bytes = binaryReader.ReadBytes(SizeBytes);
-            if(bytes.Length == 0)
+            byte[] headerBytes = binaryReader.ReadBytes(SizeBytes);
+            if(headerBytes.Length == 0)
             {
                 return null;
             }
 
-            DbnRecordReader reader = new DbnRecordReader(bytes, "Truncated DBN record header.");
+            DbnRecordReader reader = new DbnRecordReader(headerBytes, "Truncated DBN record header.");
             return new DbnRecordHeader
             {
                 RecordLength = reader.RecordLength,

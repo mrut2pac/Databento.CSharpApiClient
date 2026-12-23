@@ -27,16 +27,16 @@ namespace Databento.CSharpApiClient.JsonSupport
             }
 
             string text = reader.GetString();
-            if(long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long nano))
+            if(long.TryParse(text, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out long nanoPrice))
             {
                 // the undefined price, i64::MAX, reads as NaN
-                double price = Utils.NanoToDouble(nano);
+                double price = Utils.NanoToDouble(nanoPrice);
                 return double.IsNaN(price) ? null : price;
             }
 
-            if(double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double display))
+            if(double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double displayPrice))
             {
-                return display;
+                return displayPrice;
             }
 
             throw new JsonException("Not a price: \"" + text + "\".");

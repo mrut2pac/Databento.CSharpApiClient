@@ -57,31 +57,31 @@ namespace Databento.CSharpApiClient.Exceptions
         /// <summary>
         /// Extracts the <c>detail.case</c> value from a Databento JSON error envelope, or <see langword="null"/> when the body is not a structured error.
         /// </summary>
-        /// <param name="body">Raw response body.</param>
+        /// <param name="responseBody">Raw response body.</param>
         /// <returns>The error case string, or <see langword="null"/>.</returns>
-        public static string ExtractErrorCase(string body)
+        public static string ExtractErrorCase(string responseBody)
         {
-            if(string.IsNullOrEmpty(body))
+            if(string.IsNullOrEmpty(responseBody))
             {
                 return null;
             }
 
             try
             {
-                using(JsonDocument doc = JsonDocument.Parse(body))
+                using(JsonDocument document = JsonDocument.Parse(responseBody))
                 {
-                    JsonElement detail;
-                    if(!doc.RootElement.TryGetProperty("detail", out detail))
+                    JsonElement detailElement;
+                    if(!document.RootElement.TryGetProperty("detail", out detailElement))
                     {
                         return null;
                     }
 
-                    if(detail.ValueKind == JsonValueKind.Object)
+                    if(detailElement.ValueKind == JsonValueKind.Object)
                     {
-                        JsonElement caseEl;
-                        if(detail.TryGetProperty("case", out caseEl))
+                        JsonElement caseElement;
+                        if(detailElement.TryGetProperty("case", out caseElement))
                         {
-                            return caseEl.GetString();
+                            return caseElement.GetString();
                         }
                     }
                 }
@@ -124,20 +124,20 @@ namespace Databento.CSharpApiClient.Exceptions
 
         private static string BuildMessage(int statusCode, string body, string errorCase)
         {
-            string msg = "HTTP " + statusCode;
+            string message = "HTTP " + statusCode;
 
             if(!string.IsNullOrEmpty(errorCase))
             {
-                msg += " [" + errorCase + "]";
+                message += " [" + errorCase + "]";
             }
 
             if(!string.IsNullOrEmpty(body))
             {
                 string truncated = body.Length > 512 ? string.Concat(body.AsSpan(0, 512), "...") : body;
-                msg += ": " + truncated;
+                message += ": " + truncated;
             }
 
-            return msg;
+            return message;
         }
     }
 }

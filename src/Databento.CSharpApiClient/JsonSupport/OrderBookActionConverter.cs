@@ -17,23 +17,23 @@ namespace Databento.CSharpApiClient.JsonSupport
 
             // Most encodings send the action as a single-character string ("A", "T", ...), but some emit
             // the raw character code as a JSON integer — map that back to its char before matching.
-            char c;
+            char actionCode;
             if(reader.TokenType == JsonTokenType.Number)
             {
-                c = (char)reader.GetInt64();
+                actionCode = (char)reader.GetInt64();
             }
             else
             {
-                string s = reader.GetString();
-                if(string.IsNullOrEmpty(s))
+                string actionText = reader.GetString();
+                if(string.IsNullOrEmpty(actionText))
                 {
                     return OrderBookAction.Unknown;
                 }
 
-                c = s[0];
+                actionCode = actionText[0];
             }
 
-            switch(c)
+            switch(actionCode)
             {
                 case 'A': return OrderBookAction.Add;
                 case 'M': return OrderBookAction.Modify;

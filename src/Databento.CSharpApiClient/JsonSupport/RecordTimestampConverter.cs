@@ -15,7 +15,7 @@ namespace Databento.CSharpApiClient.JsonSupport
     {
         public override DateTime Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            return TryReadUnixNs(ref reader, out ulong ns) ? Utils.FromUnixNs(ns).UtcDateTime : reader.GetDateTime();
+            return TryReadUnixNs(ref reader, out ulong unixNanoseconds) ? Utils.FromUnixNs(unixNanoseconds).UtcDateTime : reader.GetDateTime();
         }
 
         public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
@@ -26,22 +26,22 @@ namespace Databento.CSharpApiClient.JsonSupport
         /// <summary>
         /// Reads the current token as UNIX nanoseconds when it is a number or a string of digits only; an ISO-8601 string, which has separators, is not.
         /// </summary>
-        internal static bool TryReadUnixNs(ref Utf8JsonReader reader, out ulong ns)
+        internal static bool TryReadUnixNs(ref Utf8JsonReader reader, out ulong unixNanoseconds)
         {
             if(reader.TokenType == JsonTokenType.Number)
             {
-                ns = reader.GetUInt64();
+                unixNanoseconds = reader.GetUInt64();
                 return true;
             }
 
-            ns = 0;
+            unixNanoseconds = 0;
             if(reader.TokenType != JsonTokenType.String || reader.HasValueSequence || reader.ValueIsEscaped)
             {
                 return false;
             }
 
             ReadOnlySpan<byte> text = reader.ValueSpan;
-            return Utf8Parser.TryParse(text, out ns, out int consumed) && consumed == text.Length;
+            return Utf8Parser.TryParse(text, out unixNanoseconds, out int bytesConsumed) && bytesConsumed == text.Length;
         }
     }
 
@@ -59,8 +59,8 @@ namespace Databento.CSharpApiClient.JsonSupport
                 return null;
             }
 
-            return RecordTimestampConverter.TryReadUnixNs(ref reader, out ulong ns)
-                ? UndefinedValues.Timestamp(Utils.FromUnixNs(ns).UtcDateTime)
+            return RecordTimestampConverter.TryReadUnixNs(ref reader, out ulong unixNanoseconds)
+                ? UndefinedValues.Timestamp(Utils.FromUnixNs(unixNanoseconds).UtcDateTime)
                 : reader.GetDateTime();
         }
 

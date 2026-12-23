@@ -108,10 +108,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static ImbalanceRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static ImbalanceRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static ImbalanceRecordDbn Read(DbnRecordReader reader)
@@ -123,10 +123,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.TsEventUtc = reader.TsEventUtc;
             record.TsReceivedUtc = reader.ReadTimestamp();
             record.RefPrice = reader.ReadPrice();
-            ulong auctionTimeNs = reader.ReadUInt64();
-            record.AuctionTime = auctionTimeNs == 0 || auctionTimeNs == ulong.MaxValue ? null : Utils.FromUnixNs(auctionTimeNs).UtcDateTime;
+            ulong auctionTimeNanoseconds = reader.ReadUInt64();
+            record.AuctionTime = auctionTimeNanoseconds == 0 || auctionTimeNanoseconds == ulong.MaxValue ? null : Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
 #pragma warning disable CS0618 // kept filled for existing callers
-            record.AuctionTimeUtc = Utils.FromUnixNs(auctionTimeNs).UtcDateTime;
+            record.AuctionTimeUtc = Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
 #pragma warning restore CS0618
             record.ContBookClrPrice = reader.ReadPrice();
             record.AuctInterestClrPrice = reader.ReadPrice();
@@ -159,29 +159,29 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[112]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
-            record.WritePrice(this.RefPrice, "ref_price");
-            record.WriteTimestamp(this.AuctionTime, "auction_time");
-            record.WritePrice(this.ContBookClrPrice, "cont_book_clr_price");
-            record.WritePrice(this.AuctInterestClrPrice, "auct_interest_clr_price");
-            record.WritePrice(this.SsrFillingPrice, "ssr_filling_price");
-            record.WritePrice(this.IndMatchPrice, "ind_match_price");
-            record.WritePrice(this.UpperCollar, "upper_collar");
-            record.WritePrice(this.LowerCollar, "lower_collar");
-            record.WriteUInt32(this.PairedQty);
-            record.WriteUInt32(this.TotalImbalanceQty);
-            record.WriteUInt32(this.MarketImbalanceQty);
-            record.WriteUInt32(this.UnpairedQty);
-            record.WriteByte(DbnFieldWriter.Char(this.AuctionType, "auction_type"));
-            record.WriteByte(DbnFieldWriter.Char(this.Side, "side"));
-            record.WriteByte(this.AuctionStatus);
-            record.WriteByte(this.FreezeStatus);
-            record.WriteByte(this.NumExtensions);
-            record.WriteByte(DbnFieldWriter.Char(this.UnpairedSide, "unpaired_side"));
-            record.WriteByte(DbnFieldWriter.Char(this.SignificantImbalance, "significant_imbalance"));
-            record.WriteTo(writer);
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[112]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
+            recordWriter.WritePrice(this.RefPrice, "ref_price");
+            recordWriter.WriteTimestamp(this.AuctionTime, "auction_time");
+            recordWriter.WritePrice(this.ContBookClrPrice, "cont_book_clr_price");
+            recordWriter.WritePrice(this.AuctInterestClrPrice, "auct_interest_clr_price");
+            recordWriter.WritePrice(this.SsrFillingPrice, "ssr_filling_price");
+            recordWriter.WritePrice(this.IndMatchPrice, "ind_match_price");
+            recordWriter.WritePrice(this.UpperCollar, "upper_collar");
+            recordWriter.WritePrice(this.LowerCollar, "lower_collar");
+            recordWriter.WriteUInt32(this.PairedQty);
+            recordWriter.WriteUInt32(this.TotalImbalanceQty);
+            recordWriter.WriteUInt32(this.MarketImbalanceQty);
+            recordWriter.WriteUInt32(this.UnpairedQty);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.AuctionType, "auction_type"));
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.Side, "side"));
+            recordWriter.WriteByte(this.AuctionStatus);
+            recordWriter.WriteByte(this.FreezeStatus);
+            recordWriter.WriteByte(this.NumExtensions);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.UnpairedSide, "unpaired_side"));
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.SignificantImbalance, "significant_imbalance"));
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

@@ -24,13 +24,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private const int PreludeBytes = 8;
 
         public static async IAsyncEnumerable<TRecord> DecodeAsync<TRecord>(
-            Stream stream,
+            Stream dbnStream,
             DbnRecordLayout<TRecord> layout,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            using(Stream data = await Zstd.DecompressIfFramedAsync(stream, cancellationToken).ConfigureAwait(false))
+            using(Stream plainDbnStream = await Zstd.DecompressIfFramedAsync(dbnStream, cancellationToken).ConfigureAwait(false))
             {
-                await foreach(TRecord record in DecodeDataAsync(data, layout, cancellationToken).ConfigureAwait(false))
+                await foreach(TRecord record in DecodeDataAsync(plainDbnStream, layout, cancellationToken).ConfigureAwait(false))
                 {
                     yield return record;
                 }
@@ -38,60 +38,60 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         private static async IAsyncEnumerable<TRecord> DecodeDataAsync<TRecord>(
-            Stream stream,
+            Stream dbnStream,
             DbnRecordLayout<TRecord> layout,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            DbnMetadata metadata = await ReadMetadataAsync(stream, cancellationToken).ConfigureAwait(false);
+            DbnMetadata metadata = await ReadMetadataAsync(dbnStream, cancellationToken).ConfigureAwait(false);
             DbnSymbolMap symbolMap = layout.AssignSymbol == null ? null : new DbnSymbolMap(metadata);
 
             // each read fills what the buffer has free, and every whole record in it is parsed in place before the next read; a
             // record cut by the end of what was read moves to the front of the buffer, and the next read completes it. The buffer
             // is rented, so decoding many short streams, such as a day file each, does not allocate one each time
-            byte[] buffer = ArrayPool<byte>.Shared.Rent(BufferBytes);
+            byte[] readBuffer = ArrayPool<byte>.Shared.Rent(BufferBytes);
             try
             {
-                int start = 0;
-                int end = 0;
+                int recordStart = 0;
+                int bufferedEnd = 0;
                 while(true)
                 {
-                    while(end > start)
+                    while(bufferedEnd > recordStart)
                     {
                         // a record's first byte is its length in 4-byte words, so a record never exceeds 1020 bytes
-                        int length = buffer[start] * 4;
-                        if(length < DbnRecordHeader.SizeBytes)
+                        int recordLength = readBuffer[recordStart] * 4;
+                        if(recordLength < DbnRecordHeader.SizeBytes)
                         {
-                            throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Invalid DBN record length {0}.", length));
+                            throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Invalid DBN record length {0}.", recordLength));
                         }
 
-                        if(end - start < length)
+                        if(bufferedEnd - recordStart < recordLength)
                         {
                             break;
                         }
 
                         cancellationToken.ThrowIfCancellationRequested();
-                        RType recordType = (RType)buffer[start + 1];
+                        RType recordType = (RType)readBuffer[recordStart + 1];
                         if(!layout.Accepts(recordType))
                         {
                             throw new InvalidDataException(
                                 string.Format(CultureInfo.InvariantCulture, "Unexpected rtype 0x{0:X2} in {1} stream.", (byte)recordType, layout.Name));
                         }
 
-                        TRecord record = layout.Read(buffer.AsSpan(start, length));
-                        start += length;
+                        TRecord record = layout.Read(readBuffer.AsSpan(recordStart, recordLength));
+                        recordStart += recordLength;
                         layout.AssignSymbol?.Invoke(record, symbolMap);
                         yield return record;
                     }
 
-                    Buffer.BlockCopy(buffer, start, buffer, 0, end - start);
-                    end -= start;
-                    start = 0;
+                    Buffer.BlockCopy(readBuffer, recordStart, readBuffer, 0, bufferedEnd - recordStart);
+                    bufferedEnd -= recordStart;
+                    recordStart = 0;
 
                     cancellationToken.ThrowIfCancellationRequested();
-                    int read = await stream.ReadAsync(buffer.AsMemory(end), cancellationToken).ConfigureAwait(false);
-                    if(read == 0)
+                    int bytesRead = await dbnStream.ReadAsync(readBuffer.AsMemory(bufferedEnd), cancellationToken).ConfigureAwait(false);
+                    if(bytesRead == 0)
                     {
-                        if(end > 0)
+                        if(bufferedEnd > 0)
                         {
                             throw new InvalidDataException("Truncated DBN record.");
                         }
@@ -99,22 +99,22 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                         yield break;
                     }
 
-                    end += read;
+                    bufferedEnd += bytesRead;
                 }
             }
             finally
             {
-                ArrayPool<byte>.Shared.Return(buffer);
+                ArrayPool<byte>.Shared.Return(readBuffer);
             }
         }
 
         /// <summary>
         /// Reads a DBN stream's metadata, and nothing past it, so the records that follow are left for the caller to read.
         /// </summary>
-        internal static async Task<DbnMetadata> ReadMetadataAsync(Stream stream, CancellationToken cancellationToken)
+        internal static async Task<DbnMetadata> ReadMetadataAsync(Stream dbnStream, CancellationToken cancellationToken)
         {
             byte[] prelude = new byte[PreludeBytes];
-            await ReadExactlyAsync(stream, prelude, "Truncated DBN metadata.", cancellationToken).ConfigureAwait(false);
+            await ReadExactlyAsync(dbnStream, prelude, "Truncated DBN metadata.", cancellationToken).ConfigureAwait(false);
 
             // checked before the length is trusted: anything else, such as an HTML error page, would otherwise have its bytes
             // read as a metadata length of up to 2 GB
@@ -129,16 +129,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 throw new InvalidDataException("Metadata length overflow.");
             }
 
-            byte[] block = new byte[PreludeBytes + (int)metadataLength];
-            prelude.CopyTo(block, 0);
-            await ReadExactlyAsync(stream, block.AsMemory(PreludeBytes), "Truncated DBN metadata.", cancellationToken).ConfigureAwait(false);
+            byte[] metadataBlock = new byte[PreludeBytes + (int)metadataLength];
+            prelude.CopyTo(metadataBlock, 0);
+            await ReadExactlyAsync(dbnStream, metadataBlock.AsMemory(PreludeBytes), "Truncated DBN metadata.", cancellationToken).ConfigureAwait(false);
 
-            using(MemoryStream metadataStream = new MemoryStream(block, writable: false))
-            using(BinaryReader reader = new BinaryReader(metadataStream))
+            using(MemoryStream metadataStream = new MemoryStream(metadataBlock, writable: false))
+            using(BinaryReader metadataReader = new BinaryReader(metadataStream))
             {
                 try
                 {
-                    return DbnMetadata.FromBinaryReader(reader);
+                    return DbnMetadata.FromBinaryReader(metadataReader);
                 }
                 catch(EndOfStreamException ex)
                 {
@@ -147,11 +147,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
         }
 
-        private static async Task ReadExactlyAsync(Stream stream, Memory<byte> buffer, string truncatedMessage, CancellationToken cancellationToken)
+        private static async Task ReadExactlyAsync(Stream dbnStream, Memory<byte> destinationBytes, string truncatedMessage, CancellationToken cancellationToken)
         {
             try
             {
-                await stream.ReadExactlyAsync(buffer, cancellationToken).ConfigureAwait(false);
+                await dbnStream.ReadExactlyAsync(destinationBytes, cancellationToken).ConfigureAwait(false);
             }
             catch(EndOfStreamException ex)
             {

@@ -40,20 +40,20 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads one 32-byte consolidated BBO level from its bytes in place.</summary>
-        /// <param name="level">The level's 32 bytes.</param>
-        internal static CbboLevelDbn Read(ReadOnlySpan<byte> level)
+        /// <param name="levelBytes">The level's 32 bytes.</param>
+        internal static CbboLevelDbn Read(ReadOnlySpan<byte> levelBytes)
         {
-            DbnRecordReader reader = new DbnRecordReader(null, level, TruncatedMessage);
-            CbboLevelDbn read = new CbboLevelDbn();
-            read.BidPrice = reader.ReadPrice();
-            read.AskPrice = reader.ReadPrice();
-            read.BidSize = reader.ReadUInt32();
-            read.AskSize = reader.ReadUInt32();
-            read.BidPublisherId = reader.ReadUInt16();
+            DbnRecordReader reader = new DbnRecordReader(null, levelBytes, TruncatedMessage);
+            CbboLevelDbn decodedLevel = new CbboLevelDbn();
+            decodedLevel.BidPrice = reader.ReadPrice();
+            decodedLevel.AskPrice = reader.ReadPrice();
+            decodedLevel.BidSize = reader.ReadUInt32();
+            decodedLevel.AskSize = reader.ReadUInt32();
+            decodedLevel.BidPublisherId = reader.ReadUInt16();
             reader.Skip(2); // reserved
-            read.AskPublisherId = reader.ReadUInt16();
+            decodedLevel.AskPublisherId = reader.ReadUInt16();
             reader.Skip(2); // reserved
-            return read;
+            return decodedLevel;
         }
 
         /// <summary>
@@ -66,9 +66,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter level = new DbnRecordWriter(stackalloc byte[32]);
-            this.Write(ref level);
-            level.WriteTo(writer);
+            DbnRecordWriter levelWriter = new DbnRecordWriter(stackalloc byte[32]);
+            this.Write(ref levelWriter);
+            levelWriter.WriteTo(writer);
         }
 
         internal static CbboLevelDbn Required(CbboLevelDbn level, string field)
@@ -76,16 +76,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return level ?? throw DbnFieldWriter.Invalid(field, "null", "a record's level must be set");
         }
 
-        internal void Write(ref DbnRecordWriter record)
+        internal void Write(ref DbnRecordWriter recordWriter)
         {
-            record.WritePrice(this.BidPrice, "bid_px");
-            record.WritePrice(this.AskPrice, "ask_px");
-            record.WriteUInt32(this.BidSize);
-            record.WriteUInt32(this.AskSize);
-            record.WriteUInt16(this.BidPublisherId);
-            record.Skip(2); // reserved
-            record.WriteUInt16(this.AskPublisherId);
-            record.Skip(2); // reserved
+            recordWriter.WritePrice(this.BidPrice, "bid_px");
+            recordWriter.WritePrice(this.AskPrice, "ask_px");
+            recordWriter.WriteUInt32(this.BidSize);
+            recordWriter.WriteUInt32(this.AskSize);
+            recordWriter.WriteUInt16(this.BidPublisherId);
+            recordWriter.Skip(2); // reserved
+            recordWriter.WriteUInt16(this.AskPublisherId);
+            recordWriter.Skip(2); // reserved
         }
     }
 }

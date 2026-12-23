@@ -11,8 +11,8 @@ namespace Databento.CSharpApiClient.JsonSupport
 
         public override void Write(Utf8JsonWriter writer, DateTime value, JsonSerializerOptions options)
         {
-            long unixNs = new DateTimeOffset(value.ToUniversalTime()).ToUnixTimeMilliseconds() * 1_000_000L;
-            writer.WriteNumberValue(unixNs);
+            long unixNanoseconds = new DateTimeOffset(value.ToUniversalTime()).ToUnixTimeMilliseconds() * 1_000_000L;
+            writer.WriteNumberValue(unixNanoseconds);
         }
     }
 }

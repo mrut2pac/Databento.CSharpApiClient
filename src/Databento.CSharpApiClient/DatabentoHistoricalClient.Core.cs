@@ -112,9 +112,9 @@ namespace Databento.CSharpApiClient
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc, SymbolTypes.RawSymbol, this.options.Compression ?? DataCompression.Zstd);
-            using(Stream stream = await this.OpenPostAsync("timeseries.get_range", form, cancellationToken).ConfigureAwait(false))
+            using(Stream dbnStream = await this.OpenPostAsync("timeseries.get_range", form, cancellationToken).ConfigureAwait(false))
             {
-                await foreach(TRecord record in DbnDecoder.DecodeAsync(stream, layout, cancellationToken).ConfigureAwait(false))
+                await foreach(TRecord record in DbnDecoder.DecodeAsync(dbnStream, layout, cancellationToken).ConfigureAwait(false))
                 {
                     yield return record;
                 }
@@ -153,8 +153,8 @@ namespace Databento.CSharpApiClient
                     await ThrowHttpException(response, cancellationToken).ConfigureAwait(false);
                 }
 
-                Stream content = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-                return new HttpResponseOwningStream(content, response);
+                Stream contentStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+                return new HttpResponseOwningStream(contentStream, response);
             }
             catch
             {

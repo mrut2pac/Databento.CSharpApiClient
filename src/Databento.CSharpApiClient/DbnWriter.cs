@@ -22,397 +22,397 @@ namespace Databento.CSharpApiClient
     public static class DbnWriter
     {
         /// <summary>Writes a DBN stream of consolidated BBO records (<c>cbbo-1s</c>, <c>cbbo-1m</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteCbboAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<CbboRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteCbboAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<CbboRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Cbbo, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Cbbo, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteCbboAsync(Stream, DbnMetadata, IAsyncEnumerable{CbboRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteCbbo(Stream stream, DbnMetadata metadata, IEnumerable<CbboRecordDbn> records)
+        public static void WriteCbbo(Stream dbnStream, DbnMetadata metadata, IEnumerable<CbboRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Cbbo);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Cbbo);
         }
 
         /// <summary>Writes a DBN stream of trade records (<c>trades</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteTradesAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<TradeRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteTradesAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<TradeRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Trades, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Trades, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteTradesAsync(Stream, DbnMetadata, IAsyncEnumerable{TradeRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteTrades(Stream stream, DbnMetadata metadata, IEnumerable<TradeRecordDbn> records)
+        public static void WriteTrades(Stream dbnStream, DbnMetadata metadata, IEnumerable<TradeRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Trades);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Trades);
         }
 
         /// <summary>Writes a DBN stream of MBP-1 records (<c>mbp-1</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteMbp1Async(Stream stream, DbnMetadata metadata, IAsyncEnumerable<Mbp1RecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteMbp1Async(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<Mbp1RecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Mbp1, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Mbp1, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteMbp1Async(Stream, DbnMetadata, IAsyncEnumerable{Mbp1RecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteMbp1(Stream stream, DbnMetadata metadata, IEnumerable<Mbp1RecordDbn> records)
+        public static void WriteMbp1(Stream dbnStream, DbnMetadata metadata, IEnumerable<Mbp1RecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Mbp1);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Mbp1);
         }
 
         /// <summary>Writes a DBN stream of MBO records (<c>mbo</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteMboAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<MboRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteMboAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<MboRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Mbo, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Mbo, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteMboAsync(Stream, DbnMetadata, IAsyncEnumerable{MboRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteMbo(Stream stream, DbnMetadata metadata, IEnumerable<MboRecordDbn> records)
+        public static void WriteMbo(Stream dbnStream, DbnMetadata metadata, IEnumerable<MboRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Mbo);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Mbo);
         }
 
         /// <summary>Writes a DBN stream of MBP-10 records (<c>mbp-10</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteMbp10Async(Stream stream, DbnMetadata metadata, IAsyncEnumerable<Mbp10RecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteMbp10Async(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<Mbp10RecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Mbp10, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Mbp10, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteMbp10Async(Stream, DbnMetadata, IAsyncEnumerable{Mbp10RecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteMbp10(Stream stream, DbnMetadata metadata, IEnumerable<Mbp10RecordDbn> records)
+        public static void WriteMbp10(Stream dbnStream, DbnMetadata metadata, IEnumerable<Mbp10RecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Mbp10);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Mbp10);
         }
 
         /// <summary>Writes a DBN stream of TBBO records (<c>tbbo</c>), with the MBP-1 record type the schema sends as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteTbboAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<TbboRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteTbboAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<TbboRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Tbbo, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Tbbo, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteTbboAsync(Stream, DbnMetadata, IAsyncEnumerable{TbboRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteTbbo(Stream stream, DbnMetadata metadata, IEnumerable<TbboRecordDbn> records)
+        public static void WriteTbbo(Stream dbnStream, DbnMetadata metadata, IEnumerable<TbboRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Tbbo);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Tbbo);
         }
 
         /// <summary>Writes a DBN stream of BBO records (<c>bbo-1s</c>, <c>bbo-1m</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteBboAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<BboRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteBboAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<BboRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Bbo, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Bbo, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteBboAsync(Stream, DbnMetadata, IAsyncEnumerable{BboRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteBbo(Stream stream, DbnMetadata metadata, IEnumerable<BboRecordDbn> records)
+        public static void WriteBbo(Stream dbnStream, DbnMetadata metadata, IEnumerable<BboRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Bbo);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Bbo);
         }
 
         /// <summary>Writes a DBN stream of TCBBO records (<c>tcbbo</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteTcbboAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<TcbboRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteTcbboAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<TcbboRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Tcbbo, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Tcbbo, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteTcbboAsync(Stream, DbnMetadata, IAsyncEnumerable{TcbboRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteTcbbo(Stream stream, DbnMetadata metadata, IEnumerable<TcbboRecordDbn> records)
+        public static void WriteTcbbo(Stream dbnStream, DbnMetadata metadata, IEnumerable<TcbboRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Tcbbo);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Tcbbo);
         }
 
         /// <summary>Writes a DBN stream of CMBP-1 records (<c>cmbp-1</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteCmbp1Async(Stream stream, DbnMetadata metadata, IAsyncEnumerable<Cmbp1RecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteCmbp1Async(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<Cmbp1RecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Cmbp1, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Cmbp1, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteCmbp1Async(Stream, DbnMetadata, IAsyncEnumerable{Cmbp1RecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteCmbp1(Stream stream, DbnMetadata metadata, IEnumerable<Cmbp1RecordDbn> records)
+        public static void WriteCmbp1(Stream dbnStream, DbnMetadata metadata, IEnumerable<Cmbp1RecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Cmbp1);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Cmbp1);
         }
 
         /// <summary>Writes a DBN stream of OHLCV bars of any interval (<c>ohlcv-1s</c>, <c>-1m</c>, <c>-1h</c>, <c>-1d</c>, <c>-eod</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteOhlcvAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<OhlcvRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteOhlcvAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<OhlcvRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Ohlcv, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteOhlcvAsync(Stream, DbnMetadata, IAsyncEnumerable{OhlcvRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteOhlcv(Stream stream, DbnMetadata metadata, IEnumerable<OhlcvRecordDbn> records)
+        public static void WriteOhlcv(Stream dbnStream, DbnMetadata metadata, IEnumerable<OhlcvRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Ohlcv);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Ohlcv);
         }
 
         /// <summary>Writes a DBN stream of statistics records (<c>statistics</c>), in the layout of the metadata's DBN version as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteStatisticsAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<StatisticsRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteStatisticsAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<StatisticsRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Statistics, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Statistics, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteStatisticsAsync(Stream, DbnMetadata, IAsyncEnumerable{StatisticsRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteStatistics(Stream stream, DbnMetadata metadata, IEnumerable<StatisticsRecordDbn> records)
+        public static void WriteStatistics(Stream dbnStream, DbnMetadata metadata, IEnumerable<StatisticsRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Statistics);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Statistics);
         }
 
         /// <summary>
         /// Writes a DBN stream of instrument definition records (<c>definition</c>) in the DBN v1 or v3 layout; DBN v2 definitions are refused, as the reader refuses them as they are enumerated.
         /// </summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteDefinitionsAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<DefinitionRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteDefinitionsAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<DefinitionRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Definitions, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Definitions, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteDefinitionsAsync(Stream, DbnMetadata, IAsyncEnumerable{DefinitionRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteDefinitions(Stream stream, DbnMetadata metadata, IEnumerable<DefinitionRecordDbn> records)
+        public static void WriteDefinitions(Stream dbnStream, DbnMetadata metadata, IEnumerable<DefinitionRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Definitions);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Definitions);
         }
 
         /// <summary>Writes a DBN stream of status records (<c>status</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteStatusAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<StatusRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteStatusAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<StatusRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Status, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Status, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteStatusAsync(Stream, DbnMetadata, IAsyncEnumerable{StatusRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteStatus(Stream stream, DbnMetadata metadata, IEnumerable<StatusRecordDbn> records)
+        public static void WriteStatus(Stream dbnStream, DbnMetadata metadata, IEnumerable<StatusRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Status);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Status);
         }
 
         /// <summary>Writes a DBN stream of imbalance records (<c>imbalance</c>) as they are enumerated.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
         /// <param name="cancellationToken">Token to stop writing.</param>
-        /// <exception cref="ArgumentNullException"><paramref name="stream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="dbnStream"/>, <paramref name="metadata"/> or <paramref name="records"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The metadata or a record holds what DBN cannot, or a record is <see langword="null"/> or of another record type.</exception>
         /// <exception cref="NotSupportedException">The metadata asks for <c>ts_out</c>, which the record classes do not keep.</exception>
-        public static Task WriteImbalanceAsync(Stream stream, DbnMetadata metadata, IAsyncEnumerable<ImbalanceRecordDbn> records, CancellationToken cancellationToken = default)
+        public static Task WriteImbalanceAsync(Stream dbnStream, DbnMetadata metadata, IAsyncEnumerable<ImbalanceRecordDbn> records, CancellationToken cancellationToken = default)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            return DbnEncoder.EncodeAsync(stream, metadata, records, DbnRecordLayouts.Imbalance, cancellationToken);
+            return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Imbalance, cancellationToken);
         }
 
         /// <summary>Synchronous counterpart of <see cref="WriteImbalanceAsync(Stream, DbnMetadata, IAsyncEnumerable{ImbalanceRecordDbn}, CancellationToken)"/>.</summary>
-        /// <param name="stream">Stream to write to; left open.</param>
+        /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
-        public static void WriteImbalance(Stream stream, DbnMetadata metadata, IEnumerable<ImbalanceRecordDbn> records)
+        public static void WriteImbalance(Stream dbnStream, DbnMetadata metadata, IEnumerable<ImbalanceRecordDbn> records)
         {
-            ArgumentNullException.ThrowIfNull(stream);
+            ArgumentNullException.ThrowIfNull(dbnStream);
             ArgumentNullException.ThrowIfNull(metadata);
             ArgumentNullException.ThrowIfNull(records);
-            DbnEncoder.Encode(stream, metadata, records, DbnRecordLayouts.Imbalance);
+            DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Imbalance);
         }
     }
 }

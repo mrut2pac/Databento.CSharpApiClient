@@ -18,19 +18,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private int position;
 
         /// <summary>Reads the header of a whole record, its 16-byte header first, and stands at the start of its body.</summary>
-        public DbnRecordReader(ReadOnlySpan<byte> record, string truncatedMessage)
+        public DbnRecordReader(ReadOnlySpan<byte> recordBytes, string truncatedMessage)
         {
-            if(record.Length < DbnRecordHeader.SizeBytes)
+            if(recordBytes.Length < DbnRecordHeader.SizeBytes)
             {
                 throw new InvalidDataException(truncatedMessage);
             }
 
-            this.RecordLength = record[0] * 4;
-            this.RecordType = (RType)record[1];
-            this.PublisherId = BinaryPrimitives.ReadUInt16LittleEndian(record.Slice(2));
-            this.InstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(record.Slice(4));
-            this.TsEventUtc = Utils.FromUnixNs(BinaryPrimitives.ReadUInt64LittleEndian(record.Slice(8))).UtcDateTime;
-            this.body = record.Slice(DbnRecordHeader.SizeBytes);
+            this.RecordLength = recordBytes[0] * 4;
+            this.RecordType = (RType)recordBytes[1];
+            this.PublisherId = BinaryPrimitives.ReadUInt16LittleEndian(recordBytes.Slice(2));
+            this.InstrumentId = BinaryPrimitives.ReadUInt32LittleEndian(recordBytes.Slice(4));
+            this.TsEventUtc = Utils.FromUnixNs(BinaryPrimitives.ReadUInt64LittleEndian(recordBytes.Slice(8))).UtcDateTime;
+            this.body = recordBytes.Slice(DbnRecordHeader.SizeBytes);
             this.truncatedMessage = truncatedMessage;
             this.position = 0;
         }
@@ -77,7 +77,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Refuses a record whose length is neither its DBN v1 layout's nor its v2 and v3 layout's, as a corrupt length byte or a later DBN version would give, rather than read it in the wrong layout.
+        /// Refuses a record whose length is neither its DBN v1 layout's nor its v2 and v3 layout's, as a corrupt length byte or a later DBN version gives, rather than read it in the wrong layout.
         /// </summary>
         public static void CheckLength(int recordLength, int v1Bytes, int v2Bytes, string recordName)
         {
@@ -88,22 +88,22 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
         }
 
-        public void Skip(int bytes)
+        public void Skip(int byteCount)
         {
-            this.Take(bytes);
+            this.Take(byteCount);
         }
 
         /// <summary>Reads the next bytes of the body, such as a level, reporting a body too short for them with its own message.</summary>
-        public ReadOnlySpan<byte> ReadBytes(int bytes, string truncatedMessage)
+        public ReadOnlySpan<byte> ReadBytes(int byteCount, string truncatedMessage)
         {
-            if(this.body.Length - this.position < bytes)
+            if(this.body.Length - this.position < byteCount)
             {
                 throw new InvalidDataException(truncatedMessage);
             }
 
-            ReadOnlySpan<byte> read = this.body.Slice(this.position, bytes);
-            this.position += bytes;
-            return read;
+            ReadOnlySpan<byte> readBytes = this.body.Slice(this.position, byteCount);
+            this.position += byteCount;
+            return readBytes;
         }
 
         public byte ReadByte()
@@ -156,21 +156,21 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see langword="null"/>.</summary>
         public DateTime? ReadOptionalTimestamp()
         {
-            ulong ns = this.ReadUInt64();
-            return ns == 0 || ns == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(ns).UtcDateTime;
+            ulong unixNanoseconds = this.ReadUInt64();
+            return unixNanoseconds == 0 || unixNanoseconds == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
         }
 
         /// <summary>Reads a fixed-width C string: its ASCII text up to the first NUL, or the whole field when it has none.</summary>
         public string ReadCString(int width)
         {
             ReadOnlySpan<byte> field = this.Take(width);
-            int nul = field.IndexOf((byte)0);
-            return Encoding.ASCII.GetString(nul < 0 ? field : field.Slice(0, nul));
+            int nulIndex = field.IndexOf((byte)0);
+            return Encoding.ASCII.GetString(nulIndex < 0 ? field : field.Slice(0, nulIndex));
         }
 
-        private ReadOnlySpan<byte> Take(int bytes)
+        private ReadOnlySpan<byte> Take(int byteCount)
         {
-            return this.ReadBytes(bytes, this.truncatedMessage);
+            return this.ReadBytes(byteCount, this.truncatedMessage);
         }
     }
 }

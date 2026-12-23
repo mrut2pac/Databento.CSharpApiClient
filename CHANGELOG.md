@@ -33,6 +33,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Breaking:** `OrderBookAction` has DBN's actions. `Reset` is `Clear` (`'R'`), as DBN names it, and `Delete` (`'D'`) and `Update` (`'U'`), which DBN doesn't define, are gone: a JSON record with either action now reads as `Unknown`.
 - **Breaking:** `RType.Tbbo` is 0xC5, DBN's TBBO record type from DBN version 4 on; it was 0x03, which DBN doesn't define. Versions 1 to 3 send TBBO records as `Mbp1`, as before, and a TBBO stream now accepts both.
 - **Breaking:** `SymbolTypes.OccSymbol` (`occ_symbol`) and `SymbolTypes.Cfi` (`cfi`) are gone: neither is a DBN symbol type, and the API refused both.
+- **Breaking** for calls that name their arguments: some public parameters have fuller names. `ct` is `cancellationToken` in `DatabentoHistoricalJsonClient`, as it was in the other clients; `stream` is `dbnStream` in `DbnReader` and `DbnWriter`, and `jsonStream` in `JsonRecordReader`; `dateStr`, `startDateStr` and `endDateStr` are `date`, `startDate` and `endDate` in the dataset-condition calls; and `body` is `responseBody` in `DatabentoHttpException.ExtractErrorCase`. An `ArgumentException` from these calls names the new parameter in `ParamName`.
 
 ### Fixed
 - The docs of the instrument class on definition records list DBN's classes: `'K'` is a stock and `'S'` a future spread, not an FX forward and a stock, and the bond, index, option-spread, FX-spot and commodity-spot classes were missing.

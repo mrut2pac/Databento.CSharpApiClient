@@ -90,7 +90,7 @@ namespace Databento.CSharpApiClient
                     "A subscription's start must be from the Unix epoch to 2262, as nanoseconds since the epoch hold; ReplayWindowStart asks for the gateway's whole window.");
             }
 
-            return this.SendSubscriptionAsync(schema, stypeIn, symbols, start, snapshot: false, cancellationToken);
+            return this.SendSubscriptionAsync(schema, stypeIn, symbols, start, requestSnapshot: false, cancellationToken);
         }
 
         /// <summary>
@@ -115,7 +115,7 @@ namespace Databento.CSharpApiClient
                 throw new ArgumentException("Only mbo subscriptions take a snapshot; the gateway refuses one for " + schema + ".", nameof(schema));
             }
 
-            return this.SendSubscriptionAsync(schema, stypeIn, symbols, null, snapshot: true, cancellationToken);
+            return this.SendSubscriptionAsync(schema, stypeIn, symbols, null, requestSnapshot: true, cancellationToken);
         }
 
         /// <summary>

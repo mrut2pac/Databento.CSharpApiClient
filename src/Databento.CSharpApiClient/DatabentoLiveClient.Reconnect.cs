@@ -300,16 +300,16 @@ namespace Databento.CSharpApiClient
                 unsentSubscriptions.ForEach(subscription => subscription.SentStart = null);
             }
 
-            bool replayed = false;
+            bool hasReplayStart = false;
             foreach(LiveSubscription subscription in unsentSubscriptions)
             {
-                bool snapshot = subscription.Snapshot && this.options.ReconnectSnapshot == ReconnectSnapshot.Resend;
-                await SendSubscriptionLinesAsync(targetSession, subscription, subscription.SentStart, snapshot, cancellationToken).ConfigureAwait(false);
+                bool requestSnapshot = subscription.Snapshot && this.options.ReconnectSnapshot == ReconnectSnapshot.Resend;
+                await SendSubscriptionLinesAsync(targetSession, subscription, subscription.SentStart, requestSnapshot, cancellationToken).ConfigureAwait(false);
                 subscription.SentOnSession = targetSession;
-                replayed |= subscription.SentStart.HasValue;
+                hasReplayStart |= subscription.SentStart.HasValue;
             }
 
-            return replayed;
+            return hasReplayStart;
         }
     }
 }

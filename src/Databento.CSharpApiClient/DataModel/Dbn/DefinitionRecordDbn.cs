@@ -279,10 +279,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place, in the DBN v1 or v3 layout by its length.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static DefinitionRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static DefinitionRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static DefinitionRecordDbn Read(DbnRecordReader reader)
@@ -480,160 +480,160 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 throw new NotSupportedException($"DBN v2 definition records (400 bytes) are not written, as they are not read: only DBN v1 ({V1RecordBytes} bytes) and v3 ({V3RecordBytes} bytes).");
             }
 
-            DbnRecordWriter record = new DbnRecordWriter(new byte[dbnVersion == 1 ? V1RecordBytes : V3RecordBytes]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
-            record.WritePrice(this.MinPriceIncrement, "min_price_increment");
-            record.WritePrice(this.DisplayFactor, "display_factor");
-            record.WriteTimestamp(this.Expiration, "expiration");
-            record.WriteTimestamp(this.Activation, "activation");
-            record.WritePrice(this.HighLimitPrice, "high_limit_price");
-            record.WritePrice(this.LowLimitPrice, "low_limit_price");
-            record.WritePrice(this.MaxPriceVariation, "max_price_variation");
+            DbnRecordWriter recordWriter = new DbnRecordWriter(new byte[dbnVersion == 1 ? V1RecordBytes : V3RecordBytes]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
+            recordWriter.WritePrice(this.MinPriceIncrement, "min_price_increment");
+            recordWriter.WritePrice(this.DisplayFactor, "display_factor");
+            recordWriter.WriteTimestamp(this.Expiration, "expiration");
+            recordWriter.WriteTimestamp(this.Activation, "activation");
+            recordWriter.WritePrice(this.HighLimitPrice, "high_limit_price");
+            recordWriter.WritePrice(this.LowLimitPrice, "low_limit_price");
+            recordWriter.WritePrice(this.MaxPriceVariation, "max_price_variation");
             if(dbnVersion == 1)
             {
-                this.WriteV1Fields(ref record);
+                this.WriteV1Fields(ref recordWriter);
             }
             else
             {
-                this.WriteV3Fields(ref record);
+                this.WriteV3Fields(ref recordWriter);
             }
 
-            record.WriteTo(writer);
+            recordWriter.WriteTo(writer);
         }
 
         // the body offsets ReadV1Fields reads
-        private void WriteV1Fields(ref DbnRecordWriter record)
+        private void WriteV1Fields(ref DbnRecordWriter recordWriter)
         {
             if(this.RawInstrumentId > uint.MaxValue)
             {
                 throw DbnFieldWriter.Invalid("raw_instrument_id", this.RawInstrumentId, "DBN v1 definitions hold a 32-bit raw instrument ID");
             }
 
-            record.Seek(64);
-            record.WritePrice(this.TradingReferencePrice, "trading_reference_price");
-            record.WritePrice(this.UnitOfMeasureQty, "unit_of_measure_qty");
-            record.WritePrice(this.MinPriceIncrementAmount, "min_price_increment_amount");
-            record.WritePrice(this.PriceRatio, "price_ratio");
-            record.WriteInt32(this.InstrumentAttributeValue);
-            record.WriteUInt32(this.UnderlyingId);
-            record.WriteUInt32((uint)this.RawInstrumentId);
-            record.WriteInt32(this.MarketDepthImplied);
-            record.WriteInt32(this.MarketDepth);
-            record.WriteUInt32(this.MarketSegmentId);
-            record.WriteUInt32(this.MaxTradeVolume);
-            record.WriteInt32(this.MinLotSize);
-            record.WriteInt32(this.MinLotSizeBlock);
-            record.WriteInt32(this.MinLotSizeRoundLot);
-            record.WriteUInt32(this.MinTradeVolume);
-            record.Skip(4); // reserved
-            record.WriteInt32(WriteUndefinedInt32(this.ContractMultiplier, "contract_multiplier"));
-            record.WriteInt32(this.DecayQuantity);
-            record.WriteInt32(this.OriginalContractSize);
-            record.Skip(4); // reserved
-            record.WriteUInt16(this.TradingReferenceDate);
-            record.WriteInt16(this.ApplId);
-            record.WriteUInt16(this.MaturityYear);
-            record.WriteUInt16(this.DecayStartDate);
-            record.WriteUInt16(this.ChannelId);
-            record.WriteCString(this.Currency, 4, "currency");
-            record.WriteCString(this.SettlementCurrency, 4, "settl_currency");
-            record.WriteCString(this.SecuritySubType, 6, "secsubtype");
-            record.WriteCString(this.RawSymbol, 22, "raw_symbol");
-            record.WriteCString(this.Group, 21, "group");
-            record.WriteCString(this.Exchange, 5, "exchange");
-            record.WriteCString(this.Asset, 7, "asset");
-            record.WriteCString(this.Cfi, 7, "cfi");
-            record.WriteCString(this.SecurityType, 7, "security_type");
-            record.WriteCString(this.UnitOfMeasure, 31, "unit_of_measure");
-            record.WriteCString(this.Underlying, 21, "underlying");
-            record.WriteCString(this.StrikePriceCurrency, 4, "strike_price_currency");
-            record.WriteByte(DbnFieldWriter.Char(this.InstrumentClass, "instrument_class"));
-            record.Skip(2); // reserved
-            record.WritePrice(this.StrikePrice, "strike_price");
-            record.Skip(6); // reserved
-            record.WriteByte(DbnFieldWriter.Char(this.MatchAlgorithm, "match_algorithm"));
-            record.WriteByte(this.MdSecurityTradingStatus);
-            record.WriteByte(this.MainFraction);
-            record.WriteByte(this.PriceDisplayFormat);
-            record.WriteByte(this.SettlementPriceType);
-            record.WriteByte(this.SubFraction);
-            record.WriteByte(this.UnderlyingProduct);
-            record.WriteByte(DbnFieldWriter.Char(this.Action, "security_update_action"));
-            record.WriteByte(this.MaturityMonth);
-            record.WriteByte(this.MaturityDay);
-            record.WriteByte(this.MaturityWeek);
-            record.WriteByte(DbnFieldWriter.Char(this.UserDefinedInstrument, "user_defined_instrument"));
-            record.WriteByte((byte)this.ContractMultiplierUnit);
-            record.WriteByte((byte)this.FlowScheduleType);
-            record.WriteByte(this.TickRule);
+            recordWriter.Seek(64);
+            recordWriter.WritePrice(this.TradingReferencePrice, "trading_reference_price");
+            recordWriter.WritePrice(this.UnitOfMeasureQty, "unit_of_measure_qty");
+            recordWriter.WritePrice(this.MinPriceIncrementAmount, "min_price_increment_amount");
+            recordWriter.WritePrice(this.PriceRatio, "price_ratio");
+            recordWriter.WriteInt32(this.InstrumentAttributeValue);
+            recordWriter.WriteUInt32(this.UnderlyingId);
+            recordWriter.WriteUInt32((uint)this.RawInstrumentId);
+            recordWriter.WriteInt32(this.MarketDepthImplied);
+            recordWriter.WriteInt32(this.MarketDepth);
+            recordWriter.WriteUInt32(this.MarketSegmentId);
+            recordWriter.WriteUInt32(this.MaxTradeVolume);
+            recordWriter.WriteInt32(this.MinLotSize);
+            recordWriter.WriteInt32(this.MinLotSizeBlock);
+            recordWriter.WriteInt32(this.MinLotSizeRoundLot);
+            recordWriter.WriteUInt32(this.MinTradeVolume);
+            recordWriter.Skip(4); // reserved
+            recordWriter.WriteInt32(WriteUndefinedInt32(this.ContractMultiplier, "contract_multiplier"));
+            recordWriter.WriteInt32(this.DecayQuantity);
+            recordWriter.WriteInt32(this.OriginalContractSize);
+            recordWriter.Skip(4); // reserved
+            recordWriter.WriteUInt16(this.TradingReferenceDate);
+            recordWriter.WriteInt16(this.ApplId);
+            recordWriter.WriteUInt16(this.MaturityYear);
+            recordWriter.WriteUInt16(this.DecayStartDate);
+            recordWriter.WriteUInt16(this.ChannelId);
+            recordWriter.WriteCString(this.Currency, 4, "currency");
+            recordWriter.WriteCString(this.SettlementCurrency, 4, "settl_currency");
+            recordWriter.WriteCString(this.SecuritySubType, 6, "secsubtype");
+            recordWriter.WriteCString(this.RawSymbol, 22, "raw_symbol");
+            recordWriter.WriteCString(this.Group, 21, "group");
+            recordWriter.WriteCString(this.Exchange, 5, "exchange");
+            recordWriter.WriteCString(this.Asset, 7, "asset");
+            recordWriter.WriteCString(this.Cfi, 7, "cfi");
+            recordWriter.WriteCString(this.SecurityType, 7, "security_type");
+            recordWriter.WriteCString(this.UnitOfMeasure, 31, "unit_of_measure");
+            recordWriter.WriteCString(this.Underlying, 21, "underlying");
+            recordWriter.WriteCString(this.StrikePriceCurrency, 4, "strike_price_currency");
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.InstrumentClass, "instrument_class"));
+            recordWriter.Skip(2); // reserved
+            recordWriter.WritePrice(this.StrikePrice, "strike_price");
+            recordWriter.Skip(6); // reserved
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.MatchAlgorithm, "match_algorithm"));
+            recordWriter.WriteByte(this.MdSecurityTradingStatus);
+            recordWriter.WriteByte(this.MainFraction);
+            recordWriter.WriteByte(this.PriceDisplayFormat);
+            recordWriter.WriteByte(this.SettlementPriceType);
+            recordWriter.WriteByte(this.SubFraction);
+            recordWriter.WriteByte(this.UnderlyingProduct);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.Action, "security_update_action"));
+            recordWriter.WriteByte(this.MaturityMonth);
+            recordWriter.WriteByte(this.MaturityDay);
+            recordWriter.WriteByte(this.MaturityWeek);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.UserDefinedInstrument, "user_defined_instrument"));
+            recordWriter.WriteByte((byte)this.ContractMultiplierUnit);
+            recordWriter.WriteByte((byte)this.FlowScheduleType);
+            recordWriter.WriteByte(this.TickRule);
         }
 
         // the body offsets ReadV3Fields reads
-        private void WriteV3Fields(ref DbnRecordWriter record)
+        private void WriteV3Fields(ref DbnRecordWriter recordWriter)
         {
-            record.Seek(64);
-            record.WritePrice(this.UnitOfMeasureQty, "unit_of_measure_qty");
-            record.WritePrice(this.MinPriceIncrementAmount, "min_price_increment_amount");
-            record.WritePrice(this.PriceRatio, "price_ratio");
-            record.WritePrice(this.StrikePrice, "strike_price");
-            record.WriteUInt64(this.RawInstrumentId);
-            record.WritePrice(this.LegPrice, "leg_price");
-            record.WritePrice(this.LegDelta, "leg_delta");
-            record.WriteInt32(this.InstrumentAttributeValue);
-            record.WriteUInt32(this.UnderlyingId);
-            record.WriteInt32(this.MarketDepthImplied);
-            record.WriteInt32(this.MarketDepth);
-            record.WriteUInt32(this.MarketSegmentId);
-            record.WriteUInt32(this.MaxTradeVolume);
-            record.WriteInt32(this.MinLotSize);
-            record.WriteInt32(this.MinLotSizeBlock);
-            record.WriteInt32(this.MinLotSizeRoundLot);
-            record.WriteUInt32(this.MinTradeVolume);
-            record.WriteInt32(WriteUndefinedInt32(this.ContractMultiplier, "contract_multiplier"));
-            record.WriteInt32(this.DecayQuantity);
-            record.WriteInt32(this.OriginalContractSize);
-            record.WriteUInt32(this.LegInstrumentId);
-            record.WriteInt32(this.LegRatioPriceNumerator);
-            record.WriteInt32(this.LegRatioPriceDenominator);
-            record.WriteInt32(this.LegRatioQtyNumerator);
-            record.WriteInt32(this.LegRatioQtyDenominator);
-            record.WriteUInt32(this.LegUnderlyingId);
-            record.WriteInt16(this.ApplId);
-            record.WriteUInt16(this.MaturityYear);
-            record.WriteUInt16(this.DecayStartDate);
-            record.WriteUInt16(this.ChannelId);
-            record.WriteUInt16(this.LegCount);
-            record.WriteUInt16(this.LegIndex);
-            record.WriteCString(this.Currency, 4, "currency");
-            record.WriteCString(this.SettlementCurrency, 4, "settl_currency");
-            record.WriteCString(this.SecuritySubType, 6, "secsubtype");
-            record.WriteCString(this.RawSymbol, 71, "raw_symbol");
-            record.WriteCString(this.Group, 21, "group");
-            record.WriteCString(this.Exchange, 5, "exchange");
-            record.WriteCString(this.Asset, 11, "asset");
-            record.WriteCString(this.Cfi, 7, "cfi");
-            record.WriteCString(this.SecurityType, 7, "security_type");
-            record.WriteCString(this.UnitOfMeasure, 31, "unit_of_measure");
-            record.WriteCString(this.Underlying, 21, "underlying");
-            record.WriteCString(this.StrikePriceCurrency, 4, "strike_price_currency");
-            record.WriteCString(this.LegRawSymbol, 71, "leg_raw_symbol");
-            record.WriteByte(DbnFieldWriter.Char(this.InstrumentClass, "instrument_class"));
-            record.WriteByte(DbnFieldWriter.Char(this.MatchAlgorithm, "match_algorithm"));
-            record.WriteByte(this.MainFraction);
-            record.WriteByte(this.PriceDisplayFormat);
-            record.WriteByte(this.SubFraction);
-            record.WriteByte(this.UnderlyingProduct);
-            record.WriteByte(DbnFieldWriter.Char(this.Action, "security_update_action"));
-            record.WriteByte(this.MaturityMonth);
-            record.WriteByte(this.MaturityDay);
-            record.WriteByte(this.MaturityWeek);
-            record.WriteByte(DbnFieldWriter.Char(this.UserDefinedInstrument, "user_defined_instrument"));
-            record.WriteByte((byte)this.ContractMultiplierUnit);
-            record.WriteByte((byte)this.FlowScheduleType);
-            record.WriteByte(this.TickRule);
-            record.WriteByte(DbnFieldWriter.Char(this.LegInstrumentClass, "leg_instrument_class"));
-            record.WriteByte(DbnFieldWriter.Char(this.LegSide, "leg_side"));
+            recordWriter.Seek(64);
+            recordWriter.WritePrice(this.UnitOfMeasureQty, "unit_of_measure_qty");
+            recordWriter.WritePrice(this.MinPriceIncrementAmount, "min_price_increment_amount");
+            recordWriter.WritePrice(this.PriceRatio, "price_ratio");
+            recordWriter.WritePrice(this.StrikePrice, "strike_price");
+            recordWriter.WriteUInt64(this.RawInstrumentId);
+            recordWriter.WritePrice(this.LegPrice, "leg_price");
+            recordWriter.WritePrice(this.LegDelta, "leg_delta");
+            recordWriter.WriteInt32(this.InstrumentAttributeValue);
+            recordWriter.WriteUInt32(this.UnderlyingId);
+            recordWriter.WriteInt32(this.MarketDepthImplied);
+            recordWriter.WriteInt32(this.MarketDepth);
+            recordWriter.WriteUInt32(this.MarketSegmentId);
+            recordWriter.WriteUInt32(this.MaxTradeVolume);
+            recordWriter.WriteInt32(this.MinLotSize);
+            recordWriter.WriteInt32(this.MinLotSizeBlock);
+            recordWriter.WriteInt32(this.MinLotSizeRoundLot);
+            recordWriter.WriteUInt32(this.MinTradeVolume);
+            recordWriter.WriteInt32(WriteUndefinedInt32(this.ContractMultiplier, "contract_multiplier"));
+            recordWriter.WriteInt32(this.DecayQuantity);
+            recordWriter.WriteInt32(this.OriginalContractSize);
+            recordWriter.WriteUInt32(this.LegInstrumentId);
+            recordWriter.WriteInt32(this.LegRatioPriceNumerator);
+            recordWriter.WriteInt32(this.LegRatioPriceDenominator);
+            recordWriter.WriteInt32(this.LegRatioQtyNumerator);
+            recordWriter.WriteInt32(this.LegRatioQtyDenominator);
+            recordWriter.WriteUInt32(this.LegUnderlyingId);
+            recordWriter.WriteInt16(this.ApplId);
+            recordWriter.WriteUInt16(this.MaturityYear);
+            recordWriter.WriteUInt16(this.DecayStartDate);
+            recordWriter.WriteUInt16(this.ChannelId);
+            recordWriter.WriteUInt16(this.LegCount);
+            recordWriter.WriteUInt16(this.LegIndex);
+            recordWriter.WriteCString(this.Currency, 4, "currency");
+            recordWriter.WriteCString(this.SettlementCurrency, 4, "settl_currency");
+            recordWriter.WriteCString(this.SecuritySubType, 6, "secsubtype");
+            recordWriter.WriteCString(this.RawSymbol, 71, "raw_symbol");
+            recordWriter.WriteCString(this.Group, 21, "group");
+            recordWriter.WriteCString(this.Exchange, 5, "exchange");
+            recordWriter.WriteCString(this.Asset, 11, "asset");
+            recordWriter.WriteCString(this.Cfi, 7, "cfi");
+            recordWriter.WriteCString(this.SecurityType, 7, "security_type");
+            recordWriter.WriteCString(this.UnitOfMeasure, 31, "unit_of_measure");
+            recordWriter.WriteCString(this.Underlying, 21, "underlying");
+            recordWriter.WriteCString(this.StrikePriceCurrency, 4, "strike_price_currency");
+            recordWriter.WriteCString(this.LegRawSymbol, 71, "leg_raw_symbol");
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.InstrumentClass, "instrument_class"));
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.MatchAlgorithm, "match_algorithm"));
+            recordWriter.WriteByte(this.MainFraction);
+            recordWriter.WriteByte(this.PriceDisplayFormat);
+            recordWriter.WriteByte(this.SubFraction);
+            recordWriter.WriteByte(this.UnderlyingProduct);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.Action, "security_update_action"));
+            recordWriter.WriteByte(this.MaturityMonth);
+            recordWriter.WriteByte(this.MaturityDay);
+            recordWriter.WriteByte(this.MaturityWeek);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.UserDefinedInstrument, "user_defined_instrument"));
+            recordWriter.WriteByte((byte)this.ContractMultiplierUnit);
+            recordWriter.WriteByte((byte)this.FlowScheduleType);
+            recordWriter.WriteByte(this.TickRule);
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.LegInstrumentClass, "leg_instrument_class"));
+            recordWriter.WriteByte(DbnFieldWriter.Char(this.LegSide, "leg_side"));
         }
 
         // the reverse of ReadUndefinedInt32: NaN is int.MaxValue, DBN's undefined value, and anything else a whole 32-bit number
@@ -667,27 +667,27 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private static DateTime? ReadTimestamp(ReadOnlySpan<byte> body, int offset)
         {
             // 0 and u64::MAX (DBN's undefined timestamp) both mean "not set"
-            ulong ns = BinaryPrimitives.ReadUInt64LittleEndian(body.Slice(offset));
-            return ns == 0 || ns == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(ns).UtcDateTime;
+            ulong unixNanoseconds = BinaryPrimitives.ReadUInt64LittleEndian(body.Slice(offset));
+            return unixNanoseconds == 0 || unixNanoseconds == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
         }
 
         private static string ReadAscii(ReadOnlySpan<byte> body, int offset, int width)
         {
-            int nul = body.Slice(offset, width).IndexOf((byte)0);
-            int end = nul < 0 ? offset + width : offset + nul;
+            int nulIndex = body.Slice(offset, width).IndexOf((byte)0);
+            int textEnd = nulIndex < 0 ? offset + width : offset + nulIndex;
 
-            while(end > offset && body[end - 1] == (byte)' ')
+            while(textEnd > offset && body[textEnd - 1] == (byte)' ')
             {
-                end--;
+                textEnd--;
             }
 
-            return end == offset ? string.Empty : Encoding.ASCII.GetString(body.Slice(offset, end - offset));
+            return textEnd == offset ? string.Empty : Encoding.ASCII.GetString(body.Slice(offset, textEnd - offset));
         }
 
         private static char? ReadChar(ReadOnlySpan<byte> body, int offset)
         {
-            byte b = body[offset];
-            return b == 0 ? (char?)null : (char)b;
+            byte code = body[offset];
+            return code == 0 ? (char?)null : (char)code;
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

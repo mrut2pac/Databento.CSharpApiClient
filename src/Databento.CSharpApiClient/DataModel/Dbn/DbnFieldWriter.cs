@@ -27,8 +27,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 return UndefinedPrice;
             }
 
-            double nanos = price * 1e9;
-            if(double.IsInfinity(price) || nanos >= PriceNanoLimit || nanos <= -PriceNanoLimit)
+            double nanoPrice = price * 1e9;
+            if(double.IsInfinity(price) || nanoPrice >= PriceNanoLimit || nanoPrice <= -PriceNanoLimit)
             {
                 throw Invalid(field, price, "it is out of the range of a DBN price");
             }
@@ -43,8 +43,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 return UndefinedTimestamp;
             }
 
-            DateTime utc = timestamp.Kind == DateTimeKind.Local ? timestamp.ToUniversalTime() : timestamp;
-            return Nanoseconds(utc.Ticks - DateTime.UnixEpoch.Ticks, timestamp, field);
+            DateTime utcTimestamp = timestamp.Kind == DateTimeKind.Local ? timestamp.ToUniversalTime() : timestamp;
+            return Nanoseconds(utcTimestamp.Ticks - DateTime.UnixEpoch.Ticks, timestamp, field);
         }
 
         public static ulong Timestamp(DateTime? timestamp, string field)
@@ -58,19 +58,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         // ticks since the UNIX epoch as DBN's u64 nanoseconds (1 tick = 100 ns), refused rather than wrapped past them
-        private static ulong Nanoseconds(long ticks, object timestamp, string field)
+        private static ulong Nanoseconds(long ticksSinceEpoch, object timestamp, string field)
         {
-            if(ticks < 0)
+            if(ticksSinceEpoch < 0)
             {
                 throw Invalid(field, timestamp, "it is before the UNIX epoch");
             }
 
-            if((ulong)ticks > MaxTicks)
+            if((ulong)ticksSinceEpoch > MaxTicks)
             {
                 throw Invalid(field, timestamp, "it is past the last timestamp DBN holds, in 2554");
             }
 
-            return (ulong)ticks * 100UL;
+            return (ulong)ticksSinceEpoch * 100UL;
         }
 
         public static byte Side(TradeAggressor side, string field)
@@ -109,29 +109,29 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>
-        /// Writes text as a fixed-width C string into <paramref name="field"/>, which must be zeroed: ASCII only, and at most one character less than the width, the last byte kept for the terminating
-        /// NUL, as Databento's encoder requires.
+        /// Writes text as a fixed-width C string into <paramref name="fieldBytes"/>, which must be zeroed: ASCII only, and at most one character less than the width, the last byte kept for the
+        /// terminating NUL, as Databento's encoder requires.
         /// </summary>
-        public static void CString(Span<byte> field, string value, string name)
+        public static void CString(Span<byte> fieldBytes, string value, string field)
         {
             if(string.IsNullOrEmpty(value))
             {
                 return;
             }
 
-            if(value.Length > field.Length - 1)
+            if(value.Length > fieldBytes.Length - 1)
             {
-                throw Invalid(name, value, string.Format(CultureInfo.InvariantCulture, "the field holds at most {0} characters", field.Length - 1));
+                throw Invalid(field, value, string.Format(CultureInfo.InvariantCulture, "the field holds at most {0} characters", fieldBytes.Length - 1));
             }
 
             for(int i = 0; i < value.Length; i++)
             {
                 if(value[i] > 0x7F)
                 {
-                    throw Invalid(name, value, "it is not ASCII");
+                    throw Invalid(field, value, "it is not ASCII");
                 }
 
-                field[i] = (byte)value[i];
+                fieldBytes[i] = (byte)value[i];
             }
         }
 

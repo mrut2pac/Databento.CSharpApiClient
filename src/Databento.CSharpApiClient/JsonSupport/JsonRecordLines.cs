@@ -35,64 +35,64 @@ namespace Databento.CSharpApiClient.JsonSupport
         };
 
         /// <summary>
-        /// Reads the records of <paramref name="stream"/> one at a time and leaves it open. Newline-delimited JSON, the timeseries and batch encoding, is read one line at a time;
+        /// Reads the records of <paramref name="jsonStream"/> one at a time and leaves it open. Newline-delimited JSON, the timeseries and batch encoding, is read one line at a time;
         /// a JSON array document (in UTF-8) one element at a time, as line 1. Blank lines are skipped, and so are records without a header unless <paramref name="requireHeader"/>.
-        /// A line that doesn't parse, or a headerless record when one is required, is thrown as the exception <paramref name="malformedLine"/> makes of the record's type name,
+        /// A line that doesn't parse, or a headerless record when one is required, is thrown as the exception <paramref name="createMalformedLineException"/> makes of the record's type name,
         /// the line number and the failure.
         /// </summary>
         internal static async IAsyncEnumerable<T> ReadAsync<T>(
-            Stream stream,
-            Func<T, RecordHeaderJson> header,
+            Stream jsonStream,
+            Func<T, RecordHeaderJson> getHeader,
             bool requireHeader,
-            Func<string, long, Exception, Exception> malformedLine,
-            [EnumeratorCancellation] CancellationToken ct)
+            Func<string, long, Exception, Exception> createMalformedLineException,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
             where T : class
         {
-            if(!stream.CanRead)
+            if(!jsonStream.CanRead)
             {
                 // as the StreamReader that read every stream before refused it
-                throw new ArgumentException("Stream was not readable.", nameof(stream));
+                throw new ArgumentException("Stream was not readable.", nameof(jsonStream));
             }
 
             // A JSON array document starts with '[', after a UTF-8 byte order mark if any; anything else is newline-delimited JSON
             // (the timeseries encoding). The first bytes are read to tell them apart, then read again with the rest.
-            byte[] head = new byte[4];
-            int headLength = 0;
-            while(headLength < head.Length)
+            byte[] firstBytes = new byte[4];
+            int firstBytesLength = 0;
+            while(firstBytesLength < firstBytes.Length)
             {
-                int read = await stream.ReadAsync(head.AsMemory(headLength), ct).ConfigureAwait(false);
-                if(read == 0)
+                int bytesRead = await jsonStream.ReadAsync(firstBytes.AsMemory(firstBytesLength), cancellationToken).ConfigureAwait(false);
+                if(bytesRead == 0)
                 {
                     break;
                 }
 
-                headLength += read;
+                firstBytesLength += bytesRead;
             }
 
-            int first = headLength >= 3 && head[0] == 0xEF && head[1] == 0xBB && head[2] == 0xBF ? 3 : 0;
-            PrefixedStream data = new PrefixedStream(head, headLength, stream);
-            if(first < headLength && head[first] == '[')
+            int contentStart = firstBytesLength >= 3 && firstBytes[0] == 0xEF && firstBytes[1] == 0xBB && firstBytes[2] == 0xBF ? 3 : 0;
+            PrefixedStream prefixedStream = new PrefixedStream(firstBytes, firstBytesLength, jsonStream);
+            if(contentStart < firstBytesLength && firstBytes[contentStart] == '[')
             {
                 // read one record at a time as the array arrives, never the whole document at once
-                await foreach(T item in ReadArrayAsync<T>(data, malformedLine, ct).ConfigureAwait(false))
+                await foreach(T record in ReadArrayAsync<T>(prefixedStream, createMalformedLineException, cancellationToken).ConfigureAwait(false))
                 {
-                    ct.ThrowIfCancellationRequested();
-                    if(IsRecord(item, header, requireHeader, 1, malformedLine))
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if(IsRecord(record, getHeader, requireHeader, 1, createMalformedLineException))
                     {
-                        yield return item;
+                        yield return record;
                     }
                 }
 
                 yield break;
             }
 
-            using(StreamReader sr = new StreamReader(data, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 64 * 1024, leaveOpen: true))
+            using(StreamReader lineReader = new StreamReader(prefixedStream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 64 * 1024, leaveOpen: true))
             {
-                string line = await sr.ReadLineAsync(ct).ConfigureAwait(false);
+                string line = await lineReader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
                 long lineNumber = 0;
-                for(; line != null; line = await sr.ReadLineAsync(ct).ConfigureAwait(false))
+                for(; line != null; line = await lineReader.ReadLineAsync(cancellationToken).ConfigureAwait(false))
                 {
-                    ct.ThrowIfCancellationRequested();
+                    cancellationToken.ThrowIfCancellationRequested();
                     lineNumber++;
 
                     // A blank separator line (e.g. a trailing newline) is legal in JSONL and carries
@@ -102,10 +102,10 @@ namespace Databento.CSharpApiClient.JsonSupport
                         continue;
                     }
 
-                    T item = ReadLine<T>(line, lineNumber, typeof(T).Name, malformedLine);
-                    if(IsRecord(item, header, requireHeader, lineNumber, malformedLine))
+                    T record = ReadLine<T>(line, lineNumber, typeof(T).Name, createMalformedLineException);
+                    if(IsRecord(record, getHeader, requireHeader, lineNumber, createMalformedLineException))
                     {
-                        yield return item;
+                        yield return record;
                     }
                 }
             }
@@ -113,37 +113,40 @@ namespace Databento.CSharpApiClient.JsonSupport
 
         /// <summary>
         /// Reads a JSON array document's elements as they are read; a document that doesn't parse, or isn't one array,
-        /// is thrown as the exception <paramref name="malformedLine"/> makes of it, as line 1.
+        /// is thrown as the exception <paramref name="createMalformedLineException"/> makes of it, as line 1.
         /// </summary>
-        private static async IAsyncEnumerable<T> ReadArrayAsync<T>(Stream stream, Func<string, long, Exception, Exception> malformedLine, [EnumeratorCancellation] CancellationToken ct)
+        private static async IAsyncEnumerable<T> ReadArrayAsync<T>(
+            Stream jsonStream,
+            Func<string, long, Exception, Exception> createMalformedLineException,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            IAsyncEnumerator<T> items = JsonSerializer.DeserializeAsyncEnumerable<T>(stream, Options, ct).GetAsyncEnumerator(ct);
+            IAsyncEnumerator<T> recordEnumerator = JsonSerializer.DeserializeAsyncEnumerable<T>(jsonStream, Options, cancellationToken).GetAsyncEnumerator(cancellationToken);
             try
             {
                 while(true)
                 {
                     try
                     {
-                        if(!await items.MoveNextAsync().ConfigureAwait(false))
+                        if(!await recordEnumerator.MoveNextAsync().ConfigureAwait(false))
                         {
                             yield break;
                         }
                     }
                     catch(Exception ex) when(ex is JsonException or FormatException or OverflowException or NotSupportedException)
                     {
-                        throw malformedLine(typeof(T).Name, 1, ex);
+                        throw createMalformedLineException(typeof(T).Name, 1, ex);
                     }
 
-                    yield return items.Current;
+                    yield return recordEnumerator.Current;
                 }
             }
             finally
             {
-                await items.DisposeAsync().ConfigureAwait(false);
+                await recordEnumerator.DisposeAsync().ConfigureAwait(false);
             }
         }
 
-        private static TValue ReadLine<TValue>(string line, long lineNumber, string recordType, Func<string, long, Exception, Exception> malformedLine)
+        private static TValue ReadLine<TValue>(string line, long lineNumber, string recordType, Func<string, long, Exception, Exception> createMalformedLineException)
         {
             try
             {
@@ -153,22 +156,22 @@ namespace Databento.CSharpApiClient.JsonSupport
             {
                 // A record that fails to parse is a real error, not "no data": swallowing it once returned zero rows for responses
                 // that contained data. A custom converter may throw Format/Overflow rather than JsonException.
-                throw malformedLine(recordType, lineNumber, ex);
+                throw createMalformedLineException(recordType, lineNumber, ex);
             }
         }
 
         // a record has a header; JSON without one (null, or an object of another kind) is skipped, or refused when a record is required
-        private static bool IsRecord<T>(T item, Func<T, RecordHeaderJson> header, bool requireHeader, long lineNumber, Func<string, long, Exception, Exception> malformedLine)
+        private static bool IsRecord<T>(T record, Func<T, RecordHeaderJson> getHeader, bool requireHeader, long lineNumber, Func<string, long, Exception, Exception> createMalformedLineException)
             where T : class
         {
-            if(item != null && header(item) != null)
+            if(record != null && getHeader(record) != null)
             {
                 return true;
             }
 
             if(requireHeader)
             {
-                throw malformedLine(typeof(T).Name, lineNumber, new JsonException("The JSON has no record header (\"hd\")."));
+                throw createMalformedLineException(typeof(T).Name, lineNumber, new JsonException("The JSON has no record header (\"hd\")."));
             }
 
             return false;

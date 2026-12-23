@@ -66,10 +66,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static BboRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static BboRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static BboRecordDbn Read(DbnRecordReader reader)
@@ -102,19 +102,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[80]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WritePrice(this.Price, "price");
-            record.WriteUInt32(this.Size);
-            record.Skip(1); // reserved (action slot)
-            record.WriteSide(this.Side);
-            record.WriteByte((byte)this.Flags);
-            record.Skip(1); // reserved (depth slot)
-            record.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
-            record.Skip(4); // reserved
-            record.WriteUInt32(this.Sequence);
-            Mbp1LevelDbn.Required(this.Level, "level").Write(ref record);
-            record.WriteTo(writer);
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[80]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WritePrice(this.Price, "price");
+            recordWriter.WriteUInt32(this.Size);
+            recordWriter.Skip(1); // reserved (action slot)
+            recordWriter.WriteSide(this.Side);
+            recordWriter.WriteByte((byte)this.Flags);
+            recordWriter.Skip(1); // reserved (depth slot)
+            recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
+            recordWriter.Skip(4); // reserved
+            recordWriter.WriteUInt32(this.Sequence);
+            Mbp1LevelDbn.Required(this.Level, "level").Write(ref recordWriter);
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

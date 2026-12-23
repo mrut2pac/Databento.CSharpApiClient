@@ -17,30 +17,30 @@ namespace Databento.CSharpApiClient
         /// <summary>The bytes every zstd frame starts with, <c>28 B5 2F FD</c>.</summary>
         private static readonly byte[] FrameMagic = { 0x28, 0xB5, 0x2F, 0xFD };
 
-        /// <summary>Creates a stream that reads <paramref name="compressed"/> decompressed.</summary>
-        /// <param name="compressed">Zstd frames, positioned at the first.</param>
-        /// <param name="leaveOpen">Whether disposing the decompressing stream leaves <paramref name="compressed"/> open.</param>
-        public static Stream CreateDecompressor(Stream compressed, bool leaveOpen)
+        /// <summary>Creates a stream that reads <paramref name="compressedStream"/> decompressed.</summary>
+        /// <param name="compressedStream">Zstd frames, positioned at the first.</param>
+        /// <param name="leaveOpen">Whether disposing the decompressing stream leaves <paramref name="compressedStream"/> open.</param>
+        public static Stream CreateDecompressor(Stream compressedStream, bool leaveOpen)
         {
 #if NET11_0_OR_GREATER
-            return new System.IO.Compression.ZstandardStream(compressed, System.IO.Compression.CompressionMode.Decompress, leaveOpen);
+            return new System.IO.Compression.ZstandardStream(compressedStream, System.IO.Compression.CompressionMode.Decompress, leaveOpen);
 #else
-            return new ZstdSharpDecompressor(new ZstdSharp.DecompressionStream(compressed, 0, true, leaveOpen));
+            return new ZstdSharpDecompressor(new ZstdSharp.DecompressionStream(compressedStream, 0, true, leaveOpen));
 #endif
         }
 
         /// <summary>
-        /// Reads the start of <paramref name="stream"/> and gives a stream of its data: decompressed when it starts with a zstd frame, as read otherwise. Either way the returned stream reads the
-        /// data from its first byte, and disposing it leaves <paramref name="stream"/> open.
+        /// Reads the start of <paramref name="sourceStream"/> and gives a stream of its data: decompressed when it starts with a zstd frame, as it is otherwise. Either way the returned stream reads
+        /// the data from its first byte, and disposing it leaves <paramref name="sourceStream"/> open.
         /// </summary>
-        /// <param name="stream">Data positioned at its start, compressed or not.</param>
+        /// <param name="sourceStream">Data positioned at its start, compressed or not.</param>
         /// <param name="cancellationToken">Cancels the read of the start.</param>
-        public static async Task<Stream> DecompressIfFramedAsync(Stream stream, CancellationToken cancellationToken)
+        public static async Task<Stream> DecompressIfFramedAsync(Stream sourceStream, CancellationToken cancellationToken)
         {
-            byte[] start = new byte[FrameMagic.Length];
-            int read = await stream.ReadAtLeastAsync(start, start.Length, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
-            Stream data = new PrefixedStream(start, read, stream);
-            return read == FrameMagic.Length && start.AsSpan().SequenceEqual(FrameMagic) ? CreateDecompressor(data, leaveOpen: false) : data;
+            byte[] firstBytes = new byte[FrameMagic.Length];
+            int bytesRead = await sourceStream.ReadAtLeastAsync(firstBytes, firstBytes.Length, throwOnEndOfStream: false, cancellationToken).ConfigureAwait(false);
+            Stream prefixedStream = new PrefixedStream(firstBytes, bytesRead, sourceStream);
+            return bytesRead == FrameMagic.Length && firstBytes.AsSpan().SequenceEqual(FrameMagic) ? CreateDecompressor(prefixedStream, leaveOpen: false) : prefixedStream;
         }
 
 #if !NET11_0_OR_GREATER
@@ -50,11 +50,11 @@ namespace Databento.CSharpApiClient
         /// </summary>
         private sealed class ZstdSharpDecompressor : Stream
         {
-            private readonly Stream inner;
+            private readonly Stream decompressionStream;
 
-            public ZstdSharpDecompressor(Stream inner)
+            public ZstdSharpDecompressor(Stream decompressionStream)
             {
-                this.inner = inner;
+                this.decompressionStream = decompressionStream;
             }
 
             public override bool CanRead => true;
@@ -80,7 +80,7 @@ namespace Databento.CSharpApiClient
             {
                 try
                 {
-                    return this.inner.Read(buffer);
+                    return this.decompressionStream.Read(buffer);
                 }
                 catch(Exception ex) when(IsBadData(ex))
                 {
@@ -97,7 +97,7 @@ namespace Databento.CSharpApiClient
             {
                 try
                 {
-                    return await this.inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                    return await this.decompressionStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
                 }
                 catch(Exception ex) when(IsBadData(ex))
                 {
@@ -119,7 +119,7 @@ namespace Databento.CSharpApiClient
             {
                 if(disposing)
                 {
-                    this.inner.Dispose();
+                    this.decompressionStream.Dispose();
                 }
 
                 base.Dispose(disposing);

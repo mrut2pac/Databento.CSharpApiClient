@@ -12,40 +12,40 @@ namespace Databento.CSharpApiClient.Transport
     /// </summary>
     internal sealed class HttpResponseOwningStream : Stream
     {
-        private readonly Stream inner;
+        private readonly Stream contentStream;
         private readonly HttpResponseMessage response;
 
-        public HttpResponseOwningStream(Stream inner, HttpResponseMessage response)
+        public HttpResponseOwningStream(Stream contentStream, HttpResponseMessage response)
         {
-            this.inner = inner ?? throw new ArgumentNullException(nameof(inner));
+            this.contentStream = contentStream ?? throw new ArgumentNullException(nameof(contentStream));
             this.response = response ?? throw new ArgumentNullException(nameof(response));
         }
 
-        public override bool CanRead => this.inner.CanRead;
+        public override bool CanRead => this.contentStream.CanRead;
 
-        public override bool CanSeek => this.inner.CanSeek;
+        public override bool CanSeek => this.contentStream.CanSeek;
 
         public override bool CanWrite => false;
 
-        public override long Length => this.inner.Length;
+        public override long Length => this.contentStream.Length;
 
         public override long Position
         {
-            get => this.inner.Position;
-            set => this.inner.Position = value;
+            get => this.contentStream.Position;
+            set => this.contentStream.Position = value;
         }
 
-        public override void Flush() => this.inner.Flush();
+        public override void Flush() => this.contentStream.Flush();
 
-        public override int Read(byte[] buffer, int offset, int count) => this.inner.Read(buffer, offset, count);
+        public override int Read(byte[] buffer, int offset, int count) => this.contentStream.Read(buffer, offset, count);
 
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
-            => this.inner.ReadAsync(buffer, offset, count, cancellationToken);
+            => this.contentStream.ReadAsync(buffer, offset, count, cancellationToken);
 
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-            => this.inner.ReadAsync(buffer, cancellationToken);
+            => this.contentStream.ReadAsync(buffer, cancellationToken);
 
-        public override long Seek(long offset, SeekOrigin origin) => this.inner.Seek(offset, origin);
+        public override long Seek(long offset, SeekOrigin origin) => this.contentStream.Seek(offset, origin);
 
         public override void SetLength(long value) => throw new NotSupportedException();
 
@@ -55,7 +55,7 @@ namespace Databento.CSharpApiClient.Transport
         {
             if(disposing)
             {
-                this.inner.Dispose();
+                this.contentStream.Dispose();
                 this.response.Dispose();
             }
 

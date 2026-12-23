@@ -20,25 +20,25 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </remarks>
     internal sealed class LiveDbnDecoder : IDisposable
     {
-        private readonly Stream stream;
-        private byte[] buffer;
-        private int start;
-        private int end;
-        private int currentLength;
-        private bool metadataRead;
-        private bool reading;
-        private bool disposed;
-        private bool faulted;
+        private readonly Stream dbnStream;
+        private byte[] readBuffer;
+        private int recordStart;
+        private int bufferedEnd;
+        private int currentRecordLength;
+        private bool isMetadataRead;
+        private bool isReading;
+        private bool isDisposed;
+        private bool isFaulted;
 
         /// <summary>
         /// Initializes a decoder of the stream, which it reads but does not dispose.
         /// </summary>
-        /// <param name="stream">The session's stream, positioned at the start of its DBN metadata</param>
-        public LiveDbnDecoder(Stream stream)
+        /// <param name="dbnStream">The session's stream, positioned at the start of its DBN metadata</param>
+        public LiveDbnDecoder(Stream dbnStream)
         {
-            ArgumentNullException.ThrowIfNull(stream);
-            this.stream = stream;
-            this.buffer = ArrayPool<byte>.Shared.Rent(DbnDecoder.BufferBytes);
+            ArgumentNullException.ThrowIfNull(dbnStream);
+            this.dbnStream = dbnStream;
+            this.readBuffer = ArrayPool<byte>.Shared.Rent(DbnDecoder.BufferBytes);
         }
 
         /// <summary>
@@ -55,7 +55,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>
         /// Gets the bytes of the record <see cref="NextRecordAsync"/> last returned, valid until it is called again.
         /// </summary>
-        public ReadOnlyMemory<byte> CurrentRecordBytes => this.disposed ? ReadOnlyMemory<byte>.Empty : this.buffer.AsMemory(this.start, this.currentLength);
+        public ReadOnlyMemory<byte> CurrentRecordBytes => this.isDisposed ? ReadOnlyMemory<byte>.Empty : this.readBuffer.AsMemory(this.recordStart, this.currentRecordLength);
 
         /// <summary>
         /// Reads the stream's metadata, which comes before its records.
@@ -66,19 +66,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public async Task<DbnMetadata> ReadMetadataAsync(CancellationToken cancellationToken)
         {
             this.ThrowIfUnusable();
-            if(this.metadataRead)
+            if(this.isMetadataRead)
             {
                 throw new InvalidOperationException("The live stream's metadata has been read already.");
             }
 
-            this.metadataRead = true;
+            this.isMetadataRead = true;
             try
             {
-                return await DbnDecoder.ReadMetadataAsync(this.stream, cancellationToken).ConfigureAwait(false);
+                return await DbnDecoder.ReadMetadataAsync(this.dbnStream, cancellationToken).ConfigureAwait(false);
             }
             catch
             {
-                this.faulted = true;
+                this.isFaulted = true;
                 throw;
             }
         }
@@ -92,7 +92,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public async ValueTask<IRecord> NextRecordAsync(CancellationToken cancellationToken)
         {
             this.ThrowIfUnusable();
-            if(!this.metadataRead)
+            if(!this.isMetadataRead)
             {
                 throw new InvalidOperationException("Read the live stream's metadata before its records.");
             }
@@ -103,7 +103,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
             catch(Exception ex) when(!(ex is ObjectDisposedException))
             {
-                this.faulted = true;
+                this.isFaulted = true;
                 throw;
             }
         }
@@ -113,8 +113,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public void Dispose()
         {
-            this.disposed = true;
-            if(!this.reading)
+            this.isDisposed = true;
+            if(!this.isReading)
             {
                 this.ReturnBuffer();
             }
@@ -122,52 +122,52 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private async ValueTask<IRecord> ReadRecordAsync(CancellationToken cancellationToken)
         {
-            this.start += this.currentLength;
-            this.currentLength = 0;
+            this.recordStart += this.currentRecordLength;
+            this.currentRecordLength = 0;
             while(true)
             {
-                if(this.end > this.start)
+                if(this.bufferedEnd > this.recordStart)
                 {
                     // a record's first byte is its length in 4-byte words, so a record never exceeds 1020 bytes and always fits the buffer
-                    int length = this.buffer[this.start] * 4;
-                    if(length < DbnRecordHeader.SizeBytes)
+                    int recordLength = this.readBuffer[this.recordStart] * 4;
+                    if(recordLength < DbnRecordHeader.SizeBytes)
                     {
-                        throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Invalid DBN record length {0}.", length));
+                        throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Invalid DBN record length {0}.", recordLength));
                     }
 
-                    if(this.end - this.start >= length)
+                    if(this.bufferedEnd - this.recordStart >= recordLength)
                     {
                         cancellationToken.ThrowIfCancellationRequested();
-                        IRecord record = this.Decode(this.buffer.AsSpan(this.start, length));
-                        this.currentLength = length;
+                        IRecord record = this.Decode(this.readBuffer.AsSpan(this.recordStart, recordLength));
+                        this.currentRecordLength = recordLength;
                         return record;
                     }
                 }
 
                 // a record cut by the end of what was read moves to the front of the buffer, and the next read completes it
-                Buffer.BlockCopy(this.buffer, this.start, this.buffer, 0, this.end - this.start);
-                this.end -= this.start;
-                this.start = 0;
+                Buffer.BlockCopy(this.readBuffer, this.recordStart, this.readBuffer, 0, this.bufferedEnd - this.recordStart);
+                this.bufferedEnd -= this.recordStart;
+                this.recordStart = 0;
 
-                int read;
-                this.reading = true;
+                int bytesRead;
+                this.isReading = true;
                 try
                 {
-                    read = await this.stream.ReadAsync(this.buffer.AsMemory(this.end), cancellationToken).ConfigureAwait(false);
+                    bytesRead = await this.dbnStream.ReadAsync(this.readBuffer.AsMemory(this.bufferedEnd), cancellationToken).ConfigureAwait(false);
                 }
                 finally
                 {
-                    this.reading = false;
-                    if(this.disposed)
+                    this.isReading = false;
+                    if(this.isDisposed)
                     {
                         this.ReturnBuffer();
                     }
                 }
 
-                ObjectDisposedException.ThrowIf(this.disposed, this);
-                if(read == 0)
+                ObjectDisposedException.ThrowIf(this.isDisposed, this);
+                if(bytesRead == 0)
                 {
-                    if(this.end > 0)
+                    if(this.bufferedEnd > 0)
                     {
                         throw new InvalidDataException("Truncated DBN record: the live stream ended inside it.");
                     }
@@ -175,14 +175,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                     return null;
                 }
 
-                this.end += read;
+                this.bufferedEnd += bytesRead;
             }
         }
 
         private void ThrowIfUnusable()
         {
-            ObjectDisposedException.ThrowIf(this.disposed, this);
-            if(this.faulted)
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
+            if(this.isFaulted)
             {
                 throw new InvalidOperationException("An earlier read of the live stream failed, so the decoder no longer knows where its records start; a new connection takes a new decoder.");
             }
@@ -190,87 +190,87 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private void ReturnBuffer()
         {
-            byte[] rented = this.buffer;
-            this.buffer = null;
-            if(rented != null)
+            byte[] rentedBuffer = this.readBuffer;
+            this.readBuffer = null;
+            if(rentedBuffer != null)
             {
-                ArrayPool<byte>.Shared.Return(rented);
+                ArrayPool<byte>.Shared.Return(rentedBuffer);
             }
         }
 
-        private IRecord Decode(ReadOnlySpan<byte> record)
+        private IRecord Decode(ReadOnlySpan<byte> recordBytes)
         {
-            RType recordType = (RType)record[1];
+            RType recordType = (RType)recordBytes[1];
             switch(recordType)
             {
                 case RType.Mbp1:
-                    return this.Mbp1RecordsAreTbbo ? this.DecodeTbbo(record) : this.DecodeMbp1(record);
+                    return this.Mbp1RecordsAreTbbo ? this.DecodeTbbo(recordBytes) : this.DecodeMbp1(recordBytes);
 
                 case RType.Mbp0:
                 {
-                    TradeRecordDbn trade = TradeRecordDbn.Read(record);
+                    TradeRecordDbn trade = TradeRecordDbn.Read(recordBytes);
                     trade.Symbol = this.Symbols.Find(trade.InstrumentId);
                     return trade;
                 }
 
                 case RType.Mbp10:
                 {
-                    Mbp10RecordDbn mbp10 = Mbp10RecordDbn.Read(record);
+                    Mbp10RecordDbn mbp10 = Mbp10RecordDbn.Read(recordBytes);
                     mbp10.Symbol = this.Symbols.Find(mbp10.InstrumentId);
                     return mbp10;
                 }
 
                 case RType.Mbo:
                 {
-                    MboRecordDbn mbo = MboRecordDbn.Read(record);
+                    MboRecordDbn mbo = MboRecordDbn.Read(recordBytes);
                     mbo.Symbol = this.Symbols.Find(mbo.InstrumentId);
                     return mbo;
                 }
 
                 case RType.Status:
                 {
-                    StatusRecordDbn status = StatusRecordDbn.Read(record);
+                    StatusRecordDbn status = StatusRecordDbn.Read(recordBytes);
                     status.Symbol = this.Symbols.Find(status.InstrumentId);
                     return status;
                 }
 
                 case RType.InstrumentDef:
                 {
-                    DefinitionRecordDbn definition = DefinitionRecordDbn.Read(record);
+                    DefinitionRecordDbn definition = DefinitionRecordDbn.Read(recordBytes);
                     definition.Symbol = this.Symbols.Find(definition.InstrumentId);
                     return definition;
                 }
 
                 case RType.Imbalance:
                 {
-                    ImbalanceRecordDbn imbalance = ImbalanceRecordDbn.Read(record);
+                    ImbalanceRecordDbn imbalance = ImbalanceRecordDbn.Read(recordBytes);
                     imbalance.Symbol = this.Symbols.Find(imbalance.InstrumentId);
                     return imbalance;
                 }
 
                 case RType.Statistics:
                 {
-                    StatisticsRecordDbn statistics = StatisticsRecordDbn.Read(record);
+                    StatisticsRecordDbn statistics = StatisticsRecordDbn.Read(recordBytes);
                     statistics.Symbol = this.Symbols.Find(statistics.InstrumentId);
                     return statistics;
                 }
 
                 case RType.Cmbp1:
                 {
-                    Cmbp1RecordDbn cmbp1 = Cmbp1RecordDbn.Read(record);
+                    Cmbp1RecordDbn cmbp1 = Cmbp1RecordDbn.Read(recordBytes);
                     cmbp1.Symbol = this.Symbols.Find(cmbp1.InstrumentId);
                     return cmbp1;
                 }
 
                 case RType.Tcbbo:
                 {
-                    TcbboRecordDbn tcbbo = TcbboRecordDbn.Read(record);
+                    TcbboRecordDbn tcbbo = TcbboRecordDbn.Read(recordBytes);
                     tcbbo.Symbol = this.Symbols.Find(tcbbo.InstrumentId);
                     return tcbbo;
                 }
 
                 case RType.Tbbo:
-                    return this.DecodeTbbo(record);
+                    return this.DecodeTbbo(recordBytes);
 
                 case RType.Ohlcv1S:
                 case RType.Ohlcv1M:
@@ -278,7 +278,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 case RType.Ohlcv1D:
                 case RType.OhlcvEod:
                 {
-                    OhlcvRecordDbn ohlcv = OhlcvRecordDbn.Read(record);
+                    OhlcvRecordDbn ohlcv = OhlcvRecordDbn.Read(recordBytes);
                     ohlcv.Symbol = this.Symbols.Find(ohlcv.InstrumentId);
                     return ohlcv;
                 }
@@ -286,7 +286,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 case RType.Cbbo1S:
                 case RType.Cbbo1M:
                 {
-                    CbboRecordDbn cbbo = CbboRecordDbn.Read(record);
+                    CbboRecordDbn cbbo = CbboRecordDbn.Read(recordBytes);
                     cbbo.Symbol = this.Symbols.Find(cbbo.InstrumentId);
                     return cbbo;
                 }
@@ -294,23 +294,23 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 case RType.Bbo1S:
                 case RType.Bbo1M:
                 {
-                    BboRecordDbn bbo = BboRecordDbn.Read(record);
+                    BboRecordDbn bbo = BboRecordDbn.Read(recordBytes);
                     bbo.Symbol = this.Symbols.Find(bbo.InstrumentId);
                     return bbo;
                 }
 
                 case RType.SymbolMapping:
                 {
-                    SymbolMappingRecordDbn mapping = SymbolMappingRecordDbn.Read(record);
+                    SymbolMappingRecordDbn mapping = SymbolMappingRecordDbn.Read(recordBytes);
                     this.Symbols.Apply(mapping);
                     return mapping;
                 }
 
                 case RType.System:
-                    return SystemRecordDbn.Read(record);
+                    return SystemRecordDbn.Read(recordBytes);
 
                 case RType.Error:
-                    return ErrorRecordDbn.Read(record);
+                    return ErrorRecordDbn.Read(recordBytes);
 
                 default:
                     throw new InvalidDataException(
@@ -318,16 +318,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
         }
 
-        private TbboRecordDbn DecodeTbbo(ReadOnlySpan<byte> record)
+        private TbboRecordDbn DecodeTbbo(ReadOnlySpan<byte> recordBytes)
         {
-            TbboRecordDbn tbbo = TbboRecordDbn.Read(record);
+            TbboRecordDbn tbbo = TbboRecordDbn.Read(recordBytes);
             tbbo.Symbol = this.Symbols.Find(tbbo.InstrumentId);
             return tbbo;
         }
 
-        private Mbp1RecordDbn DecodeMbp1(ReadOnlySpan<byte> record)
+        private Mbp1RecordDbn DecodeMbp1(ReadOnlySpan<byte> recordBytes)
         {
-            Mbp1RecordDbn mbp1 = Mbp1RecordDbn.Read(record);
+            Mbp1RecordDbn mbp1 = Mbp1RecordDbn.Read(recordBytes);
             mbp1.Symbol = this.Symbols.Find(mbp1.InstrumentId);
             return mbp1;
         }

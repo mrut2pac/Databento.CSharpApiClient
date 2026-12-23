@@ -71,10 +71,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static SymbolMappingRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static SymbolMappingRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static SymbolMappingRecordDbn Read(DbnRecordReader reader)
@@ -119,26 +119,26 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             ArgumentOutOfRangeException.ThrowIfZero(dbnVersion);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(dbnVersion, (byte)3);
 
-            bool v1 = dbnVersion == 1;
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[v1 ? V1RecordBytes : V2RecordBytes]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            if(v1)
+            bool isVersion1 = dbnVersion == 1;
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[isVersion1 ? V1RecordBytes : V2RecordBytes]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            if(isVersion1)
             {
-                record.WriteCString(this.STypeInSymbol, V1SymbolBytes, "stype_in_symbol");
-                record.WriteCString(this.STypeOutSymbol, V1SymbolBytes, "stype_out_symbol");
-                record.Skip(4);
+                recordWriter.WriteCString(this.STypeInSymbol, V1SymbolBytes, "stype_in_symbol");
+                recordWriter.WriteCString(this.STypeOutSymbol, V1SymbolBytes, "stype_out_symbol");
+                recordWriter.Skip(4);
             }
             else
             {
-                record.WriteByte((byte)(this.STypeIn ?? DbnSType.Null));
-                record.WriteCString(this.STypeInSymbol, V2SymbolBytes, "stype_in_symbol");
-                record.WriteByte((byte)(this.STypeOut ?? DbnSType.Null));
-                record.WriteCString(this.STypeOutSymbol, V2SymbolBytes, "stype_out_symbol");
+                recordWriter.WriteByte((byte)(this.STypeIn ?? DbnSType.Null));
+                recordWriter.WriteCString(this.STypeInSymbol, V2SymbolBytes, "stype_in_symbol");
+                recordWriter.WriteByte((byte)(this.STypeOut ?? DbnSType.Null));
+                recordWriter.WriteCString(this.STypeOutSymbol, V2SymbolBytes, "stype_out_symbol");
             }
 
-            record.WriteTimestamp(this.StartUtc, "start_ts");
-            record.WriteTimestamp(this.EndUtc, "end_ts");
-            record.WriteTo(writer);
+            recordWriter.WriteTimestamp(this.StartUtc, "start_ts");
+            recordWriter.WriteTimestamp(this.EndUtc, "end_ts");
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

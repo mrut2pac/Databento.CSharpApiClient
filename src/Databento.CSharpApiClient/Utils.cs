@@ -16,30 +16,30 @@ namespace Databento.CSharpApiClient
         public static TInterface[] AsInterfaces<TRecord, TInterface>(TRecord[] records)
             where TRecord : class, TInterface
         {
-            TInterface[] copy = new TInterface[records.Length];
-            Array.Copy(records, copy, records.Length);
-            return copy;
+            TInterface[] interfaceRecords = new TInterface[records.Length];
+            Array.Copy(records, interfaceRecords, records.Length);
+            return interfaceRecords;
         }
 
-        public static DateTime ParseUnixNs(string nsRaw)
+        public static DateTime ParseUnixNs(string nanosecondsText)
         {
-            if(string.IsNullOrWhiteSpace(nsRaw))
+            if(string.IsNullOrWhiteSpace(nanosecondsText))
             {
                 return DateTime.MinValue;
             }
 
-            ulong ns;
-            if(!ulong.TryParse(nsRaw, out ns))
+            ulong unixNanoseconds;
+            if(!ulong.TryParse(nanosecondsText, out unixNanoseconds))
             {
                 return DateTime.MinValue;
             }
 
-            return FromUnixNs(ns).UtcDateTime;
+            return FromUnixNs(unixNanoseconds).UtcDateTime;
         }
 
-        public static DateTimeOffset FromUnixNs(ulong ns)
+        public static DateTimeOffset FromUnixNs(ulong unixNanoseconds)
         {
-            if(ns == 0UL || ns == UndefinedTimestamp)
+            if(unixNanoseconds == 0UL || unixNanoseconds == UndefinedTimestamp)
             {
                 return DateTimeOffset.MinValue;
             }
@@ -47,27 +47,27 @@ namespace Databento.CSharpApiClient
             // 1 tick = 100 ns, so converting via ticks preserves precision down to 100 ns
             // (DateTime's resolution) instead of truncating to whole milliseconds. The remaining
             // sub-100ns nanosecond detail cannot be represented by DateTime and is dropped.
-            long ticks = (long)(ns / 100UL);
+            long ticks = (long)(unixNanoseconds / 100UL);
             return DateTimeOffset.UnixEpoch.AddTicks(ticks);
         }
 
-        public static double ParseNanoPrice(string nanoRaw)
+        public static double ParseNanoPrice(string nanoPriceText)
         {
-            if(string.IsNullOrWhiteSpace(nanoRaw))
+            if(string.IsNullOrWhiteSpace(nanoPriceText))
             {
                 return double.NaN;
             }
 
             // Integer nano format, e.g. "39943000000" → 39.943
             long nanoPrice;
-            if(long.TryParse(nanoRaw, out nanoPrice))
+            if(long.TryParse(nanoPriceText, out nanoPrice))
             {
                 return NanoToDouble(nanoPrice);
             }
 
             // Decimal-formatted price string, e.g. "399.430000000" (already human-readable)
             double price;
-            if(double.TryParse(nanoRaw, System.Globalization.NumberStyles.Float,
+            if(double.TryParse(nanoPriceText, System.Globalization.NumberStyles.Float,
                 System.Globalization.CultureInfo.InvariantCulture, out price))
             {
                 return price;
@@ -76,14 +76,14 @@ namespace Databento.CSharpApiClient
             return double.NaN;
         }
 
-        public static double NanoToDouble(long nano)
+        public static double NanoToDouble(long nanoPrice)
         {
-            if(nano == long.MinValue || nano == long.MaxValue)
+            if(nanoPrice == long.MinValue || nanoPrice == long.MaxValue)
             {
                 return double.NaN;
             }
 
-            return nano / 1e9;
+            return nanoPrice / 1e9;
         }
 
         public static long DoubleToNano(double price)
@@ -93,18 +93,18 @@ namespace Databento.CSharpApiClient
             return (long)Math.Round(price * 1e9, MidpointRounding.AwayFromZero);
         }
 
-        public static TradeAggressor ParseTradeAggressor(string s)
+        public static TradeAggressor ParseTradeAggressor(string text)
         {
-            if(string.IsNullOrEmpty(s))
+            if(string.IsNullOrEmpty(text))
             {
                 return TradeAggressor.None;
             }
 
-            if(s[0] == 'A')
+            if(text[0] == 'A')
             {
                 return TradeAggressor.Seller;
             }
-            else if(s[0] == 'B')
+            else if(text[0] == 'B')
             {
                 return TradeAggressor.Buyer;
             }
@@ -124,9 +124,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        public static MessageInfoBits ParseFlags(string s)
+        public static MessageInfoBits ParseFlags(string text)
         {
-            if(string.IsNullOrEmpty(s) || !byte.TryParse(s, out byte value))
+            if(string.IsNullOrEmpty(text) || !byte.TryParse(text, out byte value))
             {
                 return MessageInfoBits.None;
             }

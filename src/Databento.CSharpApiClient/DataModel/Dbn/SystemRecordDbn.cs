@@ -65,10 +65,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static SystemRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static SystemRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static SystemRecordDbn Read(DbnRecordReader reader)
@@ -108,20 +108,20 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             ArgumentOutOfRangeException.ThrowIfZero(dbnVersion);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(dbnVersion, (byte)3);
 
-            bool v1 = dbnVersion == 1;
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[v1 ? V1RecordBytes : V2RecordBytes]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            if(v1)
+            bool isVersion1 = dbnVersion == 1;
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[isVersion1 ? V1RecordBytes : V2RecordBytes]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            if(isVersion1)
             {
-                record.WriteCString(this.Message, V1MessageBytes, "msg");
+                recordWriter.WriteCString(this.Message, V1MessageBytes, "msg");
             }
             else
             {
-                record.WriteCString(this.Message, V2MessageBytes, "msg");
-                record.WriteByte(this.Code.HasValue ? (byte)this.Code.Value : UnsetCode);
+                recordWriter.WriteCString(this.Message, V2MessageBytes, "msg");
+                recordWriter.WriteByte(this.Code.HasValue ? (byte)this.Code.Value : UnsetCode);
             }
 
-            record.WriteTo(writer);
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

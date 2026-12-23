@@ -113,7 +113,7 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private async Task SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken cancellationToken)
+        private async Task SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
             CheckControlValue(schema, nameof(schema));
@@ -138,7 +138,7 @@ namespace Databento.CSharpApiClient
             await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, snapshot, cancellationToken).ConfigureAwait(false);
+                await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, requestSnapshot, cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -147,7 +147,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends a subscription, under the send lock: its checks against the client's other subscriptions, its ID and its requests are one step.</summary>
-        private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken cancellationToken)
+        private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
         {
             LiveSession currentSession = this.OpenSession();
             cancellationToken.ThrowIfCancellationRequested();
@@ -188,12 +188,12 @@ namespace Databento.CSharpApiClient
                 STypeIn = stypeIn,
                 Symbols = symbols.ToArray(),
                 Start = start,
-                Snapshot = snapshot,
+                Snapshot = requestSnapshot,
                 SubscribedAt = this.GetUtcNow(),
                 SentStart = start,
                 SentOnSession = currentSession,
             };
-            await SendSubscriptionLinesAsync(currentSession, subscription, start, snapshot, cancellationToken).ConfigureAwait(false);
+            await SendSubscriptionLinesAsync(currentSession, subscription, start, requestSnapshot, cancellationToken).ConfigureAwait(false);
 
             // kept only once it was sent whole: the caller of one that failed got the exception, and sends it again if it wants to
             this.subscriptions.Add(subscription);
@@ -209,7 +209,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends a subscription's requests, 500 symbols in each, the last one marked so.</summary>
-        private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool snapshot, CancellationToken cancellationToken)
+        private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
         {
             StringBuilder prefix = new StringBuilder().Append("schema=").Append(subscription.Schema).Append("|stype_in=").Append(subscription.STypeIn);
             if(start.HasValue)
@@ -220,16 +220,16 @@ namespace Databento.CSharpApiClient
 
             prefix.Append("|id=").Append(subscription.Id.ToString(CultureInfo.InvariantCulture)).Append("|symbols=");
             IReadOnlyList<string> symbols = subscription.Symbols;
-            for(int first = 0; first < symbols.Count; first += SymbolsPerRequest)
+            for(int firstSymbolIndex = 0; firstSymbolIndex < symbols.Count; firstSymbolIndex += SymbolsPerRequest)
             {
-                int count = Math.Min(SymbolsPerRequest, symbols.Count - first);
+                int requestSymbolCount = Math.Min(SymbolsPerRequest, symbols.Count - firstSymbolIndex);
                 StringBuilder line = new StringBuilder(prefix.ToString());
-                for(int i = first; i < first + count; i++)
+                for(int i = firstSymbolIndex; i < firstSymbolIndex + requestSymbolCount; i++)
                 {
-                    line.Append(i == first ? string.Empty : ",").Append(symbols[i]);
+                    line.Append(i == firstSymbolIndex ? string.Empty : ",").Append(symbols[i]);
                 }
 
-                line.Append("|snapshot=").Append(snapshot ? '1' : '0').Append("|is_last=").Append(first + count == symbols.Count ? '1' : '0');
+                line.Append("|snapshot=").Append(requestSnapshot ? '1' : '0').Append("|is_last=").Append(firstSymbolIndex + requestSymbolCount == symbols.Count ? '1' : '0');
                 await targetSession.SendLineAsync(line.ToString(), cancellationToken).ConfigureAwait(false);
             }
         }

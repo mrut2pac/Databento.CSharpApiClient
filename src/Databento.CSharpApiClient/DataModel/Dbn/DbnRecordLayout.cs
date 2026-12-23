@@ -7,8 +7,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// Reads a whole DBN record, header first, from its bytes in place.
     /// </summary>
     /// <typeparam name="TRecord">Record type</typeparam>
-    /// <param name="record">The record's bytes, as many as its length byte gives</param>
-    internal delegate TRecord DbnSpanRecordReader<TRecord>(ReadOnlySpan<byte> record);
+    /// <param name="recordBytes">The record's bytes, as many as its length byte gives</param>
+    internal delegate TRecord DbnSpanRecordReader<TRecord>(ReadOnlySpan<byte> recordBytes);
 
     /// <summary>
     /// How one DBN schema's records are decoded and encoded: which record types it holds, how a record's body is read, how a record is written and, for the records that carry one,
@@ -17,12 +17,17 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// <typeparam name="TRecord">Record type</typeparam>
     internal sealed class DbnRecordLayout<TRecord>
     {
-        public DbnRecordLayout(string name, Func<RType, bool> accepts, DbnSpanRecordReader<TRecord> read, Action<TRecord, BinaryWriter, byte> write, Action<TRecord, DbnSymbolMap> assignSymbol = null)
+        public DbnRecordLayout(
+            string name,
+            Func<RType, bool> acceptsRecordType,
+            DbnSpanRecordReader<TRecord> readRecord,
+            Action<TRecord, BinaryWriter, byte> writeRecord,
+            Action<TRecord, DbnSymbolMap> assignSymbol = null)
         {
             this.Name = name;
-            this.Accepts = accepts;
-            this.Read = read;
-            this.Write = write;
+            this.Accepts = acceptsRecordType;
+            this.Read = readRecord;
+            this.Write = writeRecord;
             this.AssignSymbol = assignSymbol;
         }
 

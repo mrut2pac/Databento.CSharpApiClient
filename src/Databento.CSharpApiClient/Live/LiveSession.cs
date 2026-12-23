@@ -88,7 +88,7 @@ namespace Databento.CSharpApiClient.Live
         /// <param name="cancellationToken">Cancels the connection and the authentication</param>
         public async Task ConnectAsync(Func<string, int, CancellationToken, Task<Stream>> openConnection, string host, string dataset, CancellationToken cancellationToken)
         {
-            bool authenticating = false;
+            bool isAuthenticating = false;
             try
             {
                 using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
@@ -99,7 +99,7 @@ namespace Databento.CSharpApiClient.Live
 
                 // a Dispose during the connection found nothing to close, so the late connection is closed here, before anything is sent on it
                 ObjectDisposedException.ThrowIf(this.isDisposed, typeof(DatabentoLiveClient));
-                authenticating = true;
+                isAuthenticating = true;
                 using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
                     timeoutCancellation.CancelAfter(this.options.AuthTimeout);
@@ -115,7 +115,7 @@ namespace Databento.CSharpApiClient.Live
                 if(ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)
                 {
                     throw new TimeoutException(
-                        authenticating
+                        isAuthenticating
                             ? "The live gateway " + host + " did not complete the authentication within " + this.options.AuthTimeout + "."
                             : "Could not connect to the live gateway " + host + " within " + this.options.ConnectTimeout + ".",
                         ex);
@@ -125,7 +125,7 @@ namespace Databento.CSharpApiClient.Live
                 {
                     throw new DatabentoLiveException(
                         LiveFailureReason.ConnectionClosed,
-                        authenticating
+                        isAuthenticating
                             ? "The connection to the live gateway broke during the authentication: " + ex.Message
                             : "Could not connect to the live gateway " + host + ":" + this.options.GatewayPort + ": " + ex.Message,
                         ex);
@@ -181,14 +181,14 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Ends the enumeration, whose reads are over, and disposes the decoder a <see cref="Close"/> on another thread left to it. Calling it again does nothing.</summary>
         public void EndReading()
         {
-            bool disposeDecoder;
+            bool shouldDisposeDecoder;
             lock(this.stateLock)
             {
                 this.isReading = false;
-                disposeDecoder = this.isClosed;
+                shouldDisposeDecoder = this.isClosed;
             }
 
-            if(disposeDecoder)
+            if(shouldDisposeDecoder)
             {
                 this.decoder?.Dispose();
             }
@@ -267,7 +267,7 @@ namespace Databento.CSharpApiClient.Live
         /// </summary>
         public void Close()
         {
-            bool disposeDecoder;
+            bool shouldDisposeDecoder;
             lock(this.stateLock)
             {
                 if(!this.isClosed)
@@ -276,10 +276,10 @@ namespace Databento.CSharpApiClient.Live
                     this.ClosedAt = this.getUtcNow();
                 }
 
-                disposeDecoder = !this.isReading;
+                shouldDisposeDecoder = !this.isReading;
             }
 
-            if(disposeDecoder)
+            if(shouldDisposeDecoder)
             {
                 this.decoder?.Dispose();
             }
@@ -342,8 +342,8 @@ namespace Databento.CSharpApiClient.Live
             this.SessionId = fields.TryGetValue(SessionIdKey, out string sessionId) ? sessionId : null;
             // with zstd the gateway compresses everything after its reply
             this.connectionReadStream = lineReader.RestOfStream();
-            Stream decompressedStream = this.options.Compression == DataCompression.Zstd ? Zstd.CreateDecompressor(this.connectionReadStream, leaveOpen: false) : this.connectionReadStream;
-            this.recordStream = new SilenceWatchdogStream(decompressedStream, () => this.getSilenceTimeout());
+            Stream plainDbnStream = this.options.Compression == DataCompression.Zstd ? Zstd.CreateDecompressor(this.connectionReadStream, leaveOpen: false) : this.connectionReadStream;
+            this.recordStream = new SilenceWatchdogStream(plainDbnStream, () => this.getSilenceTimeout());
         }
 
         private string AuthRequest(string dataset, string challenge)
@@ -422,10 +422,10 @@ namespace Databento.CSharpApiClient.Live
         /// </summary>
         private async Task WriteToConnectionAsync(string line, CancellationToken cancellationToken)
         {
-            byte[] bytes = Encoding.UTF8.GetBytes(line + "\n");
+            byte[] lineBytes = Encoding.UTF8.GetBytes(line + "\n");
             try
             {
-                await this.connectionStream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+                await this.connectionStream.WriteAsync(lineBytes, cancellationToken).ConfigureAwait(false);
                 await this.connectionStream.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
             catch(Exception ex)

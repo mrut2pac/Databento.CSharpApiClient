@@ -33,8 +33,8 @@ namespace Databento.CSharpApiClient.Live
         private const string SessionIdKey = "session_id";
 
         private readonly DatabentoLiveOptions options;
-        private readonly Func<TimeSpan> silenceTimeoutFunc;
-        private readonly Func<DateTimeOffset> utcNowFunc;
+        private readonly Func<TimeSpan> getSilenceTimeout;
+        private readonly Func<DateTimeOffset> getUtcNow;
         private readonly object stateLock = new object();
         private Stream connectionStream;
         private LiveConnectionReadStream connectionReadStream;
@@ -49,13 +49,13 @@ namespace Databento.CSharpApiClient.Live
 
         /// <summary>Initializes a session that is not connected yet.</summary>
         /// <param name="options">The client's checked options</param>
-        /// <param name="silenceTimeoutFunc">How long reading may find nothing at all, asked at each check</param>
-        /// <param name="utcNowFunc">The clock the session's times are taken from</param>
-        public LiveSession(DatabentoLiveOptions options, Func<TimeSpan> silenceTimeoutFunc, Func<DateTimeOffset> utcNowFunc)
+        /// <param name="getSilenceTimeout">How long reading may find nothing at all, asked at each check</param>
+        /// <param name="getUtcNow">The clock the session's times are taken from</param>
+        public LiveSession(DatabentoLiveOptions options, Func<TimeSpan> getSilenceTimeout, Func<DateTimeOffset> getUtcNow)
         {
             this.options = options;
-            this.silenceTimeoutFunc = silenceTimeoutFunc;
-            this.utcNowFunc = utcNowFunc;
+            this.getSilenceTimeout = getSilenceTimeout;
+            this.getUtcNow = getUtcNow;
         }
 
         /// <summary>Gets the session's ID, as the gateway gave it on authenticating.</summary>
@@ -80,26 +80,26 @@ namespace Databento.CSharpApiClient.Live
         public bool ReplaysGap { get; set; }
 
         /// <summary>
-        /// Opens the connection with <paramref name="connectFunc"/> and authenticates on it, each within its timeout. Any failure closes the session.
+        /// Opens the connection with <paramref name="openConnection"/> and authenticates on it, each within its timeout. Any failure closes the session.
         /// </summary>
-        /// <param name="connectFunc">Opens a stream to a host and port</param>
+        /// <param name="openConnection">Opens a stream to a host and port</param>
         /// <param name="host">The gateway's host</param>
         /// <param name="dataset">Dataset of the session</param>
         /// <param name="cancellationToken">Cancels the connection and the authentication</param>
-        public async Task ConnectAsync(Func<string, int, CancellationToken, Task<Stream>> connectFunc, string host, string dataset, CancellationToken cancellationToken)
+        public async Task ConnectAsync(Func<string, int, CancellationToken, Task<Stream>> openConnection, string host, string dataset, CancellationToken cancellationToken)
         {
-            bool authenticating = false;
+            bool isAuthenticating = false;
             try
             {
                 using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
                     timeoutCancellation.CancelAfter(this.options.ConnectTimeout);
-                    this.connectionStream = await connectFunc(host, this.options.GatewayPort, timeoutCancellation.Token).ConfigureAwait(false);
+                    this.connectionStream = await openConnection(host, this.options.GatewayPort, timeoutCancellation.Token).ConfigureAwait(false);
                 }
 
                 // a Dispose during the connection found nothing to close, so the late connection is closed here, before anything is sent on it
                 ObjectDisposedException.ThrowIf(this.isDisposed, typeof(DatabentoLiveClient));
-                authenticating = true;
+                isAuthenticating = true;
                 using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
                     timeoutCancellation.CancelAfter(this.options.AuthTimeout);
@@ -115,7 +115,7 @@ namespace Databento.CSharpApiClient.Live
                 if(ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)
                 {
                     throw new TimeoutException(
-                        authenticating
+                        isAuthenticating
                             ? "The live gateway " + host + " did not complete the authentication within " + this.options.AuthTimeout + "."
                             : "Could not connect to the live gateway " + host + " within " + this.options.ConnectTimeout + ".",
                         ex);
@@ -125,7 +125,7 @@ namespace Databento.CSharpApiClient.Live
                 {
                     throw new DatabentoLiveException(
                         LiveFailureReason.ConnectionClosed,
-                        authenticating
+                        isAuthenticating
                             ? "The connection to the live gateway broke during the authentication: " + ex.Message
                             : "Could not connect to the live gateway " + host + ":" + this.options.GatewayPort + ": " + ex.Message,
                         ex);
@@ -146,7 +146,7 @@ namespace Databento.CSharpApiClient.Live
             }
 
             await this.SendLineAsync("start_session", cancellationToken).ConfigureAwait(false);
-            this.StartedAt = this.utcNowFunc();
+            this.StartedAt = this.getUtcNow();
             this.LastHeardAt = this.StartedAt;
             this.decoder = new LiveDbnDecoder(this.recordStream)
             {
@@ -181,14 +181,14 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Ends the enumeration, whose reads are over, and disposes the decoder a <see cref="Close"/> on another thread left to it. Calling it again does nothing.</summary>
         public void EndReading()
         {
-            bool disposeDecoder;
+            bool shouldDisposeDecoder;
             lock(this.stateLock)
             {
                 this.isReading = false;
-                disposeDecoder = this.isClosed;
+                shouldDisposeDecoder = this.isClosed;
             }
 
-            if(disposeDecoder)
+            if(shouldDisposeDecoder)
             {
                 this.decoder?.Dispose();
             }
@@ -209,7 +209,7 @@ namespace Databento.CSharpApiClient.Live
                     error == null ? "The live gateway closed the connection." : "The live gateway closed the connection after its error: " + error);
             }
 
-            this.LastHeardAt = this.utcNowFunc();
+            this.LastHeardAt = this.getUtcNow();
             if(record is ErrorRecordDbn received)
             {
                 if(IsUnlicensedSchema(received))
@@ -267,19 +267,19 @@ namespace Databento.CSharpApiClient.Live
         /// </summary>
         public void Close()
         {
-            bool disposeDecoder;
+            bool shouldDisposeDecoder;
             lock(this.stateLock)
             {
                 if(!this.isClosed)
                 {
                     this.isClosed = true;
-                    this.ClosedAt = this.utcNowFunc();
+                    this.ClosedAt = this.getUtcNow();
                 }
 
-                disposeDecoder = !this.isReading;
+                shouldDisposeDecoder = !this.isReading;
             }
 
-            if(disposeDecoder)
+            if(shouldDisposeDecoder)
             {
                 this.decoder?.Dispose();
             }
@@ -342,8 +342,8 @@ namespace Databento.CSharpApiClient.Live
             this.SessionId = fields.TryGetValue(SessionIdKey, out string sessionId) ? sessionId : null;
             // with zstd the gateway compresses everything after its reply
             this.connectionReadStream = lineReader.RestOfStream();
-            Stream decompressedStream = this.options.Compression == DataCompression.Zstd ? Zstd.CreateDecompressor(this.connectionReadStream, leaveOpen: false) : this.connectionReadStream;
-            this.recordStream = new SilenceWatchdogStream(decompressedStream, () => this.silenceTimeoutFunc());
+            Stream plainDbnStream = this.options.Compression == DataCompression.Zstd ? Zstd.CreateDecompressor(this.connectionReadStream, leaveOpen: false) : this.connectionReadStream;
+            this.recordStream = new SilenceWatchdogStream(plainDbnStream, () => this.getSilenceTimeout());
         }
 
         private string AuthRequest(string dataset, string challenge)
@@ -422,10 +422,10 @@ namespace Databento.CSharpApiClient.Live
         /// </summary>
         private async Task WriteToConnectionAsync(string line, CancellationToken cancellationToken)
         {
-            byte[] bytes = Encoding.UTF8.GetBytes(line + "\n");
+            byte[] lineBytes = Encoding.UTF8.GetBytes(line + "\n");
             try
             {
-                await this.connectionStream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+                await this.connectionStream.WriteAsync(lineBytes, cancellationToken).ConfigureAwait(false);
                 await this.connectionStream.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
             catch(Exception ex)
@@ -451,11 +451,11 @@ namespace Databento.CSharpApiClient.Live
         /// Runs a read of the session's stream and turns its failures into the client's: the watchdog's timeout is a heartbeat timeout, a broken connection is closed, and the caller's
         /// cancellation stays one. Any failure closes the session, since the stream's place is lost.
         /// </summary>
-        private async ValueTask<T> ReadGuardedAsync<T>(Func<CancellationToken, ValueTask<T>> readFunc, CancellationToken cancellationToken)
+        private async ValueTask<T> ReadGuardedAsync<T>(Func<CancellationToken, ValueTask<T>> readAsync, CancellationToken cancellationToken)
         {
             try
             {
-                return await readFunc(cancellationToken).ConfigureAwait(false);
+                return await readAsync(cancellationToken).ConfigureAwait(false);
             }
             catch(Exception ex) when(!(ex is DatabentoLiveException))
             {
@@ -465,7 +465,7 @@ namespace Databento.CSharpApiClient.Live
                 {
                     throw new DatabentoLiveException(
                         LiveFailureReason.HeartbeatTimeout,
-                        "The live gateway sent nothing for " + this.silenceTimeoutFunc() + ", the heartbeat interval and 5 seconds, so the session is taken as dead.",
+                        "The live gateway sent nothing for " + this.getSilenceTimeout() + ", the heartbeat interval and 5 seconds, so the session is taken as dead.",
                         ex);
                 }
 
@@ -491,9 +491,9 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>Runs a read of the session's stream that returns a task, as the metadata's does, with the failures mapped as for the records.</summary>
-        private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> readFunc, CancellationToken cancellationToken)
+        private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> readAsync, CancellationToken cancellationToken)
         {
-            return await this.ReadGuardedAsync(token => new ValueTask<T>(readFunc(token)), cancellationToken).ConfigureAwait(false);
+            return await this.ReadGuardedAsync(token => new ValueTask<T>(readAsync(token)), cancellationToken).ConfigureAwait(false);
         }
     }
 }

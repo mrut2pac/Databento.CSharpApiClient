@@ -10,20 +10,20 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     internal ref struct DbnRecordWriter
     {
-        private readonly Span<byte> record;
+        private readonly Span<byte> recordBytes;
 
         private int position;
 
-        public DbnRecordWriter(Span<byte> record)
+        public DbnRecordWriter(Span<byte> recordBytes)
         {
-            this.record = record;
+            this.recordBytes = recordBytes;
             this.position = 0;
         }
 
         /// <summary>Writes the 16-byte header, its length byte the record's length in 4-byte words.</summary>
         public void Header(RType recordType, ushort publisherId, uint instrumentId, DateTime tsEventUtc)
         {
-            this.WriteByte((byte)(this.record.Length / 4));
+            this.WriteByte((byte)(this.recordBytes.Length / 4));
             this.WriteByte((byte)recordType);
             this.WriteUInt16(publisherId);
             this.WriteUInt32(instrumentId);
@@ -36,50 +36,50 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             this.position = DbnRecordHeader.SizeBytes + bodyOffset;
         }
 
-        public void Skip(int bytes)
+        public void Skip(int byteCount)
         {
-            this.position += bytes;
+            this.position += byteCount;
         }
 
         public void WriteByte(byte value)
         {
-            this.record[this.position] = value;
+            this.recordBytes[this.position] = value;
             this.position += 1;
         }
 
         public void WriteUInt16(ushort value)
         {
-            BinaryPrimitives.WriteUInt16LittleEndian(this.record.Slice(this.position), value);
+            BinaryPrimitives.WriteUInt16LittleEndian(this.recordBytes.Slice(this.position), value);
             this.position += 2;
         }
 
         public void WriteInt16(short value)
         {
-            BinaryPrimitives.WriteInt16LittleEndian(this.record.Slice(this.position), value);
+            BinaryPrimitives.WriteInt16LittleEndian(this.recordBytes.Slice(this.position), value);
             this.position += 2;
         }
 
         public void WriteUInt32(uint value)
         {
-            BinaryPrimitives.WriteUInt32LittleEndian(this.record.Slice(this.position), value);
+            BinaryPrimitives.WriteUInt32LittleEndian(this.recordBytes.Slice(this.position), value);
             this.position += 4;
         }
 
         public void WriteInt32(int value)
         {
-            BinaryPrimitives.WriteInt32LittleEndian(this.record.Slice(this.position), value);
+            BinaryPrimitives.WriteInt32LittleEndian(this.recordBytes.Slice(this.position), value);
             this.position += 4;
         }
 
         public void WriteUInt64(ulong value)
         {
-            BinaryPrimitives.WriteUInt64LittleEndian(this.record.Slice(this.position), value);
+            BinaryPrimitives.WriteUInt64LittleEndian(this.recordBytes.Slice(this.position), value);
             this.position += 8;
         }
 
         public void WriteInt64(long value)
         {
-            BinaryPrimitives.WriteInt64LittleEndian(this.record.Slice(this.position), value);
+            BinaryPrimitives.WriteInt64LittleEndian(this.recordBytes.Slice(this.position), value);
             this.position += 8;
         }
 
@@ -105,13 +105,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         public void WriteCString(string value, int width, string field)
         {
-            DbnFieldWriter.CString(this.record.Slice(this.position, width), value, field);
+            DbnFieldWriter.CString(this.recordBytes.Slice(this.position, width), value, field);
             this.position += width;
         }
 
         public readonly void WriteTo(BinaryWriter writer)
         {
-            writer.Write(this.record);
+            writer.Write(this.recordBytes);
         }
     }
 }

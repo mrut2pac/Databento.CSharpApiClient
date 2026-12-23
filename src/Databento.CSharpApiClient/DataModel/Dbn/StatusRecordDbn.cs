@@ -69,10 +69,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static StatusRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static StatusRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static StatusRecordDbn Read(DbnRecordReader reader)
@@ -102,16 +102,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[40]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
-            record.WriteUInt16(this.Action);
-            record.WriteUInt16(this.Reason);
-            record.WriteUInt16(this.TradingEvent);
-            record.WriteByte(ToFlagByte(this.IsTrading));
-            record.WriteByte(ToFlagByte(this.IsQuoting));
-            record.WriteByte(ToFlagByte(this.IsShortSellRestricted));
-            record.WriteTo(writer);
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[40]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
+            recordWriter.WriteUInt16(this.Action);
+            recordWriter.WriteUInt16(this.Reason);
+            recordWriter.WriteUInt16(this.TradingEvent);
+            recordWriter.WriteByte(ToFlagByte(this.IsTrading));
+            recordWriter.WriteByte(ToFlagByte(this.IsQuoting));
+            recordWriter.WriteByte(ToFlagByte(this.IsShortSellRestricted));
+            recordWriter.WriteTo(writer);
         }
 
         // a flag byte: Y, N or ~ (not available); any other byte reads as not available too

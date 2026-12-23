@@ -252,7 +252,7 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>The start of the bar in progress at a time, whose event time is its start, so the first bar after subscribing is replayed too; for other schemas the time itself.</summary>
         private static DateTimeOffset BarStart(string schema, DateTimeOffset time)
         {
-            long period = schema switch
+            long barTicks = schema switch
             {
                 Schema.Ohlcv1Sec => TimeSpan.TicksPerSecond,
                 Schema.Ohlcv1Min => TimeSpan.TicksPerMinute,
@@ -261,7 +261,7 @@ namespace Databento.CSharpApiClient.Live
                 Schema.OhlcvEod => TimeSpan.TicksPerDay,
                 _ => 1,
             };
-            return time.AddTicks(-(time.UtcTicks % period));
+            return time.AddTicks(-(time.UtcTicks % barTicks));
         }
 
         /// <summary>A schema's place: its newest record's time, as the gateway filters a replay by, and each instrument's.</summary>

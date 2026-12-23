@@ -26,11 +26,11 @@ namespace Databento.CSharpApiClient
         /// poll <see cref="GetBatchJobDetailsAsync"/> for status.
         /// </summary>
         /// <param name="request">The data, its encoding, and how the output is split into files.</param>
-        /// <param name="ct">Cancellation token.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
         /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The request names no dataset or no symbol.</exception>
         /// <exception cref="ArgumentOutOfRangeException">An encoding, compression or split duration is outside its enum.</exception>
-        public async Task<BatchJob> SubmitBatchJobAsync(BatchJobRequest request, CancellationToken ct = default)
+        public async Task<BatchJob> SubmitBatchJobAsync(BatchJobRequest request, CancellationToken cancellationToken = default)
         {
             ArgumentNullException.ThrowIfNull(request);
             ThrowIfNoDatasetOrSymbol(request.Dataset, request.Symbols, nameof(request), nameof(request));
@@ -49,7 +49,7 @@ namespace Databento.CSharpApiClient
                 request.SplitDuration?.ToApiValue(nameof(request)),
                 request.SplitSymbols,
                 request.SplitSize,
-                ct).ConfigureAwait(false);
+                cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID.</summary>
@@ -74,7 +74,7 @@ namespace Databento.CSharpApiClient
         /// <param name="prettyPx">When <see langword="true"/>, prices are formatted as display decimals.</param>
         /// <param name="prettyTs">When <see langword="true"/>, timestamps are formatted as ISO-8601 strings.</param>
         /// <param name="mapSymbols">When <see langword="true"/>, symbol mappings are appended inline.</param>
-        /// <param name="ct">Cancellation token.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
         public async Task<BatchJob> SubmitBatchJobAsync(
             string dataset,
             IReadOnlyList<string> symbols,
@@ -86,7 +86,7 @@ namespace Databento.CSharpApiClient
             bool prettyPx = false,
             bool prettyTs = false,
             bool mapSymbols = false,
-            CancellationToken ct = default)
+            CancellationToken cancellationToken = default)
         {
             ThrowIfNoDatasetOrSymbol(dataset, symbols, nameof(dataset), nameof(symbols));
 
@@ -105,7 +105,7 @@ namespace Databento.CSharpApiClient
                 splitDuration: null,
                 splitSymbols: false,
                 splitSize: null,
-                ct).ConfigureAwait(false);
+                cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -143,7 +143,7 @@ namespace Databento.CSharpApiClient
             string splitDuration,
             bool splitSymbols,
             long? splitSize,
-            CancellationToken ct)
+            CancellationToken cancellationToken)
         {
             List<KeyValuePair<string, string>> form = new List<KeyValuePair<string, string>>
             {
@@ -167,18 +167,18 @@ namespace Databento.CSharpApiClient
             if(splitSize.HasValue)
                 form.Add(new KeyValuePair<string, string>("split_size", splitSize.Value.ToString(CultureInfo.InvariantCulture)));
 
-            string json = await this.PostFormAsync("batch.submit_job", form, ct).ConfigureAwait(false);
+            string json = await this.PostFormAsync("batch.submit_job", form, cancellationToken).ConfigureAwait(false);
             return JsonSerializer.Deserialize<BatchJob>(json, RecordDeserializeOptions);
         }
 
         // a job needs a dataset, and at least one symbol: an empty list silently meaning the whole dataset would be a costly
         // surprise, so the whole dataset has to be asked for with "ALL_SYMBOLS"
-        private static void ThrowIfNoDatasetOrSymbol(string dataset, IReadOnlyList<string> symbols, string datasetParam, string symbolsParam)
+        private static void ThrowIfNoDatasetOrSymbol(string dataset, IReadOnlyList<string> symbols, string datasetParameterName, string symbolsParameterName)
         {
-            if(string.IsNullOrWhiteSpace(dataset)) { throw new ArgumentException("dataset required", datasetParam); }
+            if(string.IsNullOrWhiteSpace(dataset)) { throw new ArgumentException("dataset required", datasetParameterName); }
             if(symbols == null || symbols.Count == 0)
             {
-                throw new ArgumentException("At least one symbol is required. Pass \"ALL_SYMBOLS\" explicitly to request the whole dataset.", symbolsParam);
+                throw new ArgumentException("At least one symbol is required. Pass \"ALL_SYMBOLS\" explicitly to request the whole dataset.", symbolsParameterName);
             }
         }
 
@@ -191,23 +191,23 @@ namespace Databento.CSharpApiClient
         /// which then lists jobs in every state.
         /// </param>
         /// <param name="since">Only jobs received at or after this time; <see langword="null"/> for no limit.</param>
-        /// <param name="ct">Cancellation token.</param>
-        public async Task<BatchJob[]> ListBatchJobsAsync(IReadOnlyList<string> states = null, DateTimeOffset? since = null, CancellationToken ct = default)
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public async Task<BatchJob[]> ListBatchJobsAsync(IReadOnlyList<string> states = null, DateTimeOffset? since = null, CancellationToken cancellationToken = default)
         {
-            StringBuilder path = new StringBuilder("batch.list_jobs");
-            string sep = "?";
+            StringBuilder pathBuilder = new StringBuilder("batch.list_jobs");
+            string separator = "?";
             if(states != null && states.Count > 0)
             {
-                path.Append(sep).Append("states=").Append(Uri.EscapeDataString(string.Join(",", states)));
-                sep = "&";
+                pathBuilder.Append(separator).Append("states=").Append(Uri.EscapeDataString(string.Join(",", states)));
+                separator = "&";
             }
 
             if(since.HasValue)
             {
-                path.Append(sep).Append("since=").Append(Uri.EscapeDataString(since.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)));
+                pathBuilder.Append(separator).Append("since=").Append(Uri.EscapeDataString(since.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)));
             }
 
-            return await this.GetJsonArrayAsync<BatchJob>(path.ToString(), ct).ConfigureAwait(false);
+            return await this.GetJsonArrayAsync<BatchJob>(pathBuilder.ToString(), cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>
@@ -221,10 +221,10 @@ namespace Databento.CSharpApiClient
         /// <summary>Returns a summary of each batch job, optionally filtered by state. The API has no dataset filter.</summary>
         /// <param name="dataset">Ignored: <c>batch.list_jobs</c> has no dataset filter.</param>
         /// <param name="state">Optional state filter (e.g. <c>"queued"</c>, <c>"done"</c>).</param>
-        /// <param name="ct">Cancellation token.</param>
+        /// <param name="cancellationToken">Cancellation token.</param>
         [Obsolete("batch.list_jobs has no dataset filter, so dataset is ignored. Use ListBatchJobsAsync(states, since).")]
-        public Task<BatchJob[]> ListBatchJobsAsync(string dataset, string state = null, CancellationToken ct = default)
-            => this.ListBatchJobsAsync(string.IsNullOrEmpty(state) ? null : new[] { state }, null, ct);
+        public Task<BatchJob[]> ListBatchJobsAsync(string dataset, string state = null, CancellationToken cancellationToken = default)
+            => this.ListBatchJobsAsync(string.IsNullOrEmpty(state) ? null : new[] { state }, null, cancellationToken);
 
         /// <summary>Returns a summary of each batch job, optionally filtered by state. The API has no dataset filter.</summary>
         /// <param name="dataset">Ignored: <c>batch.list_jobs</c> has no dataset filter.</param>
@@ -235,11 +235,11 @@ namespace Databento.CSharpApiClient
 
         /// <summary>Returns the current details and status of the batch job identified by <paramref name="jobId"/>.</summary>
         /// <param name="jobId">The job identifier returned by <see cref="SubmitBatchJobAsync(BatchJobRequest, CancellationToken)"/>.</param>
-        /// <param name="ct">Cancellation token.</param>
-        public async Task<BatchJob> GetBatchJobDetailsAsync(string jobId, CancellationToken ct = default)
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public async Task<BatchJob> GetBatchJobDetailsAsync(string jobId, CancellationToken cancellationToken = default)
         {
             string path = "batch.get_job_details?job_id=" + Uri.EscapeDataString(jobId);
-            string json = await this.GetRawJsonAsync(path, ct).ConfigureAwait(false);
+            string json = await this.GetRawJsonAsync(path, cancellationToken).ConfigureAwait(false);
             return JsonSerializer.Deserialize<BatchJob>(json, RecordDeserializeOptions);
         }
 
@@ -249,11 +249,11 @@ namespace Databento.CSharpApiClient
 
         /// <summary>Returns the list of output files available for download for a completed batch job.</summary>
         /// <param name="jobId">The job identifier.</param>
-        /// <param name="ct">Cancellation token.</param>
-        public async Task<BatchFile[]> ListBatchFilesAsync(string jobId, CancellationToken ct = default)
+        /// <param name="cancellationToken">Cancellation token.</param>
+        public async Task<BatchFile[]> ListBatchFilesAsync(string jobId, CancellationToken cancellationToken = default)
         {
             string path = "batch.list_files?job_id=" + Uri.EscapeDataString(jobId);
-            return await this.GetJsonArrayAsync<BatchFile>(path, ct).ConfigureAwait(false);
+            return await this.GetJsonArrayAsync<BatchFile>(path, cancellationToken).ConfigureAwait(false);
         }
 
         /// <summary>Returns the list of output files available for download for a completed batch job.</summary>
@@ -263,29 +263,29 @@ namespace Databento.CSharpApiClient
         /// <summary>
         /// Downloads a batch file and returns its raw content as a <see cref="Stream"/>. The caller is responsible for disposing the stream.
         /// </summary>
-        public async Task<Stream> DownloadBatchFileAsync(string httpsUrl, CancellationToken ct = default)
+        public async Task<Stream> DownloadBatchFileAsync(string httpsUrl, CancellationToken cancellationToken = default)
         {
             HttpResponseMessage response = await HttpRetryExecutor.SendWithRetryAsync(
                 this.downloadTransport,
                 () => new HttpRequestMessage(HttpMethod.Get, httpsUrl),
                 this.options,
                 retryEnabled: true,
-                ct).ConfigureAwait(false);
+                cancellationToken).ConfigureAwait(false);
 
             try
             {
                 if(!response.IsSuccessStatusCode)
                 {
-                    string body = await ReadBodyAsync(response, ct).ConfigureAwait(false);
+                    string body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
                     throw BuildHttpException((int)response.StatusCode, body);
                 }
 
-                Stream content = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
+                Stream contentStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
 
                 // Ownership transfers to the returned stream — disposing it disposes the response.
-                Stream owning = new HttpResponseOwningStream(content, response);
+                Stream owningStream = new HttpResponseOwningStream(contentStream, response);
                 response = null;
-                return owning;
+                return owningStream;
             }
             finally
             {

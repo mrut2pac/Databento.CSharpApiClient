@@ -35,7 +35,7 @@ namespace Databento.CSharpApiClient
         private static readonly TimeSpan HeartbeatGrace = TimeSpan.FromSeconds(5);
 
         private readonly DatabentoLiveOptions options;
-        private readonly Func<string, int, CancellationToken, Task<Stream>> connectFunc;
+        private readonly Func<string, int, CancellationToken, Task<Stream>> openConnection;
         private readonly List<LiveSubscription> subscriptions = new List<LiveSubscription>();
         private readonly object stateLock = new object();
 
@@ -61,15 +61,15 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Initializes a client that opens its connection with <paramref name="connectFunc"/>, which the tests give a fake gateway's stream.
+        /// Initializes a client that opens its connection with <paramref name="openConnection"/>, which the tests give a fake gateway's stream.
         /// </summary>
-        internal DatabentoLiveClient(DatabentoLiveOptions options, Func<string, int, CancellationToken, Task<Stream>> connectFunc)
+        internal DatabentoLiveClient(DatabentoLiveOptions options, Func<string, int, CancellationToken, Task<Stream>> openConnection)
         {
             ArgumentNullException.ThrowIfNull(options);
 
             // a copy, so options changed after this are neither used nor left unchecked
             this.options = options.Clone();
-            this.connectFunc = connectFunc;
+            this.openConnection = openConnection;
             ValidateOptions(this.options);
             this.replayTracker = this.options.ReconnectReplay == ReconnectReplay.FromLastRecord ? new LiveReplayTracker() : null;
             this.SilenceTimeout = (this.options.HeartbeatInterval ?? GatewayHeartbeatInterval) + HeartbeatGrace;
@@ -91,7 +91,7 @@ namespace Databento.CSharpApiClient
         internal TimeSpan SilenceTimeout { get; set; }
 
         /// <summary>Gets or sets the client's clock, which the tests replace.</summary>
-        internal Func<DateTimeOffset> UtcNowFunc { get; set; } = () => DateTimeOffset.UtcNow;
+        internal Func<DateTimeOffset> GetUtcNow { get; set; } = () => DateTimeOffset.UtcNow;
 
         /// <summary>Closes the connection. A read in progress ends with <see cref="ObjectDisposedException"/>.</summary>
         public void Dispose()

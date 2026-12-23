@@ -14,7 +14,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         private readonly Dictionary<uint, List<Interval>> intervalsByInstrument = new Dictionary<uint, List<Interval>>();
 
         // the last lookup: consecutive records are nearly always the same instrument on the same date
-        private bool hasLast;
+        private bool hasLastLookup;
 
         private uint lastInstrumentId;
 
@@ -66,12 +66,12 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         {
             // mappings carry dates as yyyymmdd, with the end date exclusive
             uint date = (uint)(indexTimeUtc.Year * 10000 + indexTimeUtc.Month * 100 + indexTimeUtc.Day);
-            if(!this.hasLast || instrumentId != this.lastInstrumentId || date != this.lastDate)
+            if(!this.hasLastLookup || instrumentId != this.lastInstrumentId || date != this.lastDate)
             {
                 this.lastSymbol = this.Find(instrumentId, date);
                 this.lastInstrumentId = instrumentId;
                 this.lastDate = date;
-                this.hasLast = true;
+                this.hasLastLookup = true;
             }
 
             return this.lastSymbol;

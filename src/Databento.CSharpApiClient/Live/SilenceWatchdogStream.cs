@@ -19,35 +19,35 @@ namespace Databento.CSharpApiClient.Live
     {
         private static readonly TimeSpan LongestCheckInterval = TimeSpan.FromSeconds(1);
 
-        private readonly Stream inner;
-        private readonly Func<TimeSpan> timeout;
-        private readonly Func<long> nowMilliseconds;
+        private readonly Stream monitoredStream;
+        private readonly Func<TimeSpan> getTimeout;
+        private readonly Func<long> getNowMilliseconds;
         private readonly TimeSpan? checkInterval;
         private readonly Timer timer;
-        private readonly object gate = new object();
-        private CancellationTokenSource wait = new CancellationTokenSource();
-        private long readStartedMs;
-        private bool reading;
-        private bool disposed;
+        private readonly object stateLock = new object();
+        private CancellationTokenSource silenceCancellation = new CancellationTokenSource();
+        private long readStartedMilliseconds;
+        private bool isReading;
+        private bool isDisposed;
 
-        /// <summary>Initializes a stream that reads <paramref name="inner"/> under the watchdog, on the system's clock.</summary>
-        /// <param name="inner">The session's stream, which this one disposes</param>
-        /// <param name="timeout">The longest a read may wait, read at each check</param>
-        public SilenceWatchdogStream(Stream inner, Func<TimeSpan> timeout)
-            : this(inner, timeout, () => Environment.TickCount64, null)
+        /// <summary>Initializes a stream that reads <paramref name="monitoredStream"/> under the watchdog, on the system's clock.</summary>
+        /// <param name="monitoredStream">The session's stream, which this one disposes</param>
+        /// <param name="getTimeout">The longest a read may wait, read at each check</param>
+        public SilenceWatchdogStream(Stream monitoredStream, Func<TimeSpan> getTimeout)
+            : this(monitoredStream, getTimeout, () => Environment.TickCount64, null)
         {
         }
 
         /// <summary>Initializes a stream on the given clock, checking at the given interval; the tests use a clock they move and an interval long enough to check themselves.</summary>
-        /// <param name="inner">The session's stream, which this one disposes</param>
-        /// <param name="timeout">The longest a read may wait, read at each check</param>
-        /// <param name="nowMilliseconds">The clock, in milliseconds</param>
+        /// <param name="monitoredStream">The session's stream, which this one disposes</param>
+        /// <param name="getTimeout">The longest a read may wait, read at each check</param>
+        /// <param name="getNowMilliseconds">The clock, in milliseconds</param>
         /// <param name="checkInterval">How often the timer checks; <see langword="null"/> for a second, or a quarter of the timeout if that is shorter</param>
-        internal SilenceWatchdogStream(Stream inner, Func<TimeSpan> timeout, Func<long> nowMilliseconds, TimeSpan? checkInterval)
+        internal SilenceWatchdogStream(Stream monitoredStream, Func<TimeSpan> getTimeout, Func<long> getNowMilliseconds, TimeSpan? checkInterval)
         {
-            this.inner = inner;
-            this.timeout = timeout;
-            this.nowMilliseconds = nowMilliseconds;
+            this.monitoredStream = monitoredStream;
+            this.getTimeout = getTimeout;
+            this.getNowMilliseconds = getNowMilliseconds;
             this.checkInterval = checkInterval;
             this.timer = new Timer(_ => this.OnTimer());
             this.timer.Change(this.NextCheck(), Timeout.InfiniteTimeSpan);
@@ -79,53 +79,53 @@ namespace Databento.CSharpApiClient.Live
 
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            CancellationTokenSource readWait;
-            lock(this.gate)
+            CancellationTokenSource readCancellation;
+            lock(this.stateLock)
             {
-                ObjectDisposedException.ThrowIf(this.disposed, this);
-                readWait = this.wait;
-                this.readStartedMs = this.nowMilliseconds();
-                this.reading = true;
+                ObjectDisposedException.ThrowIf(this.isDisposed, this);
+                readCancellation = this.silenceCancellation;
+                this.readStartedMilliseconds = this.getNowMilliseconds();
+                this.isReading = true;
             }
 
             try
             {
-                using(CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, readWait.Token))
+                using(CancellationTokenSource linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, readCancellation.Token))
                 {
-                    return await this.inner.ReadAsync(buffer, linked.Token).ConfigureAwait(false);
+                    return await this.monitoredStream.ReadAsync(buffer, linkedCancellation.Token).ConfigureAwait(false);
                 }
             }
-            catch(OperationCanceledException ex) when(readWait.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+            catch(OperationCanceledException ex) when(readCancellation.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
             {
-                if(this.disposed)
+                if(this.isDisposed)
                 {
                     throw new ObjectDisposedException("The live session's stream was disposed while a read waited on it.", ex);
                 }
 
-                throw new TimeoutException("The live gateway sent nothing for longer than " + this.timeout() + ".", ex);
+                throw new TimeoutException("The live gateway sent nothing for longer than " + this.getTimeout() + ".", ex);
             }
             finally
             {
-                bool disposeNow;
-                CancellationTokenSource spent = null;
-                lock(this.gate)
+                bool shouldDispose;
+                CancellationTokenSource spentCancellation = null;
+                lock(this.stateLock)
                 {
-                    this.reading = false;
-                    disposeNow = this.disposed;
+                    this.isReading = false;
+                    shouldDispose = this.isDisposed;
 
                     // a wait canceled as its bytes came is spent; the next read waits on a new one
-                    if(readWait.IsCancellationRequested && !this.disposed)
+                    if(readCancellation.IsCancellationRequested && !this.isDisposed)
                     {
-                        spent = readWait;
-                        this.wait = new CancellationTokenSource();
+                        spentCancellation = readCancellation;
+                        this.silenceCancellation = new CancellationTokenSource();
                     }
                 }
 
-                spent?.Dispose();
-                if(disposeNow)
+                spentCancellation?.Dispose();
+                if(shouldDispose)
                 {
-                    this.inner.Dispose();
-                    readWait.Dispose();
+                    this.monitoredStream.Dispose();
+                    readCancellation.Dispose();
                 }
             }
         }
@@ -133,12 +133,12 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Cancels the pending read if it has waited longer than the timeout; the timer calls it, and the tests call it on their clock.</summary>
         internal void CheckSilence()
         {
-            lock(this.gate)
+            lock(this.stateLock)
             {
                 // under the lock, so the wait canceled is the pending read's and not the next one's
-                if(this.reading && !this.disposed && this.nowMilliseconds() - this.readStartedMs > (long)this.timeout().TotalMilliseconds)
+                if(this.isReading && !this.isDisposed && this.getNowMilliseconds() - this.readStartedMilliseconds > (long)this.getTimeout().TotalMilliseconds)
                 {
-                    this.wait.Cancel();
+                    this.silenceCancellation.Cancel();
                 }
             }
         }
@@ -157,25 +157,25 @@ namespace Databento.CSharpApiClient.Live
         {
             if(disposing)
             {
-                bool disposeNow;
-                lock(this.gate)
+                bool shouldDispose;
+                lock(this.stateLock)
                 {
-                    bool cancelRead = !this.disposed && this.reading;
-                    disposeNow = !this.disposed && !this.reading;
-                    this.disposed = true;
+                    bool shouldCancelRead = !this.isDisposed && this.isReading;
+                    shouldDispose = !this.isDisposed && !this.isReading;
+                    this.isDisposed = true;
 
                     // a pending read ends here, whether or not the connection under it was closed first, and disposes the stream under it as it ends
-                    if(cancelRead)
+                    if(shouldCancelRead)
                     {
-                        this.wait.Cancel();
+                        this.silenceCancellation.Cancel();
                     }
                 }
 
                 this.timer.Dispose();
-                if(disposeNow)
+                if(shouldDispose)
                 {
-                    this.inner.Dispose();
-                    this.wait.Dispose();
+                    this.monitoredStream.Dispose();
+                    this.silenceCancellation.Dispose();
                 }
             }
 
@@ -185,9 +185,9 @@ namespace Databento.CSharpApiClient.Live
         private void OnTimer()
         {
             this.CheckSilence();
-            lock(this.gate)
+            lock(this.stateLock)
             {
-                if(!this.disposed)
+                if(!this.isDisposed)
                 {
                     this.timer.Change(this.NextCheck(), Timeout.InfiniteTimeSpan);
                 }
@@ -201,8 +201,8 @@ namespace Databento.CSharpApiClient.Live
                 return this.checkInterval.Value;
             }
 
-            TimeSpan quarter = this.timeout() / 4;
-            return quarter < LongestCheckInterval ? (quarter > TimeSpan.FromMilliseconds(1) ? quarter : TimeSpan.FromMilliseconds(1)) : LongestCheckInterval;
+            TimeSpan quarterTimeout = this.getTimeout() / 4;
+            return quarterTimeout < LongestCheckInterval ? (quarterTimeout > TimeSpan.FromMilliseconds(1) ? quarterTimeout : TimeSpan.FromMilliseconds(1)) : LongestCheckInterval;
         }
     }
 }

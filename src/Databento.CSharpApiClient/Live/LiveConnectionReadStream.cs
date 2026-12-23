@@ -11,17 +11,17 @@ namespace Databento.CSharpApiClient.Live
     /// </summary>
     internal sealed class LiveConnectionReadStream : Stream
     {
-        private readonly byte[] prefix;
-        private readonly Stream connection;
+        private readonly byte[] prefixBytes;
+        private readonly Stream connectionStream;
         private int prefixPosition;
 
-        /// <summary>Initializes a stream that reads <paramref name="prefix"/>, then <paramref name="connection"/>.</summary>
-        /// <param name="prefix">The bytes already read from the connection after the handshake's last line</param>
-        /// <param name="connection">The connection, positioned after them</param>
-        public LiveConnectionReadStream(byte[] prefix, Stream connection)
+        /// <summary>Initializes a stream that reads <paramref name="prefixBytes"/>, then <paramref name="connectionStream"/>.</summary>
+        /// <param name="prefixBytes">The bytes already read from the connection after the handshake's last line</param>
+        /// <param name="connectionStream">The connection, positioned after them</param>
+        public LiveConnectionReadStream(byte[] prefixBytes, Stream connectionStream)
         {
-            this.prefix = prefix;
-            this.connection = connection;
+            this.prefixBytes = prefixBytes;
+            this.connectionStream = connectionStream;
         }
 
         /// <summary>Gets whether a read of the connection has returned its end.</summary>
@@ -48,8 +48,8 @@ namespace Databento.CSharpApiClient.Live
 
         public override int Read(Span<byte> buffer)
         {
-            int fromPrefix = this.ReadPrefix(buffer);
-            return fromPrefix > 0 ? fromPrefix : this.Track(this.connection.Read(buffer), buffer.Length);
+            int prefixBytesRead = this.ReadPrefix(buffer);
+            return prefixBytesRead > 0 ? prefixBytesRead : this.Track(this.connectionStream.Read(buffer), buffer.Length);
         }
 
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
@@ -59,13 +59,13 @@ namespace Databento.CSharpApiClient.Live
 
         public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            int fromPrefix = this.ReadPrefix(buffer.Span);
-            if(fromPrefix > 0)
+            int prefixBytesRead = this.ReadPrefix(buffer.Span);
+            if(prefixBytesRead > 0)
             {
-                return fromPrefix;
+                return prefixBytesRead;
             }
 
-            return this.Track(await this.connection.ReadAsync(buffer, cancellationToken).ConfigureAwait(false), buffer.Length);
+            return this.Track(await this.connectionStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false), buffer.Length);
         }
 
         public override void Flush()
@@ -80,20 +80,20 @@ namespace Databento.CSharpApiClient.Live
 
         private int ReadPrefix(Span<byte> buffer)
         {
-            int count = Math.Min(buffer.Length, this.prefix.Length - this.prefixPosition);
-            this.prefix.AsSpan(this.prefixPosition, count).CopyTo(buffer);
-            this.prefixPosition += count;
-            return count;
+            int copiedByteCount = Math.Min(buffer.Length, this.prefixBytes.Length - this.prefixPosition);
+            this.prefixBytes.AsSpan(this.prefixPosition, copiedByteCount).CopyTo(buffer);
+            this.prefixPosition += copiedByteCount;
+            return copiedByteCount;
         }
 
-        private int Track(int read, int asked)
+        private int Track(int bytesRead, int requestedCount)
         {
-            if(read == 0 && asked > 0)
+            if(bytesRead == 0 && requestedCount > 0)
             {
                 this.Ended = true;
             }
 
-            return read;
+            return bytesRead;
         }
     }
 }

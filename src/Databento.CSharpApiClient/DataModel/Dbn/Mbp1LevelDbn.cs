@@ -39,18 +39,18 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads one 32-byte BBO level from its bytes in place.</summary>
-        /// <param name="level">The level's 32 bytes.</param>
-        internal static Mbp1LevelDbn Read(ReadOnlySpan<byte> level)
+        /// <param name="levelBytes">The level's 32 bytes.</param>
+        internal static Mbp1LevelDbn Read(ReadOnlySpan<byte> levelBytes)
         {
-            DbnRecordReader reader = new DbnRecordReader(null, level, TruncatedMessage);
-            Mbp1LevelDbn read = new Mbp1LevelDbn();
-            read.BidPrice = reader.ReadPrice();
-            read.AskPrice = reader.ReadPrice();
-            read.BidSize = reader.ReadUInt32();
-            read.AskSize = reader.ReadUInt32();
-            read.BidCount = reader.ReadUInt32();
-            read.AskCount = reader.ReadUInt32();
-            return read;
+            DbnRecordReader reader = new DbnRecordReader(null, levelBytes, TruncatedMessage);
+            Mbp1LevelDbn decodedLevel = new Mbp1LevelDbn();
+            decodedLevel.BidPrice = reader.ReadPrice();
+            decodedLevel.AskPrice = reader.ReadPrice();
+            decodedLevel.BidSize = reader.ReadUInt32();
+            decodedLevel.AskSize = reader.ReadUInt32();
+            decodedLevel.BidCount = reader.ReadUInt32();
+            decodedLevel.AskCount = reader.ReadUInt32();
+            return decodedLevel;
         }
 
         /// <summary>
@@ -63,9 +63,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter level = new DbnRecordWriter(stackalloc byte[32]);
-            this.Write(ref level);
-            level.WriteTo(writer);
+            DbnRecordWriter levelWriter = new DbnRecordWriter(stackalloc byte[32]);
+            this.Write(ref levelWriter);
+            levelWriter.WriteTo(writer);
         }
 
         internal static Mbp1LevelDbn Required(Mbp1LevelDbn level, string field)
@@ -73,14 +73,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return level ?? throw DbnFieldWriter.Invalid(field, "null", "a record's level must be set");
         }
 
-        internal void Write(ref DbnRecordWriter record)
+        internal void Write(ref DbnRecordWriter recordWriter)
         {
-            record.WritePrice(this.BidPrice, "bid_px");
-            record.WritePrice(this.AskPrice, "ask_px");
-            record.WriteUInt32(this.BidSize);
-            record.WriteUInt32(this.AskSize);
-            record.WriteUInt32(this.BidCount);
-            record.WriteUInt32(this.AskCount);
+            recordWriter.WritePrice(this.BidPrice, "bid_px");
+            recordWriter.WritePrice(this.AskPrice, "ask_px");
+            recordWriter.WriteUInt32(this.BidSize);
+            recordWriter.WriteUInt32(this.AskSize);
+            recordWriter.WriteUInt32(this.BidCount);
+            recordWriter.WriteUInt32(this.AskCount);
         }
 
         double? IBookLevel.BidPrice => UndefinedValues.Price(this.BidPrice);

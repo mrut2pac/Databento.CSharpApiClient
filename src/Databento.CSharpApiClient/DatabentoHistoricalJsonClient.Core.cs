@@ -25,20 +25,20 @@ namespace Databento.CSharpApiClient
         // Core HTTP helpers (with retry)
         // ================================================================
 
-        private Task<HttpResponseMessage> GetWithRetryAsync(string path, CancellationToken ct)
+        private Task<HttpResponseMessage> GetWithRetryAsync(string path, CancellationToken cancellationToken)
         {
             return HttpRetryExecutor.SendWithRetryAsync(
                 this.transport,
                 () => new HttpRequestMessage(HttpMethod.Get, path),
                 this.options,
                 retryEnabled: true,
-                ct);
+                cancellationToken);
         }
 
         // Serves the requests that carry a symbol list: their parameters go in a form body, since a query string holds fewer than 300
         // OPRA symbols of the 2,000 the API takes. They are reads, so they are retried like a GET; every attempt sends a new copy of
         // the form, as a request's content is read when it is sent.
-        private Task<HttpResponseMessage> PostWithRetryAsync(string path, IReadOnlyList<KeyValuePair<string, string>> form, CancellationToken ct)
+        private Task<HttpResponseMessage> PostWithRetryAsync(string path, IReadOnlyList<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
         {
             return HttpRetryExecutor.SendWithRetryAsync(
                 this.transport,
@@ -48,14 +48,14 @@ namespace Databento.CSharpApiClient
                 },
                 this.options,
                 retryEnabled: true,
-                ct);
+                cancellationToken);
         }
 
-        private async Task<string> PostRawJsonAsync(string path, IReadOnlyList<KeyValuePair<string, string>> form, CancellationToken ct)
+        private async Task<string> PostRawJsonAsync(string path, IReadOnlyList<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
         {
-            using(HttpResponseMessage response = await this.PostWithRetryAsync(path, form, ct).ConfigureAwait(false))
+            using(HttpResponseMessage response = await this.PostWithRetryAsync(path, form, cancellationToken).ConfigureAwait(false))
             {
-                string body = await ReadBodyAsync(response, ct).ConfigureAwait(false);
+                string body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
                 if(!response.IsSuccessStatusCode)
                 {
                     throw BuildHttpException((int)response.StatusCode, body);
@@ -65,11 +65,11 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private async Task<string> GetRawJsonAsync(string path, CancellationToken ct)
+        private async Task<string> GetRawJsonAsync(string path, CancellationToken cancellationToken)
         {
-            using(HttpResponseMessage response = await this.GetWithRetryAsync(path, ct).ConfigureAwait(false))
+            using(HttpResponseMessage response = await this.GetWithRetryAsync(path, cancellationToken).ConfigureAwait(false))
             {
-                string body = await ReadBodyAsync(response, ct).ConfigureAwait(false);
+                string body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
                 if(!response.IsSuccessStatusCode)
                 {
                     throw BuildHttpException((int)response.StatusCode, body);
@@ -79,27 +79,27 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private async Task<T[]> GetJsonArrayAsync<T>(string path, CancellationToken ct)
+        private async Task<T[]> GetJsonArrayAsync<T>(string path, CancellationToken cancellationToken)
         {
-            string json = await this.GetRawJsonAsync(path, ct).ConfigureAwait(false);
-            using(JsonDocument doc = JsonDocument.Parse(json))
+            string json = await this.GetRawJsonAsync(path, cancellationToken).ConfigureAwait(false);
+            using(JsonDocument document = JsonDocument.Parse(json))
             {
-                JsonElement root = doc.RootElement;
+                JsonElement rootElement = document.RootElement;
 
-                if(root.ValueKind == JsonValueKind.Array)
+                if(rootElement.ValueKind == JsonValueKind.Array)
                 {
                     return JsonSerializer.Deserialize<T[]>(json, RecordDeserializeOptions);
                 }
 
                 // Some endpoints wrap the array in an envelope object; try common keys.
-                if(root.ValueKind == JsonValueKind.Object)
+                if(rootElement.ValueKind == JsonValueKind.Object)
                 {
-                    foreach(string key in new[] { "result", "data", "items" })
+                    foreach(string propertyName in new[] { "result", "data", "items" })
                     {
-                        JsonElement arr;
-                        if(root.TryGetProperty(key, out arr) && arr.ValueKind == JsonValueKind.Array)
+                        JsonElement arrayElement;
+                        if(rootElement.TryGetProperty(propertyName, out arrayElement) && arrayElement.ValueKind == JsonValueKind.Array)
                         {
-                            return JsonSerializer.Deserialize<T[]>(arr.GetRawText(), RecordDeserializeOptions);
+                            return JsonSerializer.Deserialize<T[]>(arrayElement.GetRawText(), RecordDeserializeOptions);
                         }
                     }
                 }
@@ -112,7 +112,7 @@ namespace Databento.CSharpApiClient
         // retrying it could create duplicate jobs, so retries are disabled here on purpose. symbology.resolve could be
         // retried safely, but goes through here too. Do not route batch.submit_job through the retrying helpers
         // (GetWithRetryAsync, PostWithRetryAsync, PostRawJsonAsync).
-        private async Task<string> PostFormAsync(string path, IEnumerable<KeyValuePair<string, string>> form, CancellationToken ct)
+        private async Task<string> PostFormAsync(string path, IEnumerable<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
         {
             using(HttpResponseMessage response = await HttpRetryExecutor.SendWithRetryAsync(
                 this.transport,
@@ -122,9 +122,9 @@ namespace Databento.CSharpApiClient
                 },
                 this.options,
                 retryEnabled: false,
-                ct).ConfigureAwait(false))
+                cancellationToken).ConfigureAwait(false))
             {
-                string body = await ReadBodyAsync(response, ct).ConfigureAwait(false);
+                string body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
                 if(!response.IsSuccessStatusCode)
                 {
                     throw BuildHttpException((int)response.StatusCode, body);
@@ -144,9 +144,9 @@ namespace Databento.CSharpApiClient
             string schema,
             DateTimeOffset startUtc,
             DateTimeOffset endUtc,
-            CancellationToken ct)
+            CancellationToken cancellationToken)
         {
-            return this.GetGenericRecordsAsync(dataset, symbols, schema, startUtc, endUtc, DeserializeCbboJson, ct);
+            return this.GetGenericRecordsAsync(dataset, symbols, schema, startUtc, endUtc, DeserializeCbboJson, cancellationToken);
         }
 
         private Task<OhlcvRecordJson[]> GetOhlcvAsync(
@@ -155,9 +155,9 @@ namespace Databento.CSharpApiClient
             string schema,
             DateTimeOffset startUtc,
             DateTimeOffset endUtc,
-            CancellationToken ct)
+            CancellationToken cancellationToken)
         {
-            return this.GetGenericRecordsAsync(dataset, symbols, schema, startUtc, endUtc, DeserializeOhlcvJson, ct);
+            return this.GetGenericRecordsAsync(dataset, symbols, schema, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
         }
 
         private async Task<T[]> GetGenericRecordsAsync<T>(
@@ -166,11 +166,11 @@ namespace Databento.CSharpApiClient
             string schema,
             DateTimeOffset startUtc,
             DateTimeOffset endUtc,
-            Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserialize,
-            CancellationToken ct)
+            Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserializeRecords,
+            CancellationToken cancellationToken)
         {
             List<T> records = new List<T>();
-            await foreach(T record in this.StreamGenericRecordsAsync(dataset, symbols, schema, startUtc, endUtc, deserialize, ct).ConfigureAwait(false))
+            await foreach(T record in this.StreamGenericRecordsAsync(dataset, symbols, schema, startUtc, endUtc, deserializeRecords, cancellationToken).ConfigureAwait(false))
             {
                 records.Add(record);
             }
@@ -184,35 +184,35 @@ namespace Databento.CSharpApiClient
             string schema,
             DateTimeOffset startUtc,
             DateTimeOffset endUtc,
-            Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserialize,
-            CancellationToken ct)
+            Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserializeRecords,
+            CancellationToken cancellationToken)
         {
             // built here, when the method is called, so bad arguments are refused then rather than on the first MoveNextAsync
             List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc, this.Compression);
             string requestedSymbol = CoversMoreThanOneSymbol(symbols) ? null : symbols[0];
-            return this.StreamGenericRecordsCoreAsync(form, requestedSymbol, deserialize, ct);
+            return this.StreamGenericRecordsCoreAsync(form, requestedSymbol, deserializeRecords, cancellationToken);
         }
 
         private async IAsyncEnumerable<T> StreamGenericRecordsCoreAsync<T>(
             IReadOnlyList<KeyValuePair<string, string>> form,
             string requestedSymbol,
-            Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserialize,
-            [EnumeratorCancellation] CancellationToken ct)
+            Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserializeRecords,
+            [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             // only the status is retried, before any of the body is read: once records have been handed out, a retry would repeat them
-            using(HttpResponseMessage response = await this.PostWithRetryAsync(TimeseriesGetRange, form, ct).ConfigureAwait(false))
+            using(HttpResponseMessage response = await this.PostWithRetryAsync(TimeseriesGetRange, form, cancellationToken).ConfigureAwait(false))
             {
                 if(!response.IsSuccessStatusCode)
                 {
-                    string errBody = await ReadBodyAsync(response, ct).ConfigureAwait(false);
-                    throw BuildHttpException((int)response.StatusCode, errBody);
+                    string errorBody = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
+                    throw BuildHttpException((int)response.StatusCode, errorBody);
                 }
 
                 // the response is decompressed by its own first bytes, as the DBN decoder does, not by the options, which may have changed since the request was built
-                using(Stream content = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false))
-                using(Stream stream = await Zstd.DecompressIfFramedAsync(content, ct).ConfigureAwait(false))
+                using(Stream contentStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false))
+                using(Stream jsonStream = await Zstd.DecompressIfFramedAsync(contentStream, cancellationToken).ConfigureAwait(false))
                 {
-                    await foreach(T record in deserialize(stream, ct).ConfigureAwait(false))
+                    await foreach(T record in deserializeRecords(jsonStream, cancellationToken).ConfigureAwait(false))
                     {
                         AssignRequestedSymbol(record, requestedSymbol);
                         yield return record;
@@ -326,50 +326,50 @@ namespace Databento.CSharpApiClient
         // JSON-Lines / array deserializers
         // ================================================================
 
-        private static IAsyncEnumerable<CbboRecordJson> DeserializeCbboJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<CbboRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<CbboRecordJson> DeserializeCbboJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<CbboRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<OhlcvRecordJson> DeserializeOhlcvJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<OhlcvRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<OhlcvRecordJson> DeserializeOhlcvJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<OhlcvRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<TradeRecordJson> DeserializeTradesJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<TradeRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<TradeRecordJson> DeserializeTradesJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<TradeRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<Mbp1RecordJson> DeserializeMbp1Json(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<Mbp1RecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<Mbp1RecordJson> DeserializeMbp1Json(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<Mbp1RecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<StatisticsRecordJson> DeserializeStatisticsJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<StatisticsRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<StatisticsRecordJson> DeserializeStatisticsJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<StatisticsRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<DefinitionRecordJson> DeserializeDefinitionsJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<DefinitionRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<DefinitionRecordJson> DeserializeDefinitionsJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<DefinitionRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<MboRecordJson> DeserializeMboJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<MboRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<MboRecordJson> DeserializeMboJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<MboRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<Mbp10RecordJson> DeserializeMbp10Json(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<Mbp10RecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<Mbp10RecordJson> DeserializeMbp10Json(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<Mbp10RecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<BboRecordJson> DeserializeBboJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<BboRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<BboRecordJson> DeserializeBboJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<BboRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<TbboRecordJson> DeserializeTbboJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<TbboRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<TbboRecordJson> DeserializeTbboJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<TbboRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<TcbboRecordJson> DeserializeTcbboJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<TcbboRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<TcbboRecordJson> DeserializeTcbboJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<TcbboRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<Cmbp1RecordJson> DeserializeCmbp1Json(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<Cmbp1RecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<Cmbp1RecordJson> DeserializeCmbp1Json(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<Cmbp1RecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<StatusRecordJson> DeserializeStatusJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<StatusRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<StatusRecordJson> DeserializeStatusJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<StatusRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<ImbalanceRecordJson> DeserializeImbalanceJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<ImbalanceRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<ImbalanceRecordJson> DeserializeImbalanceJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<ImbalanceRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<SymbolMappingRecordJson> DeserializeSymbolMappingJson(Stream stream, CancellationToken ct)
-            => JsonRecordLines.ReadAsync<SymbolMappingRecordJson>(stream, rec => rec.Header, requireHeader: false, MalformedResponseLine, ct);
+        private static IAsyncEnumerable<SymbolMappingRecordJson> DeserializeSymbolMappingJson(Stream jsonStream, CancellationToken cancellationToken)
+            => JsonRecordLines.ReadAsync<SymbolMappingRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
         // a response line that fails to parse is a real error, not "no data", thrown as a DatabentoException
         private static Exception MalformedResponseLine(string recordType, long lineNumber, Exception ex)
@@ -393,11 +393,11 @@ namespace Databento.CSharpApiClient
             return DatabentoHttpException.Create(statusCode, body);
         }
 
-        private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken ct)
+        private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)
         {
             try
             {
-                return await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+                return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             }
             catch
             {

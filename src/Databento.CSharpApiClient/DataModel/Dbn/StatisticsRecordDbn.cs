@@ -80,10 +80,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static StatisticsRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static StatisticsRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static StatisticsRecordDbn Read(DbnRecordReader reader)
@@ -94,9 +94,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.InstrumentId = reader.InstrumentId;
             record.TsEventUtc = reader.TsEventUtc;
             record.TsReceivedUtc = reader.ReadTimestamp();
-            ulong tsRefNs = reader.ReadUInt64();
+            ulong tsRefNanoseconds = reader.ReadUInt64();
             // u64::MAX is DBN's undefined timestamp, which the JSON encoding reports as null too
-            record.TsRefUtc = tsRefNs == 0 || tsRefNs == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(tsRefNs).UtcDateTime;
+            record.TsRefUtc = tsRefNanoseconds == 0 || tsRefNanoseconds == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(tsRefNanoseconds).UtcDateTime;
             record.Price = reader.ReadPrice();
             // DBN v3 widened quantity to 64 bits (80-byte record); reading it as 32 bits would shift every field after it
             record.Quantity = reader.Body.Length >= StatisticsV3BodyBytes ? reader.ReadInt64() : reader.ReadInt32();
@@ -125,20 +125,20 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             ArgumentOutOfRangeException.ThrowIfZero(dbnVersion);
             ArgumentOutOfRangeException.ThrowIfGreaterThan(dbnVersion, (byte)3);
 
-            bool wideQuantity = dbnVersion == 3;
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[wideQuantity ? DbnRecordHeader.SizeBytes + StatisticsV3BodyBytes : 64]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
-            record.WriteTimestamp(this.TsRefUtc, "ts_ref");
-            record.WritePrice(this.Price, "price");
-            if(wideQuantity)
+            bool hasWideQuantity = dbnVersion == 3;
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[hasWideQuantity ? DbnRecordHeader.SizeBytes + StatisticsV3BodyBytes : 64]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
+            recordWriter.WriteTimestamp(this.TsRefUtc, "ts_ref");
+            recordWriter.WritePrice(this.Price, "price");
+            if(hasWideQuantity)
             {
                 // int.MaxValue is the undefined quantity of v1 and v2, which the record interface reads as undefined in v3 too
-                record.WriteInt64(this.Quantity == int.MaxValue ? long.MaxValue : this.Quantity);
+                recordWriter.WriteInt64(this.Quantity == int.MaxValue ? long.MaxValue : this.Quantity);
             }
             else if(this.Quantity == long.MaxValue)
             {
-                record.WriteInt32(int.MaxValue);
+                recordWriter.WriteInt32(int.MaxValue);
             }
             else if(this.Quantity < int.MinValue || this.Quantity > int.MaxValue)
             {
@@ -146,16 +146,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             }
             else
             {
-                record.WriteInt32((int)this.Quantity);
+                recordWriter.WriteInt32((int)this.Quantity);
             }
 
-            record.WriteUInt32(this.Sequence);
-            record.WriteInt32(this.TsInDelta);
-            record.WriteUInt16(this.StatType);
-            record.WriteUInt16(this.ChannelId);
-            record.WriteByte(this.UpdateAction);
-            record.WriteByte((byte)this.StatFlags);
-            record.WriteTo(writer);
+            recordWriter.WriteUInt32(this.Sequence);
+            recordWriter.WriteInt32(this.TsInDelta);
+            recordWriter.WriteUInt16(this.StatType);
+            recordWriter.WriteUInt16(this.ChannelId);
+            recordWriter.WriteByte(this.UpdateAction);
+            recordWriter.WriteByte((byte)this.StatFlags);
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

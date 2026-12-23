@@ -70,8 +70,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public static DbnMetadata FromBinaryReader(BinaryReader binaryReader)
         {
             // Prelude: 'D','B','N' + version(u8) + metadata_length(u32 LE)
-            byte d = binaryReader.ReadByte(), b = binaryReader.ReadByte(), n = binaryReader.ReadByte();
-            if(d != (byte)'D' || b != (byte)'B' || n != (byte)'N')
+            byte firstByte = binaryReader.ReadByte(), secondByte = binaryReader.ReadByte(), thirdByte = binaryReader.ReadByte();
+            if(firstByte != (byte)'D' || secondByte != (byte)'B' || thirdByte != (byte)'N')
             {
                 throw new InvalidDataException("Invalid DBN stream: missing 'DBN' magic.");
             }
@@ -82,119 +82,119 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture, "Unsupported DBN version {0}; versions 1 to 3 are read.", version));
             }
 
-            uint metaLen = binaryReader.ReadUInt32();
-            if(metaLen == 0)
+            uint metadataLength = binaryReader.ReadUInt32();
+            if(metadataLength == 0)
             {
                 throw new InvalidDataException("Invalid DBN metadata: zero length.");
             }
 
-            if(metaLen > int.MaxValue)
+            if(metadataLength > int.MaxValue)
             {
                 throw new InvalidDataException("Metadata length overflow.");
             }
 
-            byte[] meta = binaryReader.ReadBytes((int)metaLen);
-            if(meta.Length != metaLen) throw new EndOfStreamException("Truncated DBN metadata.");
+            byte[] metadataBytes = binaryReader.ReadBytes((int)metadataLength);
+            if(metadataBytes.Length != metadataLength) throw new EndOfStreamException("Truncated DBN metadata.");
 
-            DbnMetadata md = new DbnMetadata();
-            md.Version = version;
+            DbnMetadata metadata = new DbnMetadata();
+            metadata.Version = version;
 
-            using(MemoryStream ms = new MemoryStream(meta, false))
-            using(BinaryReader r = new BinaryReader(ms, Encoding.UTF8, false))
+            using(MemoryStream metadataStream = new MemoryStream(metadataBytes, false))
+            using(BinaryReader metadataReader = new BinaryReader(metadataStream, Encoding.UTF8, false))
             {
                 // ---- Fixed header fields (top section) ----
                 // dataset: char[16]
-                md.Dataset = ReadFixedCString(r, 16);
+                metadata.Dataset = ReadFixedCString(metadataReader, 16);
 
                 // schema: u16 (0xFFFF => null)
-                md.Schema = (DbnSchema)r.ReadUInt16();
+                metadata.Schema = (DbnSchema)metadataReader.ReadUInt16();
 
                 // start: u64 ns
-                md.Start = Utils.FromUnixNs(r.ReadUInt64());
+                metadata.Start = Utils.FromUnixNs(metadataReader.ReadUInt64());
 
                 // end: u64 ns (u64::MAX, as Databento's encoder writes an open end, or 0 => None)
-                ulong end = r.ReadUInt64();
-                md.End = (end == 0 || end == ulong.MaxValue) ? (DateTimeOffset?)null : Utils.FromUnixNs(end);
+                ulong endNanoseconds = metadataReader.ReadUInt64();
+                metadata.End = (endNanoseconds == 0 || endNanoseconds == ulong.MaxValue) ? (DateTimeOffset?)null : Utils.FromUnixNs(endNanoseconds);
 
                 // limit: u64 (0 => None)
-                ulong limitRaw = r.ReadUInt64();
-                md.Limit = (limitRaw == 0) ? (ulong?)null : limitRaw;
+                ulong recordLimit = metadataReader.ReadUInt64();
+                metadata.Limit = (recordLimit == 0) ? (ulong?)null : recordLimit;
 
                 // record_count: u64, in v1 only (later versions dropped it). Skipping it misplaces every field below.
                 if(version == 1)
                 {
-                    r.ReadUInt64();
+                    metadataReader.ReadUInt64();
                 }
 
                 // stype_in: u8 (0xFF => Null)
-                md.STypeIn = (DbnSType)r.ReadByte();
+                metadata.STypeIn = (DbnSType)metadataReader.ReadByte();
 
                 // stype_out: u8
-                md.STypeOut = (DbnSType)r.ReadByte();
+                metadata.STypeOut = (DbnSType)metadataReader.ReadByte();
 
                 // ts_out: u8
-                md.TsOut = r.ReadByte() != 0;
+                metadata.TsOut = metadataReader.ReadByte() != 0;
 
                 // ---- Bottom section (version-dependent) ----
                 // symbol_cstr_len: u16 (v2 and later). In v1 it's always 22.
-                ushort symbolCStrLen;
+                ushort symbolWidth;
                 if(version == 1)
                 {
-                    symbolCStrLen = 22;
+                    symbolWidth = 22;
                 }
                 else
                 {
-                    symbolCStrLen = r.ReadUInt16();
+                    symbolWidth = metadataReader.ReadUInt16();
                 }
-                md.SymbolCStrLen = symbolCStrLen;
+                metadata.SymbolCStrLen = symbolWidth;
 
                 // skip reserved padding bytes
                 if(version == 1)
                 {
-                    SkipExact(r, 47);
+                    SkipExact(metadataReader, 47);
                 }
                 else
                 {
-                    SkipExact(r, 53);
+                    SkipExact(metadataReader, 53);
                 }
 
                 // schema_definition_length + bytes
-                uint schemaDefLen = r.ReadUInt32();
-                if(schemaDefLen > int.MaxValue) throw new InvalidDataException("schema_definition_length overflow.");
-                md.SchemaDefinition = (schemaDefLen == 0) ? Array.Empty<byte>() : r.ReadBytes((int)schemaDefLen);
-                if(md.SchemaDefinition.Length != schemaDefLen) throw new EndOfStreamException("Truncated schema_definition.");
+                uint schemaDefinitionLength = metadataReader.ReadUInt32();
+                if(schemaDefinitionLength > int.MaxValue) throw new InvalidDataException("schema_definition_length overflow.");
+                metadata.SchemaDefinition = (schemaDefinitionLength == 0) ? Array.Empty<byte>() : metadataReader.ReadBytes((int)schemaDefinitionLength);
+                if(metadata.SchemaDefinition.Length != schemaDefinitionLength) throw new EndOfStreamException("Truncated schema_definition.");
 
                 // symbols_length + [char[symbol_cstr_len]] * N
-                uint symbolsLen = r.ReadUInt32();
-                md.Symbols = ReadFixedCStringVector(r, symbolsLen, symbolCStrLen);
+                uint symbolCount = metadataReader.ReadUInt32();
+                metadata.Symbols = ReadFixedCStringVector(metadataReader, symbolCount, symbolWidth);
 
                 // partial_length + [char[symbol_cstr_len]] * N
-                uint partialLen = r.ReadUInt32();
-                md.Partial = ReadFixedCStringVector(r, partialLen, symbolCStrLen);
+                uint partialCount = metadataReader.ReadUInt32();
+                metadata.Partial = ReadFixedCStringVector(metadataReader, partialCount, symbolWidth);
 
                 // not_found_length + [char[symbol_cstr_len]] * N
-                uint notFoundLen = r.ReadUInt32();
-                md.NotFound = ReadFixedCStringVector(r, notFoundLen, symbolCStrLen);
+                uint notFoundCount = metadataReader.ReadUInt32();
+                metadata.NotFound = ReadFixedCStringVector(metadataReader, notFoundCount, symbolWidth);
 
                 // mappings_length + SymbolMapping[mappings_length]
-                uint mappingsLen = r.ReadUInt32();
-                if(mappingsLen > 1_000_000U) throw new InvalidDataException("mappings_length too large.");
-                for(uint i = 0; i < mappingsLen; i++)
+                uint mappingCount = metadataReader.ReadUInt32();
+                if(mappingCount > 1_000_000U) throw new InvalidDataException("mappings_length too large.");
+                for(uint i = 0; i < mappingCount; i++)
                 {
-                    md.Mappings.Add(ReadSymbolMapping(r, symbolCStrLen));
+                    metadata.Mappings.Add(ReadSymbolMapping(metadataReader, symbolWidth));
                 }
 
                 // Only zero padding may follow the last field. Anything else means the layout was misread, which would
                 // otherwise go unnoticed and leave the symbols and mappings wrong.
-                byte[] remaining = r.ReadBytes((int)(ms.Length - ms.Position));
-                if(Array.Exists(remaining, value => value != 0))
+                byte[] remainingBytes = metadataReader.ReadBytes((int)(metadataStream.Length - metadataStream.Position));
+                if(Array.Exists(remainingBytes, value => value != 0))
                 {
                     throw new InvalidDataException(string.Format(CultureInfo.InvariantCulture,
-                        "Malformed DBN v{0} metadata: {1} bytes left over after its last field.", version, remaining.Length));
+                        "Malformed DBN v{0} metadata: {1} bytes left over after its last field.", version, remainingBytes.Length));
                 }
             }
 
-            return md;
+            return metadata;
         }
 
         /// <summary>
@@ -223,50 +223,50 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "Unsupported DBN version {0}; versions 1 to 3 are written.", version));
             }
 
-            int symbolCStrLen = this.SymbolCStrLen != 0 ? this.SymbolCStrLen : version == 1 ? 22 : 71;
-            if(version == 1 && symbolCStrLen != 22)
+            int symbolWidth = this.SymbolCStrLen != 0 ? this.SymbolCStrLen : version == 1 ? 22 : 71;
+            if(version == 1 && symbolWidth != 22)
             {
-                throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "DBN v1 symbols are 22 bytes wide, not {0}.", symbolCStrLen));
+                throw new ArgumentException(string.Format(CultureInfo.InvariantCulture, "DBN v1 symbols are 22 bytes wide, not {0}.", symbolWidth));
             }
 
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream metadataStream = new MemoryStream())
+            using(BinaryWriter metadataWriter = new BinaryWriter(metadataStream, Encoding.ASCII, leaveOpen: true))
             {
-                w.Write((byte)'D');
-                w.Write((byte)'B');
-                w.Write((byte)'N');
-                w.Write(version);
-                w.Write(0u); // metadata_length, set below
+                metadataWriter.Write((byte)'D');
+                metadataWriter.Write((byte)'B');
+                metadataWriter.Write((byte)'N');
+                metadataWriter.Write(version);
+                metadataWriter.Write(0u); // metadata_length, set below
 
-                WriteFixedCString(w, this.Dataset, 16, "dataset");
-                w.Write((ushort)this.Schema);
-                w.Write(this.Start == DateTimeOffset.MinValue ? 0UL : DbnFieldWriter.Timestamp(this.Start, "start"));
-                w.Write(!this.End.HasValue || this.End.Value == DateTimeOffset.MinValue ? ulong.MaxValue : DbnFieldWriter.Timestamp(this.End.Value, "end"));
-                w.Write(this.Limit ?? 0UL);
+                WriteFixedCString(metadataWriter, this.Dataset, 16, "dataset");
+                metadataWriter.Write((ushort)this.Schema);
+                metadataWriter.Write(this.Start == DateTimeOffset.MinValue ? 0UL : DbnFieldWriter.Timestamp(this.Start, "start"));
+                metadataWriter.Write(!this.End.HasValue || this.End.Value == DateTimeOffset.MinValue ? ulong.MaxValue : DbnFieldWriter.Timestamp(this.End.Value, "end"));
+                metadataWriter.Write(this.Limit ?? 0UL);
                 if(version == 1)
                 {
-                    w.Write(ulong.MaxValue); // record_count: unknown
+                    metadataWriter.Write(ulong.MaxValue); // record_count: unknown
                 }
 
-                w.Write((byte)this.STypeIn);
-                w.Write((byte)this.STypeOut);
-                w.Write(this.TsOut ? (byte)1 : (byte)0);
+                metadataWriter.Write((byte)this.STypeIn);
+                metadataWriter.Write((byte)this.STypeOut);
+                metadataWriter.Write(this.TsOut ? (byte)1 : (byte)0);
                 if(version != 1)
                 {
-                    w.Write((ushort)symbolCStrLen);
+                    metadataWriter.Write((ushort)symbolWidth);
                 }
 
-                w.Write(new byte[version == 1 ? 47 : 53]); // reserved
+                metadataWriter.Write(new byte[version == 1 ? 47 : 53]); // reserved
 
                 byte[] schemaDefinition = this.SchemaDefinition ?? Array.Empty<byte>();
-                w.Write((uint)schemaDefinition.Length);
-                w.Write(schemaDefinition);
-                WriteFixedCStringVector(w, this.Symbols, symbolCStrLen, "symbol");
-                WriteFixedCStringVector(w, this.Partial, symbolCStrLen, "partial symbol");
-                WriteFixedCStringVector(w, this.NotFound, symbolCStrLen, "not_found symbol");
+                metadataWriter.Write((uint)schemaDefinition.Length);
+                metadataWriter.Write(schemaDefinition);
+                WriteFixedCStringVector(metadataWriter, this.Symbols, symbolWidth, "symbol");
+                WriteFixedCStringVector(metadataWriter, this.Partial, symbolWidth, "partial symbol");
+                WriteFixedCStringVector(metadataWriter, this.NotFound, symbolWidth, "not_found symbol");
 
                 List<DbnSymbolMapping> mappings = this.Mappings ?? new List<DbnSymbolMapping>();
-                w.Write((uint)mappings.Count);
+                metadataWriter.Write((uint)mappings.Count);
                 foreach(DbnSymbolMapping mapping in mappings)
                 {
                     if(mapping == null)
@@ -274,9 +274,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                         throw new ArgumentException("The metadata's symbol mappings hold a null mapping.");
                     }
 
-                    WriteFixedCString(w, mapping.RawSymbol, symbolCStrLen, "mapping raw_symbol");
+                    WriteFixedCString(metadataWriter, mapping.RawSymbol, symbolWidth, "mapping raw_symbol");
                     List<DbnMappingInterval> intervals = mapping.Intervals ?? new List<DbnMappingInterval>();
-                    w.Write((uint)intervals.Count);
+                    metadataWriter.Write((uint)intervals.Count);
                     foreach(DbnMappingInterval interval in intervals)
                     {
                         if(interval == null)
@@ -284,99 +284,99 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                             throw new ArgumentException("The symbol mapping of " + mapping.RawSymbol + " holds a null interval.");
                         }
 
-                        w.Write(interval.StartDate);
-                        w.Write(interval.EndDate);
-                        WriteFixedCString(w, interval.Symbol, symbolCStrLen, "mapping symbol");
+                        metadataWriter.Write(interval.StartDate);
+                        metadataWriter.Write(interval.EndDate);
+                        WriteFixedCString(metadataWriter, interval.Symbol, symbolWidth, "mapping symbol");
                     }
                 }
 
                 // DBN v3 pads the block to a multiple of 8 bytes, as Databento's encoder does; v1 and v2 do not
-                int metadataLength = (int)ms.Length - 8;
+                int metadataLength = (int)metadataStream.Length - 8;
                 if(version == 3 && metadataLength % 8 != 0)
                 {
-                    w.Write(new byte[8 - metadataLength % 8]);
-                    metadataLength = (int)ms.Length - 8;
+                    metadataWriter.Write(new byte[8 - metadataLength % 8]);
+                    metadataLength = (int)metadataStream.Length - 8;
                 }
 
-                w.Flush();
-                byte[] block = ms.ToArray();
-                BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(4), (uint)metadataLength);
+                metadataWriter.Flush();
+                byte[] metadataBlock = metadataStream.ToArray();
+                BinaryPrimitives.WriteUInt32LittleEndian(metadataBlock.AsSpan(4), (uint)metadataLength);
 
-                return block;
+                return metadataBlock;
             }
         }
 
-        private static void WriteFixedCString(BinaryWriter w, string value, int width, string field)
+        private static void WriteFixedCString(BinaryWriter writer, string value, int width, string field)
         {
-            byte[] bytes = new byte[width];
-            DbnFieldWriter.CString(bytes, value, field);
-            w.Write(bytes);
+            byte[] fieldBytes = new byte[width];
+            DbnFieldWriter.CString(fieldBytes, value, field);
+            writer.Write(fieldBytes);
         }
 
-        private static void WriteFixedCStringVector(BinaryWriter w, List<string> values, int width, string field)
+        private static void WriteFixedCStringVector(BinaryWriter writer, List<string> values, int width, string field)
         {
             values ??= new List<string>();
-            w.Write((uint)values.Count);
+            writer.Write((uint)values.Count);
             foreach(string value in values)
             {
-                WriteFixedCString(w, value, width, field);
+                WriteFixedCString(writer, value, width, field);
             }
         }
 
-        private static void SkipExact(BinaryReader r, int bytes)
+        private static void SkipExact(BinaryReader reader, int byteCount)
         {
-            if(bytes <= 0)
+            if(byteCount <= 0)
             {
                 return;
             }
 
-            int read = r.ReadBytes(bytes).Length;
-            if(read != bytes)
+            int bytesRead = reader.ReadBytes(byteCount).Length;
+            if(bytesRead != byteCount)
             {
                 throw new EndOfStreamException("Truncated while skipping reserved bytes.");
             }
         }
 
         // Fixed ASCII C-string with padding: read exactly width bytes, trim at first NUL, then trim trailing spaces.
-        private static string ReadFixedCString(BinaryReader r, int width)
+        private static string ReadFixedCString(BinaryReader reader, int width)
         {
-            byte[] bytes = r.ReadBytes(width);
-            if(bytes.Length != width) throw new EndOfStreamException("Truncated fixed C-string.");
-            int end = Array.IndexOf<byte>(bytes, 0);
-            if(end < 0) end = width; // no NUL found, take full width
+            byte[] textBytes = reader.ReadBytes(width);
+            if(textBytes.Length != width) throw new EndOfStreamException("Truncated fixed C-string.");
+            int textLength = Array.IndexOf<byte>(textBytes, 0);
+            if(textLength < 0) textLength = width; // no NUL found, take full width
                                      // Trim trailing spaces from the portion before NUL
-            while(end > 0 && bytes[end - 1] == (byte)' ') end--;
-            return end == 0 ? string.Empty : Encoding.ASCII.GetString(bytes, 0, end);
+            while(textLength > 0 && textBytes[textLength - 1] == (byte)' ') textLength--;
+            return textLength == 0 ? string.Empty : Encoding.ASCII.GetString(textBytes, 0, textLength);
         }
 
-        // Read N fixed-width C-strings of length symbolCStrLen.
-        private static List<string> ReadFixedCStringVector(BinaryReader r, uint count, int symbolCStrLen)
+        // Reads count C strings, each symbolWidth bytes wide.
+        private static List<string> ReadFixedCStringVector(BinaryReader reader, uint count, int symbolWidth)
         {
             if(count > 1_000_000U) throw new InvalidDataException("Vector too large.");
-            List<string> list = new List<string>((int)Math.Min(count, (uint)int.MaxValue));
+            List<string> values = new List<string>((int)Math.Min(count, (uint)int.MaxValue));
             for(uint i = 0; i < count; i++)
-                list.Add(ReadFixedCString(r, symbolCStrLen));
-            return list;
+                values.Add(ReadFixedCString(reader, symbolWidth));
+            return values;
         }
 
-        private static DbnMappingInterval ReadMappingInterval(BinaryReader r, int symbolCStrLen)
+        private static DbnMappingInterval ReadMappingInterval(BinaryReader reader, int symbolWidth)
         {
-            DbnMappingInterval mi = new DbnMappingInterval();
-            mi.StartDate = r.ReadUInt32();
-            mi.EndDate = r.ReadUInt32();
-            mi.Symbol = ReadFixedCString(r, symbolCStrLen); // stype_out symbol, fixed width
-            return mi;
+            DbnMappingInterval interval = new DbnMappingInterval();
+            interval.StartDate = reader.ReadUInt32();
+            interval.EndDate = reader.ReadUInt32();
+            interval.Symbol = ReadFixedCString(reader, symbolWidth); // stype_out symbol, fixed width
+            return interval;
         }
 
-        private static DbnSymbolMapping ReadSymbolMapping(BinaryReader r, int symbolCStrLen)
+        private static DbnSymbolMapping ReadSymbolMapping(BinaryReader reader, int symbolWidth)
         {
-            DbnSymbolMapping map = new DbnSymbolMapping();
-            map.RawSymbol = ReadFixedCString(r, symbolCStrLen); // stype_in raw symbol
-            uint intervalLen = r.ReadUInt32();
-            if(intervalLen > 1_000_000U) throw new InvalidDataException("interval_length too large.");
-            for(uint k = 0; k < intervalLen; k++)
-                map.Intervals.Add(ReadMappingInterval(r, symbolCStrLen));
-            return map;
+            DbnSymbolMapping mapping = new DbnSymbolMapping();
+            mapping.RawSymbol = ReadFixedCString(reader, symbolWidth); // stype_in raw symbol
+            uint intervalCount = reader.ReadUInt32();
+            if(intervalCount > 1_000_000U) throw new InvalidDataException("interval_length too large.");
+            for(uint i = 0; i < intervalCount; i++)
+                mapping.Intervals.Add(ReadMappingInterval(reader, symbolWidth));
+            return mapping;
         }
     }
 }

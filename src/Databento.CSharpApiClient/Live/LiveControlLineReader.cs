@@ -16,16 +16,16 @@ namespace Databento.CSharpApiClient.Live
     {
         private const int MaxLineBytes = 64 * 1024;
 
-        private readonly Stream stream;
-        private byte[] buffer = new byte[1024];
-        private int start;
-        private int end;
+        private readonly Stream connectionStream;
+        private byte[] readBuffer = new byte[1024];
+        private int unreadStart;
+        private int unreadEnd;
 
         /// <summary>Initializes a reader of the stream's control lines; the stream is left open.</summary>
-        /// <param name="stream">The connection to the gateway</param>
-        public LiveControlLineReader(Stream stream)
+        /// <param name="connectionStream">The connection to the gateway</param>
+        public LiveControlLineReader(Stream connectionStream)
         {
-            this.stream = stream;
+            this.connectionStream = connectionStream;
         }
 
         /// <summary>Reads the next line, without its <c>\n</c>; <see langword="null"/> when the stream ends before one.</summary>
@@ -35,41 +35,41 @@ namespace Databento.CSharpApiClient.Live
         {
             while(true)
             {
-                int newline = Array.IndexOf(this.buffer, (byte)'\n', this.start, this.end - this.start);
-                if(newline >= 0)
+                int newlineIndex = Array.IndexOf(this.readBuffer, (byte)'\n', this.unreadStart, this.unreadEnd - this.unreadStart);
+                if(newlineIndex >= 0)
                 {
-                    string line = Encoding.UTF8.GetString(this.buffer, this.start, newline - this.start).TrimEnd('\r');
-                    this.start = newline + 1;
+                    string line = Encoding.UTF8.GetString(this.readBuffer, this.unreadStart, newlineIndex - this.unreadStart).TrimEnd('\r');
+                    this.unreadStart = newlineIndex + 1;
                     return line;
                 }
 
-                if(this.end - this.start >= MaxLineBytes)
+                if(this.unreadEnd - this.unreadStart >= MaxLineBytes)
                 {
                     throw new DatabentoLiveException(LiveFailureReason.GatewayError, "The live gateway sent a control message longer than " + MaxLineBytes + " bytes.");
                 }
 
-                Buffer.BlockCopy(this.buffer, this.start, this.buffer, 0, this.end - this.start);
-                this.end -= this.start;
-                this.start = 0;
-                if(this.end == this.buffer.Length)
+                Buffer.BlockCopy(this.readBuffer, this.unreadStart, this.readBuffer, 0, this.unreadEnd - this.unreadStart);
+                this.unreadEnd -= this.unreadStart;
+                this.unreadStart = 0;
+                if(this.unreadEnd == this.readBuffer.Length)
                 {
-                    Array.Resize(ref this.buffer, this.buffer.Length * 2);
+                    Array.Resize(ref this.readBuffer, this.readBuffer.Length * 2);
                 }
 
-                int read = await this.stream.ReadAsync(this.buffer.AsMemory(this.end), cancellationToken).ConfigureAwait(false);
-                if(read == 0)
+                int bytesRead = await this.connectionStream.ReadAsync(this.readBuffer.AsMemory(this.unreadEnd), cancellationToken).ConfigureAwait(false);
+                if(bytesRead == 0)
                 {
                     return null;
                 }
 
-                this.end += read;
+                this.unreadEnd += bytesRead;
             }
         }
 
         /// <summary>The stream from after the last line read: the bytes read past it, then the rest of the connection.</summary>
         public LiveConnectionReadStream RestOfStream()
         {
-            return new LiveConnectionReadStream(this.buffer.AsSpan(this.start, this.end - this.start).ToArray(), this.stream);
+            return new LiveConnectionReadStream(this.readBuffer.AsSpan(this.unreadStart, this.unreadEnd - this.unreadStart).ToArray(), this.connectionStream);
         }
     }
 }

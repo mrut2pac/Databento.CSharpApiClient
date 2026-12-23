@@ -56,10 +56,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static OhlcvRecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static OhlcvRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static OhlcvRecordDbn Read(DbnRecordReader reader)
@@ -87,14 +87,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[56]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WritePrice(this.Open, "open");
-            record.WritePrice(this.High, "high");
-            record.WritePrice(this.Low, "low");
-            record.WritePrice(this.Close, "close");
-            record.WriteUInt64(this.Volume);
-            record.WriteTo(writer);
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[56]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WritePrice(this.Open, "open");
+            recordWriter.WritePrice(this.High, "high");
+            recordWriter.WritePrice(this.Low, "low");
+            recordWriter.WritePrice(this.Close, "close");
+            recordWriter.WriteUInt64(this.Volume);
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

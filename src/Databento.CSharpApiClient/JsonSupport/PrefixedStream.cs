@@ -10,25 +10,25 @@ namespace Databento.CSharpApiClient.JsonSupport
     /// </summary>
     internal sealed class PrefixedStream : Stream
     {
-        private readonly byte[] prefix;
+        private readonly byte[] prefixBytes;
 
         private readonly int prefixLength;
 
-        private readonly Stream rest;
+        private readonly Stream remainingStream;
 
         private int prefixPosition;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="PrefixedStream"/> class.
         /// </summary>
-        /// <param name="prefix">The bytes already read</param>
-        /// <param name="prefixLength">How many of <paramref name="prefix"/> were read</param>
-        /// <param name="rest">The stream they were read from, positioned after them; left open</param>
-        public PrefixedStream(byte[] prefix, int prefixLength, Stream rest)
+        /// <param name="prefixBytes">The bytes already read</param>
+        /// <param name="prefixLength">How many of <paramref name="prefixBytes"/> were read</param>
+        /// <param name="remainingStream">The stream they were read from, positioned after them; left open</param>
+        public PrefixedStream(byte[] prefixBytes, int prefixLength, Stream remainingStream)
         {
-            this.prefix = prefix;
+            this.prefixBytes = prefixBytes;
             this.prefixLength = prefixLength;
-            this.rest = rest;
+            this.remainingStream = remainingStream;
         }
 
         public override bool CanRead => true;
@@ -53,8 +53,8 @@ namespace Databento.CSharpApiClient.JsonSupport
 
         public override int Read(Span<byte> buffer)
         {
-            int fromPrefix = this.ReadPrefix(buffer);
-            return fromPrefix > 0 ? fromPrefix : this.rest.Read(buffer);
+            int prefixBytesRead = this.ReadPrefix(buffer);
+            return prefixBytesRead > 0 ? prefixBytesRead : this.remainingStream.Read(buffer);
         }
 
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
@@ -65,8 +65,8 @@ namespace Databento.CSharpApiClient.JsonSupport
 
         public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            int fromPrefix = this.ReadPrefix(buffer.Span);
-            return fromPrefix > 0 ? new ValueTask<int>(fromPrefix) : this.rest.ReadAsync(buffer, cancellationToken);
+            int prefixBytesRead = this.ReadPrefix(buffer.Span);
+            return prefixBytesRead > 0 ? new ValueTask<int>(prefixBytesRead) : this.remainingStream.ReadAsync(buffer, cancellationToken);
         }
 
         public override void Flush()
@@ -90,15 +90,15 @@ namespace Databento.CSharpApiClient.JsonSupport
 
         private int ReadPrefix(Span<byte> buffer)
         {
-            int count = Math.Min(buffer.Length, this.prefixLength - this.prefixPosition);
-            if(count <= 0)
+            int copiedByteCount = Math.Min(buffer.Length, this.prefixLength - this.prefixPosition);
+            if(copiedByteCount <= 0)
             {
                 return 0;
             }
 
-            this.prefix.AsSpan(this.prefixPosition, count).CopyTo(buffer);
-            this.prefixPosition += count;
-            return count;
+            this.prefixBytes.AsSpan(this.prefixPosition, copiedByteCount).CopyTo(buffer);
+            this.prefixPosition += copiedByteCount;
+            return copiedByteCount;
         }
     }
 }

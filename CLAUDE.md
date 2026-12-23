@@ -80,6 +80,24 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 - No `var` — explicit types only.
 - **US English spelling** in code, comments, XML docs and exception messages: `serialize`, `initialize`, `recognize`, `behavior`, `canceled`, `license` (the noun too), `analyze`, never `serialise`, `initialise`, `recognise`, `behaviour`, `cancelled`, `licence` or `analyse`. A line a change touches is put in US English even if the British spelling was there before it. Before committing, check the added lines with `git diff origin/main...HEAD | grep '^+' | grep -inE '(ali|iali|gani|ogni|imi|omi|eri|oli|ari)s(e|es|ed|ing|ation|ations)\b|behaviour|colour|favour|honour|neighbour|cancell(ed|ing)\b|licence|analys(e|ed|es|ing)\b|centre|catalogue|judgement'` and fix every hit; `cancellation` is US English too, so the pattern leaves it alone.
 
+## Naming
+
+A name says what the thing holds or does, specifically enough that a reader never has to look at its initializer or type to know. These rules apply to every name: public or private, members, parameters, locals, and tests. They are the caching package's rules ([Databento.CSharpApiClient.Caching](https://github.com/mrut2pac/Databento.CSharpApiClient.Caching)); a change to one here is made there too.
+
+- **No shortened names:** `cancellationToken`, never `ct`; `metadataReader`, never `r`; `currentSession`, never `current`. DBN's and the API's own words stay as they are (`stypeIn`, `prettyPx`, `SymbolCStrLen`).
+- **Bytes say which bytes:** `metadataBytes`, `prefixBytes`, `headerBytes`, never `buffer`, `data` or `bytes` alone. An override keeps its base member's parameter names.
+- **Streams end in `Stream` and say what they carry:** `dbnStream`, `jsonStream`, `connectionStream`, `plainDbnStream`, never `stream`, `data` or `inner` alone.
+- **Counts, lengths and offsets are numbers, and say of what:** `symbolCount`, `recordLength`, `bytesRead`. A plural noun alone (`symbols`, `conditions`) is a collection, never an `int`.
+- **Booleans read as a fact or an option:** `isDisposed`, `hasWideQuantity`, `requireHeader`, `leaveOpen`, never `disposed` or `v1` alone.
+- **A function handed in is named for what it does:** `openConnection`, `createRequest`, `getUtcNow`, never `connect` for a stream factory, `utcNow`, or a `Func` ending. One that tells of something that happened starts with `on`.
+- **Methods say what they produce or do,** with the verb first. Never `Run`, `Process`, `Handle`, `Do`, `Is` or `Create` alone.
+- **One name, one meaning, within a type and within a method:** no two members, overloads, parameters or locals share a name for different things.
+- **No member hides a framework type:** no property named `Directory`, `Path`, `File` or `Stream`.
+- **Constants say what they limit or hold:** `FrameMagic`, `LongestCheckInterval`, never `MaxSize` or `BufferSize` alone.
+- **Units in the name when the type does not carry them:** `unixNanoseconds`, `cappedMilliseconds`, `ticksSinceEpoch`. A `TimeSpan` or `DateTime` carries its own unit.
+- **Not findings:** `i`, `j` and `k` as loop indices, `ex` in a `catch`, `disposing` in `Dispose(bool)`, a lambda parameter in a one-line LINQ call whose meaning is plain, and the names of an interface or base member that an override must keep.
+- **A public name that breaks a rule** is renamed by adding the new name and keeping the old one as an `[Obsolete]` forwarder until the next major version. A parameter cannot be forwarded, so a public one is renamed only in a major version, with a **Breaking** entry in the CHANGELOG.
+
 ---
 
 ## Adding a new endpoint

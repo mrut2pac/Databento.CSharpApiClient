@@ -13,12 +13,12 @@ namespace Databento.CSharpApiClient.Transport
     internal static class HttpRetryExecutor
     {
         /// <summary>
-        /// Sends a request (rebuilt per attempt via <paramref name="requestFactory"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient failures
+        /// Sends a request (rebuilt per attempt via <paramref name="createRequest"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient failures
         /// (HTTP 429 and 5xx). Returns the first non-transient or final response, undisposed — the caller owns disposal.
         /// </summary>
         public static async Task<HttpResponseMessage> SendWithRetryAsync(
             IHttpTransport transport,
-            Func<HttpRequestMessage> requestFactory,
+            Func<HttpRequestMessage> createRequest,
             DatabentoHistoricalOptions options,
             bool retryEnabled,
             CancellationToken cancellationToken)
@@ -28,7 +28,7 @@ namespace Databento.CSharpApiClient.Transport
             for(int attempt = 0; ; attempt++)
             {
                 HttpResponseMessage response;
-                using(HttpRequestMessage request = requestFactory())
+                using(HttpRequestMessage request = createRequest())
                 {
                     response = await transport.SendAsync(request, cancellationToken).ConfigureAwait(false);
                 }
@@ -47,7 +47,7 @@ namespace Databento.CSharpApiClient.Transport
 
         private static TimeSpan ComputeDelay(int attempt, DatabentoHistoricalOptions options, HttpResponseMessage response)
         {
-            TimeSpan cap = options.MaxRetryDelay > TimeSpan.Zero ? options.MaxRetryDelay : TimeSpan.FromSeconds(30);
+            TimeSpan maxDelay = options.MaxRetryDelay > TimeSpan.Zero ? options.MaxRetryDelay : TimeSpan.FromSeconds(30);
 
             // A server-provided Retry-After (delta-seconds or HTTP-date) wins over computed backoff.
             RetryConditionHeaderValue retryAfter = response.Headers.RetryAfter;
@@ -55,28 +55,28 @@ namespace Databento.CSharpApiClient.Transport
             {
                 if(retryAfter.Delta.HasValue && retryAfter.Delta.Value > TimeSpan.Zero)
                 {
-                    return Min(retryAfter.Delta.Value, cap);
+                    return Min(retryAfter.Delta.Value, maxDelay);
                 }
 
                 if(retryAfter.Date.HasValue)
                 {
-                    TimeSpan untilDate = retryAfter.Date.Value - DateTimeOffset.UtcNow;
-                    if(untilDate > TimeSpan.Zero)
+                    TimeSpan untilRetryDate = retryAfter.Date.Value - DateTimeOffset.UtcNow;
+                    if(untilRetryDate > TimeSpan.Zero)
                     {
-                        return Min(untilDate, cap);
+                        return Min(untilRetryDate, maxDelay);
                     }
                 }
             }
 
             // Exponential backoff with "equal jitter": half fixed + half random, decorrelating concurrent
             // clients so they do not retry in lockstep (thundering herd) while still backing off.
-            double baseMs = options.RetryBaseDelay.TotalMilliseconds * Math.Pow(2, attempt);
-            double cappedMs = Math.Min(baseMs, cap.TotalMilliseconds);
-            double half = cappedMs / 2.0;
-            double jittered = half + (Random.Shared.NextDouble() * half);
-            return TimeSpan.FromMilliseconds(jittered);
+            double baseMilliseconds = options.RetryBaseDelay.TotalMilliseconds * Math.Pow(2, attempt);
+            double cappedMilliseconds = Math.Min(baseMilliseconds, maxDelay.TotalMilliseconds);
+            double halfMilliseconds = cappedMilliseconds / 2.0;
+            double jitteredMilliseconds = halfMilliseconds + (Random.Shared.NextDouble() * halfMilliseconds);
+            return TimeSpan.FromMilliseconds(jitteredMilliseconds);
         }
 
-        private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;
+        private static TimeSpan Min(TimeSpan first, TimeSpan second) => first < second ? first : second;
     }
 }

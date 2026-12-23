@@ -72,10 +72,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         }
 
         /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
-        /// <param name="record">The record's bytes, as many as its length byte gives.</param>
-        internal static Mbp10RecordDbn Read(ReadOnlySpan<byte> record)
+        /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
+        internal static Mbp10RecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {
-            return Read(new DbnRecordReader(record, TruncatedMessage));
+            return Read(new DbnRecordReader(recordBytes, TruncatedMessage));
         }
 
         private static Mbp10RecordDbn Read(DbnRecordReader reader)
@@ -113,17 +113,17 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public void WriteToBytes(BinaryWriter writer)
         {
             ArgumentNullException.ThrowIfNull(writer);
-            DbnRecordWriter record = new DbnRecordWriter(stackalloc byte[368]);
-            record.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
-            record.WritePrice(this.Price, "price");
-            record.WriteUInt32(this.Size);
-            record.WriteByte((byte)this.Action);
-            record.WriteSide(this.Side);
-            record.WriteByte((byte)this.Flags);
-            record.WriteByte(this.Depth);
-            record.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
-            record.WriteInt32(this.TsInDelta);
-            record.WriteUInt32(this.Sequence);
+            DbnRecordWriter recordWriter = new DbnRecordWriter(stackalloc byte[368]);
+            recordWriter.Header(this.RecordType, this.PublisherId, this.InstrumentId, this.TsEventUtc);
+            recordWriter.WritePrice(this.Price, "price");
+            recordWriter.WriteUInt32(this.Size);
+            recordWriter.WriteByte((byte)this.Action);
+            recordWriter.WriteSide(this.Side);
+            recordWriter.WriteByte((byte)this.Flags);
+            recordWriter.WriteByte(this.Depth);
+            recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
+            recordWriter.WriteInt32(this.TsInDelta);
+            recordWriter.WriteUInt32(this.Sequence);
             if(this.Levels == null || this.Levels.Length != 10)
             {
                 throw DbnFieldWriter.Invalid("levels", this.Levels == null ? "null" : this.Levels.Length.ToString(System.Globalization.CultureInfo.InvariantCulture), "an MBP-10 record has 10 levels");
@@ -131,10 +131,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
             foreach(Mbp1LevelDbn level in this.Levels)
             {
-                Mbp1LevelDbn.Required(level, "levels").Write(ref record);
+                Mbp1LevelDbn.Required(level, "levels").Write(ref recordWriter);
             }
 
-            record.WriteTo(writer);
+            recordWriter.WriteTo(writer);
         }
 
         DateTime? IRecord.TsEventUtc => UndefinedValues.Timestamp(this.TsEventUtc);

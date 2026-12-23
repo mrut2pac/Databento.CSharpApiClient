@@ -23,7 +23,7 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed asynchronously;
-        /// poll <see cref="GetBatchJobDetailsAsync"/> for status.
+        /// poll <see cref="GetBatchJobDetailsAsync"/> for status. After a timeout the job may exist all the same, so look for it with <see cref="ListBatchJobsAsync"/> before submitting it again.
         /// </summary>
         /// <param name="request">The data, its encoding, and how the output is split into files.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -62,7 +62,7 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID. Batch jobs are processed asynchronously;
-        /// poll <see cref="GetBatchJobDetailsAsync"/> for status.
+        /// poll <see cref="GetBatchJobDetailsAsync"/> for status. After a timeout the job may exist all the same, so look for it with <see cref="ListBatchJobsAsync"/> before submitting it again.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param>
         /// <param name="symbols">One or more symbols; pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full universe.</param>

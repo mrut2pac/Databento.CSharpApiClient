@@ -8,6 +8,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 - Decoding DBN is as fast as in 3.0.0 again. In 4.0.0 `DbnReader` and `DatabentoHistoricalClient` passed every record through one more async iterator than before, which made decoding with `DbnReader` about a third slower. The records read were the same.
+- A Historical API response that stalls after its headers no longer waits forever ([#108](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/108)). `DatabentoHistoricalOptions.Timeout` ended only the wait for the headers; now a read of a successful response's body that receives nothing for that long throws `TimeoutException`, for timeseries, batch file downloads and every other call. It limits each wait, not the whole download, so a large one that keeps coming still completes, and the time the caller spends between reads does not count. `DefaultHttpTransport` applies its `HttpClient`'s `Timeout`, so one built with your own `HttpClient` now limits each wait for the body to that: 100 seconds unless you set it, and no limit with `Timeout.InfiniteTimeSpan`. A client given another transport leaves the timeout to it.
+- `DatabentoHistoricalJsonClient` throws what went wrong when a successful response's body cannot be read, such as a dropped connection or the caller's cancellation. Before, its calls other than timeseries and batch file downloads read such a body as empty, and failed with a JSON parsing error.
 
 ## [4.0.0] - 2026-12-23
 

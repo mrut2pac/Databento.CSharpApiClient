@@ -383,7 +383,7 @@ namespace Databento.CSharpApiClient
 
         private static DatabentoHttpException BuildHttpException(int statusCode, string body)
         {
-            return DatabentoHttpException.Create(statusCode, body);
+            return DatabentoHttpException.CreateFromResponse(statusCode, body);
         }
 
         private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)

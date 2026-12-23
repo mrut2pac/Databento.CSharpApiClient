@@ -22,14 +22,6 @@ namespace Databento.CSharpApiClient.IntegrationTests
             "*.TsOutUtc",
         };
 
-        /// <summary>DBN property names that differ from the JSON model's name for the same field.</summary>
-        private static readonly Dictionary<string, string> JsonNameOf = new Dictionary<string, string>(StringComparer.Ordinal)
-        {
-            ["ImbalanceRecordDbn.ContBookClrPrice"] = "ContinuousBookClearingPrice",
-            ["ImbalanceRecordDbn.AuctInterestClrPrice"] = "AuctionInterestClearingPrice",
-            ["ImbalanceRecordDbn.IndMatchPrice"] = "IndicativeMatchPrice",
-        };
-
         /// <summary>
         /// Returns every disagreement between the two encodings of the same records; empty when they agree.
         /// </summary>
@@ -112,7 +104,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 }
 
                 object value = property.GetValue(record);
-                string name = isDbn && JsonNameOf.TryGetValue(record.GetType().Name + "." + property.Name, out string alias) ? alias : property.Name;
+                string name = property.Name;
 
                 bool liftHeader = name == "Header";
                 bool liftLevel = name == "Level" && value != null && IsModel(property.PropertyType);

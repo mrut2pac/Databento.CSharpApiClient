@@ -112,7 +112,7 @@ namespace Databento.CSharpApiClient.Live
                 isAuthenticating = true;
                 using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
-                    timeoutCancellation.CancelAfter(this.options.AuthTimeout);
+                    timeoutCancellation.CancelAfter(this.options.AuthenticationTimeout);
                     await this.AuthenticateAsync(dataset, timeoutCancellation.Token).ConfigureAwait(false);
                 }
 
@@ -126,7 +126,7 @@ namespace Databento.CSharpApiClient.Live
                 {
                     throw new TimeoutException(
                         isAuthenticating
-                            ? "The live gateway " + host + " did not complete the authentication within " + this.options.AuthTimeout + "."
+                            ? "The live gateway " + host + " did not complete the authentication within " + this.options.AuthenticationTimeout + "."
                             : "Could not connect to the live gateway " + host + " within " + this.options.ConnectTimeout + ".",
                         ex);
                 }

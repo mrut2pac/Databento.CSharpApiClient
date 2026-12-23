@@ -18,9 +18,9 @@ namespace Databento.CSharpApiClient.UnitTests
             "{\"detail\":{\"case\":\"data_schema_not_fully_available\",\"message\":\"Schema `cbbo-1s` for dataset `OPRA.PILLAR` is only available between ...\"}}";
 
         [TestMethod]
-        public void Create_SymbologyInvalidRequest_MapsCodeAndPreservesRawCase()
+        public void CreateFromResponse_SymbologyInvalidRequest_MapsCodeAndPreservesRawCase()
         {
-            DatabentoHttpException ex = DatabentoHttpException.Create(422, SymbologyInvalidRequestBody);
+            DatabentoHttpException ex = DatabentoHttpException.CreateFromResponse(422, SymbologyInvalidRequestBody);
 
             Assert.AreEqual(422, ex.StatusCode);
             Assert.AreEqual("symbology_invalid_request", ex.ErrorCase);
@@ -29,25 +29,25 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public void Create_DataEndAfterAvailableEnd_MapsCode()
+        public void CreateFromResponse_DataEndAfterAvailableEnd_MapsCode()
         {
-            DatabentoHttpException ex = DatabentoHttpException.Create(422, DataEndAfterAvailableEndBody);
+            DatabentoHttpException ex = DatabentoHttpException.CreateFromResponse(422, DataEndAfterAvailableEndBody);
 
             Assert.AreEqual(DatabentoErrorCase.DataEndAfterAvailableEnd, ex.Code);
         }
 
         [TestMethod]
-        public void Create_DataSchemaNotFullyAvailable_MapsCode()
+        public void CreateFromResponse_DataSchemaNotFullyAvailable_MapsCode()
         {
-            DatabentoHttpException ex = DatabentoHttpException.Create(422, DataSchemaNotFullyAvailableBody);
+            DatabentoHttpException ex = DatabentoHttpException.CreateFromResponse(422, DataSchemaNotFullyAvailableBody);
 
             Assert.AreEqual(DatabentoErrorCase.DataSchemaNotFullyAvailable, ex.Code);
         }
 
         [TestMethod]
-        public void Create_NonJsonBody_LeavesCaseNullAndCodeUnknown()
+        public void CreateFromResponse_NonJsonBody_LeavesCaseNullAndCodeUnknown()
         {
-            DatabentoHttpException ex = DatabentoHttpException.Create(500, "Internal Server Error");
+            DatabentoHttpException ex = DatabentoHttpException.CreateFromResponse(500, "Internal Server Error");
 
             Assert.AreEqual(500, ex.StatusCode);
             Assert.IsNull(ex.ErrorCase);
@@ -55,9 +55,9 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public void Create_NullBody_DoesNotThrowAndYieldsUnknown()
+        public void CreateFromResponse_NullBody_DoesNotThrowAndYieldsUnknown()
         {
-            DatabentoHttpException ex = DatabentoHttpException.Create(403, null);
+            DatabentoHttpException ex = DatabentoHttpException.CreateFromResponse(403, null);
 
             Assert.AreEqual(403, ex.StatusCode);
             Assert.AreEqual(string.Empty, ex.ResponseBody);
@@ -65,11 +65,11 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public void Create_UnrecognizedCase_PreservesRawAndMapsUnknown()
+        public void CreateFromResponse_UnrecognizedCase_PreservesRawAndMapsUnknown()
         {
             string body = "{\"detail\":{\"case\":\"some_future_case\",\"message\":\"x\"}}";
 
-            DatabentoHttpException ex = DatabentoHttpException.Create(400, body);
+            DatabentoHttpException ex = DatabentoHttpException.CreateFromResponse(400, body);
 
             Assert.AreEqual("some_future_case", ex.ErrorCase);
             Assert.AreEqual(DatabentoErrorCase.Unknown, ex.Code);

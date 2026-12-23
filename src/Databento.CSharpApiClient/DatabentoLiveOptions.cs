@@ -50,7 +50,7 @@ namespace Databento.CSharpApiClient
         public TimeSpan ConnectTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
         /// <summary>Longest wait for the whole authentication, from the gateway's greeting to its reply. Default: 30 seconds.</summary>
-        public TimeSpan AuthTimeout { get; set; } = TimeSpan.FromSeconds(30);
+        public TimeSpan AuthenticationTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>
         /// Whether <see cref="DatabentoLiveClient.ReadAllAsync"/> connects again by itself when the connection drops or goes silent, sends the subscriptions again and reads on, raising

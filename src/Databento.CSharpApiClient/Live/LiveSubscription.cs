@@ -24,7 +24,7 @@ namespace Databento.CSharpApiClient.Live
         public DateTimeOffset? Start { get; init; }
 
         /// <summary>Gets whether the caller asked for a snapshot.</summary>
-        public bool Snapshot { get; init; }
+        public bool IsMadeWithSnapshot { get; init; }
 
         /// <summary>Gets when the caller subscribed, by this machine's clock.</summary>
         public DateTimeOffset SubscribedAt { get; init; }

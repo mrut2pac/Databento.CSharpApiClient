@@ -70,7 +70,7 @@ namespace Databento.CSharpApiClient.Live
 
             foreach(LiveSubscription subscription in subscriptions)
             {
-                if(subscription.Snapshot)
+                if(subscription.IsMadeWithSnapshot)
                 {
                     continue;
                 }

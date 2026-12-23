@@ -40,16 +40,40 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime? AuctionTime { get; set; }
 
         /// <summary>Continuous-book clearing price (display-scaled).</summary>
-        public double ContBookClrPrice { get; set; }
+        public double ContinuousBookClearingPrice { get; set; }
+
+        /// <summary>The earlier name of <see cref="ContinuousBookClearingPrice"/>.</summary>
+        [Obsolete("Renamed to ContinuousBookClearingPrice.")]
+        public double ContBookClrPrice
+        {
+            get => this.ContinuousBookClearingPrice;
+            set => this.ContinuousBookClearingPrice = value;
+        }
 
         /// <summary>Auction interest clearing price (display-scaled).</summary>
-        public double AuctInterestClrPrice { get; set; }
+        public double AuctionInterestClearingPrice { get; set; }
+
+        /// <summary>The earlier name of <see cref="AuctionInterestClearingPrice"/>.</summary>
+        [Obsolete("Renamed to AuctionInterestClearingPrice.")]
+        public double AuctInterestClrPrice
+        {
+            get => this.AuctionInterestClearingPrice;
+            set => this.AuctionInterestClearingPrice = value;
+        }
 
         /// <summary>SSR filling price (display-scaled).</summary>
         public double SsrFillingPrice { get; set; }
 
         /// <summary>Indicative match price (display-scaled).</summary>
-        public double IndMatchPrice { get; set; }
+        public double IndicativeMatchPrice { get; set; }
+
+        /// <summary>The earlier name of <see cref="IndicativeMatchPrice"/>.</summary>
+        [Obsolete("Renamed to IndicativeMatchPrice.")]
+        public double IndMatchPrice
+        {
+            get => this.IndicativeMatchPrice;
+            set => this.IndicativeMatchPrice = value;
+        }
 
         /// <summary>Upper price collar (display-scaled).</summary>
         public double UpperCollar { get; set; }
@@ -128,10 +152,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 #pragma warning disable CS0618 // kept filled for existing callers
             record.AuctionTimeUtc = Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
 #pragma warning restore CS0618
-            record.ContBookClrPrice = reader.ReadPrice();
-            record.AuctInterestClrPrice = reader.ReadPrice();
+            record.ContinuousBookClearingPrice = reader.ReadPrice();
+            record.AuctionInterestClearingPrice = reader.ReadPrice();
             record.SsrFillingPrice = reader.ReadPrice();
-            record.IndMatchPrice = reader.ReadPrice();
+            record.IndicativeMatchPrice = reader.ReadPrice();
             record.UpperCollar = reader.ReadPrice();
             record.LowerCollar = reader.ReadPrice();
             record.PairedQty = reader.ReadUInt32();
@@ -164,10 +188,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             recordWriter.WriteTimestamp(this.TsReceivedUtc, "ts_recv");
             recordWriter.WritePrice(this.RefPrice, "ref_price");
             recordWriter.WriteTimestamp(this.AuctionTime, "auction_time");
-            recordWriter.WritePrice(this.ContBookClrPrice, "cont_book_clr_price");
-            recordWriter.WritePrice(this.AuctInterestClrPrice, "auct_interest_clr_price");
+            recordWriter.WritePrice(this.ContinuousBookClearingPrice, "cont_book_clr_price");
+            recordWriter.WritePrice(this.AuctionInterestClearingPrice, "auct_interest_clr_price");
             recordWriter.WritePrice(this.SsrFillingPrice, "ssr_filling_price");
-            recordWriter.WritePrice(this.IndMatchPrice, "ind_match_price");
+            recordWriter.WritePrice(this.IndicativeMatchPrice, "ind_match_price");
             recordWriter.WritePrice(this.UpperCollar, "upper_collar");
             recordWriter.WritePrice(this.LowerCollar, "lower_collar");
             recordWriter.WriteUInt32(this.PairedQty);
@@ -192,13 +216,13 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         double? IImbalanceRecord.RefPrice => UndefinedValues.Price(this.RefPrice);
 
-        double? IImbalanceRecord.ContinuousBookClearingPrice => UndefinedValues.Price(this.ContBookClrPrice);
+        double? IImbalanceRecord.ContinuousBookClearingPrice => UndefinedValues.Price(this.ContinuousBookClearingPrice);
 
-        double? IImbalanceRecord.AuctionInterestClearingPrice => UndefinedValues.Price(this.AuctInterestClrPrice);
+        double? IImbalanceRecord.AuctionInterestClearingPrice => UndefinedValues.Price(this.AuctionInterestClearingPrice);
 
         double? IImbalanceRecord.SsrFillingPrice => UndefinedValues.Price(this.SsrFillingPrice);
 
-        double? IImbalanceRecord.IndicativeMatchPrice => UndefinedValues.Price(this.IndMatchPrice);
+        double? IImbalanceRecord.IndicativeMatchPrice => UndefinedValues.Price(this.IndicativeMatchPrice);
 
         double? IImbalanceRecord.UpperCollar => UndefinedValues.Price(this.UpperCollar);
 

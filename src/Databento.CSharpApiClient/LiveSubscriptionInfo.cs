@@ -8,14 +8,14 @@ namespace Databento.CSharpApiClient
     /// </summary>
     public sealed class LiveSubscriptionInfo
     {
-        internal LiveSubscriptionInfo(int id, string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool withSnapshot)
+        internal LiveSubscriptionInfo(int id, string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool isMadeWithSnapshot)
         {
             this.Id = id;
             this.Schema = schema;
             this.STypeIn = stypeIn;
             this.Symbols = symbols;
             this.Start = start;
-            this.WithSnapshot = withSnapshot;
+            this.IsMadeWithSnapshot = isMadeWithSnapshot;
         }
 
         /// <summary>Gets the subscription's ID, which <see cref="DatabentoLiveClient.SubscribeAsync"/> returned and the gateway's acknowledgement names.</summary>
@@ -34,6 +34,6 @@ namespace Databento.CSharpApiClient
         public DateTimeOffset? Start { get; }
 
         /// <summary>Gets whether the subscription was made with a snapshot of the order book.</summary>
-        public bool WithSnapshot { get; }
+        public bool IsMadeWithSnapshot { get; }
     }
 }

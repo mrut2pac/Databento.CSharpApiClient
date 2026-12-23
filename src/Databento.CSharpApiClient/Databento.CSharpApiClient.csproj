@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>3.0.0</Version>
+    <Version>4.0.0</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>C# client for the Databento Historical and Live APIs. Covers historical timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs and symbology, and live sessions with replay and automatic reconnect. No package dependencies on .NET 11, which has Zstandard built in; one, ZstdSharp.Port, on .NET 8.</Description>
     <PackageTags>databento;market-data;trading;options;equities;futures;historical;live;api-client;dbn</PackageTags>
@@ -31,6 +31,38 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v4.0.0 - 2026-12-23
+
+Added
+- DatabentoLiveClient, a session of Databento's Live API: connect, subscribe any number of times, start, and read one
+  stream of every subscribed schema's records with await foreach. It replays from a start time, asks for mbo snapshots,
+  unsubscribes symbols, can have the session zstd-compressed, and with AutoReconnect connects again and, if asked to,
+  replays what was sent in between. Verified live on CME Globex (GLBX.MDP3), except mbo and mbp-10; other datasets have
+  not been tested live.
+- Zstandard: DbnReader and the DBN client read zstd-compressed DBN, such as .dbn.zst batch files, as it is.
+- .NET 11 as a target beside .NET 8, with no package dependencies. On .NET 8 the package now depends on ZstdSharp.Port.
+- SymbolMappingRecordDbn, SystemRecordDbn, ErrorRecordDbn and DatabentoConstants.
+
+Changed
+- Breaking: DatabentoClient is DatabentoHistoricalClient, DatabentoJsonClient is DatabentoHistoricalJsonClient, and
+  DatabentoOptions is DatabentoHistoricalOptions.
+- Breaking: DbnSType, OrderBookAction and RType.Tbbo have DBN's names and values. DbnSType's Parent and Continuous were
+  wrong before.
+- Breaking: DatabentoHttpException.Create is CreateFromResponse, DbnMetadata.FromBinaryReader is ReadFromBinaryReader,
+  and three prices of ImbalanceRecordDbn have fuller names, as in IImbalanceRecord.
+- Breaking for calls that name their arguments: some public parameters have fuller names, such as cancellationToken.
+- The clients copy their options at construction, and DatabentoHistoricalClient asks for zstd-compressed responses,
+  about a third of the bytes; set Compression = DataCompression.None for the uncompressed ones of before.
+
+Removed
+- Breaking: every member marked [Obsolete] in earlier releases, among them GetSymbolMappings (use ResolveSymbols),
+  GetOhlcvEod (use GetOhlcv1d), ListBatchJobs(dataset, state) (use ListBatchJobs(states, since)), and properties that
+  were always null or 0; also SymbolTypes.OccSymbol and Cfi. The CHANGELOG lists them all with what to use instead.
+
+Fixed
+- DbnRecordHeader.ReadFromBytes throws InvalidDataException for a header cut short, which it took for the end of the
+  stream.
+
 v3.0.0 - 2026-12-12
 
 Changed

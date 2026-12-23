@@ -46,7 +46,7 @@ namespace Databento.CSharpApiClient
                 HttpClient httpClient = new HttpClient(handler, disposeHandler: true);
                 httpClient.BaseAddress = this.options.BaseUri;
                 httpClient.Timeout = this.options.Timeout;
-                httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(this.options.UserAgent ?? "DatabentoClient/1.0");
+                httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(this.options.UserAgent ?? DatabentoConstants.DefaultHistoricalUserAgent);
                 httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/octet-stream"));
 
                 string apiKeyBase64 = Convert.ToBase64String(Encoding.ASCII.GetBytes(this.options.ApiKey + ":"));

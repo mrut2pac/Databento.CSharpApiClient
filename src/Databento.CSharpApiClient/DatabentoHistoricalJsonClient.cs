@@ -16,11 +16,6 @@ namespace Databento.CSharpApiClient
     /// </summary>
     public sealed partial class DatabentoHistoricalJsonClient : IDisposable
     {
-        /// <summary>
-        /// The symbol a caller passes as the sole entry to request the whole dataset.
-        /// </summary>
-        private const string AllSymbols = "ALL_SYMBOLS";
-
         private readonly DatabentoHistoricalOptions options;
         private readonly IHttpTransport transport;
 

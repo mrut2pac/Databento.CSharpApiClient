@@ -208,7 +208,7 @@ await foreach (IRecord record in live.ReadAllAsync(cancellationToken))
 
 A subscription's `start` replays from a time, or from `DatabentoLiveClient.ReplayWindowStart` for everything the gateway holds (about 24 hours). It is given before `StartAsync`: after it, only live subscriptions can be added. Heartbeats are dropped unless `DeliverHeartbeats` is set. `Compression = DataCompression.Zstd` has the gateway send the session zstd-compressed, which the client decompresses as it reads. Symbol-mapping, system (subscription acks, replay completed) and error records come in the stream and are told apart by type. A session that fails throws `DatabentoLiveException`, whose `Reason` tells a missing license from a dropped connection or a silent gateway, and it is then closed.
 
-`UnsubscribeAsync` takes symbols off a running session, any of the subscribed ones, or `ALL_SYMBOLS` for a whole schema. A parent subscription is removed as a parent, and a continuous one by the raw symbol or instrument ID it resolved to, once its symbol-mapping record was read. `ActiveSubscriptions` lists the subscriptions a reconnect sends again, each with the ID `SubscribeAsync` returned:
+`UnsubscribeAsync` takes symbols off a running session, any of the subscribed ones, or `ALL_SYMBOLS` (`DatabentoConstants.AllSymbols`) for a whole schema. A parent subscription is removed as a parent, and a continuous one by the raw symbol or instrument ID it resolved to, once its symbol-mapping record was read. `ActiveSubscriptions` lists the subscriptions a reconnect sends again, each with the ID `SubscribeAsync` returned:
 
 ```csharp
 int id = await live.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" });

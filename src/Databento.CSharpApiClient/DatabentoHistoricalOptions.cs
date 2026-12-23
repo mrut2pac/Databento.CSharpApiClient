@@ -15,7 +15,7 @@ namespace Databento.CSharpApiClient
         public string ApiKey { get; set; }
 
         /// <summary>Value sent in the <c>User-Agent</c> header. Defaults to <c>DatabentoClient/1.0</c>.</summary>
-        public string UserAgent { get; set; } = "DatabentoClient/1.0";
+        public string UserAgent { get; set; } = DatabentoConstants.DefaultHistoricalUserAgent;
 
         /// <summary>Per-request HTTP timeout. Default: 5 minutes (suitable for large timeseries fetches).</summary>
         public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(5);

@@ -12,7 +12,7 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         /// <summary>Dataset identifier (e.g. <c>"OPRA.PILLAR"</c>).</summary>
         public string Dataset { get; set; }
 
-        /// <summary>One or more symbols; <c>"ALL_SYMBOLS"</c> as the sole entry requests the whole dataset.</summary>
+        /// <summary>One or more symbols; <see cref="DatabentoConstants.AllSymbols"/> as the sole entry requests the whole dataset.</summary>
         public IReadOnlyList<string> Symbols { get; set; }
 
         /// <summary>Schema name (e.g. <c>"trades"</c>).</summary>

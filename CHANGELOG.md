@@ -28,6 +28,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   - `stypeIn` is `raw_symbol`, `instrument_id` or `parent`. A continuous symbol is removed by the raw symbol or instrument ID it resolved to, once its symbol-mapping record was read. A symbol the client is not subscribed to throws `InvalidOperationException` before sending.
   - `SubscribeAsync` and `SubscribeWithSnapshotAsync`, and their synchronous forms, return the subscription's ID, which the gateway's acknowledgement names.
   - `ActiveSubscriptions` lists the subscriptions as they are now (`LiveSubscriptionInfo`: `Id`, `Schema`, `STypeIn`, `Symbols`, `Start`, `WithSnapshot`), and can be read from any thread.
+- `DatabentoConstants`: `AllSymbols` (`ALL_SYMBOLS`, for the clients' `symbols`), and `FutureParentSuffix`, `OptionParentSuffix` and `SpotParentSuffix` (`.FUT`, `.OPT`, `.SPOT`), which a parent symbol ends with.
 
 ### Changed
 - `DatabentoHistoricalClient` and `DatabentoHistoricalJsonClient` copy their `DatabentoHistoricalOptions` at construction, as `DatabentoLiveClient` does its options. Before, they kept the caller's object, so a change made to it later reached the requests sent after it; now it reaches only clients built after the change.

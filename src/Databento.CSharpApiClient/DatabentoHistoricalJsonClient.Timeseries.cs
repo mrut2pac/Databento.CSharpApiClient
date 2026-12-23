@@ -135,7 +135,8 @@ namespace Databento.CSharpApiClient
             => this.GetOhlcvEodAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
 
         /// <summary>Returns 1-second OHLCV bars for multiple symbols. Filters on <c>ts_recv</c>.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbols">Instrument raw symbols (up to 2,000). Pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full universe.</param>
+        /// <param name="dataset">The dataset code.</param>
+        /// <param name="symbols">Instrument raw symbols (up to 2,000). Pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full universe.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param><param name="cancellationToken">Cancellation token.</param>
         public Task<OhlcvRecordJson[]> GetOhlcv1sAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.GetOhlcvAsync(dataset, symbols, Schema.Ohlcv1Sec, startUtc, endUtc, cancellationToken);

@@ -24,7 +24,6 @@ namespace Databento.CSharpApiClient.Live
     internal sealed class LiveSession : IDisposable
     {
         internal const int ApiKeyBucketLength = 5;
-        private const string DefaultUserAgent = "DatabentoLiveClient/1.0";
 
         // the handshake's keys the client reads, from lines of key=value pairs joined by '|'
         private const string CramKey = "cram";
@@ -360,7 +359,7 @@ namespace Databento.CSharpApiClient.Live
                 .Append("auth=").Append(CramReply(challenge, this.options.ApiKey))
                 .Append("|dataset=").Append(dataset)
                 .Append("|encoding=dbn|ts_out=0|compression=").Append(this.options.Compression.ToApiValue(nameof(this.options.Compression)))
-                .Append("|client=").Append(this.options.UserAgent ?? DefaultUserAgent);
+                .Append("|client=").Append(this.options.UserAgent ?? DatabentoConstants.DefaultLiveUserAgent);
             if(this.options.HeartbeatInterval.HasValue)
             {
                 request.Append("|heartbeat_interval_s=").Append(((long)this.options.HeartbeatInterval.Value.TotalSeconds).ToString(CultureInfo.InvariantCulture));

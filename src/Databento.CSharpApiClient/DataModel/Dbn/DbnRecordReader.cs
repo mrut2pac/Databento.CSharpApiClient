@@ -157,7 +157,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         public DateTime? ReadOptionalTimestamp()
         {
             ulong unixNanoseconds = this.ReadUInt64();
-            return unixNanoseconds == 0 || unixNanoseconds == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
+            return unixNanoseconds == 0 || unixNanoseconds == DatabentoConstants.UndefinedTimestamp ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
         }
 
         /// <summary>Reads a fixed-width C string: its ASCII text up to the first NUL, or the whole field when it has none.</summary>

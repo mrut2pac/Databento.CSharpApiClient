@@ -65,7 +65,7 @@ namespace Databento.CSharpApiClient
         /// poll <see cref="GetBatchJobDetailsAsync"/> for status.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param>
-        /// <param name="symbols">One or more symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full universe.</param>
+        /// <param name="symbols">One or more symbols; pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full universe.</param>
         /// <param name="schema">Schema name (e.g. <c>"trades"</c>).</param>
         /// <param name="startUtc">Inclusive start of the requested time range (UTC).</param>
         /// <param name="endUtc">Exclusive end of the requested time range (UTC).</param>
@@ -112,7 +112,7 @@ namespace Databento.CSharpApiClient
         /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID.
         /// </summary>
         /// <param name="dataset">Dataset identifier.</param>
-        /// <param name="symbols">One or more symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full universe.</param>
+        /// <param name="symbols">One or more symbols; pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full universe.</param>
         /// <param name="schema">Schema name (e.g. <c>"trades"</c>).</param>
         /// <param name="startUtc">Inclusive start of the requested time range (UTC).</param>
         /// <param name="endUtc">Exclusive end of the requested time range (UTC).</param>
@@ -150,8 +150,8 @@ namespace Databento.CSharpApiClient
                 new KeyValuePair<string, string>("dataset", dataset),
                 new KeyValuePair<string, string>("symbols", string.Join(",", symbols)),
                 new KeyValuePair<string, string>("schema", schema),
-                new KeyValuePair<string, string>("start", startUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)),
-                new KeyValuePair<string, string>("end", endUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)),
+                new KeyValuePair<string, string>("start", Utils.ToApiTimestamp(startUtc)),
+                new KeyValuePair<string, string>("end", Utils.ToApiTimestamp(endUtc)),
                 new KeyValuePair<string, string>("encoding", encoding),
                 new KeyValuePair<string, string>("compression", compression),
                 new KeyValuePair<string, string>("pretty_px", prettyPx ? "true" : "false"),
@@ -178,7 +178,7 @@ namespace Databento.CSharpApiClient
             if(string.IsNullOrWhiteSpace(dataset)) { throw new ArgumentException("dataset required", datasetParameterName); }
             if(symbols == null || symbols.Count == 0)
             {
-                throw new ArgumentException("At least one symbol is required. Pass \"ALL_SYMBOLS\" explicitly to request the whole dataset.", symbolsParameterName);
+                throw new ArgumentException(DatabentoConstants.SymbolRequired, symbolsParameterName);
             }
         }
 
@@ -204,7 +204,7 @@ namespace Databento.CSharpApiClient
 
             if(since.HasValue)
             {
-                pathBuilder.Append(separator).Append("since=").Append(Uri.EscapeDataString(since.Value.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)));
+                pathBuilder.Append(separator).Append("since=").Append(Uri.EscapeDataString(Utils.ToApiTimestamp(since.Value)));
             }
 
             return await this.GetJsonArrayAsync<BatchJob>(pathBuilder.ToString(), cancellationToken).ConfigureAwait(false);

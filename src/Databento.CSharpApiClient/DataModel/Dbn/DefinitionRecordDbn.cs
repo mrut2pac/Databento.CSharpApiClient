@@ -668,7 +668,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         {
             // 0 and u64::MAX (DBN's undefined timestamp) both mean "not set"
             ulong unixNanoseconds = BinaryPrimitives.ReadUInt64LittleEndian(body.Slice(offset));
-            return unixNanoseconds == 0 || unixNanoseconds == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
+            return unixNanoseconds == 0 || unixNanoseconds == DatabentoConstants.UndefinedTimestamp ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
         }
 
         private static string ReadAscii(ReadOnlySpan<byte> body, int offset, int width)

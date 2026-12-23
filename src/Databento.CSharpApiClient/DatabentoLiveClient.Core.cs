@@ -19,7 +19,6 @@ namespace Databento.CSharpApiClient
     public sealed partial class DatabentoLiveClient
     {
         private const int SymbolsPerRequest = 500;
-        private const string AllSymbols = "ALL_SYMBOLS";
 
         // the gateway closes connections that come faster, and asks for a second between them
         private static readonly TimeSpan LeastReconnectDelay = TimeSpan.FromSeconds(1);
@@ -143,7 +142,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         private static void CheckSymbolFormat(string symbol, string stypeIn)
         {
-            if(string.Equals(symbol, AllSymbols, StringComparison.Ordinal))
+            if(string.Equals(symbol, DatabentoConstants.AllSymbols, StringComparison.Ordinal))
             {
                 return;
             }
@@ -151,7 +150,8 @@ namespace Databento.CSharpApiClient
             // the formats are those the gateway's errors name; live, it took NQ.C.0 as it does NQ.c.0, and refused nq.fut
             bool isWellFormed = stypeIn switch
             {
-                SymbolTypes.Parent => Regex.IsMatch(symbol, @"^.+\.(FUT|OPT|SPOT)\z", RegexOptions.CultureInvariant),
+                SymbolTypes.Parent => HasRootAndSuffix(symbol, DatabentoConstants.FutureParentSuffix) || HasRootAndSuffix(symbol, DatabentoConstants.OptionParentSuffix)
+                    || HasRootAndSuffix(symbol, DatabentoConstants.SpotParentSuffix),
                 SymbolTypes.Continuous => Regex.IsMatch(symbol, @"^.+\.[cnv]\.[0-9]+\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase),
                 SymbolTypes.InstrumentId => uint.TryParse(symbol, NumberStyles.None, CultureInfo.InvariantCulture, out _),
                 _ => true,
@@ -163,6 +163,11 @@ namespace Databento.CSharpApiClient
                     + "(or n or v, and another rank), and an instrument ID a number.",
                     "symbols");
             }
+        }
+
+        private static bool HasRootAndSuffix(string symbol, string suffix)
+        {
+            return symbol.Length > suffix.Length && symbol.EndsWith(suffix, StringComparison.Ordinal);
         }
 
         private async Task<int> SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
@@ -246,7 +251,7 @@ namespace Databento.CSharpApiClient
             };
             if(!string.Equals(stypeIn, SymbolTypes.Parent, StringComparison.Ordinal))
             {
-                foreach(string symbol in subscription.Symbols.Where(symbol => !string.Equals(symbol, AllSymbols, StringComparison.Ordinal)))
+                foreach(string symbol in subscription.Symbols.Where(symbol => !string.Equals(symbol, DatabentoConstants.AllSymbols, StringComparison.Ordinal)))
                 {
                     this.symbolMappings[symbol] = null;
                 }
@@ -273,7 +278,7 @@ namespace Databento.CSharpApiClient
         {
             LiveSession currentSession = this.OpenSession();
             cancellationToken.ThrowIfCancellationRequested();
-            bool isEverySymbol = symbols.Contains(AllSymbols, StringComparer.Ordinal);
+            bool isEverySymbol = symbols.Contains(DatabentoConstants.AllSymbols, StringComparer.Ordinal);
             HashSet<string> requestedSymbols = new HashSet<string>(symbols, StringComparer.Ordinal);
             HashSet<string> subscribedSymbols = new HashSet<string>(StringComparer.Ordinal);
             HashSet<string> sessionSymbols = new HashSet<string>(StringComparer.Ordinal);
@@ -283,7 +288,7 @@ namespace Databento.CSharpApiClient
                 List<string> keptSymbols = new List<string>();
                 foreach(string symbol in subscription.Symbols)
                 {
-                    string removingSymbol = isEverySymbol ? AllSymbols : this.RemovingSymbol(subscription, symbol, stypeIn, requestedSymbols);
+                    string removingSymbol = isEverySymbol ? DatabentoConstants.AllSymbols : this.RemovingSymbol(subscription, symbol, stypeIn, requestedSymbols);
                     if(removingSymbol == null)
                     {
                         keptSymbols.Add(symbol);

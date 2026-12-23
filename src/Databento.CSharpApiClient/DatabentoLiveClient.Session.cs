@@ -141,10 +141,11 @@ namespace Databento.CSharpApiClient
         /// until then it stays among the active subscriptions. A raw symbol so ends every subscription that resolved to it, not only the one made with it;
         /// one that a parent subscription covers too goes on, with an error record saying so, until the parent is removed as well.
         /// </param>
-        /// <param name="symbols">Symbols to unsubscribe, or <c>ALL_SYMBOLS</c> alone for every subscription to the schema.</param>
+        /// <param name="symbols">Symbols to unsubscribe, or <see cref="DatabentoConstants.AllSymbols"/> alone for every subscription to the schema.</param>
         /// <param name="cancellationToken">Cancels the sending.</param>
         /// <exception cref="ArgumentException">
-        /// <paramref name="stypeIn"/> is another symbology, <c>ALL_SYMBOLS</c> is not alone, a value is empty or holds a character of the protocol's framing, or no symbol is given.
+        /// <paramref name="stypeIn"/> is another symbology, <see cref="DatabentoConstants.AllSymbols"/> is not alone, a value is empty or holds a character of the protocol's framing, or no
+        /// symbol is given.
         /// </exception>
         /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or it has not subscribed to one of the symbols by name; nothing is removed.</exception>
         /// <exception cref="DatabentoLiveException">
@@ -163,9 +164,9 @@ namespace Databento.CSharpApiClient
                 throw new ArgumentException("The gateway unsubscribes symbols by raw_symbol, instrument_id or parent, not by " + stypeIn + ".", nameof(stypeIn));
             }
 
-            if(symbols.Count > 1 && symbols.Contains(AllSymbols, StringComparer.Ordinal))
+            if(symbols.Count > 1 && symbols.Contains(DatabentoConstants.AllSymbols, StringComparer.Ordinal))
             {
-                throw new ArgumentException(AllSymbols + " stands for every symbol of the schema, so it is given alone.", nameof(symbols));
+                throw new ArgumentException(DatabentoConstants.AllSymbols + " stands for every symbol of the schema, so it is given alone.", nameof(symbols));
             }
 
             // a wait canceled here sends nothing, so the session is kept
@@ -241,7 +242,7 @@ namespace Databento.CSharpApiClient
         /// <summary>Synchronous counterpart of <see cref="UnsubscribeAsync"/>.</summary>
         /// <param name="schema">Schema to unsubscribe from.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>: raw symbol, instrument ID or parent.</param>
-        /// <param name="symbols">Symbols to unsubscribe, or <c>ALL_SYMBOLS</c> alone for every subscription to the schema.</param>
+        /// <param name="symbols">Symbols to unsubscribe, or <see cref="DatabentoConstants.AllSymbols"/> alone for every subscription to the schema.</param>
         public void Unsubscribe(string schema, string stypeIn, IReadOnlyList<string> symbols)
         {
             this.UnsubscribeAsync(schema, stypeIn, symbols).GetAwaiter().GetResult();

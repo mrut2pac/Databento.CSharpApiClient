@@ -361,6 +361,51 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
+        [DataTestMethod]
+        [DataRow(SymbolTypes.Parent, "NQH7")]
+        [DataRow(SymbolTypes.Parent, "nq.fut")]
+        [DataRow(SymbolTypes.Parent, ".FUT")]
+        [DataRow(SymbolTypes.Continuous, "NQ")]
+        [DataRow(SymbolTypes.Continuous, "NQ.x.0")]
+        [DataRow(SymbolTypes.Continuous, "NQ.c.")]
+        [DataRow(SymbolTypes.Continuous, ".c.0")]
+        [DataRow(SymbolTypes.InstrumentId, "ESH7")]
+        [DataRow(SymbolTypes.InstrumentId, "-1")]
+        public async Task Subscribe_MalformedSymbol_ThrowsWithoutSending(string stypeIn, string symbol)
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                int sentLines = gateway.Lines.Count;
+
+                ArgumentException thrown = await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.SubscribeAsync(Schema.Trades, stypeIn, new[] { symbol }));
+
+                Assert.AreEqual("symbols", thrown.ParamName);
+                StringAssert.Contains(thrown.Message, symbol);
+                Assert.AreEqual(sentLines, gateway.Lines.Count);
+            }
+        }
+
+        [DataTestMethod]
+        [DataRow(SymbolTypes.Parent, "ES.FUT")]
+        [DataRow(SymbolTypes.Parent, "SPXW.OPT")]
+        [DataRow(SymbolTypes.Parent, "A.B.SPOT")]
+        [DataRow(SymbolTypes.Parent, "ALL_SYMBOLS")]
+        [DataRow(SymbolTypes.Continuous, "ES.c.0")]
+        [DataRow(SymbolTypes.Continuous, "ES.N.12")]
+        [DataRow(SymbolTypes.InstrumentId, "4294967295")]
+        [DataRow(SymbolTypes.RawSymbol, "ES.FUT")]
+        public async Task Subscribe_WellFormedSymbol_IsSent(string stypeIn, string symbol)
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, stypeIn, new[] { symbol });
+
+                StringAssert.Contains(gateway.Lines.Last(), "|stype_in=" + stypeIn + "|id=0|symbols=" + symbol + "|");
+            }
+        }
+
         [TestMethod]
         public async Task Subscribe_BeforeConnect_Throws()
         {
@@ -1292,6 +1337,287 @@ namespace Databento.CSharpApiClient.UnitTests
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => sending);
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => waiting);
             Assert.IsFalse(gateway.Lines.Any(line => line.Contains("ESM7", StringComparison.Ordinal)));
+        }
+
+        // =====================================================================
+        // Unsubscribing and the active subscriptions
+        // =====================================================================
+
+        [TestMethod]
+        public async Task Subscribe_ReturnsTheIdItSends()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                Assert.AreEqual(0, await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+                Assert.AreEqual(1, await client.SubscribeWithSnapshotAsync(Schema.Mbo, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+                Assert.AreEqual(2, client.Subscribe(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" }));
+                Assert.AreEqual(3, client.SubscribeWithSnapshot(Schema.Mbo, SymbolTypes.RawSymbol, new[] { "NQH7" }));
+
+                for(int i = 0; i < 4; i++)
+                {
+                    StringAssert.Contains(gateway.Lines[i + 1], "|id=" + i + "|");
+                }
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_SomeOfASubscriptionsSymbols_WritesOneLineAndKeepsTheOthers()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7", "CLH7" });
+                await client.SubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { "NQH7" });
+
+                await client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7", "NQH7" });
+
+                Assert.AreEqual("unsubscribe|schema=trades|stype_in=raw_symbol|symbols=NQH7|is_last=1", gateway.Lines.Last());
+                CollectionAssert.AreEqual(new[] { "ESH7", "CLH7" }, client.ActiveSubscriptions[0].Symbols.ToArray());
+                CollectionAssert.AreEqual(new[] { "NQH7" }, client.ActiveSubscriptions[1].Symbols.ToArray());
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_EverySymbolOfASubscription_RemovesItAndTheyCanBeSubscribedAgain()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" });
+
+                client.Unsubscribe(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" });
+
+                Assert.AreEqual("unsubscribe|schema=trades|stype_in=parent|symbols=ES.FUT|is_last=1", gateway.Lines.Last());
+                Assert.AreEqual(0, client.ActiveSubscriptions.Count);
+                Assert.AreEqual(1, await client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" }));
+                Assert.AreEqual(1, client.ActiveSubscriptions.Single().Id);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_ManySymbolsOfSeveralSubscriptions_ChunksThemBy500WithIsLastOnTheLastChunk()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                string[] symbols = Enumerable.Range(0, 1001).Select(i => "S" + i).ToArray();
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, symbols.Take(700).ToArray());
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, symbols.Skip(700).ToArray());
+
+                await client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, symbols);
+
+                string[] lines = gateway.Lines.Where(line => line.StartsWith("unsubscribe|", StringComparison.Ordinal)).ToArray();
+                Assert.AreEqual(3, lines.Length);
+                CollectionAssert.AreEqual(new[] { "0", "0", "1" }, lines.Select(line => line.Split("|is_last=")[1]).ToArray());
+                CollectionAssert.AreEqual(symbols, lines.SelectMany(line => line.Split("|symbols=")[1].Split('|')[0].Split(',')).ToArray());
+                Assert.AreEqual(0, client.ActiveSubscriptions.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_AllSymbols_RemovesEverySubscriptionOfTheSchemaOnly()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "NQ.FUT" });
+                await client.SubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+                await client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ALL_SYMBOLS" });
+
+                Assert.AreEqual("unsubscribe|schema=trades|stype_in=raw_symbol|symbols=ALL_SYMBOLS|is_last=1", gateway.Lines.Last());
+                Assert.AreEqual(Schema.Bbo1Sec, client.ActiveSubscriptions.Single().Schema);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_NotSubscribed_ThrowsWithoutSendingOrRemovingAnything()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "NQ.FUT" });
+                int sentLines = gateway.Lines.Count;
+
+                InvalidOperationException thrown = await Assert.ThrowsExceptionAsync<InvalidOperationException>(
+                    () => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" }));
+                StringAssert.Contains(thrown.Message, "NQH7");
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.UnsubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.UnsubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { "ALL_SYMBOLS" }));
+
+                Assert.AreEqual(sentLines, gateway.Lines.Count);
+                Assert.AreEqual(2, client.ActiveSubscriptions.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_ArgumentsTheGatewayCannotTake_ThrowsWithoutSending()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.Continuous, new[] { "ES.c.0" });
+                int sentLines = gateway.Lines.Count;
+
+                ArgumentException thrown = await Assert.ThrowsExceptionAsync<ArgumentException>(
+                    () => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.Continuous, new[] { "ES.c.0" }));
+                Assert.AreEqual("stypeIn", thrown.ParamName);
+                await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, Array.Empty<string>()));
+                await Assert.ThrowsExceptionAsync<ArgumentNullException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, null));
+                await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7,NQH7" }));
+                await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.UnsubscribeAsync("trades|x", SymbolTypes.RawSymbol, new[] { "ESH7" }));
+                await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ALL_SYMBOLS", "ESH7" }));
+
+                Assert.AreEqual(sentLines, gateway.Lines.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_BeforeConnect_Throws()
+        {
+            using(DatabentoLiveClient client = Client(Gateway()))
+            {
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+            }
+        }
+
+        [DataTestMethod]
+        [DataRow(SymbolTypes.RawSymbol, "ESH7")]
+        [DataRow(SymbolTypes.InstrumentId, "11")]
+        public async Task Unsubscribe_ContinuousByWhatItResolvedTo_RemovesItOnceItsMappingWasRead(string stypeIn, string symbol)
+        {
+            FakeGatewayStream gateway = Gateway();
+            AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 11, DbnSType.Continuous, "ES.c.0", "ESH7")));
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.Continuous, new[] { "ES.c.0", "NQ.c.0" });
+                await client.StartAsync();
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.UnsubscribeAsync(Schema.Trades, stypeIn, new[] { symbol }));
+
+                await ReadAsync(client, 1);
+                await client.UnsubscribeAsync(Schema.Trades, stypeIn, new[] { symbol });
+
+                Assert.AreEqual("unsubscribe|schema=trades|stype_in=" + stypeIn + "|symbols=" + symbol + "|is_last=1", gateway.Lines.Last());
+                CollectionAssert.AreEqual(new[] { "NQ.c.0" }, client.ActiveSubscriptions.Single().Symbols.ToArray());
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_AContractOfAParent_Throws()
+        {
+            FakeGatewayStream gateway = Gateway();
+            AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 11, DbnSType.Parent, "ES.FUT", "ESH7")));
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" });
+                await client.StartAsync();
+                await ReadAsync(client, 1);
+
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+
+                Assert.AreEqual(1, client.ActiveSubscriptions.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_Tbbo_Mbp1StaysRefusedInTheSession()
+        {
+            FakeGatewayStream gateway = Gateway();
+            AnswerStart(gateway, LiveStreamBuilder.Build(3));
+            using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Tbbo))
+            {
+                await client.UnsubscribeAsync(Schema.Tbbo, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+                await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => client.SubscribeAsync(Schema.Mbp1, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+                await client.SubscribeAsync(Schema.Tbbo, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_ConnectionReset_ThrowsAndKeepsTheSubscription()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+                gateway.FailWrites = true;
+
+                DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(
+                    () => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }));
+
+                Assert.AreEqual(LiveFailureReason.ConnectionClosed, thrown.Reason);
+                Assert.AreEqual(1, client.ActiveSubscriptions.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_CanceledBetweenChunks_ClosesTheSessionAndKeepsTheSubscription()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            using(CancellationTokenSource cancel = new CancellationTokenSource())
+            {
+                string[] symbols = Enumerable.Range(0, 501).Select(i => "S" + i).ToArray();
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, symbols);
+                gateway.OnLine = line => cancel.Cancel();
+
+                await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, symbols, cancel.Token));
+
+                Assert.IsTrue(gateway.IsDisposed);
+                Assert.AreEqual(501, client.ActiveSubscriptions.Single().Symbols.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_WhileASubscribeIsSending_WaitsForIt()
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                TaskCompletionSource release = HoldFirstWrite(gateway);
+                Task subscribing = client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+                Task unsubscribing = client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+                Assert.IsFalse(unsubscribing.IsCompleted);
+
+                release.SetResult();
+                await Task.WhenAll(subscribing, unsubscribing);
+
+                Assert.AreEqual(1, gateway.MaxWritesInFlight);
+                StringAssert.StartsWith(gateway.Lines.Last(), "unsubscribe|");
+                Assert.AreEqual(0, client.ActiveSubscriptions.Count);
+            }
+        }
+
+        [TestMethod]
+        public async Task ActiveSubscriptions_TellWhatWasAskedAndDoNotChange()
+        {
+            DateTimeOffset start = LiveStreamBuilder.SessionStart;
+            using(DatabentoLiveClient client = Client(Gateway()))
+            {
+                Assert.AreEqual(0, client.ActiveSubscriptions.Count);
+                await client.ConnectAsync(Datasets.GlbxMdp3);
+                await client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" }, start);
+                await client.SubscribeWithSnapshotAsync(Schema.Mbo, SymbolTypes.Parent, new[] { "ES.FUT" });
+                IReadOnlyList<LiveSubscriptionInfo> before = client.ActiveSubscriptions;
+
+                await client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+                Assert.AreEqual(2, before.Count);
+                Assert.AreEqual(0, before[0].Id);
+                Assert.AreEqual(Schema.Trades, before[0].Schema);
+                Assert.AreEqual(SymbolTypes.RawSymbol, before[0].STypeIn);
+                CollectionAssert.AreEqual(new[] { "ESH7", "NQH7" }, before[0].Symbols.ToArray());
+                Assert.AreEqual(start, before[0].Start);
+                Assert.IsFalse(before[0].WithSnapshot);
+                Assert.AreEqual(1, before[1].Id);
+                Assert.IsNull(before[1].Start);
+                Assert.IsTrue(before[1].WithSnapshot);
+                Assert.IsFalse(before is LiveSubscriptionInfo[] || before[0].Symbols is string[], "a caller cannot write to the client's lists");
+                CollectionAssert.AreEqual(new[] { "NQH7" }, client.ActiveSubscriptions[0].Symbols.ToArray());
+            }
         }
 
         // =====================================================================

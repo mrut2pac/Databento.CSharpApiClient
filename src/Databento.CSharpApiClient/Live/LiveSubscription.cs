@@ -17,8 +17,8 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets the symbology of <see cref="Symbols"/>.</summary>
         public string STypeIn { get; init; }
 
-        /// <summary>Gets the symbols, a copy of the caller's list.</summary>
-        public IReadOnlyList<string> Symbols { get; init; }
+        /// <summary>Gets or sets the symbols, a copy of the caller's list without those unsubscribed since; the list itself never changes.</summary>
+        public IReadOnlyList<string> Symbols { get; set; }
 
         /// <summary>Gets the time the caller asked to replay from, or <see langword="null"/> for live records only.</summary>
         public DateTimeOffset? Start { get; init; }

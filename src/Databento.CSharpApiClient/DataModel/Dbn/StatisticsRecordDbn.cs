@@ -96,7 +96,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.TsReceivedUtc = reader.ReadTimestamp();
             ulong tsRefNanoseconds = reader.ReadUInt64();
             // u64::MAX is DBN's undefined timestamp, which the JSON encoding reports as null too
-            record.TsRefUtc = tsRefNanoseconds == 0 || tsRefNanoseconds == ulong.MaxValue ? (DateTime?)null : Utils.FromUnixNs(tsRefNanoseconds).UtcDateTime;
+            record.TsRefUtc = tsRefNanoseconds == 0 || tsRefNanoseconds == DatabentoConstants.UndefinedTimestamp ? (DateTime?)null : Utils.FromUnixNs(tsRefNanoseconds).UtcDateTime;
             record.Price = reader.ReadPrice();
             // DBN v3 widened quantity to 64 bits (80-byte record); reading it as 32 bits would shift every field after it
             record.Quantity = reader.Body.Length >= StatisticsV3BodyBytes ? reader.ReadInt64() : reader.ReadInt32();

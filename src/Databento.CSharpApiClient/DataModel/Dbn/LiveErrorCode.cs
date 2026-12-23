@@ -15,10 +15,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>The user has more connections open than allowed.</summary>
         ConnectionLimitExceeded = 3,
 
-        /// <summary>One or more symbols of a subscription failed to resolve; the others are still sent.</summary>
+        /// <summary>
+        /// A symbol of a subscription failed to resolve, or one to unsubscribe could not be removed: it does not resolve, is not subscribed, or another active subscription uses it. The session goes
+        /// on, and so do the request's other symbols. Only for a symbol without its symbology's format, which the live client refuses to send, does the gateway close the connection.
+        /// </summary>
         SymbolResolutionFailed = 4,
 
-        /// <summary>A subscription request was refused for a reason other than symbol resolution, such as a start time outside the replay window.</summary>
+        /// <summary>
+        /// A subscription request was refused for a reason other than symbol resolution, such as a start time outside the replay window or one given after the session started; the
+        /// gateway then closes the connection. It is also sent for an unsubscribe request to a schema with no active subscription, after which the session goes on.
+        /// </summary>
         InvalidSubscription = 5,
 
         /// <summary>An error occurred in the gateway.</summary>

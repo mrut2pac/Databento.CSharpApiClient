@@ -26,7 +26,7 @@ namespace Databento.CSharpApiClient
         /// Gets consolidated BBO 1-second snapshots for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -37,7 +37,7 @@ namespace Databento.CSharpApiClient
         /// Gets consolidated BBO 1-minute snapshots for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -48,7 +48,7 @@ namespace Databento.CSharpApiClient
         /// Gets BBO 1-second snapshots for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -59,7 +59,7 @@ namespace Databento.CSharpApiClient
         /// Gets BBO 1-minute snapshots for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -70,7 +70,7 @@ namespace Databento.CSharpApiClient
         /// Gets trades, each with the consolidated BBO just before it, for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -81,7 +81,7 @@ namespace Databento.CSharpApiClient
         /// Gets trades for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -92,7 +92,7 @@ namespace Databento.CSharpApiClient
         /// Gets 1-second OHLCV bars for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -103,7 +103,7 @@ namespace Databento.CSharpApiClient
         /// Gets 1-minute OHLCV bars for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -114,7 +114,7 @@ namespace Databento.CSharpApiClient
         /// Gets 1-hour OHLCV bars for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -125,7 +125,7 @@ namespace Databento.CSharpApiClient
         /// Gets daily OHLCV bars for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -136,7 +136,7 @@ namespace Databento.CSharpApiClient
         /// Gets statistics, such as settlement prices and open interest, for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -147,7 +147,7 @@ namespace Databento.CSharpApiClient
         /// Gets market-by-order events, each order's adds, cancels, modifications, trades and fills, for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -162,7 +162,7 @@ namespace Databento.CSharpApiClient
         /// Gets order book events with the venue's best bid and offer after each for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -177,7 +177,7 @@ namespace Databento.CSharpApiClient
         /// Gets order book events with the venue's top ten price levels after each for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -192,7 +192,7 @@ namespace Databento.CSharpApiClient
         /// Gets trades with the venue's best bid and offer just before each for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -207,7 +207,7 @@ namespace Databento.CSharpApiClient
         /// Gets order book events with the consolidated best bid and offer after each for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -222,7 +222,7 @@ namespace Databento.CSharpApiClient
         /// Gets auction imbalances for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -237,7 +237,7 @@ namespace Databento.CSharpApiClient
         /// Gets trading status changes, such as halts, for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
@@ -252,7 +252,7 @@ namespace Databento.CSharpApiClient
         /// Gets instrument definitions for several symbols.
         /// </summary>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <param name="cancellationToken">Cancellation token.</param>

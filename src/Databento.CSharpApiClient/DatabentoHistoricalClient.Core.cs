@@ -2,7 +2,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
@@ -112,7 +111,7 @@ namespace Databento.CSharpApiClient
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             List<KeyValuePair<string, string>> form = BuildTimeseriesForm(dataset, schema, symbols, startUtc, endUtc, SymbolTypes.RawSymbol, this.options.Compression ?? DataCompression.Zstd);
-            using(Stream dbnStream = await this.OpenPostAsync("timeseries.get_range", form, cancellationToken).ConfigureAwait(false))
+            using(Stream dbnStream = await this.OpenPostAsync(DatabentoConstants.TimeseriesGetRange, form, cancellationToken).ConfigureAwait(false))
             {
                 await foreach(TRecord record in DbnDecoder.DecodeAsync(dbnStream, layout, cancellationToken).ConfigureAwait(false))
                 {
@@ -196,8 +195,8 @@ namespace Databento.CSharpApiClient
                 new KeyValuePair<string, string>("dataset", dataset),
                 new KeyValuePair<string, string>("schema", schema),
                 new KeyValuePair<string, string>("symbols", string.Join(",", symbols)),
-                new KeyValuePair<string, string>("start", startUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)),
-                new KeyValuePair<string, string>("end", endUtc.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)),
+                new KeyValuePair<string, string>("start", Utils.ToApiTimestamp(startUtc)),
+                new KeyValuePair<string, string>("end", Utils.ToApiTimestamp(endUtc)),
                 new KeyValuePair<string, string>("stype_in", stypeIn ?? SymbolTypes.RawSymbol),
                 new KeyValuePair<string, string>("encoding", "dbn"),
                 new KeyValuePair<string, string>("compression", compression.ToApiValue(nameof(DatabentoHistoricalOptions.Compression))),

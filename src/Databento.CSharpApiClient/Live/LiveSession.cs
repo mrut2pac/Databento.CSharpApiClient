@@ -24,7 +24,6 @@ namespace Databento.CSharpApiClient.Live
     internal sealed class LiveSession : IDisposable
     {
         internal const int ApiKeyBucketLength = 5;
-        private const string DefaultUserAgent = "DatabentoLiveClient/1.0";
 
         // the handshake's keys the client reads, from lines of key=value pairs joined by '|'
         private const string CramKey = "cram";
@@ -43,6 +42,9 @@ namespace Databento.CSharpApiClient.Live
         private string fatalError;
         private string unclassifiedError;
         private bool recordsFollowedError;
+
+        // the text of an error the session should survive, while no other record has followed it
+        private string survivableError;
         private bool isReading;
         private bool isClosed;
         private bool isDisposed;
@@ -78,6 +80,14 @@ namespace Databento.CSharpApiClient.Live
 
         /// <summary>Gets or sets whether the session's subscriptions replay the gap since the session before it, so a refused replay is the client's to handle.</summary>
         public bool ReplaysGap { get; set; }
+
+        /// <summary>Gets the schemas subscribed on this session, those unsubscribed since included: records of theirs may still come.</summary>
+        public HashSet<string> SubscribedSchemas { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Gets or sets whether an unsubscribe request was sent on this session, after which an <see cref="LiveErrorCode.InvalidSubscription"/> may be about it and not end the session.
+        /// </summary>
+        public bool HasUnsubscribed { get; set; }
 
         /// <summary>
         /// Opens the connection with <paramref name="openConnection"/> and authenticates on it, each within its timeout. Any failure closes the session.
@@ -203,7 +213,7 @@ namespace Databento.CSharpApiClient.Live
             if(record == null)
             {
                 this.Close();
-                string error = this.fatalError ?? this.unclassifiedError;
+                string error = this.fatalError ?? this.survivableError ?? this.unclassifiedError;
                 throw new DatabentoLiveException(
                     LiveFailureReason.ConnectionClosed,
                     error == null ? "The live gateway closed the connection." : "The live gateway closed the connection after its error: " + error);
@@ -224,6 +234,7 @@ namespace Databento.CSharpApiClient.Live
             {
                 // the gateway closes the connection right after a fatal error, so one it sent more records after was not
                 this.recordsFollowedError = true;
+                this.survivableError = null;
             }
 
             return record;
@@ -352,7 +363,7 @@ namespace Databento.CSharpApiClient.Live
                 .Append("auth=").Append(CramReply(challenge, this.options.ApiKey))
                 .Append("|dataset=").Append(dataset)
                 .Append("|encoding=dbn|ts_out=0|compression=").Append(this.options.Compression.ToApiValue(nameof(this.options.Compression)))
-                .Append("|client=").Append(this.options.UserAgent ?? DefaultUserAgent);
+                .Append("|client=").Append(this.options.UserAgent ?? DatabentoConstants.DefaultLiveUserAgent);
             if(this.options.HeartbeatInterval.HasValue)
             {
                 request.Append("|heartbeat_interval_s=").Append(((long)this.options.HeartbeatInterval.Value.TotalSeconds).ToString(CultureInfo.InvariantCulture));
@@ -385,10 +396,27 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Keeps an error that ends the session, or may: one whose code is unset, or unknown to the client, is told by whether the session goes on after it.</summary>
         private void KeepError(ErrorRecordDbn error)
         {
+            if(this.HasUnsubscribed && error.Code == LiveErrorCode.InvalidSubscription)
+            {
+                // "No active subscription for trades schema" has this code and does not end the session. Should another one end it after all, the next session tells: it has not unsubscribed
+                // anything
+                this.unclassifiedError = error.Message ?? string.Empty;
+                this.recordsFollowedError = true;
+                return;
+            }
+
             switch(error.Code)
             {
+                // the gateway closes the connection over a symbol it cannot parse, as "Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7" with the code of one that does not resolve, so only the
+                // text tells; the client refuses those formats itself, but the gateway's may change
+                case LiveErrorCode.SymbolResolutionFailed when error.Message != null && error.Message.Contains(" format should be ", StringComparison.OrdinalIgnoreCase):
+                    this.fatalError = error.Message;
+                    break;
+
+                // not fatal, so a close right after it is retried; should the gateway close every session over one, the exception that ends the retries names it
                 case LiveErrorCode.SymbolResolutionFailed:
                 case LiveErrorCode.SkippedRecordsAfterSlowReading:
+                    this.survivableError = error.Message;
                     break;
 
                 case LiveErrorCode.AuthFailed:
@@ -401,6 +429,7 @@ namespace Databento.CSharpApiClient.Live
                     break;
 
                 default:
+                    this.survivableError = null;
                     this.unclassifiedError = error.Message ?? string.Empty;
                     this.recordsFollowedError = false;
                     break;

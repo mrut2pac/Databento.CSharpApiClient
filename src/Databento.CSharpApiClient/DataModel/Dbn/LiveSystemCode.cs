@@ -21,7 +21,10 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Every record of an interval-based schema, such as <c>ohlcv-1s</c>, was sent for the interval ending at the record's <c>ts_event</c>.</summary>
         EndOfInterval = 4,
 
-        /// <summary>The gateway accepted an unsubscribe request.</summary>
+        /// <summary>
+        /// The gateway processed an unsubscribe request: the symbols removed send nothing after it. Those it could not remove were reported before it, each in a
+        /// <see cref="LiveErrorCode.SymbolResolutionFailed"/> error record.
+        /// </summary>
         UnsubscribeAck = 5,
     }
 }

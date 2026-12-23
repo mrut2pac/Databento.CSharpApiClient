@@ -160,7 +160,7 @@ namespace Databento.CSharpApiClient
         /// Returns the estimated record count for a query without transferring the actual data. Useful for capacity planning and cost estimation before submitting a full request.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
-        /// <param name="symbols">Instrument symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full dataset.</param>
+        /// <param name="symbols">Instrument symbols; pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full dataset.</param>
         /// <param name="schema">Schema identifier (e.g. <c>"trades"</c>).</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param>
         /// <param name="endUtc">Exclusive range end (UTC).</param>
@@ -192,7 +192,7 @@ namespace Databento.CSharpApiClient
         /// Returns the billable uncompressed size in bytes for a query without transferring the actual data.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
-        /// <param name="symbols">Instrument symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full dataset.</param>
+        /// <param name="symbols">Instrument symbols; pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full dataset.</param>
         /// <param name="schema">Schema identifier (e.g. <c>"trades"</c>).</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param>
         /// <param name="endUtc">Exclusive range end (UTC).</param>
@@ -224,7 +224,7 @@ namespace Databento.CSharpApiClient
         /// Returns the estimated cost in USD for a query without transferring the actual data.
         /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
-        /// <param name="symbols">Instrument symbols; pass <c>"ALL_SYMBOLS"</c> as the sole entry for the full dataset.</param>
+        /// <param name="symbols">Instrument symbols; pass <see cref="DatabentoConstants.AllSymbols"/> as the sole entry for the full dataset.</param>
         /// <param name="schema">Schema identifier (e.g. <c>"trades"</c>).</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param>
         /// <param name="endUtc">Exclusive range end (UTC).</param>

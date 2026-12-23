@@ -113,8 +113,10 @@ public sealed class DatabentoLiveClient : IDisposable, IAsyncDisposable
     public Task ConnectAsync(string dataset, CancellationToken cancellationToken = default);
     // start: null = live only; a time = replay from it (by ts_event, inclusive); ReplayWindowStart = everything the gateway still holds (sends start=0)
     public static readonly DateTimeOffset ReplayWindowStart;   // DateTimeOffset.UnixEpoch, sent as 0
-    public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default);
-    public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public Task<int> SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default);
+    public Task<int> SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public Task UnsubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public IReadOnlyList<LiveSubscriptionInfo> ActiveSubscriptions { get; }
     public Task<DbnMetadata> StartAsync(CancellationToken cancellationToken = default);
     public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken cancellationToken = default);
 
@@ -214,6 +216,12 @@ Symbol-mapping records are always delivered (C++ delivers them).
   retried by auto-reconnect: after delivering the record, the following disconnect is raised, not reconnected. The gateway closes the connection after
   a fatal error record (verified: InvalidSubscription for a bad start time or an unsupported snapshot). SymbolResolutionFailed is not fatal: verified
   live, `"Failed to resolve symbol: ZZZZ9"` (code 4) comes alongside the subscription's ack and the good symbols keep streaming.
+- A symbol the gateway cannot parse is another matter. Verified live 2026-12-23, before and after the start: `"Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7"` (also for `nq.fut`) and
+  `"Continuous format should be ROOT.[c|n|v].RANKING: NQ"`, both also code 4, and `"Failed to parse instrument_id from abc"` (code 5), each without an acknowledgement and followed by a closed
+  connection, though a good symbol was sent with it or streaming already. Auto-reconnect took code 4 as harmless and sent the symbol again, session after session. So `SubscribeAsync` checks the
+  format before sending, and an error text with `" format should be "` is fatal, should the gateway's formats change. Should it close every session over a symbol that is valid, with code 4 and another
+  text, the reconnects are retried as after a drop, end after `MaxReconnectAttempts`, and the exception has the gateway's text. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`,
+  instrument ID 1, raw `NQ.FUT`) bring only the error record, and the session goes on.
 - A fatal handshake result during a reconnect attempt (auth failed, API key deactivated, connection limit) stops retrying at once and is thrown; it does not
   use up the remaining attempts.
 - Snapshots after a reconnect are the caller's choice: with `ReconnectSnapshot = Resend` (default), resubscribing (manual or automatic)
@@ -250,9 +258,15 @@ The symbol map goes with the session: the gateway sends a new session's mappings
 - The attempt count and the backoff start over once a new session has lasted longer than `MaxReconnectDelay`, the silence before a `HeartbeatTimeout` not counted, so a gateway that accepts and
   drops at once, or says nothing, still runs out of attempts.
 - The client keeps each subscription once all its lines are sent, and resends them in that order. One whose sending failed is not kept: its caller got the exception.
-- Subscribing a symbol again in the same schema and symbology throws `InvalidOperationException` before sending, with or without a start: an older start belongs on the first subscription. It is not
-  skipped silently, since the caller would wait for records that never come. Only the same symbol is caught, not an overlap such as `ES.FUT` with `ESH7`.
-- `SubscribeAsync` with a `start` after `StartAsync` throws `InvalidOperationException` before sending: the gateway replays nothing for a subscription added to a started session.
+- Subscribing a symbol again in the same schema and symbology throws `InvalidOperationException` before sending, with or without a start: an older start belongs on the first subscription. The
+  gateway would take it (below), but a duplicate brings nothing the first subscription could not have asked for, so it is most likely a mistake, and skipping it silently would lose its start. Only
+  the same symbol is caught, not an overlap such as `ES.FUT` with `ESH7`, of which the gateway sends each record once.
+- Verified live 2026-12-23 (bbo-1s), what the gateway does with duplicates, sent past the client's check: it acknowledges each, before and after the start, and sends each quote once; one unsubscribe
+  request ends them all. With starts it replays from the oldest, whichever came first (none then 3 minutes back, 1 minute then 3), each quote once, and says once that the replay finished. A
+  contract subscribed first with a start and then without one began about 100 s before that start, all three times it was tried; in the other order, or subscribed once, at the start.
+- `SubscribeAsync` with a `start` after `StartAsync` throws `InvalidOperationException` before sending, since the gateway ends the session over it. Verified live
+  2026-12-23 (bbo-1s), sent past the client's check for a symbol already subscribed and for a new one: no acknowledgement but `"Can't set subscription start time after starting session"` (code 5,
+  `is_last=1`), then the connection was closed. Databento's docs say only that such a subscription is "not eligible for intraday replay".
 - A reconnect holds the send lock, so a `SubscribeAsync` on another thread waits and goes to the new session. One made before the reader has noticed the drop throws, since the caller may be the
   reader itself, whose next read is what reconnects.
 - `Reconnected` is raised from within the read (possibly on a thread-pool thread), before the new session's first record: `FailedAt`, `ResumedAt`, `Attempts`, `GapReplayed`, `SnapshotReplayed`.
@@ -298,6 +312,39 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
   minute left that minute's bar out; two trades subscriptions got one `"Finished trades replay"`; each instrument's records came in ts_recv order, 1,249 trades sharing it with the one before.
 - Verified live 2026-12-22 (trades, tbbo and bbo-1s of ESH7 and NQH7): the connection was cut mid-stream and came back after 18 s, beside a second session that stayed up. Every record was read
   once and in the same order as on that session, the 263 ESH7 and 240 NQH7 trades of the outage among them, ts_recv and ts_in_delta aside.
+
+### Unsubscribing (#99)
+
+- Request: `unsubscribe|schema=<s>|stype_in=<t>|symbols=<csv>|is_last=<0|1>`, 500 symbols a line, under the send lock. It has no ID, and the acknowledgement is a system record, `UnsubscribeAck`.
+- The client keeps one list, of what is subscribed now, rather than the subscriptions and the unsubscriptions to send again in order, as the C++ client does: the list does not grow with a caller
+  that subscribes and unsubscribes all day, and it is what `ActiveSubscriptions` gives. Symbols leave it once the request was sent whole.
+- The gateway takes a raw or continuous subscription off by raw symbol or instrument ID, and a parent only as a parent. So the client keeps the last mapping of each symbol subscribed by
+  name, across reconnects, and a symbol to remove ends every subscription that has it or resolved to it. Before its mapping was read, only the symbol as it was subscribed is known: a continuous
+  subscription then stays on the list, though the gateway may have removed its instrument with a raw one. One symbol of an `ALL_SYMBOLS` subscription cannot be removed.
+- A symbol the client is not subscribed to throws `InvalidOperationException` before sending, as a duplicate subscription does. A subscription not yet sent on the session, after `ReconnectAsync`,
+  only leaves the list.
+- tbbo and mbp-1 exclude each other for as long as the session lasts, also after one is unsubscribed: records of it may still be on their way, and could not be told apart.
+- A symbol the gateway cannot remove comes back in an error record, and the session goes on (texts and codes below). One of them has `InvalidSubscription`, which otherwise ends a session, so once a
+  session has unsubscribed that code is not taken as fatal, and a drop after it reconnects. One that was fatal comes back on the next session, which has unsubscribed nothing, and ends it.
+- With a raw symbol and its parent both subscribed, removing one brings an error record that names the raw symbol, and its records go on through the other; removing the other then ends them. The
+  client's list, from which each removal takes its own subscription, agrees with that in either order.
+- With `FromLastRecord`, a symbol unsubscribed and subscribed again has a hole in what was read. Should a caller, after `ReconnectAsync`, subscribe with a start of its own in a schema it has
+  unsubscribed from, `ResubscribeAsync` leaves out no replayed record of that schema: some are read twice, none is lost.
+- Verified live 2026-12-23 (bbo-1s, with tbbo beside it), each removal by the quotes that stopped after the acknowledgement, `"Unsubscribe request for bbo-1s data processed"`:
+  - Removed: a raw symbol by its instrument ID, a continuous one by the raw symbol it resolved to, a parent as a parent, and by `ALL_SYMBOLS` sent as `raw_symbol` the raw and parent subscriptions
+    of the schema, the other schemas going on. Unsubscribing raw `ESH7` ended an `ES.c.0` subscription with it. A symbol removed could be subscribed again.
+  - Refused with `SymbolResolutionFailed` (code 4) before the acknowledgement, the quotes going on: `"Cannot unsubscribe, no active subscription for: CLH7"`;
+    `"Cannot unsubscribe, the following symbol is used by an active subscription: NQH7"`, for a contract under a subscribed parent, also when it was subscribed raw as well, and for `ES.FUT` while
+    `ESH7` was subscribed raw; `"Failed to resolve symbol: ZZZZ9"`.
+  - Refused with `InvalidSubscription` (code 5) and no acknowledgement, the session going on: `"No active subscription for bbo-1s schema"`, when nothing was left in the schema.
+  - With `NQH7` and `NQ.FUT` both subscribed: `NQH7` removed, everything went on, then `NQ.FUT` removed, all of it stopped. The other way round, removing `NQ.FUT` stopped every contract but `NQH7`,
+    and removing `NQH7` then stopped that. The first removal brought the "used by an active subscription" error for `NQH7` either way, the second none.
+  - One symbol of an `ALL_SYMBOLS` subscription, sent past the client's check: `"Cannot unsubscribe, no active subscription for: ESH7"`, then the acknowledgement, and `ESH7` went on.
+  - Before the start, an unsubscribe is acknowledged and holds. With everything unsubscribed, or nothing ever subscribed, the session stays open on heartbeats and takes a new subscription.
+  - A symbol that never resolved can be unsubscribed: the error record comes again, then the acknowledgement, also when it was the schema's only one.
+  - During a replay (tbbo, 24 hours), a symbol's records stop at the acknowledgement and the other's replay goes on to `ReplayCompleted`. With no symbol of the schema left, none came in 10 s.
+  - 1001 symbols, three requests, bring one acknowledgement, both to subscribe and to unsubscribe. A subscription by instrument ID is removed by its raw symbol.
+  - A connection cut after an unsubscribe: the reconnect subscribed only the symbol left, replayed the gap, and gave no trade twice.
 
 ### Closing
 
@@ -345,7 +392,7 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
 - mbo and mbp-10: not covered by the Standard plan, which has them historical only (error records `"Not authorized for mbo schema"`,
   `"Not authorized for mbp-10 schema"`), so the snapshot's shape (snapshot flag, last-record flag, a `ReplayCompleted` or
   other system record after it) and MBO in general are built from DBN's documentation and the C++ client, and unit-tested only.
-- Not exercised: slow-reader warnings and skips, `ts_out`, 500-symbol chunking (only 2-symbol subscriptions were sent), a refused replay after a reconnect, a gateway restart.
+- Not exercised: slow-reader warnings and skips, `ts_out`, a refused replay after a reconnect, a gateway restart.
 
 - Done in #83: `DbnSType` now has DBN's values, which the live mapping records confirm; `SymbolMappingRecordDbn` exposes it.
 

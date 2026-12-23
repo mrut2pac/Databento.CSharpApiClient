@@ -21,8 +21,6 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private const int V1MessageBytes = 64;
 
-        private const byte UnsetCode = 255;
-
         /// <summary>DBN record-type discriminator (<see cref="RType.System"/>).</summary>
         public RType RecordType { get; set; }
 
@@ -83,7 +81,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             {
                 record.Message = reader.ReadCString(V2MessageBytes);
                 byte code = reader.ReadByte();
-                record.Code = code == UnsetCode ? null : (LiveSystemCode)code;
+                record.Code = code == DatabentoConstants.UnsetRecordCode ? null : (LiveSystemCode)code;
             }
             else
             {
@@ -118,7 +116,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             else
             {
                 recordWriter.WriteCString(this.Message, V2MessageBytes, "msg");
-                recordWriter.WriteByte(this.Code.HasValue ? (byte)this.Code.Value : UnsetCode);
+                recordWriter.WriteByte(this.Code.HasValue ? (byte)this.Code.Value : DatabentoConstants.UnsetRecordCode);
             }
 
             recordWriter.WriteTo(writer);

@@ -11,7 +11,7 @@ namespace Databento.CSharpApiClient
         public string ApiKey { get; set; }
 
         /// <summary>Name the client gives the gateway, sent as <c>client=</c> in the authentication request. Defaults to <c>DatabentoLiveClient/1.0</c>.</summary>
-        public string UserAgent { get; set; } = "DatabentoLiveClient/1.0";
+        public string UserAgent { get; set; } = DatabentoConstants.DefaultLiveUserAgent;
 
         /// <summary>
         /// Host of the Live Subscription Gateway; <see langword="null"/> (the default) derives it from the dataset as Databento's clients do: <c>GLBX.MDP3</c> connects to

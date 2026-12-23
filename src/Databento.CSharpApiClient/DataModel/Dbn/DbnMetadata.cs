@@ -114,7 +114,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
                 // end: u64 ns (u64::MAX, as Databento's encoder writes an open end, or 0 => None)
                 ulong endNanoseconds = metadataReader.ReadUInt64();
-                metadata.End = (endNanoseconds == 0 || endNanoseconds == ulong.MaxValue) ? (DateTimeOffset?)null : Utils.FromUnixNs(endNanoseconds);
+                metadata.End = (endNanoseconds == 0 || endNanoseconds == DatabentoConstants.UndefinedTimestamp) ? (DateTimeOffset?)null : Utils.FromUnixNs(endNanoseconds);
 
                 // limit: u64 (0 => None)
                 ulong recordLimit = metadataReader.ReadUInt64();
@@ -241,7 +241,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 WriteFixedCString(metadataWriter, this.Dataset, 16, "dataset");
                 metadataWriter.Write((ushort)this.Schema);
                 metadataWriter.Write(this.Start == DateTimeOffset.MinValue ? 0UL : DbnFieldWriter.Timestamp(this.Start, "start"));
-                metadataWriter.Write(!this.End.HasValue || this.End.Value == DateTimeOffset.MinValue ? ulong.MaxValue : DbnFieldWriter.Timestamp(this.End.Value, "end"));
+                metadataWriter.Write(!this.End.HasValue || this.End.Value == DateTimeOffset.MinValue ? DatabentoConstants.UndefinedTimestamp : DbnFieldWriter.Timestamp(this.End.Value, "end"));
                 metadataWriter.Write(this.Limit ?? 0UL);
                 if(version == 1)
                 {

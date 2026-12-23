@@ -124,7 +124,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.TsReceivedUtc = reader.ReadTimestamp();
             record.RefPrice = reader.ReadPrice();
             ulong auctionTimeNanoseconds = reader.ReadUInt64();
-            record.AuctionTime = auctionTimeNanoseconds == 0 || auctionTimeNanoseconds == ulong.MaxValue ? null : Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
+            record.AuctionTime = auctionTimeNanoseconds == 0 || auctionTimeNanoseconds == DatabentoConstants.UndefinedTimestamp ? null : Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
 #pragma warning disable CS0618 // kept filled for existing callers
             record.AuctionTimeUtc = Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
 #pragma warning restore CS0618

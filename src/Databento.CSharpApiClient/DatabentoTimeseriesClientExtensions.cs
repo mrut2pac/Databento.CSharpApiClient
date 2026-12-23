@@ -56,7 +56,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -107,7 +107,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -158,7 +158,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -209,7 +209,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -260,7 +260,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -311,7 +311,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -362,7 +362,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -413,7 +413,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -464,7 +464,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -515,7 +515,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -566,7 +566,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -617,7 +617,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -668,7 +668,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -719,7 +719,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -770,7 +770,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -821,7 +821,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -872,7 +872,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -923,7 +923,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>XNAS.ITCH</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>
@@ -974,7 +974,7 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="client">The client.</param>
         /// <param name="dataset">Databento dataset, e.g. <c>OPRA.PILLAR</c>.</param>
-        /// <param name="symbols">Databento raw symbols, or <c>ALL_SYMBOLS</c> alone for every symbol of the dataset.</param>
+        /// <param name="symbols">Databento raw symbols, or <see cref="DatabentoConstants.AllSymbols"/> alone for every symbol of the dataset.</param>
         /// <param name="startUtc">Start of the range, inclusive.</param>
         /// <param name="endUtc">End of the range, exclusive.</param>
         /// <returns>The range's records: a new array the caller owns, empty when there are none, never null.</returns>

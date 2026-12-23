@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 
 using Databento.CSharpApiClient.DataModel;
 
@@ -6,8 +7,13 @@ namespace Databento.CSharpApiClient
 {
     internal class Utils
     {
-        // no timestamp
-        private const ulong UndefinedTimestamp = 0xFFFF_FFFF_FFFF_FFFFUL;
+        /// <summary>
+        /// Writes a time as the historical API takes it: UTC, to the second.
+        /// </summary>
+        public static string ToApiTimestamp(DateTimeOffset timestamp)
+        {
+            return timestamp.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        }
 
         /// <summary>
         /// Copies records into a new array of an interface they implement: casting the array instead would leave an array that throws <see cref="ArrayTypeMismatchException"/> when another
@@ -39,7 +45,7 @@ namespace Databento.CSharpApiClient
 
         public static DateTimeOffset FromUnixNs(ulong unixNanoseconds)
         {
-            if(unixNanoseconds == 0UL || unixNanoseconds == UndefinedTimestamp)
+            if(unixNanoseconds == 0UL || unixNanoseconds == DatabentoConstants.UndefinedTimestamp)
             {
                 return DateTimeOffset.MinValue;
             }
@@ -78,7 +84,7 @@ namespace Databento.CSharpApiClient
 
         public static double NanoToDouble(long nanoPrice)
         {
-            if(nanoPrice == long.MinValue || nanoPrice == long.MaxValue)
+            if(nanoPrice == long.MinValue || nanoPrice == DatabentoConstants.UndefinedPrice)
             {
                 return double.NaN;
             }

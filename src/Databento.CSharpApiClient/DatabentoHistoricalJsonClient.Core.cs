@@ -200,7 +200,7 @@ namespace Databento.CSharpApiClient
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
             // only the status is retried, before any of the body is read: once records have been handed out, a retry would repeat them
-            using(HttpResponseMessage response = await this.PostWithRetryAsync(TimeseriesGetRange, form, cancellationToken).ConfigureAwait(false))
+            using(HttpResponseMessage response = await this.PostWithRetryAsync(DatabentoConstants.TimeseriesGetRange, form, cancellationToken).ConfigureAwait(false))
             {
                 if(!response.IsSuccessStatusCode)
                 {
@@ -236,8 +236,6 @@ namespace Databento.CSharpApiClient
         // Form builders
         // ================================================================
 
-        private const string TimeseriesGetRange = "timeseries.get_range";
-
         // the JSON client's own default: its responses are gzipped by the transport about as small as zstd makes them
         private DataCompression Compression => this.options.Compression ?? DataCompression.None;
 
@@ -255,7 +253,7 @@ namespace Databento.CSharpApiClient
             {
                 // An empty list silently meaning "the entire universe" is a costly footgun. Callers who
                 // genuinely want every symbol must opt in explicitly with a single "ALL_SYMBOLS" entry.
-                throw new ArgumentException("At least one symbol is required. Pass \"ALL_SYMBOLS\" explicitly to request the whole dataset.", nameof(symbols));
+                throw new ArgumentException(DatabentoConstants.SymbolRequired, nameof(symbols));
             }
 
             List<KeyValuePair<string, string>> form = new List<KeyValuePair<string, string>>
@@ -263,8 +261,8 @@ namespace Databento.CSharpApiClient
                 new KeyValuePair<string, string>("dataset", dataset),
                 new KeyValuePair<string, string>("schema", schema),
                 new KeyValuePair<string, string>("symbols", string.Join(",", symbols)),
-                new KeyValuePair<string, string>("start", FormatTimestamp(startUtc)),
-                new KeyValuePair<string, string>("end", FormatTimestamp(endUtc)),
+                new KeyValuePair<string, string>("start", Utils.ToApiTimestamp(startUtc)),
+                new KeyValuePair<string, string>("end", Utils.ToApiTimestamp(endUtc)),
                 new KeyValuePair<string, string>("stype_in", stypeIn ?? SymbolTypes.RawSymbol),
                 new KeyValuePair<string, string>("pretty_px", "true"),
                 new KeyValuePair<string, string>("pretty_ts", "true"),
@@ -283,18 +281,13 @@ namespace Databento.CSharpApiClient
             return form;
         }
 
-        private static string FormatTimestamp(DateTimeOffset timestamp)
-        {
-            return timestamp.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-        }
-
         /// <summary>
         /// Tells whether a request can return records of more than one symbol, which is the only case where a record needs to name the symbol it belongs to.
         /// </summary>
         private static bool CoversMoreThanOneSymbol(IReadOnlyList<string> symbols)
         {
             return symbols.Count > 1
-                || string.Equals(symbols[0], AllSymbols, StringComparison.OrdinalIgnoreCase);
+                || string.Equals(symbols[0], DatabentoConstants.AllSymbols, StringComparison.OrdinalIgnoreCase);
         }
 
         private static List<KeyValuePair<string, string>> BuildMetadataCountForm(
@@ -308,7 +301,7 @@ namespace Databento.CSharpApiClient
             if(string.IsNullOrWhiteSpace(schema)) { throw new ArgumentException("schema required", nameof(schema)); }
             if(symbols == null || symbols.Count == 0)
             {
-                throw new ArgumentException("At least one symbol is required. Pass \"ALL_SYMBOLS\" explicitly to request the whole dataset.", nameof(symbols));
+                throw new ArgumentException(DatabentoConstants.SymbolRequired, nameof(symbols));
             }
 
             return new List<KeyValuePair<string, string>>
@@ -316,8 +309,8 @@ namespace Databento.CSharpApiClient
                 new KeyValuePair<string, string>("dataset", dataset),
                 new KeyValuePair<string, string>("schema", schema),
                 new KeyValuePair<string, string>("symbols", string.Join(",", symbols)),
-                new KeyValuePair<string, string>("start", FormatTimestamp(startUtc)),
-                new KeyValuePair<string, string>("end", FormatTimestamp(endUtc)),
+                new KeyValuePair<string, string>("start", Utils.ToApiTimestamp(startUtc)),
+                new KeyValuePair<string, string>("end", Utils.ToApiTimestamp(endUtc)),
                 new KeyValuePair<string, string>("stype_in", SymbolTypes.RawSymbol),
             };
         }

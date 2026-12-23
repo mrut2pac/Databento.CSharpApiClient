@@ -9,22 +9,17 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     internal static class DbnFieldWriter
     {
-        // DBN's undefined price and timestamp
-        private const long UndefinedPrice = long.MaxValue;
-
-        private const ulong UndefinedTimestamp = ulong.MaxValue;
-
         // the largest price in nanos a long holds, as a double; at and beyond it the conversion would overflow
         private const double PriceNanoLimit = 9.2233720368547758E18;
 
         // the last 100 ns tick u64 nanoseconds hold short of u64::MAX, DBN's undefined timestamp: some time in 2554
-        private const ulong MaxTicks = (ulong.MaxValue - 1) / 100UL;
+        private const ulong MaxTicks = (DatabentoConstants.UndefinedTimestamp - 1) / 100UL;
 
         public static long Price(double price, string field)
         {
             if(double.IsNaN(price))
             {
-                return UndefinedPrice;
+                return DatabentoConstants.UndefinedPrice;
             }
 
             double nanoPrice = price * 1e9;
@@ -40,7 +35,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         {
             if(timestamp == DateTime.MinValue)
             {
-                return UndefinedTimestamp;
+                return DatabentoConstants.UndefinedTimestamp;
             }
 
             DateTime utcTimestamp = timestamp.Kind == DateTimeKind.Local ? timestamp.ToUniversalTime() : timestamp;
@@ -49,7 +44,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         public static ulong Timestamp(DateTime? timestamp, string field)
         {
-            return timestamp.HasValue ? Timestamp(timestamp.Value, field) : UndefinedTimestamp;
+            return timestamp.HasValue ? Timestamp(timestamp.Value, field) : DatabentoConstants.UndefinedTimestamp;
         }
 
         public static ulong Timestamp(DateTimeOffset timestamp, string field)

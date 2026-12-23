@@ -314,7 +314,8 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
 - tbbo and mbp-1 exclude each other for as long as the session lasts, also after one is unsubscribed: records of it may still be on their way, and could not be told apart.
 - A symbol the gateway cannot remove comes back in an error record, and the session goes on (texts and codes below). One of them has `InvalidSubscription`, which otherwise ends a session, so once a
   session has unsubscribed that code is not taken as fatal, and a drop after it reconnects. One that was fatal comes back on the next session, which has unsubscribed nothing, and ends it.
-- A raw symbol that a parent subscription covers too is refused by the gateway, while the client takes the raw subscription off its list: the records go on through the parent, as they should.
+- With a raw symbol and its parent both subscribed, removing one brings an error record that names the raw symbol, and its records go on through the other; removing the other then ends them. The
+  client's list, from which each removal takes its own subscription, agrees with that in either order.
 - With `FromLastRecord`, a symbol unsubscribed and subscribed again has a hole in what was read. Should a caller, after `ReconnectAsync`, subscribe with a start of its own in a schema it has
   unsubscribed from, `ResubscribeAsync` leaves out no replayed record of that schema: some are read twice, none is lost.
 - Verified live 2026-12-23 (bbo-1s, with tbbo beside it), each removal by the quotes that stopped after the acknowledgement, `"Unsubscribe request for bbo-1s data processed"`:
@@ -324,7 +325,9 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
     `"Cannot unsubscribe, the following symbol is used by an active subscription: NQH7"`, for a contract under a subscribed parent, also when it was subscribed raw as well, and for `ES.FUT` while
     `ESH7` was subscribed raw; `"Failed to resolve symbol: ZZZZ9"`.
   - Refused with `InvalidSubscription` (code 5) and no acknowledgement, the session going on: `"No active subscription for bbo-1s schema"`, when nothing was left in the schema.
-  - Not tried: whether a raw subscription refused because of its parent ends with the parent, and removing symbols of an `ALL_SYMBOLS` subscription.
+  - With `NQH7` and `NQ.FUT` both subscribed: `NQH7` removed, everything went on, then `NQ.FUT` removed, all of it stopped. The other way round, removing `NQ.FUT` stopped every contract but `NQH7`,
+    and removing `NQH7` then stopped that. The first removal brought the "used by an active subscription" error for `NQH7` either way, the second none.
+  - Not tried: removing symbols of an `ALL_SYMBOLS` subscription.
 
 ### Closing
 

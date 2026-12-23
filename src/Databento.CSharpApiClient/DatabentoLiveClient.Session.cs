@@ -131,7 +131,7 @@ namespace Databento.CSharpApiClient
         /// Symbology of <paramref name="symbols"/>: <see cref="SymbolTypes.RawSymbol"/>, <see cref="SymbolTypes.InstrumentId"/> or <see cref="SymbolTypes.Parent"/>. A parent subscription is
         /// removed only as a parent, and one to a continuous symbol by the raw symbol or instrument ID it resolved to, once <see cref="ReadAllAsync"/> has read its symbol-mapping record;
         /// until then it stays among the active subscriptions. A raw symbol so ends every subscription that resolved to it, not only the one made with it;
-        /// the gateway refuses, by an error record, to remove one that a parent subscription covers too.
+        /// one that a parent subscription covers too goes on, with an error record saying so, until the parent is removed as well.
         /// </param>
         /// <param name="symbols">Symbols to unsubscribe, or <c>ALL_SYMBOLS</c> alone for every subscription to the schema.</param>
         /// <param name="cancellationToken">Cancels the sending.</param>

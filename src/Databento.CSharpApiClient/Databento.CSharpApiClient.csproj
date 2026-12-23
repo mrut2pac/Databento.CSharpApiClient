@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>4.0.0</Version>
+    <Version>4.0.1</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>C# client for the Databento Historical and Live APIs. Covers historical timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs and symbology, and live sessions with replay and automatic reconnect. No package dependencies on .NET 11, which has Zstandard built in; one, ZstdSharp.Port, on .NET 8.</Description>
     <PackageTags>databento;market-data;trading;options;equities;futures;historical;live;api-client;dbn</PackageTags>
@@ -31,6 +31,17 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v4.0.1 - 2026-12-23
+
+Fixed
+- Decoding DBN is as fast as in 3.0.0 again; in 4.0.0 it was about a third slower.
+- A Historical API response that stalls after its headers no longer waits forever: DatabentoHistoricalOptions.Timeout now
+  also limits each wait for more of the body, and one that receives nothing for that long throws TimeoutException. A slow
+  download that keeps coming still completes. A DefaultHttpTransport built with your own HttpClient uses that client's
+  Timeout, 100 seconds unless you set it.
+- DatabentoHistoricalJsonClient reports a dropped connection or a cancellation while it reads a successful response, rather
+  than a JSON parsing error.
+
 v4.0.0 - 2026-12-23
 
 Added

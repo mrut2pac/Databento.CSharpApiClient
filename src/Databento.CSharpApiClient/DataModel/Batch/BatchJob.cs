@@ -152,10 +152,5 @@ namespace Databento.CSharpApiClient.DataModel.Batch
         /// <summary>Cost charged for this job in US dollars.</summary>
         [JsonPropertyName("cost_usd")]
         public decimal? CostUsd { get; set; }
-
-        /// <summary>Always <c>null</c>: the job responses list no files. Use <see cref="DatabentoHistoricalJsonClient.ListBatchFilesAsync"/>.</summary>
-        [Obsolete("The batch job responses list no files, so this is always null. Use ListBatchFiles.")]
-        [JsonPropertyName("files")]
-        public BatchFile[] Files { get; set; }
     }
 }

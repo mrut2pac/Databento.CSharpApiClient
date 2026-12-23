@@ -218,21 +218,6 @@ namespace Databento.CSharpApiClient
         public BatchJob[] ListBatchJobs(IReadOnlyList<string> states = null, DateTimeOffset? since = null)
             => this.ListBatchJobsAsync(states, since).GetAwaiter().GetResult();
 
-        /// <summary>Returns a summary of each batch job, optionally filtered by state. The API has no dataset filter.</summary>
-        /// <param name="dataset">Ignored: <c>batch.list_jobs</c> has no dataset filter.</param>
-        /// <param name="state">Optional state filter (e.g. <c>"queued"</c>, <c>"done"</c>).</param>
-        /// <param name="cancellationToken">Cancellation token.</param>
-        [Obsolete("batch.list_jobs has no dataset filter, so dataset is ignored. Use ListBatchJobsAsync(states, since).")]
-        public Task<BatchJob[]> ListBatchJobsAsync(string dataset, string state = null, CancellationToken cancellationToken = default)
-            => this.ListBatchJobsAsync(string.IsNullOrEmpty(state) ? null : new[] { state }, null, cancellationToken);
-
-        /// <summary>Returns a summary of each batch job, optionally filtered by state. The API has no dataset filter.</summary>
-        /// <param name="dataset">Ignored: <c>batch.list_jobs</c> has no dataset filter.</param>
-        /// <param name="state">Optional state filter (e.g. <c>"queued"</c>, <c>"done"</c>).</param>
-        [Obsolete("batch.list_jobs has no dataset filter, so dataset is ignored. Use ListBatchJobs(states, since).")]
-        public BatchJob[] ListBatchJobs(string dataset, string state = null)
-            => this.ListBatchJobsAsync(dataset, state).GetAwaiter().GetResult();
-
         /// <summary>Returns the current details and status of the batch job identified by <paramref name="jobId"/>.</summary>
         /// <param name="jobId">The job identifier returned by <see cref="SubmitBatchJobAsync(BatchJobRequest, CancellationToken)"/>.</param>
         /// <param name="cancellationToken">Cancellation token.</param>

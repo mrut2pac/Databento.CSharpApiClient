@@ -47,9 +47,6 @@ namespace Databento.CSharpApiClient.DataModel
         /// <summary>Publisher statistics: volume, open interest, settlement prices.</summary>
         public const string Statistics = "statistics";
 
-        /// <summary>Symbol mapping messages that associate instrument IDs to raw symbols.</summary>
-        public const string SymbolMapping = "symbol_mapping";
-
         /// <summary>Consolidated/National BBO snapshots at 1-second intervals.</summary>
         public const string ConsolidatedBBO1Sec = "cbbo-1s";
 

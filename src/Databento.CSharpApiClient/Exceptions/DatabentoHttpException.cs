@@ -54,15 +54,6 @@ namespace Databento.CSharpApiClient.Exceptions
             return new DatabentoHttpException(statusCode, body, ExtractErrorCase(body));
         }
 
-        /// <summary>The earlier name of <see cref="CreateFromResponse"/>.</summary>
-        /// <param name="statusCode">HTTP status code.</param>
-        /// <param name="responseBody">Raw response body (may be <see langword="null"/>).</param>
-        [Obsolete("Renamed to CreateFromResponse.")]
-        public static DatabentoHttpException Create(int statusCode, string responseBody)
-        {
-            return CreateFromResponse(statusCode, responseBody);
-        }
-
         /// <summary>
         /// Extracts the <c>detail.case</c> value from a Databento JSON error envelope, or <see langword="null"/> when the body is not a structured error.
         /// </summary>

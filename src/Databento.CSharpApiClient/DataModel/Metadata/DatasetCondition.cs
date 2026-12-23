@@ -1,5 +1,3 @@
-using System;
-
 using System.Text.Json.Serialization;
 
 namespace Databento.CSharpApiClient.DataModel.Metadata
@@ -30,10 +28,5 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
         /// </summary>
         [JsonPropertyName("last_modified_date")]
         public string LastModifiedDate { get; set; }
-
-        /// <summary>Always <c>null</c>: the API doesn't send a generation timestamp.</summary>
-        [Obsolete("metadata.get_dataset_condition doesn't send date_generated, so this is always null.")]
-        [JsonPropertyName("date_generated")]
-        public DateTimeOffset? DateGenerated { get; set; }
     }
 }

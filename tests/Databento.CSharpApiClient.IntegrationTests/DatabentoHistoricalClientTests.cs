@@ -553,24 +553,6 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         [SkippableFact]
-        public async Task GetOhlcvEod_NoDatasetServesTheSchema_Refuses()
-        {
-            // why GetOhlcvEod is obsolete: this test fails once the dataset starts serving ohlcv-eod
-            this.SkipIfNoApiKey();
-            using DatabentoHistoricalClient client = this.CreateBinaryClient();
-
-            DateTimeOffset start = new DateTimeOffset(2022, 5, 1, 0, 0, 0, TimeSpan.Zero);
-            DateTimeOffset end   = new DateTimeOffset(2022, 5, 31, 0, 0, 0, TimeSpan.Zero);
-
-#pragma warning disable CS0618 // exercising the obsolete method on purpose
-            DatabentoHttpException ex = await Assert.ThrowsAsync<DatabentoHttpException>(
-                () => client.GetOhlcvEodAsync(Datasets.XnasItch, "SPY", start, end));
-#pragma warning restore CS0618
-
-            Assert.Equal("dataset_schema_not_supported", ex.ErrorCase);
-        }
-
-        [SkippableFact]
         public async Task GetOhlcv1s_MultiSymbol_ReturnsRecords()
         {
             this.SkipIfNoApiKey();

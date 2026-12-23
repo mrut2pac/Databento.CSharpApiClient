@@ -303,7 +303,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 new ImbalanceSeed
                 {
                     PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, RefPrice = 101.25, AuctionTime = TsEvent.AddHours(7),
-                    ContBookClrPrice = 101.3, AuctInterestClrPrice = 101.2, SsrFillingPrice = 101.1, IndMatchPrice = 101.15, UpperCollar = 106.25, LowerCollar = 96.25,
+                    ContinuousBookClearingPrice = 101.3, AuctionInterestClearingPrice = 101.2, SsrFillingPrice = 101.1, IndicativeMatchPrice = 101.15, UpperCollar = 106.25, LowerCollar = 96.25,
                     PairedQty = 1_200_000, TotalImbalanceQty = 350_000, MarketImbalanceQty = 120_000, UnpairedQty = 80_000,
                     AuctionType = 'C', Side = 'B', AuctionStatus = 1, FreezeStatus = 2, NumExtensions = 3,
                 });

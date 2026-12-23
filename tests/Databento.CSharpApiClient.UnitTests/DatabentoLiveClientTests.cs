@@ -44,7 +44,7 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.IsFalse(options.DeliverHeartbeats);
             Assert.IsNull(options.SlowReaderBehavior);
             Assert.AreEqual(TimeSpan.FromSeconds(10), options.ConnectTimeout);
-            Assert.AreEqual(TimeSpan.FromSeconds(30), options.AuthTimeout);
+            Assert.AreEqual(TimeSpan.FromSeconds(30), options.AuthenticationTimeout);
             Assert.AreEqual(DataCompression.None, options.Compression);
         }
 
@@ -249,12 +249,12 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task Connect_NoChallengeWithinTheAuthTimeout_ThrowsTimeout()
+        public async Task Connect_NoChallengeWithinTheAuthenticationTimeout_ThrowsTimeout()
         {
             FakeGatewayStream gateway = new FakeGatewayStream();
             gateway.SendLine("lsg_version=0.9.4");
             DatabentoLiveOptions options = Options();
-            options.AuthTimeout = TimeSpan.FromMilliseconds(100);
+            options.AuthenticationTimeout = TimeSpan.FromMilliseconds(100);
             using(DatabentoLiveClient client = Client(gateway, options))
             {
                 await Assert.ThrowsExceptionAsync<TimeoutException>(() => client.ConnectAsync(Datasets.GlbxMdp3));
@@ -1611,10 +1611,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 Assert.AreEqual(SymbolTypes.RawSymbol, before[0].STypeIn);
                 CollectionAssert.AreEqual(new[] { "ESH7", "NQH7" }, before[0].Symbols.ToArray());
                 Assert.AreEqual(start, before[0].Start);
-                Assert.IsFalse(before[0].WithSnapshot);
+                Assert.IsFalse(before[0].IsMadeWithSnapshot);
                 Assert.AreEqual(1, before[1].Id);
                 Assert.IsNull(before[1].Start);
-                Assert.IsTrue(before[1].WithSnapshot);
+                Assert.IsTrue(before[1].IsMadeWithSnapshot);
                 Assert.IsFalse(before is LiveSubscriptionInfo[] || before[0].Symbols is string[], "a caller cannot write to the client's lists");
                 CollectionAssert.AreEqual(new[] { "NQH7" }, client.ActiveSubscriptions[0].Symbols.ToArray());
             }

@@ -82,9 +82,9 @@ namespace Databento.CSharpApiClient.UnitTests
             LiveReconnectedEventArgs raised = harness.Raised.Single();
             Assert.AreEqual(T0.AddSeconds(5), raised.FailedAt);
             Assert.AreEqual(T0.AddSeconds(8), raised.ResumedAt);
-            Assert.AreEqual(1, raised.Attempts);
-            Assert.IsFalse(raised.GapReplayed);
-            Assert.IsFalse(raised.SnapshotReplayed);
+            Assert.AreEqual(1, raised.AttemptCount);
+            Assert.IsFalse(raised.IsGapReplayed);
+            Assert.IsFalse(raised.IsSnapshotResent);
         }
 
         [TestMethod]
@@ -162,7 +162,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Assert.IsTrue(seconds >= least[i] && seconds <= least[i] * 1.25, "Attempt " + (i + 1) + " waited " + seconds + " s.");
             }
 
-            Assert.AreEqual(5, harness.Raised.Single().Attempts);
+            Assert.AreEqual(5, harness.Raised.Single().AttemptCount);
         }
 
         [TestMethod]
@@ -180,7 +180,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(1));
 
             Assert.AreEqual(3, harness.Connections);
-            CollectionAssert.AreEqual(new[] { 1, 2 }, harness.Raised.Select(eventArgs => eventArgs.Attempts).ToList());
+            CollectionAssert.AreEqual(new[] { 1, 2 }, harness.Raised.Select(eventArgs => eventArgs.AttemptCount).ToList());
         }
 
         [TestMethod]
@@ -219,7 +219,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.IsTrue(secondGateway.IsDisposed);
             CollectionAssert.AreEqual(secondGateway.Lines.Skip(1).ToList(), thirdGateway.Lines.Skip(1).ToList());
-            Assert.AreEqual(2, harness.Raised.Single().Attempts);
+            Assert.AreEqual(2, harness.Raised.Single().AttemptCount);
         }
 
         [TestMethod]
@@ -250,7 +250,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             await harness.ReadAsync(1);
 
-            CollectionAssert.AreEqual(new[] { 1, 1 }, harness.Raised.Select(eventArgs => eventArgs.Attempts).ToList());
+            CollectionAssert.AreEqual(new[] { 1, 1 }, harness.Raised.Select(eventArgs => eventArgs.AttemptCount).ToList());
         }
 
         [TestMethod]
@@ -383,7 +383,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GatewayThatAnswersOutOfProtocolOrNotAtAll_IsTriedAgain()
         {
             DatabentoLiveOptions options = Auto();
-            options.AuthTimeout = TimeSpan.FromMilliseconds(200);
+            options.AuthenticationTimeout = TimeSpan.FromMilliseconds(200);
             Harness harness = new Harness(options);
             harness.Gateway(endStream: true);
             harness.Refusing("invented=1");
@@ -393,7 +393,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             await harness.ReadAsync(1);
 
-            Assert.AreEqual(3, harness.Raised.Single().Attempts);
+            Assert.AreEqual(3, harness.Raised.Single().AttemptCount);
         }
 
         [TestMethod]
@@ -491,7 +491,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         [DataRow(ReconnectSnapshot.Resend, "1", true)]
         [DataRow(ReconnectSnapshot.None, "0", false)]
-        public async Task SnapshotSubscription_IsSentAgainAsTheOptionSays(ReconnectSnapshot choice, string snapshot, bool isSnapshotReplayed)
+        public async Task SnapshotSubscription_IsSentAgainAsTheOptionSays(ReconnectSnapshot choice, string snapshot, bool isSnapshotResent)
         {
             DatabentoLiveOptions options = Auto(ReconnectReplay.FromLastRecord);
             options.ReconnectSnapshot = choice;
@@ -506,8 +506,8 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.ReadAsync(2);
 
             Assert.AreEqual("schema=mbo|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=" + snapshot + "|is_last=1", secondGateway.Lines[1]);
-            Assert.AreEqual(isSnapshotReplayed, harness.Raised.Single().SnapshotReplayed);
-            Assert.IsFalse(harness.Raised.Single().GapReplayed);
+            Assert.AreEqual(isSnapshotResent, harness.Raised.Single().IsSnapshotResent);
+            Assert.IsFalse(harness.Raised.Single().IsGapReplayed);
         }
 
         // =====================================================================
@@ -528,7 +528,7 @@ namespace Databento.CSharpApiClient.UnitTests
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3, 4, 5, 6 }, await harness.ReadTradesAsync(7));
 
             Assert.AreEqual(T0.AddSeconds(10), StartOf(secondGateway, Schema.Trades));
-            Assert.IsTrue(harness.Raised.Single().GapReplayed);
+            Assert.IsTrue(harness.Raised.Single().IsGapReplayed);
         }
 
         [TestMethod]
@@ -808,7 +808,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.ReadAsync(2);
 
             Assert.AreEqual(T0.AddHours(17), StartOf(secondGateway, Schema.Definition));
-            Assert.IsTrue(harness.Raised.Single().GapReplayed);
+            Assert.IsTrue(harness.Raised.Single().IsGapReplayed);
         }
 
         [TestMethod]
@@ -859,7 +859,7 @@ namespace Databento.CSharpApiClient.UnitTests
             FakeGatewayStream fourthGateway = harness.Gateway(endStream: false, Trade(1, 1));
             harness.Now = T0.AddHours(10);
             await harness.StartAsync(Schema.Definition);
-            harness.Client.Reconnected += (sender, eventArgs) => harness.Now = eventArgs.GapReplayed ? harness.Now : T0.AddHours(40);
+            harness.Client.Reconnected += (sender, eventArgs) => harness.Now = eventArgs.IsGapReplayed ? harness.Now : T0.AddHours(40);
 
             await harness.ReadAsync(2);
 
@@ -982,7 +982,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.ReadAsync(2);
 
             Assert.IsNull(StartOf(secondGateway, Schema.Trades));
-            Assert.IsFalse(harness.Raised.Single().GapReplayed);
+            Assert.IsFalse(harness.Raised.Single().IsGapReplayed);
         }
 
         [TestMethod]
@@ -1004,7 +1004,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.IsTrue(secondGateway.IsDisposed);
             Assert.IsNull(StartOf(thirdGateway, Schema.Trades));
-            CollectionAssert.AreEqual(new[] { true, false }, harness.Raised.Select(eventArgs => eventArgs.GapReplayed).ToList());
+            CollectionAssert.AreEqual(new[] { true, false }, harness.Raised.Select(eventArgs => eventArgs.IsGapReplayed).ToList());
             Assert.AreEqual(harness.Raised[0].FailedAt, harness.Raised[1].FailedAt);
         }
 
@@ -1175,7 +1175,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.Client.StartAsync();
 
             await harness.ReadAsync(1);
-            Assert.AreEqual(1, harness.Raised.Single().Attempts);
+            Assert.AreEqual(1, harness.Raised.Single().AttemptCount);
         }
 
         [TestMethod]
@@ -1194,7 +1194,7 @@ namespace Databento.CSharpApiClient.UnitTests
             CollectionAssert.AreEqual(new uint[] { 2 }, await harness.ReadTradesAsync(1));
 
             Assert.IsTrue(harness.Delays.Single() >= TimeSpan.FromSeconds(1), "Waited " + harness.Delays.Single());
-            Assert.AreEqual(1, harness.Raised.Single().Attempts);
+            Assert.AreEqual(1, harness.Raised.Single().AttemptCount);
         }
 
         [TestMethod]
@@ -1411,7 +1411,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.ReadAsync(1);
 
             Assert.AreEqual(StartSession, secondGateway.Lines[1]);
-            Assert.IsFalse(harness.Raised.Single().GapReplayed);
+            Assert.IsFalse(harness.Raised.Single().IsGapReplayed);
         }
 
         [TestMethod]

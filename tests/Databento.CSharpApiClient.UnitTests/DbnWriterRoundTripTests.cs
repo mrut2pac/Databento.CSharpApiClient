@@ -497,10 +497,10 @@ namespace Databento.CSharpApiClient.UnitTests
                 TsReceivedUtc = TsReceived,
                 RefPrice = 472.5,
                 AuctionTime = new DateTime(2024, 1, 2, 21, 0, 0, DateTimeKind.Utc),
-                ContBookClrPrice = 472.55,
-                AuctInterestClrPrice = 472.45,
+                ContinuousBookClearingPrice = 472.55,
+                AuctionInterestClearingPrice = 472.45,
                 SsrFillingPrice = 472.35,
-                IndMatchPrice = 472.48,
+                IndicativeMatchPrice = 472.48,
                 UpperCollar = 496.13,
                 LowerCollar = 448.88,
                 PairedQty = 1_200_000,
@@ -596,7 +596,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             using MemoryStream dbnStream = new MemoryStream(dbnBytes);
             using BinaryReader reader = new BinaryReader(dbnStream);
-            return DbnMetadata.FromBinaryReader(reader);
+            return DbnMetadata.ReadFromBinaryReader(reader);
         }
 
         private static void AssertRoundTrip<T>(

@@ -768,10 +768,10 @@ namespace Databento.CSharpApiClient.UnitTests
             writer.Write(DateTimeOffsetToNs(seed.TsReceived));
             writer.Write(PriceToNano(seed.RefPrice));
             writer.Write(DateTimeOffsetToNs(seed.AuctionTime));
-            writer.Write(PriceToNano(seed.ContBookClrPrice));
-            writer.Write(PriceToNano(seed.AuctInterestClrPrice));
+            writer.Write(PriceToNano(seed.ContinuousBookClearingPrice));
+            writer.Write(PriceToNano(seed.AuctionInterestClearingPrice));
             writer.Write(PriceToNano(seed.SsrFillingPrice));
-            writer.Write(PriceToNano(seed.IndMatchPrice));
+            writer.Write(PriceToNano(seed.IndicativeMatchPrice));
             writer.Write(PriceToNano(seed.UpperCollar));
             writer.Write(PriceToNano(seed.LowerCollar));
 
@@ -1029,10 +1029,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public DateTimeOffset TsReceived { get; set; }
         public double RefPrice { get; set; }
         public DateTimeOffset AuctionTime { get; set; }
-        public double ContBookClrPrice { get; set; }
-        public double AuctInterestClrPrice { get; set; }
+        public double ContinuousBookClearingPrice { get; set; }
+        public double AuctionInterestClearingPrice { get; set; }
         public double SsrFillingPrice { get; set; }
-        public double IndMatchPrice { get; set; }
+        public double IndicativeMatchPrice { get; set; }
         public double UpperCollar { get; set; }
         public double LowerCollar { get; set; }
         public uint PairedQty { get; set; }

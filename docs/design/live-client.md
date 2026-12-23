@@ -147,7 +147,7 @@ Typed helpers on the mixed stream are not needed: callers pattern-match (`if (re
   automatic reconnects and to `ResubscribeAsync`.
 - `ReconnectReplay` (`None` default / `FromLastRecord`): whether a reconnect replays the gap (below). Applies to automatic reconnects and to
   `ResubscribeAsync`.
-- `ConnectTimeout` (10 s), `AuthTimeout` (30 s).
+- `ConnectTimeout` (10 s), `AuthenticationTimeout` (30 s).
 
 Prerequisite: a separate `refactor!:` PR renames `DatabentoOptions` to `DatabentoHistoricalOptions` outright before this
 work, with no obsolete alias: 4.0.0 is breaking anyway, and the codebase stays clean. The live client does not take historical options.
@@ -226,7 +226,7 @@ Symbol-mapping records are always delivered (C++ delivers them).
   use up the remaining attempts.
 - Snapshots after a reconnect are the caller's choice: with `ReconnectSnapshot = Resend` (default), resubscribing (manual or automatic)
   sends `snapshot=1` again for subscriptions made with `SubscribeWithSnapshotAsync`, so an MBO book can be rebuilt after the gap, and
-  `LiveReconnectedEventArgs.SnapshotReplayed` tells the caller to reset its book before the snapshot records that follow; with `None`, they are
+  `LiveReconnectedEventArgs.IsSnapshotResent` tells the caller to reset its book before the snapshot records that follow; with `None`, they are
   resubscribed live only and the caller rebuilds the book its own way.
   Snapshots are for mbo only: the gateway refuses `snapshot=1` for tbbo ("Snapshot subscription is not supported for schema tbbo", code 5, then
   closes), so `SubscribeWithSnapshotAsync` throws `ArgumentException` for any other schema before sending. *(Not verifiable live: this license does not
@@ -269,8 +269,8 @@ The symbol map goes with the session: the gateway sends a new session's mappings
   `is_last=1`), then the connection was closed. Databento's docs say only that such a subscription is "not eligible for intraday replay".
 - A reconnect holds the send lock, so a `SubscribeAsync` on another thread waits and goes to the new session. One made before the reader has noticed the drop throws, since the caller may be the
   reader itself, whose next read is what reconnects.
-- `Reconnected` is raised from within the read (possibly on a thread-pool thread), before the new session's first record: `FailedAt`, `ResumedAt`, `Attempts`, `GapReplayed`, `SnapshotReplayed`.
-- By hand: `ReconnectAsync`, `ResubscribeAsync`, `StartAsync`, then a new `ReadAllAsync`. `Reconnected` is not raised; `ResubscribeAsync` returns what `GapReplayed` would say.
+- `Reconnected` is raised from within the read (possibly on a thread-pool thread), before the new session's first record: `FailedAt`, `ResumedAt`, `AttemptCount`, `IsGapReplayed`, `IsSnapshotResent`.
+- By hand: `ReconnectAsync`, `ResubscribeAsync`, `StartAsync`, then a new `ReadAllAsync`. `Reconnected` is not raised; `ResubscribeAsync` returns what `IsGapReplayed` would say.
   `ReconnectAsync` during an enumeration throws `InvalidOperationException`, and so does `ResubscribeAsync` after `StartAsync`. When the gateway refuses the replay of a reconnect made by
   hand, its error record is delivered and the next `ResubscribeAsync` asks for none.
 
@@ -282,7 +282,7 @@ back replayed; 30 h back was refused with `"Invalid start time. Must be 2026-12-
 ReplayDataAgedOut), and the gateway closed the connection; `start=0` asks for the whole window. The gateway filters replay on ts_event, inclusively, replays, then sends a system
 record code 3, `"Finished trades replay"`, and continues live. Replayed records are byte-identical to the originals of the same gateway.
 
-- `None` (default, C++ behavior): resubscribing drops start times; records sent while disconnected are lost, and `GapReplayed` is false.
+- `None` (default, C++ behavior): resubscribing drops start times; records sent while disconnected are lost, and `IsGapReplayed` is false.
 - `FromLastRecord`: each subscription made without a snapshot is resent with a start, tracked **per schema**. One start for all would lose records: a 10:00 one-minute bar arrives at 10:01, so after
   a drop at 10:00:59, replaying from the last trade would skip it. For the same reason heartbeats do not advance a start.
   - The gateway filters a replay by ts_event, but quote bars (bbo-1s, bbo-1m, cbbo-1s, cbbo-1m) by ts_recv: their ts_event is the last trade's, hours old for a quiet contract. The start follows
@@ -298,10 +298,10 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
 - Duplicates are dropped, not flagged. The client keeps, per schema, publisher and instrument, the time the gateway filters by (above) of the last record delivered, and how
   many records had it, since several can share one. From a reconnect until the schema's replay finishes, it skips an instrument's records before that position, and as many at it as were
   delivered. No record bytes are kept, and with `None` nothing is. Symbol-mapping and system records are always delivered.
-- The gap is reported lost (`GapReplayed` false) when the outage itself, counted from the last record or heartbeat read, is longer than 23 h, and the subscriptions are then resent without a start.
+- The gap is reported lost (`IsGapReplayed` false) when the outage itself, counted from the last record or heartbeat read, is longer than 23 h, and the subscriptions are then resent without a start.
   Should the gateway still refuse a start ("Invalid start time"), or give up a reconnect's replay because its data aged out (ReplayDataAgedOut), the client reconnects once more without any, without
-  using up an attempt; that error record is not delivered. The refusal can come after `Reconnected` was raised, which is then raised again with `GapReplayed` false.
-- Subscriptions made with a snapshot (MBO) are not replayed: they get a new snapshot, or none, as `ReconnectSnapshot` says, and do not count in `GapReplayed`.
+  using up an attempt; that error record is not delivered. The refusal can come after `Reconnected` was raised, which is then raised again with `IsGapReplayed` false.
+- Subscriptions made with a snapshot (MBO) are not replayed: they get a new snapshot, or none, as `ReconnectSnapshot` says, and do not count in `IsGapReplayed`.
 - The position is not kept by ts_recv: each gateway stamps its own, and ts_in_delta with it, so a record replayed by another gateway may carry another one (verified live 2026-12-22, two sessions
   side by side; quote bars, whose ts_recv is the bar's end, were identical). Within an instrument ts_event never stepped back in 5.4 million cached records (CME tbbo, OPRA tcbbo and statistics).
 - Databento's recovery article describes the same scheme (last position and count per schema and instrument, bbo and cbbo by ts_recv), but starts from the lowest position of any instrument. That would

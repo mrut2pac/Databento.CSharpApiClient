@@ -34,7 +34,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         [DataRow((byte)0x00, DisplayName = "zero padding is accepted")]
         [DataRow((byte)0x53, DisplayName = "a misread layout is refused")]
-        public void FromBinaryReader_BytesAfterTheLastField_OnlyZeroPaddingIsAccepted(byte trailing)
+        public void ReadFromBinaryReader_BytesAfterTheLastField_OnlyZeroPaddingIsAccepted(byte trailing)
         {
             // one more byte inside the declared metadata length, after the last mapping
             byte[] headerBytes = Convert.FromHexString(LiveXnasItchV1Header);
@@ -44,31 +44,31 @@ namespace Databento.CSharpApiClient.UnitTests
 
             if(trailing == 0)
             {
-                Assert.AreEqual("15144", DbnMetadata.FromBinaryReader(reader).Mappings.Single().Intervals.Single().Symbol);
+                Assert.AreEqual("15144", DbnMetadata.ReadFromBinaryReader(reader).Mappings.Single().Intervals.Single().Symbol);
             }
             else
             {
-                Assert.ThrowsException<InvalidDataException>(() => DbnMetadata.FromBinaryReader(reader));
+                Assert.ThrowsException<InvalidDataException>(() => DbnMetadata.ReadFromBinaryReader(reader));
             }
         }
 
         [TestMethod]
         [DataRow((byte)0)]
         [DataRow((byte)4)]
-        public void FromBinaryReader_UnknownVersion_IsRefused(byte version)
+        public void ReadFromBinaryReader_UnknownVersion_IsRefused(byte version)
         {
             byte[] headerBytes = Convert.FromHexString(LiveXnasItchV1Header);
             headerBytes[3] = version;
 
-            Assert.ThrowsException<InvalidDataException>(() => DbnMetadata.FromBinaryReader(new BinaryReader(new MemoryStream(headerBytes))));
+            Assert.ThrowsException<InvalidDataException>(() => DbnMetadata.ReadFromBinaryReader(new BinaryReader(new MemoryStream(headerBytes))));
         }
 
         [TestMethod]
-        public void FromBinaryReader_LiveV1Header_ReadsEveryFieldAfterTheRecordCount()
+        public void ReadFromBinaryReader_LiveV1Header_ReadsEveryFieldAfterTheRecordCount()
         {
             using BinaryReader reader = new BinaryReader(new MemoryStream(Convert.FromHexString(LiveXnasItchV1Header)));
 
-            DbnMetadata metadata = DbnMetadata.FromBinaryReader(reader);
+            DbnMetadata metadata = DbnMetadata.ReadFromBinaryReader(reader);
 
             Assert.AreEqual(1, metadata.Version);
             Assert.AreEqual("XNAS.ITCH", metadata.Dataset);

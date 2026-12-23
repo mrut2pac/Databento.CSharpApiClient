@@ -787,8 +787,8 @@ namespace Databento.CSharpApiClient.UnitTests
                     TsReceived = Start.AddHours(6).AddMicroseconds(50),
                     AuctionTime = Start.AddHours(6).AddMinutes(30),
                     RefPrice = 420.00,
-                    ContBookClrPrice = 419.50, AuctInterestClrPrice = 420.50,
-                    SsrFillingPrice = 421.00, IndMatchPrice = 420.25,
+                    ContinuousBookClearingPrice = 419.50, AuctionInterestClearingPrice = 420.50,
+                    SsrFillingPrice = 421.00, IndicativeMatchPrice = 420.25,
                     UpperCollar = 425.00, LowerCollar = 415.00,
                     PairedQty = 10000, TotalImbalanceQty = 2000,
                     MarketImbalanceQty = 500, UnpairedQty = 1500,
@@ -802,8 +802,8 @@ namespace Databento.CSharpApiClient.UnitTests
                     TsReceived = Start.AddHours(6).AddSeconds(5).AddMicroseconds(60),
                     AuctionTime = Start.AddHours(6).AddMinutes(30),
                     RefPrice = 421.00,
-                    ContBookClrPrice = 420.50, AuctInterestClrPrice = 421.50,
-                    SsrFillingPrice = 422.00, IndMatchPrice = 421.25,
+                    ContinuousBookClearingPrice = 420.50, AuctionInterestClearingPrice = 421.50,
+                    SsrFillingPrice = 422.00, IndicativeMatchPrice = 421.25,
                     UpperCollar = 426.00, LowerCollar = 416.00,
                     PairedQty = 12000, TotalImbalanceQty = 1800,
                     MarketImbalanceQty = 400, UnpairedQty = 1400,
@@ -824,7 +824,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 ImbalanceSeed seed = seeds[i];
                 ImbalanceRecordDbn record = records[i];
                 AssertPriceEqual(seed.RefPrice, record.RefPrice, $"records[{i}].RefPrice");
-                AssertPriceEqual(seed.IndMatchPrice, record.IndMatchPrice, $"records[{i}].IndMatchPrice");
+                AssertPriceEqual(seed.IndicativeMatchPrice, record.IndicativeMatchPrice, $"records[{i}].IndicativeMatchPrice");
                 Assert.AreEqual(seed.PairedQty, record.PairedQty, $"records[{i}].PairedQty");
                 Assert.AreEqual(seed.TotalImbalanceQty, record.TotalImbalanceQty, $"records[{i}].TotalImbalanceQty");
                 Assert.AreEqual(seed.Side, record.Side, $"records[{i}].Side");

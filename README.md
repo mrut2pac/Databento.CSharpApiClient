@@ -126,7 +126,7 @@ DbnMetadata metadata;
 using (FileStream input = File.OpenRead("opra-pillar-20240118.tcbbo.dbn"))
 using (BinaryReader reader = new BinaryReader(input))
 {
-    metadata = DbnMetadata.FromBinaryReader(reader);
+    metadata = DbnMetadata.ReadFromBinaryReader(reader);
 }
 
 using FileStream source = File.OpenRead("opra-pillar-20240118.tcbbo.dbn");
@@ -231,7 +231,7 @@ await using var live = new DatabentoLiveClient(new DatabentoLiveOptions
     AutoReconnect = true,                              // default false: the failure is thrown
     ReconnectReplay = ReconnectReplay.FromLastRecord,  // default None: records sent while disconnected are lost
 });
-live.Reconnected += (sender, e) => Console.WriteLine($"Down from {e.FailedAt} to {e.ResumedAt}, gap replayed: {e.GapReplayed}");
+live.Reconnected += (sender, e) => Console.WriteLine($"Down from {e.FailedAt} to {e.ResumedAt}, gap replayed: {e.IsGapReplayed}");
 ```
 
 It tries 60 times, about 1 to 30 seconds apart, unless `MaxReconnectAttempts`, `ReconnectBaseDelay` and `MaxReconnectDelay` say otherwise. A refused login, a missing license and a session the gateway ended with an error are thrown at once. To reconnect by hand instead, call `ReconnectAsync`, `ResubscribeAsync` and `StartAsync`, then `ReadAllAsync` again.

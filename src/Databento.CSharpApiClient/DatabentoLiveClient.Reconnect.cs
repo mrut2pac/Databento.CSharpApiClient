@@ -216,8 +216,8 @@ namespace Databento.CSharpApiClient
                     }
 
                     newSession.BeginReading();
-                    bool snapshotReplayed = this.options.ReconnectSnapshot == ReconnectSnapshot.Resend && this.subscriptions.Exists(subscription => subscription.Snapshot);
-                    eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.GetUtcNow(), this.reconnectAttempts, newSession.ReplaysGap, snapshotReplayed);
+                    bool isSnapshotResent = this.options.ReconnectSnapshot == ReconnectSnapshot.Resend && this.subscriptions.Exists(subscription => subscription.IsMadeWithSnapshot);
+                    eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.GetUtcNow(), this.reconnectAttempts, newSession.ReplaysGap, isSnapshotResent);
                 }
                 catch(OperationCanceledException ex)
                 {
@@ -303,7 +303,7 @@ namespace Databento.CSharpApiClient
             bool hasReplayStart = false;
             foreach(LiveSubscription subscription in unsentSubscriptions)
             {
-                bool requestSnapshot = subscription.Snapshot && this.options.ReconnectSnapshot == ReconnectSnapshot.Resend;
+                bool requestSnapshot = subscription.IsMadeWithSnapshot && this.options.ReconnectSnapshot == ReconnectSnapshot.Resend;
                 await SendSubscriptionLinesAsync(targetSession, subscription, subscription.SentStart, requestSnapshot, cancellationToken).ConfigureAwait(false);
                 subscription.SentOnSession = targetSession;
                 hasReplayStart |= subscription.SentStart.HasValue;

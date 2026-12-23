@@ -174,7 +174,7 @@ namespace Databento.CSharpApiClient
                 body = string.Empty;
             }
 
-            throw DatabentoHttpException.Create((int)response.StatusCode, body);
+            throw DatabentoHttpException.CreateFromResponse((int)response.StatusCode, body);
         }
 
         // =====================================================================================

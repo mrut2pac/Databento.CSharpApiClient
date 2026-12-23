@@ -67,7 +67,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <returns>The parsed <see cref="DbnMetadata"/>.</returns>
         /// <exception cref="InvalidDataException">The stream does not start with a valid DBN header.</exception>
         /// <exception cref="EndOfStreamException">The stream was truncated before the metadata could be fully read.</exception>
-        public static DbnMetadata FromBinaryReader(BinaryReader binaryReader)
+        public static DbnMetadata ReadFromBinaryReader(BinaryReader binaryReader)
         {
             // Prelude: 'D','B','N' + version(u8) + metadata_length(u32 LE)
             byte firstByte = binaryReader.ReadByte(), secondByte = binaryReader.ReadByte(), thirdByte = binaryReader.ReadByte();
@@ -197,8 +197,16 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return metadata;
         }
 
+        /// <summary>The earlier name of <see cref="ReadFromBinaryReader"/>.</summary>
+        /// <param name="binaryReader">A <see cref="BinaryReader"/> positioned at the very start of a DBN stream.</param>
+        [Obsolete("Renamed to ReadFromBinaryReader.")]
+        public static DbnMetadata FromBinaryReader(BinaryReader binaryReader)
+        {
+            return ReadFromBinaryReader(binaryReader);
+        }
+
         /// <summary>
-        /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="FromBinaryReader"/> reads:
+        /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="ReadFromBinaryReader"/> reads:
         /// the <c>DBN</c> prelude, the metadata length and the metadata block, laid out as Databento's encoder lays it out
         /// (<c>record_count</c> in v1 only, the block padded to a multiple of 8 bytes in v3 only).
         /// </summary>

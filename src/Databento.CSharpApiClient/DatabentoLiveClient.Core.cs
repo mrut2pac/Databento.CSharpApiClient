@@ -60,9 +60,9 @@ namespace Databento.CSharpApiClient
                 throw new ArgumentOutOfRangeException(nameof(options), options.GatewayPort, "GatewayPort is not a TCP port.");
             }
 
-            if(options.ConnectTimeout <= TimeSpan.Zero || options.AuthTimeout <= TimeSpan.Zero)
+            if(options.ConnectTimeout <= TimeSpan.Zero || options.AuthenticationTimeout <= TimeSpan.Zero)
             {
-                throw new ArgumentOutOfRangeException(nameof(options), "ConnectTimeout and AuthTimeout must be positive.");
+                throw new ArgumentOutOfRangeException(nameof(options), "ConnectTimeout and AuthenticationTimeout must be positive.");
             }
 
             if(options.MaxReconnectAttempts < 1)
@@ -244,7 +244,7 @@ namespace Databento.CSharpApiClient
                 STypeIn = stypeIn,
                 Symbols = Array.AsReadOnly(symbols.ToArray()),
                 Start = start,
-                Snapshot = requestSnapshot,
+                IsMadeWithSnapshot = requestSnapshot,
                 SubscribedAt = this.GetUtcNow(),
                 SentStart = start,
                 SentOnSession = currentSession,
@@ -371,7 +371,7 @@ namespace Databento.CSharpApiClient
                         subscription.STypeIn,
                         subscription.Symbols,
                         subscription.Start,
-                        subscription.Snapshot))
+                        subscription.IsMadeWithSnapshot))
                     .ToArray());
         }
 

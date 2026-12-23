@@ -138,7 +138,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             {
                 try
                 {
-                    return DbnMetadata.FromBinaryReader(metadataReader);
+                    return DbnMetadata.ReadFromBinaryReader(metadataReader);
                 }
                 catch(EndOfStreamException ex)
                 {

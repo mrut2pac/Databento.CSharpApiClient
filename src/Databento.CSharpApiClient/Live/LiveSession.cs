@@ -395,8 +395,8 @@ namespace Databento.CSharpApiClient.Live
         {
             if(this.HasUnsubscribed && error.Code == LiveErrorCode.InvalidSubscription)
             {
-                // "No active subscription for trades schema" has this code and does not end the session, as when the schema's only symbol had not resolved. Should another one end it after all,
-                // the next session tells: it has not unsubscribed anything
+                // "No active subscription for trades schema" has this code and does not end the session. Should another one end it after all, the next session tells: it has not unsubscribed
+                // anything
                 this.unclassifiedError = error.Message ?? string.Empty;
                 this.recordsFollowedError = true;
                 return;
@@ -404,6 +404,12 @@ namespace Databento.CSharpApiClient.Live
 
             switch(error.Code)
             {
+                // the gateway closes the connection over a symbol it cannot parse, as "Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7" with the code of one that does not resolve, so only the
+                // text tells; the client refuses those formats itself, but the gateway's may change
+                case LiveErrorCode.SymbolResolutionFailed when error.Message != null && error.Message.Contains(" format should be ", StringComparison.OrdinalIgnoreCase):
+                    this.fatalError = error.Message;
+                    break;
+
                 case LiveErrorCode.SymbolResolutionFailed:
                 case LiveErrorCode.SkippedRecordsAfterSlowReading:
                     break;

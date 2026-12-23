@@ -361,6 +361,51 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
+        [DataTestMethod]
+        [DataRow(SymbolTypes.Parent, "NQH7")]
+        [DataRow(SymbolTypes.Parent, "nq.fut")]
+        [DataRow(SymbolTypes.Parent, ".FUT")]
+        [DataRow(SymbolTypes.Continuous, "NQ")]
+        [DataRow(SymbolTypes.Continuous, "NQ.x.0")]
+        [DataRow(SymbolTypes.Continuous, "NQ.c.")]
+        [DataRow(SymbolTypes.Continuous, ".c.0")]
+        [DataRow(SymbolTypes.InstrumentId, "ESH7")]
+        [DataRow(SymbolTypes.InstrumentId, "-1")]
+        public async Task Subscribe_MalformedSymbol_ThrowsWithoutSending(string stypeIn, string symbol)
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                int sentLines = gateway.Lines.Count;
+
+                ArgumentException thrown = await Assert.ThrowsExceptionAsync<ArgumentException>(() => client.SubscribeAsync(Schema.Trades, stypeIn, new[] { symbol }));
+
+                Assert.AreEqual("symbols", thrown.ParamName);
+                StringAssert.Contains(thrown.Message, symbol);
+                Assert.AreEqual(sentLines, gateway.Lines.Count);
+            }
+        }
+
+        [DataTestMethod]
+        [DataRow(SymbolTypes.Parent, "ES.FUT")]
+        [DataRow(SymbolTypes.Parent, "SPXW.OPT")]
+        [DataRow(SymbolTypes.Parent, "A.B.SPOT")]
+        [DataRow(SymbolTypes.Parent, "ALL_SYMBOLS")]
+        [DataRow(SymbolTypes.Continuous, "ES.c.0")]
+        [DataRow(SymbolTypes.Continuous, "ES.N.12")]
+        [DataRow(SymbolTypes.InstrumentId, "4294967295")]
+        [DataRow(SymbolTypes.RawSymbol, "ES.FUT")]
+        public async Task Subscribe_WellFormedSymbol_IsSent(string stypeIn, string symbol)
+        {
+            FakeGatewayStream gateway = Gateway();
+            using(DatabentoLiveClient client = await ConnectedAsync(gateway))
+            {
+                await client.SubscribeAsync(Schema.Trades, stypeIn, new[] { symbol });
+
+                StringAssert.Contains(gateway.Lines.Last(), "|stype_in=" + stypeIn + "|id=0|symbols=" + symbol + "|");
+            }
+        }
+
         [TestMethod]
         public async Task Subscribe_BeforeConnect_Throws()
         {

@@ -17,7 +17,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         /// <summary>
         /// A symbol of a subscription failed to resolve, or one to unsubscribe could not be removed: it does not resolve, is not subscribed, or another active subscription uses it. The session goes
-        /// on, and so do the request's other symbols.
+        /// on, and so do the request's other symbols. Only for a symbol without its symbology's format, which the live client refuses to send, does the gateway close the connection.
         /// </summary>
         SymbolResolutionFailed = 4,
 

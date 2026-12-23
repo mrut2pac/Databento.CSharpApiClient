@@ -1278,7 +1278,8 @@ namespace Databento.CSharpApiClient.UnitTests
 
             // another schema, another symbology, and the symbols of the refused call are free
             await harness.Client.SubscribeAsync(Schema.Definition, SymbolTypes.RawSymbol, new[] { "ESH7" });
-            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.Continuous, new[] { "ESH7" });
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "12345" });
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.InstrumentId, new[] { "12345" });
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESM7" });
         }
 
@@ -1436,6 +1437,19 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.Client.StartAsync();
 
             Assert.IsInstanceOfType((await harness.ReadAsync(1))[0], typeof(Mbp1RecordDbn));
+        }
+
+        [TestMethod]
+        public async Task SymbolTheGatewayFindsMalformed_EndsTheReadingWithItsErrorInsteadOfReconnecting()
+        {
+            Harness harness = new Harness(Auto());
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "Parent format should be ROOT.[FUT|OPT|SPOT]: ES.NEW", LiveErrorCode.SymbolResolutionFailed));
+            await harness.StartAsync(Schema.Trades);
+
+            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(2));
+
+            StringAssert.Contains(thrown.Message, "ES.NEW");
+            Assert.AreEqual(1, harness.Connections);
         }
 
         [DataTestMethod]

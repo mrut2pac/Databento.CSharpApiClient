@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -136,10 +137,42 @@ namespace Databento.CSharpApiClient
             }
         }
 
+        /// <summary>
+        /// Checks that a symbol has its symbology's format. The gateway closes the connection over one that does not, and with it ends every other subscription of the session; one that has the
+        /// format and does not resolve only brings an error record.
+        /// </summary>
+        private static void CheckSymbolFormat(string symbol, string stypeIn)
+        {
+            if(string.Equals(symbol, AllSymbols, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            // the formats are those the gateway's errors name; live, it took NQ.C.0 as it does NQ.c.0, and refused nq.fut
+            bool isWellFormed = stypeIn switch
+            {
+                SymbolTypes.Parent => Regex.IsMatch(symbol, @"^.+\.(FUT|OPT|SPOT)\z", RegexOptions.CultureInvariant),
+                SymbolTypes.Continuous => Regex.IsMatch(symbol, @"^.+\.[cnv]\.[0-9]+\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase),
+                SymbolTypes.InstrumentId => uint.TryParse(symbol, NumberStyles.None, CultureInfo.InvariantCulture, out _),
+                _ => true,
+            };
+            if(!isWellFormed)
+            {
+                throw new ArgumentException(
+                    "\"" + symbol + "\" is not a symbol of " + stypeIn + ", and the gateway ends a session over one: a parent is ROOT.FUT, ROOT.OPT or ROOT.SPOT, a continuous symbol ROOT.c.0 "
+                    + "(or n or v, and another rank), and an instrument ID a number.",
+                    "symbols");
+            }
+        }
+
         private async Task<int> SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
             CheckRequest(schema, stypeIn, symbols);
+            foreach(string symbol in symbols)
+            {
+                CheckSymbolFormat(symbol, stypeIn);
+            }
 
             // a wait canceled here sends nothing, so the session is kept
             cancellationToken.ThrowIfCancellationRequested();

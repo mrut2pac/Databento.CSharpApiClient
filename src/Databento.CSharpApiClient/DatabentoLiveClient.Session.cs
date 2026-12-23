@@ -72,7 +72,11 @@ namespace Databento.CSharpApiClient
         /// </param>
         /// <param name="cancellationToken">Cancels the sending.</param>
         /// <returns>The subscription's ID, which the client sends and the gateway's acknowledgement names.</returns>
-        /// <exception cref="ArgumentException">A value is empty or holds a character of the protocol's framing (<c>|</c>, <c>,</c> in a symbol, or a line break), or no symbol is given.</exception>
+        /// <exception cref="ArgumentException">
+        /// A value is empty or holds a character of the protocol's framing (<c>|</c>, <c>,</c> in a symbol, or a line break), no symbol is given, or a symbol does not have the format of
+        /// <paramref name="stypeIn"/>, over which the gateway would end the session: a parent is <c>ES.FUT</c> (or <c>.OPT</c>, <c>.SPOT</c>), a continuous symbol <c>ES.c.0</c>, an instrument ID
+        /// a number. A symbol that has it and does not resolve throws nothing: the gateway reports it in an error record.
+        /// </exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is before <see cref="DateTimeOffset.UnixEpoch"/>, or after what DBN's nanoseconds hold (2262).</exception>
         /// <exception cref="InvalidOperationException">
         /// The client is not connected, its session is closed, or the subscription is one it cannot take: a symbol subscribed already in the same
@@ -106,7 +110,7 @@ namespace Databento.CSharpApiClient
         /// <param name="symbols">Symbols to subscribe to.</param>
         /// <param name="cancellationToken">Cancels the sending.</param>
         /// <returns>The subscription's ID, which the client sends and the gateway's acknowledgement names.</returns>
-        /// <exception cref="ArgumentException"><paramref name="schema"/> is not mbo, a value is empty or holds a character of the protocol's framing, or no symbol is given.</exception>
+        /// <exception cref="ArgumentException"><paramref name="schema"/> is not mbo, or as for <see cref="SubscribeAsync"/>.</exception>
         /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or a symbol is subscribed to mbo in the same symbology already.</exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">
@@ -128,6 +132,7 @@ namespace Databento.CSharpApiClient
         /// and they can be subscribed again. The gateway acknowledges the request with a system record (<see cref="LiveSystemCode.UnsubscribeAck"/>); records of the
         /// symbols may come until then, and none after. A symbol it could not remove it reports in an error record (<see cref="LiveErrorCode.SymbolResolutionFailed"/>, or
         /// <see cref="LiveErrorCode.InvalidSubscription"/> when nothing of the schema is subscribed), and the session goes on; the client has then taken it off its own list all the same.
+        /// Unsubscribing during a replay ends it for those symbols; with none left in the schema, no <see cref="LiveSystemCode.ReplayCompleted"/> may come.
         /// </summary>
         /// <param name="schema">Schema to unsubscribe from, such as <see cref="Schema.Trades"/>.</param>
         /// <param name="stypeIn">

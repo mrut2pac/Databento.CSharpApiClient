@@ -216,6 +216,7 @@ await live.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7"
 ```
 
 - Subscriptions may overlap (`ESH7` with `ES.FUT` or `ES.c.0`): each record is sent once. Subscribing the same symbol twice in a schema and symbology throws.
+- A symbol must have its symbology's format (`ES.FUT` as a parent, `ES.c.0` as a continuous symbol), or `SubscribeAsync` throws: the gateway would end the whole session over it. One that has it and does not resolve only brings an error record.
 - The gateway acknowledges an unsubscribe with a system record (`UnsubscribeAck`), after which the removed symbols send nothing.
 - Unsubscribing a symbol the client has not subscribed to by name throws before anything is sent. One the gateway cannot remove comes back as an error record, and the session goes on.
 - Unsubscribing `ESH7` also ends a subscription to `ES.c.0` that resolved to it. A contract subscribed both by itself and through its parent (`NQH7` and `NQ.FUT`) goes on until both are unsubscribed.

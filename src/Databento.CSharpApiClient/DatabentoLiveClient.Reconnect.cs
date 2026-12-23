@@ -36,17 +36,17 @@ namespace Databento.CSharpApiClient
         /// Opens a new session with the same dataset's gateway, in the place of the client's last one, which is closed if it still is open: for callers that reconnect by themselves rather than
         /// with <see cref="DatabentoLiveOptions.AutoReconnect"/>. Then call <see cref="ResubscribeAsync"/>, <see cref="StartAsync"/> and <see cref="ReadAllAsync"/> again.
         /// </summary>
-        /// <param name="ct">Cancels the connection and the authentication.</param>
+        /// <param name="cancellationToken">Cancels the connection and the authentication.</param>
         /// <exception cref="InvalidOperationException">The client was never connected, or <see cref="ReadAllAsync"/> is being read.</exception>
         /// <exception cref="DatabentoLiveException">As for <see cref="ConnectAsync"/>; the client can try again.</exception>
         /// <exception cref="TimeoutException">The connection or the authentication took longer than its timeout.</exception>
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
-        public async Task ReconnectAsync(CancellationToken ct = default)
+        public async Task ReconnectAsync(CancellationToken cancellationToken = default)
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
-            ct.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             this.ThrowIfReading();
-            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
+            await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
                 LiveSession previousSession;
@@ -61,7 +61,7 @@ namespace Databento.CSharpApiClient
 
                 this.NoteFailure(previousSession);
                 this.reconnectAttempts = 0;
-                await this.ConnectSessionAsync(ct).ConfigureAwait(false);
+                await this.ConnectSessionAsync(cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -75,17 +75,17 @@ namespace Databento.CSharpApiClient
         /// Should the gateway then refuse the replay, <see cref="ReadAllAsync"/> gives its error record and fails, and the next reconnect asks for none.
         /// With <see cref="DatabentoLiveOptions.AutoReconnect"/> it reconnects without one instead, also when the start refused is that of a subscription made since the reconnect.
         /// </summary>
-        /// <param name="ct">Cancels the sending, which then closes the session if part of it was sent.</param>
+        /// <param name="cancellationToken">Cancels the sending, which then closes the session if part of it was sent.</param>
         /// <returns>Whether the records sent while disconnected are replayed; <see langword="false"/> when they are lost.</returns>
         /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, it has started already, or its records are being read.</exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
-        public async Task<bool> ResubscribeAsync(CancellationToken ct = default)
+        public async Task<bool> ResubscribeAsync(CancellationToken cancellationToken = default)
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
-            ct.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             this.ThrowIfReading();
-            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
+            await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
                 LiveSession currentSession = this.OpenSession();
@@ -94,7 +94,7 @@ namespace Databento.CSharpApiClient
                     throw new InvalidOperationException("Resubscribe before starting the session: the gateway replays nothing for a subscription made after the start.");
                 }
 
-                currentSession.ReplaysGap = await this.ResubscribeLockedAsync(currentSession, replayGap: !this.wasReplayRefused, ct).ConfigureAwait(false);
+                currentSession.ReplaysGap = await this.ResubscribeLockedAsync(currentSession, replayGap: !this.wasReplayRefused, cancellationToken).ConfigureAwait(false);
                 this.wasReplayRefused = false;
                 return currentSession.ReplaysGap;
             }
@@ -156,12 +156,12 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="failedSession">The session that failed, or whose replay was refused</param>
         /// <param name="failure">Its failure, or <see langword="null"/> when only its replay was refused; the new session then replays nothing, and is no further attempt</param>
-        /// <param name="ct">Cancels the reconnecting</param>
-        private async Task<LiveSession> ReconnectSessionAsync(LiveSession failedSession, DatabentoLiveException failure, CancellationToken ct)
+        /// <param name="cancellationToken">Cancels the reconnecting</param>
+        private async Task<LiveSession> ReconnectSessionAsync(LiveSession failedSession, DatabentoLiveException failure, CancellationToken cancellationToken)
         {
             LiveSession newSession;
             LiveReconnectedEventArgs eventArgs;
-            using(CancellationTokenSource linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct, this.disposeCancellation.Token))
+            using(CancellationTokenSource linkedCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, this.disposeCancellation.Token))
             {
                 bool holdsSendLock = false;
                 try
@@ -222,7 +222,7 @@ namespace Databento.CSharpApiClient
                 catch(OperationCanceledException ex)
                 {
                     ObjectDisposedException.ThrowIf(this.isDisposed, this);
-                    throw new OperationCanceledException("Reconnecting to the live gateway was canceled.", ex, ct);
+                    throw new OperationCanceledException("Reconnecting to the live gateway was canceled.", ex, cancellationToken);
                 }
                 finally
                 {
@@ -279,7 +279,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends the subscriptions not made on the session itself, under the send lock, and says whether they replay the gap.</summary>
-        private async Task<bool> ResubscribeLockedAsync(LiveSession targetSession, bool replayGap, CancellationToken ct)
+        private async Task<bool> ResubscribeLockedAsync(LiveSession targetSession, bool replayGap, CancellationToken cancellationToken)
         {
             // those made on the session itself, between ReconnectAsync and ResubscribeAsync, have been sent as their caller wanted
             List<LiveSubscription> unsentSubscriptions = this.subscriptions.FindAll(subscription => subscription.SentOnSession != targetSession);
@@ -304,7 +304,7 @@ namespace Databento.CSharpApiClient
             foreach(LiveSubscription subscription in unsentSubscriptions)
             {
                 bool snapshot = subscription.Snapshot && this.options.ReconnectSnapshot == ReconnectSnapshot.Resend;
-                await SendSubscriptionLinesAsync(targetSession, subscription, subscription.SentStart, snapshot, ct).ConfigureAwait(false);
+                await SendSubscriptionLinesAsync(targetSession, subscription, subscription.SentStart, snapshot, cancellationToken).ConfigureAwait(false);
                 subscription.SentOnSession = targetSession;
                 replayed |= subscription.SentStart.HasValue;
             }

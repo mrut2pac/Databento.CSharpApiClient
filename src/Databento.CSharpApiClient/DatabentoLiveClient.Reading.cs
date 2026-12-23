@@ -19,7 +19,7 @@ namespace Databento.CSharpApiClient
         /// while the session lives: it ends by the caller stopping, by cancellation, or by the session failing, each of which but stopping closes the session. With
         /// <see cref="DatabentoLiveOptions.AutoReconnect"/> a dropped or silent connection does not end it: it goes on with a new session, after <see cref="Reconnected"/> was raised.
         /// </summary>
-        /// <param name="ct">Cancels the wait for the next record, and closes the session.</param>
+        /// <param name="cancellationToken">Cancels the wait for the next record, and closes the session.</param>
         /// <exception cref="InvalidOperationException">The session has not started, or is being read already.</exception>
         /// <exception cref="DatabentoLiveException">
         /// Thrown while reading: the gateway went silent (<see cref="LiveFailureReason.HeartbeatTimeout"/>), closed or broke the connection (<see cref="LiveFailureReason.ConnectionClosed"/>,
@@ -28,13 +28,13 @@ namespace Databento.CSharpApiClient
         /// </exception>
         /// <exception cref="TimeoutException">Thrown while reading: the last attempt to reconnect took longer than its timeout.</exception>
         /// <exception cref="InvalidDataException">Thrown while reading: a record the client cannot read, such as one of an unknown type.</exception>
-        public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken ct = default)
+        public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken cancellationToken = default)
         {
             this.ThrowIfCannotRead();
-            return this.ReadRecordsAsync(ct);
+            return this.ReadRecordsAsync(cancellationToken);
         }
 
-        private async IAsyncEnumerable<IRecord> ReadRecordsAsync([EnumeratorCancellation] CancellationToken ct)
+        private async IAsyncEnumerable<IRecord> ReadRecordsAsync([EnumeratorCancellation] CancellationToken cancellationToken)
         {
             LiveSession currentSession;
             lock(this.stateLock)
@@ -52,7 +52,7 @@ namespace Databento.CSharpApiClient
                     DatabentoLiveException failure = null;
                     try
                     {
-                        record = await currentSession.NextRecordAsync(ct).ConfigureAwait(false);
+                        record = await currentSession.NextRecordAsync(cancellationToken).ConfigureAwait(false);
                     }
                     catch(DatabentoLiveException ex) when(this.IsReconnectedAfter(currentSession, ex))
                     {
@@ -64,7 +64,7 @@ namespace Databento.CSharpApiClient
                     if(failure != null || (isReplayRefusal && this.options.AutoReconnect))
                     {
                         currentSession.EndReading();
-                        currentSession = await this.ReconnectSessionAsync(currentSession, failure, ct).ConfigureAwait(false);
+                        currentSession = await this.ReconnectSessionAsync(currentSession, failure, cancellationToken).ConfigureAwait(false);
                         continue;
                     }
 

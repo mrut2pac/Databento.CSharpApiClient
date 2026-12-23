@@ -85,13 +85,13 @@ namespace Databento.CSharpApiClient.Live
         /// <param name="connectFunc">Opens a stream to a host and port</param>
         /// <param name="host">The gateway's host</param>
         /// <param name="dataset">Dataset of the session</param>
-        /// <param name="ct">Cancels the connection and the authentication</param>
-        public async Task ConnectAsync(Func<string, int, CancellationToken, Task<Stream>> connectFunc, string host, string dataset, CancellationToken ct)
+        /// <param name="cancellationToken">Cancels the connection and the authentication</param>
+        public async Task ConnectAsync(Func<string, int, CancellationToken, Task<Stream>> connectFunc, string host, string dataset, CancellationToken cancellationToken)
         {
             bool authenticating = false;
             try
             {
-                using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct))
+                using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
                     timeoutCancellation.CancelAfter(this.options.ConnectTimeout);
                     this.connectionStream = await connectFunc(host, this.options.GatewayPort, timeoutCancellation.Token).ConfigureAwait(false);
@@ -100,7 +100,7 @@ namespace Databento.CSharpApiClient.Live
                 // a Dispose during the connection found nothing to close, so the late connection is closed here, before anything is sent on it
                 ObjectDisposedException.ThrowIf(this.isDisposed, typeof(DatabentoLiveClient));
                 authenticating = true;
-                using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(ct))
+                using(CancellationTokenSource timeoutCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
                     timeoutCancellation.CancelAfter(this.options.AuthTimeout);
                     await this.AuthenticateAsync(dataset, timeoutCancellation.Token).ConfigureAwait(false);
@@ -112,7 +112,7 @@ namespace Databento.CSharpApiClient.Live
             {
                 this.Close();
                 ObjectDisposedException.ThrowIf(this.isDisposed, typeof(DatabentoLiveClient));
-                if(ex is OperationCanceledException && !ct.IsCancellationRequested)
+                if(ex is OperationCanceledException && !cancellationToken.IsCancellationRequested)
                 {
                     throw new TimeoutException(
                         authenticating
@@ -137,15 +137,15 @@ namespace Databento.CSharpApiClient.Live
 
         /// <summary>Starts the session: sends <c>start_session</c> and makes the decoder of what the gateway then sends.</summary>
         /// <param name="mbp1RecordsAreTbbo">Whether tbbo is subscribed, whose records come with mbp-1's type</param>
-        /// <param name="ct">Cancels the sending</param>
-        public async Task StartAsync(bool mbp1RecordsAreTbbo, CancellationToken ct)
+        /// <param name="cancellationToken">Cancels the sending</param>
+        public async Task StartAsync(bool mbp1RecordsAreTbbo, CancellationToken cancellationToken)
         {
             if(this.IsStarted)
             {
                 throw new InvalidOperationException("The session has started already.");
             }
 
-            await this.SendLineAsync("start_session", ct).ConfigureAwait(false);
+            await this.SendLineAsync("start_session", cancellationToken).ConfigureAwait(false);
             this.StartedAt = this.utcNowFunc();
             this.LastHeardAt = this.StartedAt;
             this.decoder = new LiveDbnDecoder(this.recordStream)
@@ -164,9 +164,9 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>Reads the metadata the gateway sends on the start, before the records.</summary>
-        public Task<DbnMetadata> ReadMetadataAsync(CancellationToken ct)
+        public Task<DbnMetadata> ReadMetadataAsync(CancellationToken cancellationToken)
         {
-            return this.ReadGuardedAsync(token => this.decoder.ReadMetadataAsync(token), ct);
+            return this.ReadGuardedAsync(token => this.decoder.ReadMetadataAsync(token), cancellationToken);
         }
 
         /// <summary>Marks an enumeration of the records as under way, which <see cref="Close"/> then leaves the decoder to.</summary>
@@ -197,9 +197,9 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>
         /// Reads the next record, heartbeats included. The connection's end throws, naming the gateway's error before it, and so does a refused schema's error record; either closes the session.
         /// </summary>
-        public async ValueTask<IRecord> NextRecordAsync(CancellationToken ct)
+        public async ValueTask<IRecord> NextRecordAsync(CancellationToken cancellationToken)
         {
-            IRecord record = await this.ReadGuardedAsync(token => this.decoder.NextRecordAsync(token), ct).ConfigureAwait(false);
+            IRecord record = await this.ReadGuardedAsync(token => this.decoder.NextRecordAsync(token), cancellationToken).ConfigureAwait(false);
             if(record == null)
             {
                 this.Close();
@@ -230,10 +230,10 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>Sends a control line, its newline added; the session must be open.</summary>
-        public Task SendLineAsync(string line, CancellationToken ct)
+        public Task SendLineAsync(string line, CancellationToken cancellationToken)
         {
             this.ThrowIfNotOpen();
-            return this.WriteToConnectionAsync(line, ct);
+            return this.WriteToConnectionAsync(line, cancellationToken);
         }
 
         /// <summary>Throws unless the session is connected and still open.</summary>
@@ -300,13 +300,13 @@ namespace Databento.CSharpApiClient.Live
         /// The handshake, as the C++ client does it: the gateway's greeting (<c>lsg_version=</c>), its challenge (<c>cram=</c>), the client's auth request, and the gateway's reply,
         /// <c>success=1|session_id=...</c> or <c>success=0|error=...</c>. What the gateway sends after the reply is kept for the session's records.
         /// </summary>
-        private async Task AuthenticateAsync(string dataset, CancellationToken ct)
+        private async Task AuthenticateAsync(string dataset, CancellationToken cancellationToken)
         {
             LiveControlLineReader lineReader = new LiveControlLineReader(this.connectionStream);
             string challenge = null;
             while(challenge == null)
             {
-                string line = await lineReader.ReadLineAsync(ct).ConfigureAwait(false)
+                string line = await lineReader.ReadLineAsync(cancellationToken).ConfigureAwait(false)
                     ?? throw new DatabentoLiveException(LiveFailureReason.ConnectionClosed, "The live gateway closed the connection before sending its authentication challenge.");
 
                 // the greeting, lsg_version=..., comes first and is passed over; an error in place of the challenge ends the handshake with its text
@@ -322,9 +322,9 @@ namespace Databento.CSharpApiClient.Live
                 }
             }
 
-            await this.WriteToConnectionAsync(this.AuthRequest(dataset, challenge), ct).ConfigureAwait(false);
+            await this.WriteToConnectionAsync(this.AuthRequest(dataset, challenge), cancellationToken).ConfigureAwait(false);
 
-            string reply = await lineReader.ReadLineAsync(ct).ConfigureAwait(false)
+            string reply = await lineReader.ReadLineAsync(cancellationToken).ConfigureAwait(false)
                 ?? throw new DatabentoLiveException(LiveFailureReason.ConnectionClosed, "The live gateway closed the connection before answering the authentication.");
             Dictionary<string, string> fields = ParseControlLine(reply);
             if(!fields.TryGetValue(SuccessKey, out string success))
@@ -420,13 +420,13 @@ namespace Databento.CSharpApiClient.Live
         /// Sends a control line. A send that fails or is canceled closes the session, as a failed read does: the gateway may hold part of the line, or part of a request split over several, so
         /// what it reads next is not known.
         /// </summary>
-        private async Task WriteToConnectionAsync(string line, CancellationToken ct)
+        private async Task WriteToConnectionAsync(string line, CancellationToken cancellationToken)
         {
             byte[] bytes = Encoding.UTF8.GetBytes(line + "\n");
             try
             {
-                await this.connectionStream.WriteAsync(bytes, ct).ConfigureAwait(false);
-                await this.connectionStream.FlushAsync(ct).ConfigureAwait(false);
+                await this.connectionStream.WriteAsync(bytes, cancellationToken).ConfigureAwait(false);
+                await this.connectionStream.FlushAsync(cancellationToken).ConfigureAwait(false);
             }
             catch(Exception ex)
             {
@@ -434,7 +434,7 @@ namespace Databento.CSharpApiClient.Live
                 ObjectDisposedException.ThrowIf(this.isDisposed, typeof(DatabentoLiveClient));
                 if(ex is OperationCanceledException)
                 {
-                    throw new OperationCanceledException("Sending to the live gateway was canceled, which closed the session.", ex, ct);
+                    throw new OperationCanceledException("Sending to the live gateway was canceled, which closed the session.", ex, cancellationToken);
                 }
 
                 // a session the reader closed has its connection disposed under the write
@@ -451,11 +451,11 @@ namespace Databento.CSharpApiClient.Live
         /// Runs a read of the session's stream and turns its failures into the client's: the watchdog's timeout is a heartbeat timeout, a broken connection is closed, and the caller's
         /// cancellation stays one. Any failure closes the session, since the stream's place is lost.
         /// </summary>
-        private async ValueTask<T> ReadGuardedAsync<T>(Func<CancellationToken, ValueTask<T>> readFunc, CancellationToken ct)
+        private async ValueTask<T> ReadGuardedAsync<T>(Func<CancellationToken, ValueTask<T>> readFunc, CancellationToken cancellationToken)
         {
             try
             {
-                return await readFunc(ct).ConfigureAwait(false);
+                return await readFunc(cancellationToken).ConfigureAwait(false);
             }
             catch(Exception ex) when(!(ex is DatabentoLiveException))
             {
@@ -471,7 +471,7 @@ namespace Databento.CSharpApiClient.Live
 
                 if(ex is OperationCanceledException)
                 {
-                    throw new OperationCanceledException("Reading the live session was canceled, which closed it.", ex, ct);
+                    throw new OperationCanceledException("Reading the live session was canceled, which closed it.", ex, cancellationToken);
                 }
 
                 // a session closed by a failed send has its connection, or the decoder, disposed under the read
@@ -491,9 +491,9 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>Runs a read of the session's stream that returns a task, as the metadata's does, with the failures mapped as for the records.</summary>
-        private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> readFunc, CancellationToken ct)
+        private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> readFunc, CancellationToken cancellationToken)
         {
-            return await this.ReadGuardedAsync(token => new ValueTask<T>(readFunc(token)), ct).ConfigureAwait(false);
+            return await this.ReadGuardedAsync(token => new ValueTask<T>(readFunc(token)), cancellationToken).ConfigureAwait(false);
         }
     }
 }

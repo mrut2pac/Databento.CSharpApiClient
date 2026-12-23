@@ -110,16 +110,16 @@ public sealed class DatabentoLiveClient : IDisposable, IAsyncDisposable
     public string SessionId { get; }        // after authentication
     public DbnMetadata Metadata { get; }    // after StartAsync
 
-    public Task ConnectAsync(string dataset, CancellationToken ct = default);
+    public Task ConnectAsync(string dataset, CancellationToken cancellationToken = default);
     // start: null = live only; a time = replay from it (by ts_event, inclusive); ReplayWindowStart = everything the gateway still holds (sends start=0)
     public static readonly DateTimeOffset ReplayWindowStart;   // DateTimeOffset.UnixEpoch, sent as 0
-    public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken ct = default);
-    public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken ct = default);
-    public Task<DbnMetadata> StartAsync(CancellationToken ct = default);
-    public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken ct = default);
+    public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default);
+    public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public Task<DbnMetadata> StartAsync(CancellationToken cancellationToken = default);
+    public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken cancellationToken = default);
 
-    public Task ReconnectAsync(CancellationToken ct = default);   // new session, same dataset; does not resubscribe
-    public Task<bool> ResubscribeAsync(CancellationToken ct = default); // resends the subscriptions in order; start per ReconnectReplay; whether the gap is replayed
+    public Task ReconnectAsync(CancellationToken cancellationToken = default);   // new session, same dataset; does not resubscribe
+    public Task<bool> ResubscribeAsync(CancellationToken cancellationToken = default); // resends the subscriptions in order; start per ReconnectReplay; whether the gap is replayed
 
     public event EventHandler<LiveReconnectedEventArgs> Reconnected; // raised after an automatic reconnect
 }
@@ -305,7 +305,7 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
 
 ## Testing
 
-- Unit: an internal connection factory (`Func<host, port, ct, Task<Stream>>`) lets tests supply a fake duplex stream. Cover greeting parse, CRAM response
+- Unit: an internal connection factory (`Func<host, port, cancellationToken, Task<Stream>>`) lets tests supply a fake duplex stream. Cover greeting parse, CRAM response
   (known challenge/key → known hash), auth line contents and options, auth failure, subscribe framing incl. 500-symbol chunking and `is_last`, snapshot
   frame, `start_session`, metadata then mixed records dispatched by rtype, symbol mapping → `Symbol`, heartbeat consumed vs delivered, heartbeat timeout
   (short interval), error record delivery, tbbo+mbp-1 rejection, auto-reconnect with resubscribe and the `Reconnected` event, cancellation closes the

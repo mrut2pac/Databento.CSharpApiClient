@@ -384,10 +384,10 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.StartAsync(Schema.Trades);
             using(CancellationTokenSource cancel = new CancellationTokenSource())
             {
-                harness.Client.DelayFunc = (delay, ct) =>
+                harness.Client.DelayFunc = (delay, cancellationToken) =>
                 {
                     cancel.Cancel();
-                    return Task.Delay(Timeout.Infinite, ct);
+                    return Task.Delay(Timeout.Infinite, cancellationToken);
                 };
 
                 await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => harness.ReadAsync(1, cancel.Token));
@@ -402,11 +402,11 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(Auto());
             harness.Gateway(end: true);
             await harness.StartAsync(Schema.Trades);
-            harness.Client.DelayFunc = (delay, ct) =>
+            harness.Client.DelayFunc = (delay, cancellationToken) =>
             {
                 harness.Client.Dispose();
-                Assert.IsTrue(ct.IsCancellationRequested);
-                return Task.Delay(Timeout.Infinite, ct);
+                Assert.IsTrue(cancellationToken.IsCancellationRequested);
+                return Task.Delay(Timeout.Infinite, cancellationToken);
             };
 
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => harness.ReadAsync(1));
@@ -1054,7 +1054,7 @@ namespace Databento.CSharpApiClient.UnitTests
             second.Handshake("Vh8Qk3mZpR7tW2xY9bN4cL6dF1gJ5sA0", Accepted);
             TaskCompletionSource<Stream> late = new TaskCompletionSource<Stream>(TaskCreationOptions.RunContinuationsAsynchronously);
             int connections = 0;
-            using(DatabentoLiveClient client = new DatabentoLiveClient(Auto(), (host, port, ct) => connections++ == 0 ? late.Task : Task.FromResult<Stream>(second)))
+            using(DatabentoLiveClient client = new DatabentoLiveClient(Auto(), (host, port, cancellationToken) => connections++ == 0 ? late.Task : Task.FromResult<Stream>(second)))
             {
                 Task connecting = client.ConnectAsync(Datasets.GlbxMdp3);
                 Task reconnecting = client.ReconnectAsync();
@@ -1104,13 +1104,13 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ByHand_ASubscriptionMadeMeanwhile_KeepsItsOwnStart_WhenTheGapIsLost()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Client.DelayFunc = (delay, ct) => throw new OperationCanceledException();
+            harness.Client.DelayFunc = (delay, cancellationToken) => throw new OperationCanceledException();
             harness.Gateway(end: true);
             harness.Gateway(end: true, Trade(80_000, 1));
             FakeGatewayStream third = harness.Gateway(end: false, Trade(80_000, 1), Trade(80_001, 2));
             await harness.StartAsync(Schema.Definition);
             await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => harness.ReadAsync(1));
-            harness.Client.DelayFunc = (delay, ct) => Task.CompletedTask;
+            harness.Client.DelayFunc = (delay, cancellationToken) => Task.CompletedTask;
             harness.Now = T0.AddHours(24);
             await harness.Client.ReconnectAsync();
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddHours(22));
@@ -1354,14 +1354,14 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public Harness(DatabentoLiveOptions options)
             {
-                this.Client = new DatabentoLiveClient(options, (host, port, ct) =>
+                this.Client = new DatabentoLiveClient(options, (host, port, cancellationToken) =>
                 {
                     this.Connections++;
                     return Task.FromResult(this.connections.Dequeue()());
                 })
                 {
                     UtcNowFunc = () => this.Now,
-                    DelayFunc = (delay, ct) =>
+                    DelayFunc = (delay, cancellationToken) =>
                     {
                         this.Delays.Add(delay);
                         this.OnDelay?.Invoke();
@@ -1449,10 +1449,10 @@ namespace Databento.CSharpApiClient.UnitTests
             }
 
             /// <summary>Reads the given number of records, canceling the read after 5 seconds so a broken test cannot hang.</summary>
-            public async Task<List<IRecord>> ReadAsync(int count, CancellationToken ct = default)
+            public async Task<List<IRecord>> ReadAsync(int count, CancellationToken cancellationToken = default)
             {
                 List<IRecord> records = new List<IRecord>();
-                using(CancellationTokenSource backstop = CancellationTokenSource.CreateLinkedTokenSource(ct))
+                using(CancellationTokenSource backstop = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
                     backstop.CancelAfter(TimeSpan.FromSeconds(5));
                     await foreach(IRecord record in this.Client.ReadAllAsync(backstop.Token))

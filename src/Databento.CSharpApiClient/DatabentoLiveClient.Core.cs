@@ -98,12 +98,12 @@ namespace Databento.CSharpApiClient
             return dataset.ToLowerInvariant().Replace('.', '-') + ".lsg.databento.com";
         }
 
-        private static async Task<Stream> ConnectTcpAsync(string host, int port, CancellationToken ct)
+        private static async Task<Stream> ConnectTcpAsync(string host, int port, CancellationToken cancellationToken)
         {
             Socket socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
             try
             {
-                await socket.ConnectAsync(host, port, ct).ConfigureAwait(false);
+                await socket.ConnectAsync(host, port, cancellationToken).ConfigureAwait(false);
                 return new NetworkStream(socket, ownsSocket: true);
             }
             catch
@@ -113,7 +113,7 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private async Task SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken ct)
+        private async Task SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken cancellationToken)
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
             CheckControlValue(schema, nameof(schema));
@@ -134,11 +134,11 @@ namespace Databento.CSharpApiClient
             }
 
             // a wait canceled here sends nothing, so the session is kept
-            ct.ThrowIfCancellationRequested();
-            await this.sendLock.WaitAsync(ct).ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, snapshot, ct).ConfigureAwait(false);
+                await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, snapshot, cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -147,10 +147,10 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends a subscription, under the send lock: its checks against the client's other subscriptions, its ID and its requests are one step.</summary>
-        private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken ct)
+        private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool snapshot, CancellationToken cancellationToken)
         {
             LiveSession currentSession = this.OpenSession();
-            ct.ThrowIfCancellationRequested();
+            cancellationToken.ThrowIfCancellationRequested();
             bool isTbbo = string.Equals(schema, Schema.Tbbo, StringComparison.Ordinal);
             bool isMbp1 = string.Equals(schema, Schema.Mbp1, StringComparison.Ordinal);
             if((isTbbo && this.IsSubscribed(Schema.Mbp1)) || (isMbp1 && this.IsSubscribed(Schema.Tbbo)))
@@ -193,7 +193,7 @@ namespace Databento.CSharpApiClient
                 SentStart = start,
                 SentOnSession = currentSession,
             };
-            await SendSubscriptionLinesAsync(currentSession, subscription, start, snapshot, ct).ConfigureAwait(false);
+            await SendSubscriptionLinesAsync(currentSession, subscription, start, snapshot, cancellationToken).ConfigureAwait(false);
 
             // kept only once it was sent whole: the caller of one that failed got the exception, and sends it again if it wants to
             this.subscriptions.Add(subscription);
@@ -209,7 +209,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends a subscription's requests, 500 symbols in each, the last one marked so.</summary>
-        private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool snapshot, CancellationToken ct)
+        private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool snapshot, CancellationToken cancellationToken)
         {
             StringBuilder prefix = new StringBuilder().Append("schema=").Append(subscription.Schema).Append("|stype_in=").Append(subscription.STypeIn);
             if(start.HasValue)
@@ -230,7 +230,7 @@ namespace Databento.CSharpApiClient
                 }
 
                 line.Append("|snapshot=").Append(snapshot ? '1' : '0').Append("|is_last=").Append(first + count == symbols.Count ? '1' : '0');
-                await targetSession.SendLineAsync(line.ToString(), ct).ConfigureAwait(false);
+                await targetSession.SendLineAsync(line.ToString(), cancellationToken).ConfigureAwait(false);
             }
         }
 
@@ -244,7 +244,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Makes a session, puts it in the place of the client's last one and connects it, so a <see cref="Dispose"/> meanwhile closes it.</summary>
-        private async Task<LiveSession> ConnectSessionAsync(CancellationToken ct)
+        private async Task<LiveSession> ConnectSessionAsync(CancellationToken cancellationToken)
         {
             LiveSession newSession;
             lock(this.stateLock)
@@ -254,7 +254,7 @@ namespace Databento.CSharpApiClient
                 this.session = newSession;
             }
 
-            await newSession.ConnectAsync(this.connectFunc, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, ct).ConfigureAwait(false);
+            await newSession.ConnectAsync(this.connectFunc, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, cancellationToken).ConfigureAwait(false);
             return newSession;
         }
     }

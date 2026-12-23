@@ -199,7 +199,7 @@ await live.ConnectAsync(Datasets.GlbxMdp3);
 await live.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "ES.FUT" });
 await live.StartAsync();
 
-await foreach (IRecord record in live.ReadAllAsync(ct))
+await foreach (IRecord record in live.ReadAllAsync(cancellationToken))
 {
     if (record is TradeRecordDbn trade)
         Console.WriteLine($"{trade.Symbol} {trade.Price} x {trade.Size}");   // Symbol is the contract's raw symbol, such as ESH7

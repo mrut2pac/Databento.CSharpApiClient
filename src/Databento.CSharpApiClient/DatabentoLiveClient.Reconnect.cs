@@ -91,7 +91,7 @@ namespace Databento.CSharpApiClient
                 LiveSession currentSession = this.OpenSession();
                 if(currentSession.IsStarted)
                 {
-                    throw new InvalidOperationException("Resubscribe before starting the session: the gateway replays nothing for a subscription made after the start.");
+                    throw new InvalidOperationException("Resubscribe before starting the session: the gateway takes no subscription with a start, as a replay needs, after that.");
                 }
 
                 currentSession.ReplaysGap = await this.ResubscribeLockedAsync(currentSession, replayGap: !this.wasReplayRefused, cancellationToken).ConfigureAwait(false);

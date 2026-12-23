@@ -174,9 +174,10 @@ namespace Databento.CSharpApiClient
                     "A session cannot subscribe to both tbbo and mbp-1, nor to one after unsubscribing from the other: up to DBN version 3 their records have the same type and cannot be told apart.");
             }
 
+            // sent all the same, it would end the session: the gateway answers "Can't set subscription start time after starting session" and closes the connection
             if(start.HasValue && currentSession.IsStarted)
             {
-                throw new InvalidOperationException("The session has started, and the gateway replays nothing for a subscription made after that: subscribe with a start before StartAsync.");
+                throw new InvalidOperationException("The session has started, and the gateway ends a session that is then sent a subscription with a start: subscribe with one before StartAsync.");
             }
 
             // the gateway would take it, and send each record once and replay from the older start; but it changes nothing a caller could not ask for the first time, so it is taken as a mistake

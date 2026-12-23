@@ -76,7 +76,8 @@ namespace Databento.CSharpApiClient
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is before <see cref="DateTimeOffset.UnixEpoch"/>, or after what DBN's nanoseconds hold (2262).</exception>
         /// <exception cref="InvalidOperationException">
         /// The client is not connected, its session is closed, or the subscription is one it cannot take: a symbol subscribed already in the same
-        /// schema and symbology, a <paramref name="start"/> after <see cref="StartAsync"/>, for which the gateway replays nothing, or tbbo and mbp-1 in one session, also after one was unsubscribed.
+        /// schema and symbology, a <paramref name="start"/> after <see cref="StartAsync"/>, for which the gateway would end the session, or tbbo and mbp-1 in one session, also after one was
+        /// unsubscribed.
         /// </exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">

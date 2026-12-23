@@ -22,8 +22,8 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         SymbolResolutionFailed = 4,
 
         /// <summary>
-        /// A subscription request was refused for a reason other than symbol resolution, such as a start time outside the replay window; the gateway then closes the connection. It is also sent for
-        /// an unsubscribe request to a schema with no active subscription, after which the session goes on.
+        /// A subscription request was refused for a reason other than symbol resolution, such as a start time outside the replay window or one given after the session started; the
+        /// gateway then closes the connection. It is also sent for an unsubscribe request to a schema with no active subscription, after which the session goes on.
         /// </summary>
         InvalidSubscription = 5,
 

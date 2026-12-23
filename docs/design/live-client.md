@@ -258,7 +258,9 @@ The symbol map goes with the session: the gateway sends a new session's mappings
 - Verified live 2026-12-23 (bbo-1s), what the gateway does with duplicates, sent past the client's check: it acknowledges each, before and after the start, and sends each quote once; one unsubscribe
   request ends them all. With starts it replays from the oldest, whichever came first (none then 3 minutes back, 1 minute then 3), each quote once, and says once that the replay finished. One of
   the four contracts began 280 s back for a start of 180 s, which is not explained.
-- `SubscribeAsync` with a `start` after `StartAsync` throws `InvalidOperationException` before sending: the gateway replays nothing for a subscription added to a started session.
+- `SubscribeAsync` with a `start` after `StartAsync` throws `InvalidOperationException` before sending, since the gateway ends the session over it. Verified live
+  2026-12-23 (bbo-1s), sent past the client's check for a symbol already subscribed and for a new one: no acknowledgement but `"Can't set subscription start time after starting session"` (code 5,
+  `is_last=1`), then the connection was closed. Databento's docs say only that such a subscription is "not eligible for intraday replay".
 - A reconnect holds the send lock, so a `SubscribeAsync` on another thread waits and goes to the new session. One made before the reader has noticed the drop throws, since the caller may be the
   reader itself, whose next read is what reconnects.
 - `Reconnected` is raised from within the read (possibly on a thread-pool thread), before the new session's first record: `FailedAt`, `ResumedAt`, `Attempts`, `GapReplayed`, `SnapshotReplayed`.

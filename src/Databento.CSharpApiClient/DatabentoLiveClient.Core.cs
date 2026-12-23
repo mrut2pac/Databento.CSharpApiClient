@@ -189,7 +189,7 @@ namespace Databento.CSharpApiClient
                 Symbols = symbols.ToArray(),
                 Start = start,
                 Snapshot = snapshot,
-                SubscribedAt = this.UtcNowFunc(),
+                SubscribedAt = this.GetUtcNow(),
                 SentStart = start,
                 SentOnSession = currentSession,
             };
@@ -250,11 +250,11 @@ namespace Databento.CSharpApiClient
             lock(this.stateLock)
             {
                 ObjectDisposedException.ThrowIf(this.isDisposed, this);
-                newSession = new LiveSession(this.options, () => this.SilenceTimeout, () => this.UtcNowFunc());
+                newSession = new LiveSession(this.options, () => this.SilenceTimeout, () => this.GetUtcNow());
                 this.session = newSession;
             }
 
-            await newSession.ConnectAsync(this.connectFunc, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, cancellationToken).ConfigureAwait(false);
+            await newSession.ConnectAsync(this.openConnection, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, cancellationToken).ConfigureAwait(false);
             return newSession;
         }
     }

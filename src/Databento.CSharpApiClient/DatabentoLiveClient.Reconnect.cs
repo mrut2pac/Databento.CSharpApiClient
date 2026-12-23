@@ -130,7 +130,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Gets or sets the wait before an attempt to reconnect, which the tests replace.</summary>
-        internal Func<TimeSpan, CancellationToken, Task> DelayFunc { get; set; } = Task.Delay;
+        internal Func<TimeSpan, CancellationToken, Task> DelayAsync { get; set; } = Task.Delay;
 
         /// <summary>Whether a failure of the session is one to reconnect after: the connection dropped or went silent, and not because the gateway ended the session with an error.</summary>
         private bool IsReconnectedAfter(LiveSession failedSession, DatabentoLiveException failure)
@@ -200,7 +200,7 @@ namespace Databento.CSharpApiClient
                             this.reconnectAttempts = Math.Max(this.reconnectAttempts, 1);
                         }
 
-                        await this.DelayFunc(this.DelayBeforeAttempt(lastFailure == null ? 1 : this.reconnectAttempts), linkedCancellation.Token).ConfigureAwait(false);
+                        await this.DelayAsync(this.DelayBeforeAttempt(lastFailure == null ? 1 : this.reconnectAttempts), linkedCancellation.Token).ConfigureAwait(false);
                         try
                         {
                             newSession = await this.ConnectSessionAsync(linkedCancellation.Token).ConfigureAwait(false);
@@ -217,7 +217,7 @@ namespace Databento.CSharpApiClient
 
                     newSession.BeginReading();
                     bool snapshotReplayed = this.options.ReconnectSnapshot == ReconnectSnapshot.Resend && this.subscriptions.Exists(subscription => subscription.Snapshot);
-                    eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.UtcNowFunc(), this.reconnectAttempts, newSession.ReplaysGap, snapshotReplayed);
+                    eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.GetUtcNow(), this.reconnectAttempts, newSession.ReplaysGap, snapshotReplayed);
                 }
                 catch(OperationCanceledException ex)
                 {
@@ -288,7 +288,7 @@ namespace Databento.CSharpApiClient
                 return targetSession.ReplaysGap;
             }
 
-            DateTimeOffset now = this.UtcNowFunc();
+            DateTimeOffset now = this.GetUtcNow();
             bool canReplay = this.replayTracker != null && replayGap && this.lastHeardAt.HasValue && now - this.lastHeardAt.Value <= LiveReplayTracker.ReplayWindow;
             if(canReplay)
             {

@@ -384,7 +384,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.StartAsync(Schema.Trades);
             using(CancellationTokenSource cancel = new CancellationTokenSource())
             {
-                harness.Client.DelayFunc = (delay, cancellationToken) =>
+                harness.Client.DelayAsync = (delay, cancellationToken) =>
                 {
                     cancel.Cancel();
                     return Task.Delay(Timeout.Infinite, cancellationToken);
@@ -402,7 +402,7 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(Auto());
             harness.Gateway(end: true);
             await harness.StartAsync(Schema.Trades);
-            harness.Client.DelayFunc = (delay, cancellationToken) =>
+            harness.Client.DelayAsync = (delay, cancellationToken) =>
             {
                 harness.Client.Dispose();
                 Assert.IsTrue(cancellationToken.IsCancellationRequested);
@@ -1104,13 +1104,13 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ByHand_ASubscriptionMadeMeanwhile_KeepsItsOwnStart_WhenTheGapIsLost()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Client.DelayFunc = (delay, cancellationToken) => throw new OperationCanceledException();
+            harness.Client.DelayAsync = (delay, cancellationToken) => throw new OperationCanceledException();
             harness.Gateway(end: true);
             harness.Gateway(end: true, Trade(80_000, 1));
             FakeGatewayStream third = harness.Gateway(end: false, Trade(80_000, 1), Trade(80_001, 2));
             await harness.StartAsync(Schema.Definition);
             await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => harness.ReadAsync(1));
-            harness.Client.DelayFunc = (delay, cancellationToken) => Task.CompletedTask;
+            harness.Client.DelayAsync = (delay, cancellationToken) => Task.CompletedTask;
             harness.Now = T0.AddHours(24);
             await harness.Client.ReconnectAsync();
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddHours(22));
@@ -1360,8 +1360,8 @@ namespace Databento.CSharpApiClient.UnitTests
                     return Task.FromResult(this.connections.Dequeue()());
                 })
                 {
-                    UtcNowFunc = () => this.Now,
-                    DelayFunc = (delay, cancellationToken) =>
+                    GetUtcNow = () => this.Now,
+                    DelayAsync = (delay, cancellationToken) =>
                     {
                         this.Delays.Add(delay);
                         this.OnDelay?.Invoke();

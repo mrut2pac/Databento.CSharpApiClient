@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-23
+
 ### Fixed
 - Decoding DBN is as fast as in 3.0.0 again. In 4.0.0 `DbnReader` and `DatabentoHistoricalClient` passed every record through one more async iterator than before, which made decoding with `DbnReader` about a third slower. The records read were the same.
 - A Historical API response that stalls after its headers no longer waits forever ([#108](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/108)). `DatabentoHistoricalOptions.Timeout` ended only the wait for the headers; now a read of a successful response's body that receives nothing for that long throws `TimeoutException`, for timeseries, batch file downloads and every other call. It limits each wait, not the whole download, so a large one that keeps coming still completes, and the time the caller spends between reads does not count. `DefaultHttpTransport` applies its `HttpClient`'s `Timeout`, so one built with your own `HttpClient` now limits each wait for the body to that: 100 seconds unless you set it, and no limit with `Timeout.InfiniteTimeSpan`. A client given another transport leaves the timeout to it.
@@ -394,7 +396,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.0...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.1...HEAD
+[4.0.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.10.0...v3.0.0
 [2.10.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.9.1...v2.10.0

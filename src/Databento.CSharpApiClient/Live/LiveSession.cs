@@ -82,7 +82,7 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets the schemas subscribed on this session, those unsubscribed since included: records of theirs may still come.</summary>
         public HashSet<string> SubscribedSchemas { get; } = new HashSet<string>(StringComparer.Ordinal);
 
-        /// <summary>Gets or sets whether an unsubscribe request was sent on this session, after which an error may be about it and not end the session.</summary>
+        /// <summary>Gets or sets whether an unsubscribe request was sent on this session, after which an <see cref="LiveErrorCode.InvalidSubscription"/> may be about it and not end the session.</summary>
         public bool HasUnsubscribed { get; set; }
 
         /// <summary>
@@ -391,10 +391,10 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Keeps an error that ends the session, or may: one whose code is unset, or unknown to the client, is told by whether the session goes on after it.</summary>
         private void KeepError(ErrorRecordDbn error)
         {
-            if(this.HasUnsubscribed && (error.Code == null || error.Code == LiveErrorCode.InvalidSubscription))
+            if(this.HasUnsubscribed && error.Code == LiveErrorCode.InvalidSubscription)
             {
-                // it may be about a symbol that could not be unsubscribed, which does not end the session: one that does not resolve has a code of its own, but Databento does not say which
-                // reports one that is not subscribed. Should it end this one after all, the next session tells: it has not unsubscribed anything
+                // "No active subscription for trades schema" has this code and does not end the session, as when the schema's only symbol had not resolved. Should another one end it after all,
+                // the next session tells: it has not unsubscribed anything
                 this.unclassifiedError = error.Message ?? string.Empty;
                 this.recordsFollowedError = true;
                 return;

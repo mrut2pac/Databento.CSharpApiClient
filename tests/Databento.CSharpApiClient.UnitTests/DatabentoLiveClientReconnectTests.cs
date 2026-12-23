@@ -1439,10 +1439,9 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [DataTestMethod]
-        [DataRow(null)]
-        [DataRow(LiveErrorCode.InvalidSubscription)]
-        [DataRow(LiveErrorCode.SymbolResolutionFailed)]
-        public async Task UnsubscribeRefusedByTheGateway_DeliversTheErrorAndStillReconnects(LiveErrorCode? code)
+        [DataRow(LiveErrorCode.InvalidSubscription, "No active subscription for trades schema")]
+        [DataRow(LiveErrorCode.SymbolResolutionFailed, "Cannot unsubscribe, no active subscription for: ESH7")]
+        public async Task UnsubscribeRefusedByTheGateway_DeliversTheErrorAndStillReconnects(LiveErrorCode code, string message)
         {
             Harness harness = new Harness(Auto());
             FakeGatewayStream firstGateway = harness.Gateway(endStream: false, Trade(0, 1));
@@ -1452,7 +1451,7 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
 
             // the connection ends right after the error, as it would after a fatal one
-            firstGateway.Send(LiveStreamBuilder.Error(3, "Failed to unsubscribe symbol: ESH7", code));
+            firstGateway.Send(LiveStreamBuilder.Error(3, message, code));
             firstGateway.End();
             List<IRecord> records = await harness.ReadAsync(2);
 

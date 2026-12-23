@@ -312,13 +312,19 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
 - A symbol the client is not subscribed to throws `InvalidOperationException` before sending, as a duplicate subscription does. A subscription not yet sent on the session, after `ReconnectAsync`,
   only leaves the list.
 - tbbo and mbp-1 exclude each other for as long as the session lasts, also after one is unsubscribed: records of it may still be on their way, and could not be told apart.
-- A symbol the gateway cannot remove comes back in an error record, whose code Databento does not document. One that does not resolve has `SymbolResolutionFailed`, as on subscribing (verified below);
-  the code for one that resolves and is not subscribed is unknown, since the client refuses to send those. Once a session has unsubscribed, neither
-  `InvalidSubscription` nor an unset code is therefore taken as fatal, so a drop after it reconnects. One that was fatal comes back on the next session, which has unsubscribed nothing, and ends it.
+- A symbol the gateway cannot remove comes back in an error record, and the session goes on (texts and codes below). One of them has `InvalidSubscription`, which otherwise ends a session, so once a
+  session has unsubscribed that code is not taken as fatal, and a drop after it reconnects. One that was fatal comes back on the next session, which has unsubscribed nothing, and ends it.
+- A raw symbol that a parent subscription covers too is refused by the gateway, while the client takes the raw subscription off its list: the records go on through the parent, as they should.
 - With `FromLastRecord`, a symbol unsubscribed and subscribed again has a hole in what was read. Should a caller, after `ReconnectAsync`, subscribe with a start of its own in a schema it has
   unsubscribed from, `ResubscribeAsync` leaves out no replayed record of that schema: some are read twice, none is lost.
-- Verified live 2026-12-23 (bbo-1s): `NQ.c.0`, removed by the raw symbol it had resolved to, sent nothing after the acknowledgement, `"Unsubscribe request for bbo-1s data processed"`,
-  while the ES contract went on. `ZZZZ9`, subscribed and then unsubscribed, brought `"Failed to resolve symbol: ZZZZ9"` (code 4) both times, before the acknowledgement.
+- Verified live 2026-12-23 (bbo-1s, with tbbo beside it), each removal by the quotes that stopped after the acknowledgement, `"Unsubscribe request for bbo-1s data processed"`:
+  - Removed: a raw symbol by its instrument ID, a continuous one by the raw symbol it resolved to, a parent as a parent, and by `ALL_SYMBOLS` sent as `raw_symbol` the raw and parent subscriptions
+    of the schema, the other schemas going on. Unsubscribing raw `ESH7` ended an `ES.c.0` subscription with it. A symbol removed could be subscribed again.
+  - Refused with `SymbolResolutionFailed` (code 4) before the acknowledgement, everything left as it was: `"Cannot unsubscribe, no active subscription for: CLH7"`;
+    `"Cannot unsubscribe, the following symbol is used by an active subscription: NQH7"`, for a contract under a subscribed parent, also when it was subscribed raw as well, and for `ES.FUT` while
+    `ESH7` was subscribed raw; `"Failed to resolve symbol: ZZZZ9"`.
+  - Refused with `InvalidSubscription` (code 5) and no acknowledgement, the session going on: `"No active subscription for bbo-1s schema"`, when nothing was left in the schema.
+  - Not tried: whether a raw subscription refused because of its parent ends with the parent, and removing symbols of an `ALL_SYMBOLS` subscription.
 
 ### Closing
 

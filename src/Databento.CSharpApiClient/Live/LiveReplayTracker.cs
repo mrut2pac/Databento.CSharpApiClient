@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using Databento.CSharpApiClient.DataModel;
 using Databento.CSharpApiClient.DataModel.Dbn;
@@ -23,6 +24,27 @@ namespace Databento.CSharpApiClient.Live
         private static readonly TimeSpan ClockMargin = TimeSpan.FromSeconds(5);
 
         private readonly Dictionary<RType, SchemaPosition> schemaPositions = new Dictionary<RType, SchemaPosition>();
+        private readonly HashSet<string> unsubscribedSchemas = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Forgets the last session's replays, which ended with it: each of the new session's own is noted as it is asked for.</summary>
+        public void BeginSession()
+        {
+            foreach(SchemaPosition schemaPosition in this.schemaPositions.Values)
+            {
+                schemaPosition.SkipsReadRecords = false;
+                schemaPosition.ReplayingSubscriptions.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Takes note that symbols of a schema were unsubscribed, so an instrument subscribed again may have missed records older than its last one. Unlike the others this may be called while
+        /// the records are read, and only under the client's send lock.
+        /// </summary>
+        /// <param name="schema">The schema</param>
+        public void NoteUnsubscribed(string schema)
+        {
+            this.unsubscribedSchemas.Add(schema);
+        }
 
         /// <summary>Takes note that the gateway replays a subscription from the start its caller gave, so a drop before the replay finishes starts it over.</summary>
         /// <param name="subscription">The subscription, sent with its own start</param>
@@ -68,8 +90,12 @@ namespace Databento.CSharpApiClient.Live
                     subscription.SentStart = oldest;
                 }
 
+                // a subscription its caller made on this session with its own start may ask for records missed while its symbol was unsubscribed, which look like read ones: then none are left out,
+                // since one read twice is better than one lost
+                bool mayReplayMissedRecords = this.unsubscribedSchemas.Contains(subscription.Schema)
+                    && schemaPosition.ReplayingSubscriptions.Any(replayingSubscription => !subscriptions.Contains(replayingSubscription));
                 schemaPosition.ReplayingSubscriptions.Add(subscription);
-                schemaPosition.SkipsReadRecords = true;
+                schemaPosition.SkipsReadRecords = !mayReplayMissedRecords;
             }
         }
 

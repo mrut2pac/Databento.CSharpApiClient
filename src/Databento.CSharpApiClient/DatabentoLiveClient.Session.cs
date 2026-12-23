@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -69,18 +70,19 @@ namespace Databento.CSharpApiClient
         /// gateway still holds. The gateway refuses a start older than its window, about 24 hours, with an error record and closes the connection.
         /// </param>
         /// <param name="cancellationToken">Cancels the sending.</param>
+        /// <returns>The subscription's ID, which the client sends and the gateway's acknowledgement names.</returns>
         /// <exception cref="ArgumentException">A value is empty or holds a character of the protocol's framing (<c>|</c>, <c>,</c> in a symbol, or a line break), or no symbol is given.</exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="start"/> is before <see cref="DateTimeOffset.UnixEpoch"/>, or after what DBN's nanoseconds hold (2262).</exception>
         /// <exception cref="InvalidOperationException">
         /// The client is not connected, its session is closed, or the subscription is one it cannot take: a symbol subscribed already in the same
-        /// schema and symbology, a <paramref name="start"/> after <see cref="StartAsync"/>, for which the gateway replays nothing, or tbbo and mbp-1 in one session.
+        /// schema and symbology, a <paramref name="start"/> after <see cref="StartAsync"/>, for which the gateway replays nothing, or tbbo and mbp-1 in one session, also after one was unsubscribed.
         /// </exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
         /// <exception cref="OperationCanceledException">
         /// <paramref name="cancellationToken"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, as the gateway may hold half of it.
         /// </exception>
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
-        public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default)
+        public Task<int> SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default)
         {
             if(start.HasValue && (start.Value < DateTimeOffset.UnixEpoch || start.Value > LatestStart))
             {
@@ -101,6 +103,7 @@ namespace Databento.CSharpApiClient
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>, such as <see cref="SymbolTypes.RawSymbol"/>.</param>
         /// <param name="symbols">Symbols to subscribe to.</param>
         /// <param name="cancellationToken">Cancels the sending.</param>
+        /// <returns>The subscription's ID, which the client sends and the gateway's acknowledgement names.</returns>
         /// <exception cref="ArgumentException"><paramref name="schema"/> is not mbo, a value is empty or holds a character of the protocol's framing, or no symbol is given.</exception>
         /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or a symbol is subscribed to mbo in the same symbology already.</exception>
         /// <exception cref="DatabentoLiveException">The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed.</exception>
@@ -108,7 +111,7 @@ namespace Databento.CSharpApiClient
         /// <paramref name="cancellationToken"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, as the gateway may hold half of it.
         /// </exception>
         /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
-        public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default)
+        public Task<int> SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default)
         {
             if(!string.Equals(schema, Schema.Mbo, StringComparison.Ordinal))
             {
@@ -116,6 +119,57 @@ namespace Databento.CSharpApiClient
             }
 
             return this.SendSubscriptionAsync(schema, stypeIn, symbols, null, requestSnapshot: true, cancellationToken);
+        }
+
+        /// <summary>
+        /// Takes symbols off the client's subscriptions to a schema, before or after <see cref="StartAsync"/>: any of them, whichever calls subscribed them. A reconnect does not send them again,
+        /// and they can be subscribed again. The gateway acknowledges the request with a system record (<see cref="LiveSystemCode.UnsubscribeAck"/>), and records sent before it still come. A
+        /// symbol it could not remove it reports in an error record, and the session goes on; the client has then taken it off its own list all the same.
+        /// </summary>
+        /// <param name="schema">Schema to unsubscribe from, such as <see cref="Schema.Trades"/>.</param>
+        /// <param name="stypeIn">
+        /// Symbology of <paramref name="symbols"/>: <see cref="SymbolTypes.RawSymbol"/>, <see cref="SymbolTypes.InstrumentId"/> or <see cref="SymbolTypes.Parent"/>. A parent subscription is
+        /// removed only as a parent, and one to a continuous symbol by the raw symbol or instrument ID it resolved to, once <see cref="ReadAllAsync"/> has read its symbol-mapping record;
+        /// until then it stays among the active subscriptions. A raw symbol so ends every subscription that resolved to it, not only the one made with it.
+        /// </param>
+        /// <param name="symbols">Symbols to unsubscribe, or <c>ALL_SYMBOLS</c> alone for every subscription to the schema.</param>
+        /// <param name="cancellationToken">Cancels the sending.</param>
+        /// <exception cref="ArgumentException">
+        /// <paramref name="stypeIn"/> is another symbology, <c>ALL_SYMBOLS</c> is not alone, a value is empty or holds a character of the protocol's framing, or no symbol is given.
+        /// </exception>
+        /// <exception cref="InvalidOperationException">The client is not connected, its session is closed, or it has not subscribed to one of the symbols by name; nothing is removed.</exception>
+        /// <exception cref="DatabentoLiveException">
+        /// The connection broke while sending (<see cref="LiveFailureReason.ConnectionClosed"/>); the session is then closed, and the subscriptions stay as they were.
+        /// </exception>
+        /// <exception cref="OperationCanceledException">
+        /// <paramref name="cancellationToken"/> was canceled: before anything was sent, the session is kept; once a request was sent in part, it is closed, as the gateway may hold half of it.
+        /// </exception>
+        /// <exception cref="ObjectDisposedException">The client was disposed.</exception>
+        public async Task UnsubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default)
+        {
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
+            CheckRequest(schema, stypeIn, symbols);
+            if(stypeIn != SymbolTypes.RawSymbol && stypeIn != SymbolTypes.InstrumentId && stypeIn != SymbolTypes.Parent)
+            {
+                throw new ArgumentException("The gateway unsubscribes symbols by raw_symbol, instrument_id or parent, not by " + stypeIn + ".", nameof(stypeIn));
+            }
+
+            if(symbols.Count > 1 && symbols.Contains(AllSymbols, StringComparer.Ordinal))
+            {
+                throw new ArgumentException(AllSymbols + " stands for every symbol of the schema, so it is given alone.", nameof(symbols));
+            }
+
+            // a wait canceled here sends nothing, so the session is kept
+            cancellationToken.ThrowIfCancellationRequested();
+            await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await this.SendUnsubscriptionLockedAsync(schema, stypeIn, symbols, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                this.sendLock.Release();
+            }
         }
 
         /// <summary>
@@ -159,18 +213,29 @@ namespace Databento.CSharpApiClient
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>.</param>
         /// <param name="symbols">Symbols to subscribe to.</param>
         /// <param name="start"><see langword="null"/> for live records only; otherwise the time to replay from, or <see cref="ReplayWindowStart"/>.</param>
-        public void Subscribe(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null)
+        /// <returns>The subscription's ID, which the client sends and the gateway's acknowledgement names.</returns>
+        public int Subscribe(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null)
         {
-            this.SubscribeAsync(schema, stypeIn, symbols, start).GetAwaiter().GetResult();
+            return this.SubscribeAsync(schema, stypeIn, symbols, start).GetAwaiter().GetResult();
         }
 
         /// <summary>Synchronous counterpart of <see cref="SubscribeWithSnapshotAsync"/>.</summary>
         /// <param name="schema">Schema of the records: <see cref="Schema.Mbo"/>.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>.</param>
         /// <param name="symbols">Symbols to subscribe to.</param>
-        public void SubscribeWithSnapshot(string schema, string stypeIn, IReadOnlyList<string> symbols)
+        /// <returns>The subscription's ID, which the client sends and the gateway's acknowledgement names.</returns>
+        public int SubscribeWithSnapshot(string schema, string stypeIn, IReadOnlyList<string> symbols)
         {
-            this.SubscribeWithSnapshotAsync(schema, stypeIn, symbols).GetAwaiter().GetResult();
+            return this.SubscribeWithSnapshotAsync(schema, stypeIn, symbols).GetAwaiter().GetResult();
+        }
+
+        /// <summary>Synchronous counterpart of <see cref="UnsubscribeAsync"/>.</summary>
+        /// <param name="schema">Schema to unsubscribe from.</param>
+        /// <param name="stypeIn">Symbology of <paramref name="symbols"/>: raw symbol, instrument ID or parent.</param>
+        /// <param name="symbols">Symbols to unsubscribe, or <c>ALL_SYMBOLS</c> alone for every subscription to the schema.</param>
+        public void Unsubscribe(string schema, string stypeIn, IReadOnlyList<string> symbols)
+        {
+            this.UnsubscribeAsync(schema, stypeIn, symbols).GetAwaiter().GetResult();
         }
 
         /// <summary>Synchronous counterpart of <see cref="StartAsync"/>.</summary>

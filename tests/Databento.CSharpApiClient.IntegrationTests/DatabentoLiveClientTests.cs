@@ -10,6 +10,7 @@ using Databento.CSharpApiClient.DataModel.Symbology;
 using Databento.CSharpApiClient.Exceptions;
 
 using Xunit;
+using Xunit.Abstractions;
 
 namespace Databento.CSharpApiClient.IntegrationTests
 {
@@ -20,6 +21,13 @@ namespace Databento.CSharpApiClient.IntegrationTests
     public class DatabentoLiveClientTests : IntegrationTestBase
     {
         private static readonly TimeSpan ReadFor = TimeSpan.FromSeconds(20);
+
+        private readonly ITestOutputHelper output;
+
+        public DatabentoLiveClientTests(ITestOutputHelper output)
+        {
+            this.output = output;
+        }
 
         [SkippableFact]
         public async Task Tbbo_FrontEsContract_SendsTheAckTheMappingAndRecordsWithTheSymbol()
@@ -90,6 +98,56 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         [SkippableFact]
+        public async Task Unsubscribe_ContinuousAndUnresolvedSymbols_StopsTheOneAndReportsTheOther()
+        {
+            this.SkipIfNoApiKey();
+            const string unresolvable = "ZZZZ9";
+            string contract = await this.FrontEsContractAsync();
+            DatabentoLiveClient session = null;
+            string removedContract = null;
+
+            // the NQ contract is removed by the raw symbol its continuous one resolved to; the client knows of the unresolvable symbol, so only the gateway refuses to remove it
+            List<IRecord> records = await this.ReadSessionAsync(
+                async (client, cancellationToken) =>
+                {
+                    session = client;
+                    await client.SubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { contract, unresolvable }, null, cancellationToken);
+                    await client.SubscribeAsync(Schema.Bbo1Sec, SymbolTypes.Continuous, new[] { "NQ.c.0" }, null, cancellationToken);
+                },
+                received =>
+                {
+                    if(removedContract == null)
+                    {
+                        SymbolMappingRecordDbn mapping = received.OfType<SymbolMappingRecordDbn>().FirstOrDefault(m => m.STypeInSymbol == "NQ.c.0");
+                        if(mapping != null && received.OfType<BboRecordDbn>().Any(bbo => bbo.Symbol == mapping.STypeOutSymbol))
+                        {
+                            removedContract = mapping.STypeOutSymbol;
+                            session.Unsubscribe(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { removedContract, unresolvable });
+                        }
+
+                        return false;
+                    }
+
+                    int acknowledged = AcknowledgedAt(received);
+                    return acknowledged >= 0 && received.Skip(acknowledged).OfType<BboRecordDbn>().Count() >= 5;
+                });
+
+            foreach(IRecord record in records.Where(r => r is ErrorRecordDbn || (r is SystemRecordDbn system && system.Code != LiveSystemCode.EndOfInterval)))
+            {
+                this.output.WriteLine(record is ErrorRecordDbn error ? "error " + error.Code + ": " + error.Message : ((SystemRecordDbn)record).Code + ": " + ((SystemRecordDbn)record).Message);
+            }
+
+            Skip.If(removedContract == null, "No NQ quote came, so the market is closed and there is nothing to see stop.");
+            int acknowledgedAt = AcknowledgedAt(records);
+            Assert.True(acknowledgedAt >= 0, "The gateway acknowledges the unsubscribe request.");
+            List<BboRecordDbn> laterQuotes = records.Skip(acknowledgedAt).OfType<BboRecordDbn>().ToList();
+            Assert.True(laterQuotes.Count >= 5, "The other symbol's quotes go on after the error.");
+            Assert.All(laterQuotes, bbo => Assert.Equal(contract, bbo.Symbol));
+            Assert.Equal(2, records.OfType<ErrorRecordDbn>().Count(error => error.Message.Contains(unresolvable, StringComparison.Ordinal)));
+            Assert.Equal(contract, Assert.Single(Assert.Single(session.ActiveSubscriptions).Symbols));
+        }
+
+        [SkippableFact]
         public async Task Mbo_NotCoveredByTheLicense_EndsSkipped()
         {
             this.SkipIfNoApiKey();
@@ -126,6 +184,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
             Assert.Contains(records, r => r is SystemRecordDbn system && system.Code == LiveSystemCode.SubscriptionAck);
             Assert.Equal(contract, Assert.Single(records.OfType<SymbolMappingRecordDbn>()).STypeOutSymbol);
             Assert.True(records.OfType<SystemRecordDbn>().Count(system => system.IsHeartbeat) >= 2, "Heartbeats come every 5 seconds on a quiet zstd session.");
+        }
+
+        /// <summary>Where the gateway's acknowledgment of an unsubscribe request is among the records, or -1.</summary>
+        private static int AcknowledgedAt(List<IRecord> records)
+        {
+            return records.FindIndex(r => r is SystemRecordDbn system && system.Code == LiveSystemCode.UnsubscribeAck);
         }
 
         /// <summary>

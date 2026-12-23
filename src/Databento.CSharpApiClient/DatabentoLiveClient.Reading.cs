@@ -68,6 +68,12 @@ namespace Databento.CSharpApiClient
                         continue;
                     }
 
+                    // only for symbols subscribed by name, so the mappings of a whole dataset are not kept
+                    if(record is SymbolMappingRecordDbn mapping && mapping.STypeInSymbol != null && this.symbolMappings.ContainsKey(mapping.STypeInSymbol))
+                    {
+                        this.symbolMappings[mapping.STypeInSymbol] = mapping;
+                    }
+
                     if(this.replayTracker != null && !this.replayTracker.Accept(record))
                     {
                         continue;

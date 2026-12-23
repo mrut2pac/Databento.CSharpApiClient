@@ -79,6 +79,12 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets or sets whether the session's subscriptions replay the gap since the session before it, so a refused replay is the client's to handle.</summary>
         public bool ReplaysGap { get; set; }
 
+        /// <summary>Gets the schemas subscribed on this session, those unsubscribed since included: records of theirs may still come.</summary>
+        public HashSet<string> SubscribedSchemas { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>Gets or sets whether an unsubscribe request was sent on this session, after which an error may be about it and not end the session.</summary>
+        public bool HasUnsubscribed { get; set; }
+
         /// <summary>
         /// Opens the connection with <paramref name="openConnection"/> and authenticates on it, each within its timeout. Any failure closes the session.
         /// </summary>
@@ -385,6 +391,15 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Keeps an error that ends the session, or may: one whose code is unset, or unknown to the client, is told by whether the session goes on after it.</summary>
         private void KeepError(ErrorRecordDbn error)
         {
+            if(this.HasUnsubscribed && (error.Code == null || error.Code == LiveErrorCode.InvalidSubscription))
+            {
+                // it may be about a symbol that could not be unsubscribed, which does not end the session: one that does not resolve has a code of its own, but Databento does not say which
+                // reports one that is not subscribed. Should it end this one after all, the next session tells: it has not unsubscribed anything
+                this.unclassifiedError = error.Message ?? string.Empty;
+                this.recordsFollowedError = true;
+                return;
+            }
+
             switch(error.Code)
             {
                 case LiveErrorCode.SymbolResolutionFailed:

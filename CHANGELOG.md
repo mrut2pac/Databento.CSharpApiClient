@@ -23,6 +23,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
   - `ReconnectSnapshot` (`Resend` by default, or `None`) says whether mbo subscriptions made with a snapshot ask for a new one.
   - The `Reconnected` event tells of each automatic reconnect before the new session's first record: `FailedAt`, `ResumedAt`, `Attempts`, `GapReplayed` and `SnapshotReplayed`.
   - `ReconnectAsync` and `ResubscribeAsync`, with synchronous forms, do it by hand: then call `StartAsync` and `ReadAllAsync` again. `ResubscribeAsync` returns whether the gap is replayed.
+- `DatabentoLiveClient.UnsubscribeAsync(schema, stypeIn, symbols)` and `Unsubscribe` take symbols off a session ([#99](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/99)): any of the subscribed ones, or `ALL_SYMBOLS` for a whole schema. A reconnect does not send them again, and they can be subscribed again.
+  - `stypeIn` is `raw_symbol`, `instrument_id` or `parent`. A continuous symbol is removed by the raw symbol or instrument ID it resolved to, once its symbol-mapping record was read. A symbol the client is not subscribed to throws `InvalidOperationException` before sending.
+  - `SubscribeAsync` and `SubscribeWithSnapshotAsync`, and their synchronous forms, return the subscription's ID, which the gateway's acknowledgement names.
+  - `ActiveSubscriptions` lists the subscriptions as they are now (`LiveSubscriptionInfo`: `Id`, `Schema`, `STypeIn`, `Symbols`, `Start`, `WithSnapshot`), and can be read from any thread.
 
 ### Changed
 - `DatabentoHistoricalClient` and `DatabentoHistoricalJsonClient` copy their `DatabentoHistoricalOptions` at construction, as `DatabentoLiveClient` does its options. Before, they kept the caller's object, so a change made to it later reached the requests sent after it; now it reaches only clients built after the change.

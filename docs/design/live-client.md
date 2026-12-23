@@ -113,8 +113,10 @@ public sealed class DatabentoLiveClient : IDisposable, IAsyncDisposable
     public Task ConnectAsync(string dataset, CancellationToken cancellationToken = default);
     // start: null = live only; a time = replay from it (by ts_event, inclusive); ReplayWindowStart = everything the gateway still holds (sends start=0)
     public static readonly DateTimeOffset ReplayWindowStart;   // DateTimeOffset.UnixEpoch, sent as 0
-    public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default);
-    public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public Task<int> SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default);
+    public Task<int> SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public Task UnsubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public IReadOnlyList<LiveSubscriptionInfo> ActiveSubscriptions { get; }
     public Task<DbnMetadata> StartAsync(CancellationToken cancellationToken = default);
     public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken cancellationToken = default);
 
@@ -298,6 +300,25 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
   minute left that minute's bar out; two trades subscriptions got one `"Finished trades replay"`; each instrument's records came in ts_recv order, 1,249 trades sharing it with the one before.
 - Verified live 2026-12-22 (trades, tbbo and bbo-1s of ESH7 and NQH7): the connection was cut mid-stream and came back after 18 s, beside a second session that stayed up. Every record was read
   once and in the same order as on that session, the 263 ESH7 and 240 NQH7 trades of the outage among them, ts_recv and ts_in_delta aside.
+
+### Unsubscribing (#99)
+
+- Request: `unsubscribe|schema=<s>|stype_in=<t>|symbols=<csv>|is_last=<0|1>`, 500 symbols a line, under the send lock. It has no ID, and the acknowledgement is a system record, `UnsubscribeAck`.
+- The client keeps one list, of what is subscribed now, rather than the subscriptions and the unsubscriptions to send again in order, as the C++ client does: the list does not grow with a caller
+  that subscribes and unsubscribes all day, and it is what `ActiveSubscriptions` gives. Symbols leave it once the request was sent whole.
+- The gateway takes a raw or continuous subscription off by raw symbol or instrument ID, and a parent only as a parent. So the client keeps the last mapping of each symbol subscribed by
+  name, across reconnects, and a symbol to remove ends every subscription that has it or resolved to it. Before its mapping was read, only the symbol as it was subscribed is known: a continuous
+  subscription then stays on the list, though the gateway may have removed its instrument with a raw one. One symbol of an `ALL_SYMBOLS` subscription cannot be removed.
+- A symbol the client is not subscribed to throws `InvalidOperationException` before sending, as a duplicate subscription does. A subscription not yet sent on the session, after `ReconnectAsync`,
+  only leaves the list.
+- tbbo and mbp-1 exclude each other for as long as the session lasts, also after one is unsubscribed: records of it may still be on their way, and could not be told apart.
+- A symbol the gateway cannot remove comes back in an error record, whose code Databento does not document. One that does not resolve has `SymbolResolutionFailed`, as on subscribing (verified below);
+  the code for one that resolves and is not subscribed is unknown, since the client refuses to send those. Once a session has unsubscribed, neither
+  `InvalidSubscription` nor an unset code is therefore taken as fatal, so a drop after it reconnects. One that was fatal comes back on the next session, which has unsubscribed nothing, and ends it.
+- With `FromLastRecord`, a symbol unsubscribed and subscribed again has a hole in what was read. Should a caller, after `ReconnectAsync`, subscribe with a start of its own in a schema it has
+  unsubscribed from, `ResubscribeAsync` leaves out no replayed record of that schema: some are read twice, none is lost.
+- Verified live 2026-12-23 (bbo-1s): `NQ.c.0`, removed by the raw symbol it had resolved to, sent nothing after the acknowledgement, `"Unsubscribe request for bbo-1s data processed"`,
+  while the ES contract went on. `ZZZZ9`, subscribed and then unsubscribed, brought `"Failed to resolve symbol: ZZZZ9"` (code 4) both times, before the acknowledgement.
 
 ### Closing
 

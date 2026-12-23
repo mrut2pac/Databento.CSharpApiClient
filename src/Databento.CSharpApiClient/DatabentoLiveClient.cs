@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -43,6 +44,12 @@ namespace Databento.CSharpApiClient
         private readonly SemaphoreSlim sendLock = new SemaphoreSlim(1, 1);
         private LiveSession session;
         private int nextSubscriptionId;
+
+        // what each symbol subscribed by itself, not as a parent, last resolved to, or null until its mapping was read; the reader sets it while a caller may be unsubscribing
+        private readonly ConcurrentDictionary<string, SymbolMappingRecordDbn> symbolMappings = new ConcurrentDictionary<string, SymbolMappingRecordDbn>(StringComparer.Ordinal);
+
+        // what ActiveSubscriptions gives: made anew whenever the subscriptions change and never changed itself, so any thread can read it
+        private volatile IReadOnlyList<LiveSubscriptionInfo> activeSubscriptions = Array.Empty<LiveSubscriptionInfo>();
         private bool isReading;
         private bool isDisposed;
 
@@ -86,6 +93,12 @@ namespace Databento.CSharpApiClient
         /// replay: <see cref="DateTimeOffset.MinValue"/>, as DBN's 0 reads, for one from <see cref="ReplayWindowStart"/>.
         /// </summary>
         public DbnMetadata Metadata { get; private set; }
+
+        /// <summary>
+        /// Gets the subscriptions a reconnect sends again, in the order they were made, without what was unsubscribed since. Each call gives the list as it then is, which later changes leave
+        /// alone, so any thread may read it.
+        /// </summary>
+        public IReadOnlyList<LiveSubscriptionInfo> ActiveSubscriptions => this.activeSubscriptions;
 
         /// <summary>Gets or sets how long reading may find nothing at all before the session is taken as dead: the heartbeat interval and 5 seconds; the tests shorten it.</summary>
         internal TimeSpan SilenceTimeout { get; set; }

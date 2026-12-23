@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 
 using Databento.CSharpApiClient.DataModel;
+using Databento.CSharpApiClient.DataModel.Dbn;
 using Databento.CSharpApiClient.Exceptions;
 using Databento.CSharpApiClient.Live;
 
@@ -17,6 +18,7 @@ namespace Databento.CSharpApiClient
     public sealed partial class DatabentoLiveClient
     {
         private const int SymbolsPerRequest = 500;
+        private const string AllSymbols = "ALL_SYMBOLS";
 
         // the gateway closes connections that come faster, and asks for a second between them
         private static readonly TimeSpan LeastReconnectDelay = TimeSpan.FromSeconds(1);
@@ -113,15 +115,15 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private async Task SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
+        /// <summary>Checks what a subscribe or an unsubscribe request says before anything is sent.</summary>
+        private static void CheckRequest(string schema, string stypeIn, IReadOnlyList<string> symbols)
         {
-            ObjectDisposedException.ThrowIf(this.isDisposed, this);
             CheckControlValue(schema, nameof(schema));
             CheckControlValue(stypeIn, nameof(stypeIn));
             ArgumentNullException.ThrowIfNull(symbols);
             if(symbols.Count == 0)
             {
-                throw new ArgumentException("A subscription needs at least one symbol.", nameof(symbols));
+                throw new ArgumentException("The request needs at least one symbol.", nameof(symbols));
             }
 
             foreach(string symbol in symbols)
@@ -129,16 +131,22 @@ namespace Databento.CSharpApiClient
                 CheckControlValue(symbol, nameof(symbols));
                 if(symbol.Contains(',', StringComparison.Ordinal))
                 {
-                    throw new ArgumentException("A symbol cannot hold a ',', which separates the symbols of a subscription.", nameof(symbols));
+                    throw new ArgumentException("A symbol cannot hold a ',', which separates the symbols of a request.", nameof(symbols));
                 }
             }
+        }
+
+        private async Task<int> SendSubscriptionAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
+        {
+            ObjectDisposedException.ThrowIf(this.isDisposed, this);
+            CheckRequest(schema, stypeIn, symbols);
 
             // a wait canceled here sends nothing, so the session is kept
             cancellationToken.ThrowIfCancellationRequested();
             await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, requestSnapshot, cancellationToken).ConfigureAwait(false);
+                return await this.SendSubscriptionLockedAsync(schema, stypeIn, symbols, start, requestSnapshot, cancellationToken).ConfigureAwait(false);
             }
             finally
             {
@@ -147,15 +155,23 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>Sends a subscription, under the send lock: its checks against the client's other subscriptions, its ID and its requests are one step.</summary>
-        private async Task SendSubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
+        private async Task<int> SendSubscriptionLockedAsync(
+            string schema,
+            string stypeIn,
+            IReadOnlyList<string> symbols,
+            DateTimeOffset? start,
+            bool requestSnapshot,
+            CancellationToken cancellationToken)
         {
             LiveSession currentSession = this.OpenSession();
             cancellationToken.ThrowIfCancellationRequested();
             bool isTbbo = string.Equals(schema, Schema.Tbbo, StringComparison.Ordinal);
             bool isMbp1 = string.Equals(schema, Schema.Mbp1, StringComparison.Ordinal);
-            if((isTbbo && this.IsSubscribed(Schema.Mbp1)) || (isMbp1 && this.IsSubscribed(Schema.Tbbo)))
+            string sameTypeSchema = isTbbo ? Schema.Mbp1 : Schema.Tbbo;
+            if((isTbbo || isMbp1) && (this.IsSubscribed(sameTypeSchema) || currentSession.SubscribedSchemas.Contains(sameTypeSchema)))
             {
-                throw new InvalidOperationException("A session cannot subscribe to both tbbo and mbp-1: up to DBN version 3 their records have the same type and cannot be told apart.");
+                throw new InvalidOperationException(
+                    "A session cannot subscribe to both tbbo and mbp-1, nor to one after unsubscribing from the other: up to DBN version 3 their records have the same type and cannot be told apart.");
             }
 
             if(start.HasValue && currentSession.IsStarted)
@@ -186,21 +202,136 @@ namespace Databento.CSharpApiClient
                 Id = this.nextSubscriptionId++,
                 Schema = schema,
                 STypeIn = stypeIn,
-                Symbols = symbols.ToArray(),
+                Symbols = Array.AsReadOnly(symbols.ToArray()),
                 Start = start,
                 Snapshot = requestSnapshot,
                 SubscribedAt = this.GetUtcNow(),
                 SentStart = start,
                 SentOnSession = currentSession,
             };
+            if(!string.Equals(stypeIn, SymbolTypes.Parent, StringComparison.Ordinal))
+            {
+                foreach(string symbol in subscription.Symbols.Where(symbol => !string.Equals(symbol, AllSymbols, StringComparison.Ordinal)))
+                {
+                    this.symbolMappings[symbol] = null;
+                }
+            }
+
             await SendSubscriptionLinesAsync(currentSession, subscription, start, requestSnapshot, cancellationToken).ConfigureAwait(false);
 
             // kept only once it was sent whole: the caller of one that failed got the exception, and sends it again if it wants to
             this.subscriptions.Add(subscription);
+            this.PublishActiveSubscriptions();
             if(start.HasValue)
             {
                 this.replayTracker?.ExpectReplay(subscription);
             }
+
+            return subscription.Id;
+        }
+
+        /// <summary>
+        /// Sends an unsubscribe request, under the send lock, then takes the symbols off the client's subscriptions, so a reconnect does not send them again. A symbol ends each subscription to
+        /// it in the same symbology, and each one to another symbol that last resolved to it.
+        /// </summary>
+        private async Task SendUnsubscriptionLockedAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken)
+        {
+            LiveSession currentSession = this.OpenSession();
+            cancellationToken.ThrowIfCancellationRequested();
+            bool isEverySymbol = symbols.Contains(AllSymbols, StringComparer.Ordinal);
+            HashSet<string> requestedSymbols = new HashSet<string>(symbols, StringComparer.Ordinal);
+            HashSet<string> subscribedSymbols = new HashSet<string>(StringComparer.Ordinal);
+            HashSet<string> sessionSymbols = new HashSet<string>(StringComparer.Ordinal);
+            Dictionary<LiveSubscription, IReadOnlyList<string>> remainingSymbols = new Dictionary<LiveSubscription, IReadOnlyList<string>>();
+            foreach(LiveSubscription subscription in this.subscriptions.Where(subscription => string.Equals(subscription.Schema, schema, StringComparison.Ordinal)))
+            {
+                List<string> keptSymbols = new List<string>();
+                foreach(string symbol in subscription.Symbols)
+                {
+                    string removingSymbol = isEverySymbol ? AllSymbols : this.RemovingSymbol(subscription, symbol, stypeIn, requestedSymbols);
+                    if(removingSymbol == null)
+                    {
+                        keptSymbols.Add(symbol);
+                        continue;
+                    }
+
+                    subscribedSymbols.Add(removingSymbol);
+                    if(subscription.SentOnSession == currentSession)
+                    {
+                        sessionSymbols.Add(removingSymbol);
+                    }
+                }
+
+                if(keptSymbols.Count < subscription.Symbols.Count)
+                {
+                    remainingSymbols.Add(subscription, keptSymbols.AsReadOnly());
+                }
+            }
+
+            string unknownSymbol = symbols.FirstOrDefault(symbol => !subscribedSymbols.Contains(symbol));
+            if(unknownSymbol != null)
+            {
+                throw new InvalidOperationException(
+                    "The client has no subscription to " + unknownSymbol + " (" + stypeIn + ") in " + schema + " to remove. One made in another symbology is known by it only once its "
+                    + "symbol-mapping record was read, and a parent's contracts are removed only with the parent.");
+            }
+
+            // after ReconnectAsync, a subscription not sent again yet is unknown to the gateway, so it only leaves the list
+            string[] sentSymbols = symbols.Distinct(StringComparer.Ordinal).Where(sessionSymbols.Contains).ToArray();
+            if(sentSymbols.Length > 0)
+            {
+                currentSession.HasUnsubscribed = true;
+                await SendInChunksAsync(currentSession, "unsubscribe|schema=" + schema + "|stype_in=" + stypeIn, sentSymbols, string.Empty, cancellationToken).ConfigureAwait(false);
+            }
+
+            // only once it was sent whole: the caller of one that failed got the exception, and the subscriptions stay as they were
+            foreach(KeyValuePair<LiveSubscription, IReadOnlyList<string>> entry in remainingSymbols)
+            {
+                entry.Key.Symbols = entry.Value;
+            }
+
+            this.replayTracker?.NoteUnsubscribed(schema);
+            this.subscriptions.RemoveAll(subscription => subscription.Symbols.Count == 0);
+            this.PublishActiveSubscriptions();
+        }
+
+        /// <summary>Which of the symbols to unsubscribe ends a subscription's symbol, or <see langword="null"/> if none does.</summary>
+        private string RemovingSymbol(LiveSubscription subscription, string symbol, string stypeIn, HashSet<string> requestedSymbols)
+        {
+            if(string.Equals(subscription.STypeIn, stypeIn, StringComparison.Ordinal))
+            {
+                return requestedSymbols.Contains(symbol) ? symbol : null;
+            }
+
+            // the gateway takes a parent subscription off only as a parent, and nothing else as one
+            if(string.Equals(subscription.STypeIn, SymbolTypes.Parent, StringComparison.Ordinal) || string.Equals(stypeIn, SymbolTypes.Parent, StringComparison.Ordinal))
+            {
+                return null;
+            }
+
+            if(!this.symbolMappings.TryGetValue(symbol, out SymbolMappingRecordDbn mapping) || mapping == null)
+            {
+                return null;
+            }
+
+            bool isById = string.Equals(stypeIn, SymbolTypes.InstrumentId, StringComparison.Ordinal);
+            string resolvedSymbol = isById ? mapping.InstrumentId.ToString(CultureInfo.InvariantCulture) : mapping.STypeOutSymbol;
+            return resolvedSymbol != null && requestedSymbols.Contains(resolvedSymbol) ? resolvedSymbol : null;
+        }
+
+        /// <summary>Makes the list <see cref="ActiveSubscriptions"/> gives, under the send lock.</summary>
+        private void PublishActiveSubscriptions()
+        {
+            this.activeSubscriptions = Array.AsReadOnly(
+                this.subscriptions
+                    .Select(subscription => new LiveSubscriptionInfo(
+                        subscription.Id,
+                        subscription.Schema,
+                        subscription.STypeIn,
+                        subscription.Symbols,
+                        subscription.Start,
+                        subscription.Snapshot))
+                    .ToArray());
         }
 
         private bool IsSubscribed(string schema)
@@ -208,7 +339,7 @@ namespace Databento.CSharpApiClient
             return this.subscriptions.Exists(subscription => string.Equals(subscription.Schema, schema, StringComparison.Ordinal));
         }
 
-        /// <summary>Sends a subscription's requests, 500 symbols in each, the last one marked so.</summary>
+        /// <summary>Sends a subscription's requests.</summary>
         private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
         {
             StringBuilder prefix = new StringBuilder().Append("schema=").Append(subscription.Schema).Append("|stype_in=").Append(subscription.STypeIn);
@@ -218,18 +349,24 @@ namespace Databento.CSharpApiClient
                 prefix.Append("|start=").Append(nanoseconds.ToString(CultureInfo.InvariantCulture));
             }
 
-            prefix.Append("|id=").Append(subscription.Id.ToString(CultureInfo.InvariantCulture)).Append("|symbols=");
-            IReadOnlyList<string> symbols = subscription.Symbols;
+            prefix.Append("|id=").Append(subscription.Id.ToString(CultureInfo.InvariantCulture));
+            targetSession.SubscribedSchemas.Add(subscription.Schema);
+            await SendInChunksAsync(targetSession, prefix.ToString(), subscription.Symbols, requestSnapshot ? "|snapshot=1" : "|snapshot=0", cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>Sends a request for the symbols in as many lines as it takes, 500 symbols in each, the last one marked so.</summary>
+        private static async Task SendInChunksAsync(LiveSession targetSession, string prefix, IReadOnlyList<string> symbols, string suffix, CancellationToken cancellationToken)
+        {
             for(int firstSymbolIndex = 0; firstSymbolIndex < symbols.Count; firstSymbolIndex += SymbolsPerRequest)
             {
                 int requestSymbolCount = Math.Min(SymbolsPerRequest, symbols.Count - firstSymbolIndex);
-                StringBuilder line = new StringBuilder(prefix.ToString());
+                StringBuilder line = new StringBuilder(prefix).Append("|symbols=");
                 for(int i = firstSymbolIndex; i < firstSymbolIndex + requestSymbolCount; i++)
                 {
                     line.Append(i == firstSymbolIndex ? string.Empty : ",").Append(symbols[i]);
                 }
 
-                line.Append("|snapshot=").Append(requestSnapshot ? '1' : '0').Append("|is_last=").Append(firstSymbolIndex + requestSymbolCount == symbols.Count ? '1' : '0');
+                line.Append(suffix).Append("|is_last=").Append(firstSymbolIndex + requestSymbolCount == symbols.Count ? '1' : '0');
                 await targetSession.SendLineAsync(line.ToString(), cancellationToken).ConfigureAwait(false);
             }
         }
@@ -254,6 +391,7 @@ namespace Databento.CSharpApiClient
                 this.session = newSession;
             }
 
+            this.replayTracker?.BeginSession();
             await newSession.ConnectAsync(this.openConnection, this.options.GatewayHost ?? GatewayHostOf(this.Dataset), this.Dataset, cancellationToken).ConfigureAwait(false);
             return newSession;
         }

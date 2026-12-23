@@ -1295,6 +1295,172 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================
+        // Unsubscribed symbols
+        // =====================================================================
+
+        [TestMethod]
+        public async Task UnsubscribedSymbols_AreNotSentAgain()
+        {
+            Harness harness = new Harness(Auto());
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: false, Trade(0, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(9, 2));
+            await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" });
+            await harness.Client.SubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            await harness.Client.StartAsync();
+            await harness.ReadAsync(1);
+
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" });
+            await harness.Client.UnsubscribeAsync(Schema.Bbo1Sec, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            firstGateway.End();
+            await harness.ReadAsync(1);
+
+            CollectionAssert.AreEqual(new[] { "schema=trades|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=0|is_last=1", StartSession }, secondGateway.Lines.Skip(1).ToArray());
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_BeforeResubscribe_SendsOnlyWhatTheNewSessionHas()
+        {
+            Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key" });
+            harness.Gateway(endStream: false);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false);
+            await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" });
+            await harness.Client.ReconnectAsync();
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "CLH7" });
+
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7", "CLH7" });
+            await harness.Client.ResubscribeAsync();
+
+            Assert.AreEqual("unsubscribe|schema=trades|stype_in=raw_symbol|symbols=CLH7|is_last=1", secondGateway.Lines[2]);
+            Assert.AreEqual("schema=trades|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=0|is_last=1", secondGateway.Lines[3]);
+        }
+
+        [DataTestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task Unsubscribe_ContinuousAfterAReconnect_IsKnownByWhatItLastResolvedTo(bool isResubscribed)
+        {
+            Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key" });
+            harness.Gateway(endStream: false, LiveStreamBuilder.Mapping(3, 11, DbnSType.Continuous, "ES.c.0", "ESH7"));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false);
+            await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.Continuous, new[] { "ES.c.0" });
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            await harness.Client.StartAsync();
+            await harness.ReadAsync(1);
+            await harness.Client.ReconnectAsync();
+            if(isResubscribed)
+            {
+                await harness.Client.ResubscribeAsync();
+            }
+
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+            Assert.AreEqual(0, harness.Client.ActiveSubscriptions.Count, "the raw symbol ends the continuous subscription that resolved to it too");
+            Assert.AreEqual(isResubscribed ? 1 : 0, secondGateway.Lines.Count(line => line.StartsWith("unsubscribe|", StringComparison.Ordinal)));
+        }
+
+        [TestMethod]
+        public async Task EverythingUnsubscribed_ReconnectsWithoutSubscriptions()
+        {
+            Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: false, Trade(0, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(9, 2));
+            await harness.StartAsync(Schema.Trades);
+            await harness.ReadAsync(1);
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            firstGateway.End();
+
+            await harness.ReadAsync(1);
+
+            Assert.AreEqual(StartSession, secondGateway.Lines[1]);
+            Assert.IsFalse(harness.Raised.Single().GapReplayed);
+        }
+
+        [TestMethod]
+        public async Task SymbolSubscribedAgainWithAnOlderStart_ReadsWhatItMissedWhileUnsubscribed()
+        {
+            Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key", ReconnectReplay = ReconnectReplay.FromLastRecord });
+            harness.Gateway(endStream: false, Trade(0, 1), Trade(60, 5), Trade(60, 6, 12));
+            harness.Gateway(endStream: false, Trade(30, 3), Trade(60, 5), Trade(61, 7, 12));
+            await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" });
+            await harness.Client.StartAsync();
+            await harness.ReadAsync(3);
+            harness.Now = T0.AddSeconds(62);
+
+            await harness.Client.ReconnectAsync();
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddSeconds(30));
+            Assert.IsTrue(await harness.Client.ResubscribeAsync());
+            await harness.Client.StartAsync();
+
+            CollectionAssert.AreEqual(new uint[] { 3, 5, 7 }, await harness.ReadTradesAsync(3));
+        }
+
+        [TestMethod]
+        public async Task ReplayUnfinishedWhenItsLastSymbolIsUnsubscribed_DoesNotFilterTheNextSession()
+        {
+            Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key", ReconnectReplay = ReconnectReplay.FromLastRecord });
+            harness.Gateway(endStream: false, Trade(60, 5));
+            harness.Gateway(endStream: false, Trade(61, 6));
+            harness.Gateway(endStream: false, Trade(30, 3), Trade(61, 6));
+            await harness.StartAsync(Schema.Trades);
+            await harness.ReadAsync(1);
+            harness.Now = T0.AddSeconds(62);
+            await harness.Client.ReconnectAsync();
+            await harness.Client.ResubscribeAsync();
+            await harness.Client.StartAsync();
+            await harness.ReadAsync(1);
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+            await harness.Client.ReconnectAsync();
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddSeconds(30));
+            await harness.Client.StartAsync();
+
+            CollectionAssert.AreEqual(new uint[] { 3, 6 }, await harness.ReadTradesAsync(2));
+        }
+
+        [TestMethod]
+        public async Task Unsubscribe_Tbbo_Mbp1CanBeSubscribedAfterAReconnect()
+        {
+            Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key" });
+            harness.Gateway(endStream: false);
+            harness.Gateway(endStream: false, LiveStreamBuilder.Raw(RType.Mbp1, 80, 11));
+            await harness.StartAsync(Schema.Tbbo);
+            await harness.Client.UnsubscribeAsync(Schema.Tbbo, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+            await harness.Client.ReconnectAsync();
+            await harness.Client.SubscribeAsync(Schema.Mbp1, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            await harness.Client.StartAsync();
+
+            Assert.IsInstanceOfType((await harness.ReadAsync(1))[0], typeof(Mbp1RecordDbn));
+        }
+
+        [DataTestMethod]
+        [DataRow(null)]
+        [DataRow(LiveErrorCode.InvalidSubscription)]
+        [DataRow(LiveErrorCode.SymbolResolutionFailed)]
+        public async Task UnsubscribeRefusedByTheGateway_DeliversTheErrorAndStillReconnects(LiveErrorCode? code)
+        {
+            Harness harness = new Harness(Auto());
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: false, Trade(0, 1));
+            harness.Gateway(endStream: false, Trade(9, 3));
+            await harness.StartAsync(Schema.Trades);
+            await harness.ReadAsync(1);
+            await harness.Client.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
+
+            // the connection ends right after the error, as it would after a fatal one
+            firstGateway.Send(LiveStreamBuilder.Error(3, "Failed to unsubscribe symbol: ESH7", code));
+            firstGateway.End();
+            List<IRecord> records = await harness.ReadAsync(2);
+
+            Assert.AreEqual(code, ((ErrorRecordDbn)records[0]).Code);
+            Assert.AreEqual(1, harness.Raised.Count);
+        }
+
+        // =====================================================================
         // Helpers
         // =====================================================================
 

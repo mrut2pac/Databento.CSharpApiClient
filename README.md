@@ -215,6 +215,12 @@ int id = await live.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] {
 await live.UnsubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" });   // ESH7 goes on
 ```
 
+- Subscriptions may overlap (`ESH7` with `ES.FUT` or `ES.c.0`): each record is sent once. Subscribing the same symbol twice in a schema and symbology throws.
+- The gateway acknowledges an unsubscribe with a system record (`UnsubscribeAck`), after which the removed symbols send nothing.
+- Unsubscribing a symbol the client has not subscribed to by name throws before anything is sent. One the gateway cannot remove comes back as an error record, and the session goes on.
+- Unsubscribing `ESH7` also ends a subscription to `ES.c.0` that resolved to it. A contract subscribed both by itself and through its parent (`NQH7` and `NQ.FUT`) goes on until both are unsubscribed.
+- One symbol cannot be taken off an `ALL_SYMBOLS` subscription.
+
 With `AutoReconnect` a dropped or silent connection does not end the reading: `ReadAllAsync` connects again, sends the subscriptions again and goes on. `ReconnectReplay.FromLastRecord` also replays what was sent in between, for outages up to 23 hours, and leaves out what was read already:
 
 ```csharp

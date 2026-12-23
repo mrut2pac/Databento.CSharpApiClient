@@ -252,8 +252,12 @@ The symbol map goes with the session: the gateway sends a new session's mappings
 - The attempt count and the backoff start over once a new session has lasted longer than `MaxReconnectDelay`, the silence before a `HeartbeatTimeout` not counted, so a gateway that accepts and
   drops at once, or says nothing, still runs out of attempts.
 - The client keeps each subscription once all its lines are sent, and resends them in that order. One whose sending failed is not kept: its caller got the exception.
-- Subscribing a symbol again in the same schema and symbology throws `InvalidOperationException` before sending, with or without a start: an older start belongs on the first subscription. It is not
-  skipped silently, since the caller would wait for records that never come. Only the same symbol is caught, not an overlap such as `ES.FUT` with `ESH7`.
+- Subscribing a symbol again in the same schema and symbology throws `InvalidOperationException` before sending, with or without a start: an older start belongs on the first subscription. The
+  gateway would take it (below), but a duplicate brings nothing the first subscription could not have asked for, so it is most likely a mistake, and skipping it silently would lose its start. Only
+  the same symbol is caught, not an overlap such as `ES.FUT` with `ESH7`, of which the gateway sends each record once.
+- Verified live 2026-12-23 (bbo-1s), what the gateway does with duplicates, sent past the client's check: it acknowledges each, before and after the start, and sends each quote once; one unsubscribe
+  request ends them all. With starts it replays from the oldest, whichever came first (none then 3 minutes back, 1 minute then 3), each quote once, and says once that the replay finished. One of
+  the four contracts began 280 s back for a start of 180 s, which is not explained.
 - `SubscribeAsync` with a `start` after `StartAsync` throws `InvalidOperationException` before sending: the gateway replays nothing for a subscription added to a started session.
 - A reconnect holds the send lock, so a `SubscribeAsync` on another thread waits and goes to the new session. One made before the reader has noticed the drop throws, since the caller may be the
   reader itself, whose next read is what reconnects.
@@ -321,7 +325,7 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
 - Verified live 2026-12-23 (bbo-1s, with tbbo beside it), each removal by the quotes that stopped after the acknowledgement, `"Unsubscribe request for bbo-1s data processed"`:
   - Removed: a raw symbol by its instrument ID, a continuous one by the raw symbol it resolved to, a parent as a parent, and by `ALL_SYMBOLS` sent as `raw_symbol` the raw and parent subscriptions
     of the schema, the other schemas going on. Unsubscribing raw `ESH7` ended an `ES.c.0` subscription with it. A symbol removed could be subscribed again.
-  - Refused with `SymbolResolutionFailed` (code 4) before the acknowledgement, everything left as it was: `"Cannot unsubscribe, no active subscription for: CLH7"`;
+  - Refused with `SymbolResolutionFailed` (code 4) before the acknowledgement, the quotes going on: `"Cannot unsubscribe, no active subscription for: CLH7"`;
     `"Cannot unsubscribe, the following symbol is used by an active subscription: NQH7"`, for a contract under a subscribed parent, also when it was subscribed raw as well, and for `ES.FUT` while
     `ESH7` was subscribed raw; `"Failed to resolve symbol: ZZZZ9"`.
   - Refused with `InvalidSubscription` (code 5) and no acknowledgement, the session going on: `"No active subscription for bbo-1s schema"`, when nothing was left in the schema.

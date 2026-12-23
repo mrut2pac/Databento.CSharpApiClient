@@ -59,7 +59,8 @@ namespace Databento.CSharpApiClient
         /// <summary>
         /// Subscribes the session to a schema's records for the given symbols, live only or replayed from <paramref name="start"/>. A session takes any number of subscriptions, before and after
         /// <see cref="StartAsync"/>; more than 500 symbols are sent in several requests, as the gateway takes them. tbbo and mbp-1 cannot both be subscribed in one session, since up to DBN
-        /// version 3 their records cannot be told apart. While <see cref="ReadAllAsync"/> reconnects this waits, and subscribes on the new session.
+        /// version 3 their records cannot be told apart. Subscriptions may overlap through different symbols, such as <c>ESH7</c> with <c>ES.FUT</c>: the gateway sends each record once. The same
+        /// symbol twice throws. While <see cref="ReadAllAsync"/> reconnects this waits, and subscribes on the new session.
         /// </summary>
         /// <param name="schema">Schema of the records, such as <see cref="Schema.Trades"/>.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>, such as <see cref="SymbolTypes.RawSymbol"/> or <see cref="SymbolTypes.Parent"/>.</param>
@@ -123,8 +124,9 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// Takes symbols off the client's subscriptions to a schema, before or after <see cref="StartAsync"/>: any of them, whichever calls subscribed them. A reconnect does not send them again,
-        /// and they can be subscribed again. The gateway acknowledges the request with a system record (<see cref="LiveSystemCode.UnsubscribeAck"/>), and records sent before it still come. A
-        /// symbol it could not remove it reports in an error record, and the session goes on; the client has then taken it off its own list all the same.
+        /// and they can be subscribed again. The gateway acknowledges the request with a system record (<see cref="LiveSystemCode.UnsubscribeAck"/>); records of the
+        /// symbols may come until then, and none after. A symbol it could not remove it reports in an error record (<see cref="LiveErrorCode.SymbolResolutionFailed"/>, or
+        /// <see cref="LiveErrorCode.InvalidSubscription"/> when nothing of the schema is subscribed), and the session goes on; the client has then taken it off its own list all the same.
         /// </summary>
         /// <param name="schema">Schema to unsubscribe from, such as <see cref="Schema.Trades"/>.</param>
         /// <param name="stypeIn">

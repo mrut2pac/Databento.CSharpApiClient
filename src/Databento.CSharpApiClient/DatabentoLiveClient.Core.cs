@@ -179,6 +179,7 @@ namespace Databento.CSharpApiClient
                 throw new InvalidOperationException("The session has started, and the gateway replays nothing for a subscription made after that: subscribe with a start before StartAsync.");
             }
 
+            // the gateway would take it, and send each record once and replay from the older start; but it changes nothing a caller could not ask for the first time, so it is taken as a mistake
             foreach(LiveSubscription existingSubscription in this.subscriptions)
             {
                 if(string.Equals(existingSubscription.Schema, schema, StringComparison.Ordinal) && string.Equals(existingSubscription.STypeIn, stypeIn, StringComparison.Ordinal))
@@ -303,7 +304,8 @@ namespace Databento.CSharpApiClient
                 return requestedSymbols.Contains(symbol) ? symbol : null;
             }
 
-            // the gateway takes a parent subscription off only as a parent, and nothing else as one
+            // the gateway takes a parent subscription off only as a parent, and nothing else as one; with a contract subscribed by both, each removal ends its own subscription and the contract's
+            // records go on until both are removed, so the list agrees with the gateway although it reports the first removal as an error
             if(string.Equals(subscription.STypeIn, SymbolTypes.Parent, StringComparison.Ordinal) || string.Equals(stypeIn, SymbolTypes.Parent, StringComparison.Ordinal))
             {
                 return null;

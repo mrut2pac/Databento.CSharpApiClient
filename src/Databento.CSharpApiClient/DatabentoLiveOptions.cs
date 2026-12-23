@@ -59,14 +59,14 @@ namespace Databento.CSharpApiClient
         public bool AutoReconnect { get; set; }
 
         /// <summary>
-        /// Most attempts to connect again before the last failure is thrown, counted anew once a session has held longer than <see cref="MaxReconnectDelay"/>. Default: 60, about half an hour
-        /// at the default delays, which outlasts the gateways' weekly restart.
+        /// Most attempts to connect again before the last failure is thrown, counted anew once a session has held longer than <see cref="MaxReconnectDelay"/>.
+        /// Default: 60, about half an hour at the default delays, which outlasts the gateways' weekly restart.
         /// </summary>
         public int MaxReconnectAttempts { get; set; } = 60;
 
         /// <summary>
-        /// Wait before the first attempt to connect again, doubled for each one after it. Default: 1 second, also the least, since the gateway refuses connections that come too fast. Up to a
-        /// quarter more is added at random, so that clients dropped together do not come back together.
+        /// Wait before the first attempt to connect again, doubled for each one after it. Default: 1 second, also the least, since the gateway refuses connections that come too fast.
+        /// Up to a quarter more is added at random, so that clients dropped together do not come back together.
         /// </summary>
         public TimeSpan ReconnectBaseDelay { get; set; } = TimeSpan.FromSeconds(1);
 
@@ -74,14 +74,14 @@ namespace Databento.CSharpApiClient
         public TimeSpan MaxReconnectDelay { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>
-        /// Whether the records sent while disconnected are replayed after a reconnect, automatic or by <see cref="DatabentoLiveClient.ResubscribeAsync"/>. Default:
-        /// <see cref="ReconnectReplay.None"/>, so they are lost.
+        /// Whether the records sent while disconnected are replayed after a reconnect, automatic or by <see cref="DatabentoLiveClient.ResubscribeAsync"/>.
+        /// Default: <see cref="ReconnectReplay.None"/>, so they are lost.
         /// </summary>
         public ReconnectReplay ReconnectReplay { get; set; } = ReconnectReplay.None;
 
         /// <summary>
-        /// Whether subscriptions made with a snapshot ask for a new one after a reconnect, automatic or by <see cref="DatabentoLiveClient.ResubscribeAsync"/>. Default:
-        /// <see cref="ReconnectSnapshot.Resend"/>.
+        /// Whether subscriptions made with a snapshot ask for a new one after a reconnect, automatic or by <see cref="DatabentoLiveClient.ResubscribeAsync"/>.
+        /// Default: <see cref="ReconnectSnapshot.Resend"/>.
         /// </summary>
         public ReconnectSnapshot ReconnectSnapshot { get; set; } = ReconnectSnapshot.Resend;
 

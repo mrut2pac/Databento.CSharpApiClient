@@ -33,8 +33,8 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>
-        /// Sets each subscription's next start and has the records the caller has read left out until each schema's replay finishes. The starts are worked out before anything is sent, so an
-        /// attempt that fails half-way leaves them as they were for the next one.
+        /// Sets each subscription's next start and has the records the caller has read left out until each schema's replay finishes.
+        /// The starts are worked out before anything is sent, so an attempt that fails half-way leaves them as they were for the next one.
         /// </summary>
         /// <param name="subscriptions">The subscriptions to send again; those made with a snapshot get no start</param>
         /// <param name="lastHeard">When the last session was last heard from, from which records may be missing</param>
@@ -90,8 +90,8 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>
-        /// Takes note of a record from the gateway and says whether the caller gets it: <see langword="false"/> for a replayed one it has read. Mapping, system and error records always go to
-        /// the caller, as do an order book snapshot's.
+        /// Takes note of a record from the gateway and says whether the caller gets it: <see langword="false"/> for a replayed one it has read.
+        /// Mapping, system and error records always go to the caller, as do an order book snapshot's.
         /// </summary>
         /// <param name="record">The record read</param>
         public bool Accept(IRecord record)

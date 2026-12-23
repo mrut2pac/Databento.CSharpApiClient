@@ -7,8 +7,8 @@ namespace Databento.CSharpApiClient
         None = 0,
 
         /// <summary>
-        /// Each subscription made without a snapshot replays from its schema's last record, and the records already read are left out, so the caller reads each one once. For outages up to
-        /// 23 hours. A record that comes more than a second behind another instrument's of its schema may still be missed, and so may a bar that began over 23 hours ago.
+        /// Each subscription made without a snapshot replays from its schema's last record, and the records already read are left out, so the caller reads each one once.
+        /// For outages up to 23 hours. A record that comes more than a second behind another instrument's of its schema may still be missed, and so may a bar that began over 23 hours ago.
         /// </summary>
         FromLastRecord = 1,
     }

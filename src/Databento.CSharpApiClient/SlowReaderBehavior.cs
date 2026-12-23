@@ -9,8 +9,8 @@ namespace Databento.CSharpApiClient
         Warn = 0,
 
         /// <summary>
-        /// The gateway skips records to catch up, and says so with an error record; the gateway's default. It skips only mbp-1, mbp-10, cmbp-1 and the bbo and cbbo schemas, and keeps every
-        /// record of the others.
+        /// The gateway skips records to catch up, and says so with an error record; the gateway's default.
+        /// It skips only mbp-1, mbp-10, cmbp-1 and the bbo and cbbo schemas, and keeps every record of the others.
         /// </summary>
         Skip = 1,
     }

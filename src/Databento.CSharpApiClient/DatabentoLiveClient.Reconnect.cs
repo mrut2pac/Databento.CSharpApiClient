@@ -139,8 +139,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Whether a record is the gateway refusing, or giving up, the replay this client asked for on reconnecting. The refusal has the code of any invalid subscription and is told by its
-        /// text: <c>Invalid start time. Must be 2026-12-20T10:40:00Z or later, or 0</c>.
+        /// Whether a record is the gateway refusing, or giving up, the replay this client asked for on reconnecting.
+        /// The refusal has the code of any invalid subscription and is told by its text: <c>Invalid start time. Must be 2026-12-20T10:40:00Z or later, or 0</c>.
         /// </summary>
         private static bool IsRefusedReplay(LiveSession current, IRecord record)
         {
@@ -151,8 +151,8 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Connects a new session in the place of a failed one, subscribes and starts it, and raises <see cref="Reconnected"/>, trying again as the options say. The send lock is held throughout,
-        /// waits included, so a subscription made meanwhile goes to the new session.
+        /// Connects a new session in the place of a failed one, subscribes and starts it, and raises <see cref="Reconnected"/>, trying again as the options say.
+        /// The send lock is held throughout, waits included, so a subscription made meanwhile goes to the new session.
         /// </summary>
         /// <param name="failed">The session that failed, or whose replay was refused</param>
         /// <param name="failure">Its failure, or <see langword="null"/> when only its replay was refused; the new session then replays nothing, and is no further attempt</param>

@@ -16,8 +16,8 @@ namespace Databento.CSharpApiClient
         private const string ConnectedAlready = "The client has connected already; ReconnectAsync opens a new session with the same dataset.";
 
         /// <summary>
-        /// Connects to the dataset's gateway over TCP and authenticates by the gateway's challenge (CRAM), so the session can subscribe. A client connects once; after
-        /// that, <see cref="ReconnectAsync"/> opens a new session.
+        /// Connects to the dataset's gateway over TCP and authenticates by the gateway's challenge (CRAM), so the session can subscribe.
+        /// A client connects once; after that, <see cref="ReconnectAsync"/> opens a new session.
         /// </summary>
         /// <param name="dataset">Dataset of the session, such as <see cref="Datasets.GlbxMdp3"/>.</param>
         /// <param name="ct">Cancels the connection and the authentication.</param>

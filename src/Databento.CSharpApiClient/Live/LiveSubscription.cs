@@ -33,8 +33,8 @@ namespace Databento.CSharpApiClient.Live
         public DateTimeOffset? SentStart { get; set; }
 
         /// <summary>
-        /// Gets or sets the time from which records may be missing, while they are replayed and the gateway has not said it finished; <see langword="null"/> when none are. A replay cut short by
-        /// another drop keeps it, and its start.
+        /// Gets or sets the time from which records may be missing, while they are replayed and the gateway has not said it finished; <see langword="null"/> when none are.
+        /// A replay cut short by another drop keeps it, and its start.
         /// </summary>
         public DateTimeOffset? MissingFrom { get; set; }
 

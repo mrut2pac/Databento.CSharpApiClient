@@ -15,8 +15,8 @@ using Databento.CSharpApiClient.Exceptions;
 namespace Databento.CSharpApiClient.Live
 {
     /// <summary>
-    /// One connection to the live gateway and everything that ends with it: the streams, the decoder with its symbol map, the silence watchdog and whether it is closed. A reconnect makes a new
-    /// one rather than resetting this, so nothing of the old connection is carried over; what outlives a connection, such as the subscriptions, is the client's.
+    /// One connection to the live gateway and everything that ends with it: the streams, the decoder with its symbol map, the silence watchdog and whether it is closed.
+    /// A reconnect makes a new one rather than resetting this, so nothing of the old connection is carried over; what outlives a connection, such as the subscriptions, is the client's.
     /// </summary>
     /// <remarks>
     /// The client sends one request at a time and has one reader, which may run at the same time; <see cref="Close"/> and <see cref="Dispose"/> may be called on any thread.

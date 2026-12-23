@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-23
+
 ### Added
 - Zstandard support. `DbnReader`, and the DBN client's timeseries calls, recognize a zstd frame at the start of the data and decompress it as they read, so a `.dbn.zst` file (as batch files are by default) is passed as it is; plain DBN reads as before. `DatabentoHistoricalOptions.Compression` (`DataCompression.None` or `Zstd`) sets the compression timeseries responses are asked for in, which both clients decompress.
 - The package targets .NET 11 beside .NET 8. On .NET 11 it uses the built-in `System.IO.Compression.ZstandardStream` and has no NuGet dependencies; on .NET 8 it depends on one managed package, `ZstdSharp.Port`, a pure C# port of zstd.
@@ -387,7 +389,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.10.0...v3.0.0
 [2.10.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.9.1...v2.10.0
 [2.9.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.9.0...v2.9.1

@@ -15,11 +15,11 @@ namespace Databento.CSharpApiClient.UnitTests
     {
         private readonly Mock<IHttpTransport> mock = new Mock<IHttpTransport>(MockBehavior.Strict);
 
-        public FakeTransport(Func<int, HttpResponseMessage> respond)
+        public FakeTransport(Func<int, HttpResponseMessage> createResponse)
         {
             this.mock
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync(() => respond(++this.CallCount));
+                .ReturnsAsync(() => createResponse(++this.CallCount));
             this.mock.Setup(t => t.Dispose());
         }
 

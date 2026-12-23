@@ -23,21 +23,21 @@ namespace Databento.CSharpApiClient.UnitTests
         public void EveryTimeseriesGetAsync_HasAsyncAndSyncStreamingCounterparts(Type client)
         {
             List<string> missing = new List<string>();
-            foreach(MethodInfo get in TimeseriesGetMethods(client))
+            foreach(MethodInfo getMethod in TimeseriesGetMethods(client))
             {
-                Type record = get.ReturnType.GetGenericArguments()[0].GetElementType();
-                Type[] parameters = get.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
-                string schema = get.Name.Substring("Get".Length, get.Name.Length - "GetAsync".Length);
+                Type record = getMethod.ReturnType.GetGenericArguments()[0].GetElementType();
+                Type[] parameters = getMethod.GetParameters().Select(parameter => parameter.ParameterType).ToArray();
+                string schema = getMethod.Name.Substring("Get".Length, getMethod.Name.Length - "GetAsync".Length);
 
-                MethodInfo streamAsync = client.GetMethod("Stream" + schema + "Async", parameters);
-                if(streamAsync == null || streamAsync.ReturnType != typeof(IAsyncEnumerable<>).MakeGenericType(record))
+                MethodInfo streamAsyncMethod = client.GetMethod("Stream" + schema + "Async", parameters);
+                if(streamAsyncMethod == null || streamAsyncMethod.ReturnType != typeof(IAsyncEnumerable<>).MakeGenericType(record))
                 {
                     missing.Add("Stream" + schema + "Async(" + string.Join(", ", parameters.Select(type => type.Name)) + ")");
                 }
 
                 Type[] syncParameters = parameters.Where(type => type != typeof(CancellationToken)).ToArray();
-                MethodInfo stream = client.GetMethod("Stream" + schema, syncParameters);
-                if(stream == null || stream.ReturnType != typeof(IEnumerable<>).MakeGenericType(record))
+                MethodInfo streamMethod = client.GetMethod("Stream" + schema, syncParameters);
+                if(streamMethod == null || streamMethod.ReturnType != typeof(IEnumerable<>).MakeGenericType(record))
                 {
                     missing.Add("Stream" + schema + "(" + string.Join(", ", syncParameters.Select(type => type.Name)) + ")");
                 }
@@ -55,13 +55,13 @@ namespace Databento.CSharpApiClient.UnitTests
             List<string> missing = new List<string>();
             foreach(Type record in records)
             {
-                bool readAsync = typeof(DbnReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(method =>
+                bool hasReadAsyncMethod = typeof(DbnReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(method =>
                     method.ReturnType == typeof(IAsyncEnumerable<>).MakeGenericType(record)
                     && method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(new[] { typeof(Stream), typeof(CancellationToken) }));
-                bool read = typeof(DbnReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(method =>
+                bool hasReadMethod = typeof(DbnReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Any(method =>
                     method.ReturnType == typeof(IEnumerable<>).MakeGenericType(record)
                     && method.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(new[] { typeof(Stream) }));
-                if(!readAsync || !read)
+                if(!hasReadAsyncMethod || !hasReadMethod)
                 {
                     missing.Add(record.Name);
                 }

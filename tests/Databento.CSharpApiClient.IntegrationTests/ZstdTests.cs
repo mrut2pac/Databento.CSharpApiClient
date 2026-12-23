@@ -31,11 +31,11 @@ namespace Databento.CSharpApiClient.IntegrationTests
         private static readonly DateTimeOffset Start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
         private static readonly DateTimeOffset End = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
 
-        private readonly ITestOutputHelper output;
+        private readonly ITestOutputHelper testOutput;
 
-        public ZstdTests(ITestOutputHelper output)
+        public ZstdTests(ITestOutputHelper testOutput)
         {
-            this.output = output;
+            this.testOutput = testOutput;
         }
 
         [SkippableFact]
@@ -96,12 +96,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
             return string.Join("|", record.InstrumentId, record.TsEventUtc.Ticks, record.TsReceivedUtc.Ticks, record.Sequence, record.Price, record.Size);
         }
 
-        private void Report(string what, int records, WireCountingTransport gzip, Stopwatch gzipTime, WireCountingTransport zstd, Stopwatch zstdTime)
+        private void Report(string what, int recordCount, WireCountingTransport gzip, Stopwatch gzipTime, WireCountingTransport zstd, Stopwatch zstdTime)
         {
-            this.output.WriteLine(
+            this.testOutput.WriteLine(
                 "{0}, {1} records: gzip asked {2:N0} bytes on the wire (Content-Encoding: {3}) in {4:N0} ms; zstd {5:N0} bytes (Content-Encoding: {6}) in {7:N0} ms; zstd/gzip size {8:P1}",
                 what,
-                records,
+                recordCount,
                 gzip.WireBytes,
                 gzip.ContentEncoding ?? "none",
                 gzipTime.ElapsedMilliseconds,
@@ -118,7 +118,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         {
             private readonly HttpClient http;
 
-            private CountingStream counted;
+            private CountingStream countingStream;
 
             public WireCountingTransport(string apiKey, string accept)
             {
@@ -134,7 +134,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 this.http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Basic", Convert.ToBase64String(Encoding.ASCII.GetBytes(apiKey + ":")));
             }
 
-            public long WireBytes => this.counted?.Count ?? 0;
+            public long WireBytes => this.countingStream?.Count ?? 0;
 
             public string ContentEncoding { get; private set; }
 
@@ -147,11 +147,11 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 }
 
                 this.ContentEncoding = response.Content.Headers.ContentEncoding.FirstOrDefault();
-                this.counted = new CountingStream(await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false));
-                Stream body = this.ContentEncoding == "gzip" ? new GZipStream(this.counted, CompressionMode.Decompress) : this.counted;
+                this.countingStream = new CountingStream(await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false));
+                Stream bodyStream = this.ContentEncoding == "gzip" ? new GZipStream(this.countingStream, CompressionMode.Decompress) : this.countingStream;
                 HttpResponseMessage decoded = new HttpResponseMessage(response.StatusCode)
                 {
-                    Content = new StreamContent(body),
+                    Content = new StreamContent(bodyStream),
                     RequestMessage = response.RequestMessage,
                 };
                 decoded.Content.Headers.ContentType = response.Content.Headers.ContentType;
@@ -166,11 +166,11 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
         private sealed class CountingStream : Stream
         {
-            private readonly Stream inner;
+            private readonly Stream wireStream;
 
-            public CountingStream(Stream inner)
+            public CountingStream(Stream wireStream)
             {
-                this.inner = inner;
+                this.wireStream = wireStream;
             }
 
             public long Count { get; private set; }
@@ -191,16 +191,16 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             public override int Read(byte[] buffer, int offset, int count)
             {
-                int read = this.inner.Read(buffer, offset, count);
-                this.Count += read;
-                return read;
+                int bytesRead = this.wireStream.Read(buffer, offset, count);
+                this.Count += bytesRead;
+                return bytesRead;
             }
 
             public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
             {
-                int read = await this.inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-                this.Count += read;
-                return read;
+                int bytesRead = await this.wireStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+                this.Count += bytesRead;
+                return bytesRead;
             }
 
             public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
@@ -222,7 +222,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
             {
                 if(disposing)
                 {
-                    this.inner.Dispose();
+                    this.wireStream.Dispose();
                 }
 
                 base.Dispose(disposing);

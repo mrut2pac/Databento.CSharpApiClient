@@ -41,10 +41,10 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task DbnReader_ZstdCompressedDbn_ReadsTheSameRecordsAsPlain()
         {
-            byte[] plain = TradesDbn();
+            byte[] plainBytes = TradesDbn();
 
-            List<TradeRecordDbn> fromPlain = await ReadTradesAsync(plain);
-            List<TradeRecordDbn> fromZstd = await ReadTradesAsync(CompressWithZstdSharp(plain));
+            List<TradeRecordDbn> fromPlain = await ReadTradesAsync(plainBytes);
+            List<TradeRecordDbn> fromZstd = await ReadTradesAsync(CompressWithZstdSharp(plainBytes));
 
             Assert.AreEqual(3, fromPlain.Count);
             AssertSameTrades(fromPlain, fromZstd);
@@ -54,60 +54,60 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DbnReader_SeveralZstdFrames_ReadsThemAsOneStream()
         {
             // a file written in pieces holds one frame after another; the cut falls inside a record
-            byte[] plain = TradesDbn();
-            byte[] frames = CompressWithZstdSharp(plain.AsSpan(0, 150).ToArray()).Concat(CompressWithZstdSharp(plain.AsSpan(150).ToArray())).ToArray();
+            byte[] plainBytes = TradesDbn();
+            byte[] frameBytes = CompressWithZstdSharp(plainBytes.AsSpan(0, 150).ToArray()).Concat(CompressWithZstdSharp(plainBytes.AsSpan(150).ToArray())).ToArray();
 
-            AssertSameTrades(await ReadTradesAsync(plain), await ReadTradesAsync(frames));
+            AssertSameTrades(await ReadTradesAsync(plainBytes), await ReadTradesAsync(frameBytes));
         }
 
         [TestMethod]
         public void DbnReader_ZstdCompressedDbn_SyncReadsTheSameRecords()
         {
-            byte[] plain = TradesDbn();
-            using MemoryStream stream = new MemoryStream(CompressWithZstdSharp(plain));
+            byte[] plainBytes = TradesDbn();
+            using MemoryStream compressedStream = new MemoryStream(CompressWithZstdSharp(plainBytes));
 
-            Assert.AreEqual(3, DbnReader.ReadTrades(stream).Count());
+            Assert.AreEqual(3, DbnReader.ReadTrades(compressedStream).Count());
         }
 
         [TestMethod]
         public async Task DbnReader_ZstdData_LeavesTheCallersStreamOpen()
         {
-            using MemoryStream stream = new MemoryStream(CompressWithZstdSharp(TradesDbn()));
+            using MemoryStream compressedStream = new MemoryStream(CompressWithZstdSharp(TradesDbn()));
 
-            await ToListAsync(DbnReader.ReadTradesAsync(stream));
+            await ToListAsync(DbnReader.ReadTradesAsync(compressedStream));
 
-            Assert.IsTrue(stream.CanRead, "the caller's stream is left open, as for plain DBN");
+            Assert.IsTrue(compressedStream.CanRead, "the caller's stream is left open, as for plain DBN");
         }
 
         [TestMethod]
         public async Task DbnReader_TruncatedZstdData_ThrowsInvalidData()
         {
-            byte[] compressed = CompressWithZstdSharp(TradesDbn());
+            byte[] compressedBytes = CompressWithZstdSharp(TradesDbn());
 
-            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadTradesAsync(compressed.AsSpan(0, compressed.Length - 5).ToArray()));
+            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadTradesAsync(compressedBytes.AsSpan(0, compressedBytes.Length - 5).ToArray()));
         }
 
         [TestMethod]
         public async Task DbnReader_SecondFrameCutShortAfterTheMetadata_ThrowsInvalidData()
         {
             // the cut falls inside the second frame, after the first has given the metadata and a record, so the decoder meets it while reading records
-            byte[] plain = TradesDbn();
-            byte[] second = CompressWithZstdSharp(plain.AsSpan(150).ToArray());
-            byte[] frames = CompressWithZstdSharp(plain.AsSpan(0, 150).ToArray()).Concat(second.AsSpan(0, second.Length - 3).ToArray()).ToArray();
+            byte[] plainBytes = TradesDbn();
+            byte[] secondFrameBytes = CompressWithZstdSharp(plainBytes.AsSpan(150).ToArray());
+            byte[] frameBytes = CompressWithZstdSharp(plainBytes.AsSpan(0, 150).ToArray()).Concat(secondFrameBytes.AsSpan(0, secondFrameBytes.Length - 3).ToArray()).ToArray();
 
-            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadTradesAsync(frames));
+            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadTradesAsync(frameBytes));
         }
 
         [TestMethod]
         public async Task DbnReader_CorruptFrameAfterTheMetadata_ThrowsInvalidData()
         {
             // the second frame's header descriptor gets its reserved bit (0x08), which every decoder refuses
-            byte[] plain = TradesDbn();
-            byte[] first = CompressWithZstdSharp(plain.AsSpan(0, 150).ToArray());
-            byte[] second = CompressWithZstdSharp(plain.AsSpan(150).ToArray());
-            second[4] |= 0x08;
+            byte[] plainBytes = TradesDbn();
+            byte[] firstFrameBytes = CompressWithZstdSharp(plainBytes.AsSpan(0, 150).ToArray());
+            byte[] secondFrameBytes = CompressWithZstdSharp(plainBytes.AsSpan(150).ToArray());
+            secondFrameBytes[4] |= 0x08;
 
-            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadTradesAsync(first.Concat(second).ToArray()));
+            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadTradesAsync(firstFrameBytes.Concat(secondFrameBytes).ToArray()));
         }
 
         [TestMethod]
@@ -138,14 +138,17 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task DbnReader_FramesOfTheBuiltInEncoder_ReadTheSameRecords()
         {
-            byte[] plain = TradesDbn();
-            using MemoryStream compressed = new MemoryStream();
-            using(System.IO.Compression.ZstandardStream zstd = new System.IO.Compression.ZstandardStream(compressed, System.IO.Compression.CompressionMode.Compress, leaveOpen: true))
+            byte[] plainBytes = TradesDbn();
+            using MemoryStream compressedStream = new MemoryStream();
+            using(System.IO.Compression.ZstandardStream zstdStream = new System.IO.Compression.ZstandardStream(
+                compressedStream,
+                System.IO.Compression.CompressionMode.Compress,
+                leaveOpen: true))
             {
-                zstd.Write(plain);
+                zstdStream.Write(plainBytes);
             }
 
-            AssertSameTrades(await ReadTradesAsync(plain), await ReadTradesAsync(compressed.ToArray()));
+            AssertSameTrades(await ReadTradesAsync(plainBytes), await ReadTradesAsync(compressedStream.ToArray()));
         }
 #endif
 
@@ -157,27 +160,27 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DbnClient_DefaultCompression_AsksForZstdAndDecodesTheResponse()
         {
             // the API sends DBN uncompressed whatever the transport negotiates, so the DBN client asks for zstd unless told otherwise
-            byte[] plain = TradesDbn();
+            byte[] plainBytes = TradesDbn();
             List<Dictionary<string, string>> forms = new List<Dictionary<string, string>>();
-            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(compression: null), Transport(CompressWithZstdSharp(plain), forms));
+            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(compression: null), Transport(CompressWithZstdSharp(plainBytes), forms));
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("zstd", forms.Single()["compression"]);
-            AssertSameTrades(await ReadTradesAsync(plain), records.ToList());
+            AssertSameTrades(await ReadTradesAsync(plainBytes), records.ToList());
         }
 
         [TestMethod]
         public async Task DbnClient_NoneCompression_AsksForNoneAndReadsPlainDbn()
         {
-            byte[] plain = TradesDbn();
+            byte[] plainBytes = TradesDbn();
             List<Dictionary<string, string>> forms = new List<Dictionary<string, string>>();
-            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(DataCompression.None), Transport(plain, forms));
+            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(DataCompression.None), Transport(plainBytes, forms));
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("none", forms.Single()["compression"]);
-            AssertSameTrades(await ReadTradesAsync(plain), records.ToList());
+            AssertSameTrades(await ReadTradesAsync(plainBytes), records.ToList());
         }
 
         [TestMethod]
@@ -196,14 +199,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task DbnClient_ZstdCompression_AsksForZstdAndDecodesTheResponse()
         {
-            byte[] plain = TradesDbn();
+            byte[] plainBytes = TradesDbn();
             List<Dictionary<string, string>> forms = new List<Dictionary<string, string>>();
-            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(DataCompression.Zstd), Transport(CompressWithZstdSharp(plain), forms));
+            using DatabentoHistoricalClient client = new DatabentoHistoricalClient(Options(DataCompression.Zstd), Transport(CompressWithZstdSharp(plainBytes), forms));
 
             TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("zstd", forms.Single()["compression"]);
-            AssertSameTrades(await ReadTradesAsync(plain), records.ToList());
+            AssertSameTrades(await ReadTradesAsync(plainBytes), records.ToList());
         }
 
         [TestMethod]
@@ -260,9 +263,9 @@ namespace Databento.CSharpApiClient.UnitTests
             List<Dictionary<string, string>> forms = new List<Dictionary<string, string>>();
             using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(options, Transport(Encoding.UTF8.GetBytes(TradesJson()), forms));
 
-            IAsyncEnumerable<TradeRecordJson> stream = client.StreamTradesAsync(AnyDataset, AnySymbol, Start, End);
+            IAsyncEnumerable<TradeRecordJson> trades = client.StreamTradesAsync(AnyDataset, AnySymbol, Start, End);
             options.Compression = DataCompression.Zstd;
-            List<TradeRecordJson> records = await ToListAsync(stream);
+            List<TradeRecordJson> records = await ToListAsync(trades);
 
             Assert.AreEqual("none", forms.Single()["compression"]);
             Assert.AreEqual(2, records.Count);
@@ -285,10 +288,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task JsonClient_ZstdResponseCutShort_ThrowsInvalidData()
         {
             // as a gzip response cut short does
-            byte[] compressed = CompressWithZstdSharp(Encoding.UTF8.GetBytes(TradesJson()));
+            byte[] compressedBytes = CompressWithZstdSharp(Encoding.UTF8.GetBytes(TradesJson()));
             using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(
                 Options(DataCompression.Zstd),
-                Transport(compressed.AsSpan(0, compressed.Length - 3).ToArray(), new List<Dictionary<string, string>>()));
+                Transport(compressedBytes.AsSpan(0, compressedBytes.Length - 3).ToArray(), new List<Dictionary<string, string>>()));
 
             await Assert.ThrowsExceptionAsync<InvalidDataException>(() => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
         }
@@ -344,15 +347,15 @@ namespace Databento.CSharpApiClient.UnitTests
                 + "\"action\":\"T\",\"side\":\"N\",\"flags\":0,\"depth\":0,\"ts_recv\":\"2023-11-08T14:30:0" + sequence + ".001000000Z\",\"ts_in_delta\":0,\"sequence\":" + sequence + "}";
         }
 
-        private static byte[] CompressWithZstdSharp(byte[] data)
+        private static byte[] CompressWithZstdSharp(byte[] plainBytes)
         {
-            using MemoryStream compressed = new MemoryStream();
-            using(ZstdSharp.CompressionStream zstd = new ZstdSharp.CompressionStream(compressed, 3, 0, leaveOpen: true))
+            using MemoryStream compressedStream = new MemoryStream();
+            using(ZstdSharp.CompressionStream zstdStream = new ZstdSharp.CompressionStream(compressedStream, 3, 0, leaveOpen: true))
             {
-                zstd.Write(data);
+                zstdStream.Write(plainBytes);
             }
 
-            return compressed.ToArray();
+            return compressedStream.ToArray();
         }
 
         private static DatabentoHistoricalOptions Options(DataCompression? compression)
@@ -370,7 +373,7 @@ namespace Databento.CSharpApiClient.UnitTests
             return options;
         }
 
-        private static IHttpTransport Transport(byte[] body, List<Dictionary<string, string>> forms)
+        private static IHttpTransport Transport(byte[] bodyBytes, List<Dictionary<string, string>> forms)
         {
             Mock<IHttpTransport> transport = new Mock<IHttpTransport>(MockBehavior.Strict);
             transport
@@ -382,16 +385,16 @@ namespace Databento.CSharpApiClient.UnitTests
                         .ToDictionary(pair => WebUtility.UrlDecode(pair[0]), pair => WebUtility.UrlDecode(pair[1]))))
                 .ReturnsAsync(() => new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StreamContent(new FakeContentStream(body)),
+                    Content = new StreamContent(new FakeContentStream(bodyBytes)),
                 });
             transport.Setup(t => t.Dispose());
             return transport.Object;
         }
 
-        private static async Task<List<TradeRecordDbn>> ReadTradesAsync(byte[] data)
+        private static async Task<List<TradeRecordDbn>> ReadTradesAsync(byte[] dbnBytes)
         {
-            using MemoryStream stream = new MemoryStream(data);
-            return await ToListAsync(DbnReader.ReadTradesAsync(stream));
+            using MemoryStream dbnStream = new MemoryStream(dbnBytes);
+            return await ToListAsync(DbnReader.ReadTradesAsync(dbnStream));
         }
 
         private static async Task<List<T>> ToListAsync<T>(IAsyncEnumerable<T> records)

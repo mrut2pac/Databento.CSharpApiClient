@@ -33,12 +33,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Tcbbo_EachInstrument_GetsItsMappedSymbol()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start), Tcbbo(801, Start), Tcbbo(800, Start.AddMinutes(1))),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPXW  261016P06600000", Interval(Day, Day.AddDays(1), "801")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             CollectionAssert.AreEqual(
                 new[] { "SPXW  261016C06600000", "SPXW  261016P06600000", "SPXW  261016C06600000" },
@@ -49,7 +49,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Tcbbo_InstrumentAndDayChangingBackAndForth_EachRecordGetsItsOwnSymbol()
         {
             // the decoder keeps the last instrument, date and symbol: each change of either, and each change back, must look up again
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(
                     Tcbbo(800, Start), Tcbbo(800, Start), Tcbbo(801, Start), Tcbbo(800, Start),
                     Tcbbo(800, Start.AddDays(1)), Tcbbo(800, Start), Tcbbo(802, Start), Tcbbo(802, Start), Tcbbo(801, Start.AddDays(1))),
@@ -57,7 +57,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Mapping("SPXW  261016P06600000", Interval(Day, Day.AddDays(2), "801")),
                 Mapping("SPXW  261017C06600000", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             CollectionAssert.AreEqual(
                 new[]
@@ -72,12 +72,12 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Tcbbo_InstrumentIdReusedNextDay_GetsEachDaysSymbol()
         {
             // venues reassign instrument IDs, so the same ID names another contract on another day
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start), Tcbbo(800, Start.AddDays(1))),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPXW  261017C06600000", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPXW  261016C06600000", records[0].Symbol);
             Assert.AreEqual("SPXW  261017C06600000", records[1].Symbol);
@@ -89,12 +89,12 @@ namespace Databento.CSharpApiClient.UnitTests
             DateTimeOffset beforeMidnight = new DateTimeOffset(2022, 5, 16, 23, 59, 59, TimeSpan.Zero);
             TcbboSeed seed = Tcbbo(800, beforeMidnight);
             seed.TsReceived = beforeMidnight.AddSeconds(2);
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(seed),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPXW  261017C06600000", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPXW  261017C06600000", records[0].Symbol);
         }
@@ -102,11 +102,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Tcbbo_IntervalEnd_IsExclusive()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start.AddDays(1))),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.IsNull(records[0].Symbol);
         }
@@ -114,11 +114,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Tcbbo_UnmappedInstrument_HasNoSymbol()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(999, Start)),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.IsNull(records[0].Symbol);
         }
@@ -128,12 +128,12 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             TcbboSeed seed = Tcbbo(800, Start.AddDays(1));
             seed.TsReceived = default;
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(seed),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPXW  261017C06600000", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPXW  261017C06600000", records[0].Symbol);
         }
@@ -141,11 +141,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Tcbbo_SymbolWithSeveralIntervals_MatchesTheLaterOne()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(801, Start.AddDays(1))),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800"), Interval(Day.AddDays(1), Day.AddDays(2), "801")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPXW  261016C06600000", records[0].Symbol);
         }
@@ -154,11 +154,11 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Tcbbo_WideSymbols_AreRead()
         {
             // the live API sends 71-byte symbols in DBN v2 and v3 metadata
-            byte[] stream = DbnBinaryBuilder.WithWideSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithWideSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start)),
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPXW  261016C06600000", records[0].Symbol);
         }
@@ -166,9 +166,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Tcbbo_NoMappings_HasNoSymbol()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start)));
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start)));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.IsNull(records[0].Symbol);
         }
@@ -177,12 +177,12 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Tcbbo_MappingsNotToInstrumentIds_GiveNoSymbol()
         {
             // only a mapping to instrument IDs says which record a symbol belongs to
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, Start)),
                 stypeOut: 0x01 /*RawSymbol*/,
                 Mapping("SPXW  261016C06600000", Interval(Day, Day.AddDays(1), "800")));
 
-            TcbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
+            TcbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.IsNull(records[0].Symbol);
         }
@@ -190,11 +190,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Bbo_GetsItsMappedSymbol()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildBboStream(0xC3, new BboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = Start }),
                 Mapping("MNQZ6", Interval(Day, Day.AddDays(1), "800")));
 
-            BboRecordDbn[] records = await BuildClientWithBytes(stream).GetBbo1sAsync(AnyDataset, AnySymbol, Start, End);
+            BboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetBbo1sAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("MNQZ6", records[0].Symbol);
         }
@@ -202,11 +202,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Cbbo_GetsItsMappedSymbol()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildCbboStream(new CbboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = Start }),
                 Mapping(AnySymbol, Interval(Day, Day.AddDays(1), "800")));
 
-            CbboRecordDbn[] records = await BuildClientWithBytes(stream).GetCbbo1sAsync(AnyDataset, AnySymbol, Start, End);
+            CbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetCbbo1sAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual(AnySymbol, records[0].Symbol);
         }
@@ -214,11 +214,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Trades_GetsItsMappedSymbol()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTradesStream(new TradesSeed { InstrumentId = 800, TsEvent = Start, TsReceived = Start }),
                 Mapping("SPX", Interval(Day, Day.AddDays(1), "800")));
 
-            TradeRecordDbn[] records = await BuildClientWithBytes(stream).GetTradesAsync(AnyDataset, AnySymbol, Start, End);
+            TradeRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTradesAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPX", records[0].Symbol);
         }
@@ -227,12 +227,12 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Ohlcv_TakesTheEventDate()
         {
             // a bar has no ts_recv; its ts_event is the bar's open
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildOhlcvStream(0x21, new OhlcvSeed { InstrumentId = 800, TsEvent = Start.AddDays(1) }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            OhlcvRecordDbn[] records = await BuildClientWithBytes(stream).GetOhlcv1mAsync(AnyDataset, AnySymbol, Start, End);
+            OhlcvRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetOhlcv1mAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -240,14 +240,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         [DataRow(false)]
         [DataRow(true)]
-        public async Task Statistics_EitherLayout_GetsItsMappedSymbol(bool v3Layout)
+        public async Task Statistics_EitherLayout_GetsItsMappedSymbol(bool usesV3Layout)
         {
             StatisticsSeed seed = new StatisticsSeed { InstrumentId = 800, TsEvent = Start, TsReceived = Start, TsRefUndefined = true };
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
-                v3Layout ? DbnBinaryBuilder.BuildStatisticsStreamV3(seed) : DbnBinaryBuilder.BuildStatisticsStream(seed),
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
+                usesV3Layout ? DbnBinaryBuilder.BuildStatisticsStreamV3(seed) : DbnBinaryBuilder.BuildStatisticsStream(seed),
                 Mapping(AnySymbol, Interval(Day, Day.AddDays(1), "800")));
 
-            StatisticsRecordDbn[] records = await BuildClientWithBytes(stream).GetStatisticsAsync(AnyDataset, AnySymbol, Start, End);
+            StatisticsRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetStatisticsAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual(AnySymbol, records[0].Symbol);
         }
@@ -255,12 +255,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Mbo_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildMboStream(new MboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            MboRecordDbn[] records = await BuildClientWithBytes(stream).GetMboAsync(AnyDataset, AnySymbol, Start, End);
+            MboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetMboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -268,12 +268,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Mbp1_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildMbp1Stream(new Mbp1Seed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            Mbp1RecordDbn[] records = await BuildClientWithBytes(stream).GetMbp1Async(AnyDataset, AnySymbol, Start, End);
+            Mbp1RecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetMbp1Async(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -281,12 +281,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Mbp10_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildMbp10Stream(new Mbp10Seed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            Mbp10RecordDbn[] records = await BuildClientWithBytes(stream).GetMbp10Async(AnyDataset, AnySymbol, Start, End);
+            Mbp10RecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetMbp10Async(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -294,12 +294,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Tbbo_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTbboStream(new TbboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            TbboRecordDbn[] records = await BuildClientWithBytes(stream).GetTbboAsync(AnyDataset, AnySymbol, Start, End);
+            TbboRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetTbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -307,12 +307,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Cmbp1_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildCmbp1Stream(new TcbboSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
                 Mapping("SPXW  261015C06600000", Interval(Day, Day.AddDays(1), "800")),
                 Mapping(AnySymbol, Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            Cmbp1RecordDbn[] records = await BuildClientWithBytes(stream).GetCmbp1Async(AnyDataset, AnySymbol, Start, End);
+            Cmbp1RecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetCmbp1Async(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual(AnySymbol, records[0].Symbol);
         }
@@ -320,12 +320,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Status_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildStatusStream(new StatusSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            StatusRecordDbn[] records = await BuildClientWithBytes(stream).GetStatusAsync(AnyDataset, AnySymbol, Start, End);
+            StatusRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetStatusAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -333,12 +333,12 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Imbalance_TakesTheReceiveDate()
         {
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildImbalanceStream(new ImbalanceSeed { InstrumentId = 800, TsEvent = Start, TsReceived = ReceivedNextDay, AuctionTime = Start }),
                 Mapping("QQQ", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("SPY", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            ImbalanceRecordDbn[] records = await BuildClientWithBytes(stream).GetImbalanceAsync(AnyDataset, AnySymbol, Start, End);
+            ImbalanceRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetImbalanceAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("SPY", records[0].Symbol);
         }
@@ -350,12 +350,12 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // received just after midnight, so a lookup on the event date would find the day before's symbol
             DateTime received = Start.UtcDateTime.Date.AddDays(1).AddTicks(1);
-            byte[] stream = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildDefinitionStream(recordVersion, Definition(800, Start.UtcDateTime, received)),
                 Mapping("ESZ6", Interval(Day, Day.AddDays(1), "800")),
                 Mapping("ESH7", Interval(Day.AddDays(1), Day.AddDays(2), "800")));
 
-            DefinitionRecordDbn[] records = await BuildClientWithBytes(stream).GetDefinitionsAsync(AnyDataset, AnySymbol, Start, End);
+            DefinitionRecordDbn[] records = await BuildClientWithBytes(dbnBytes).GetDefinitionsAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual("ESH7", records[0].Symbol);
         }
@@ -403,7 +403,7 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static DatabentoHistoricalClient BuildClientWithBytes(byte[] bytes)
+        private static DatabentoHistoricalClient BuildClientWithBytes(byte[] dbnBytes)
         {
             Mock<IHttpTransport> mockTransport = new Mock<IHttpTransport>(MockBehavior.Strict);
             mockTransport
@@ -411,7 +411,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .ReturnsAsync(() =>
                 {
                     HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
-                    response.Content = new ByteArrayContent(bytes);
+                    response.Content = new ByteArrayContent(dbnBytes);
                     return response;
                 });
             mockTransport.Setup(t => t.Dispose());

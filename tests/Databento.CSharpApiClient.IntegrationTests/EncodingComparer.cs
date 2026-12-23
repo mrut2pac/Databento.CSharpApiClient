@@ -54,29 +54,29 @@ namespace Databento.CSharpApiClient.IntegrationTests
             return problems.GroupBy(p => p.Substring(p.IndexOf(' ') + 1)).Select(g => g.First()).ToArray();
         }
 
-        private static void CompareObjects(object dbn, object json, string path, HashSet<string> ignored, List<string> problems)
+        private static void CompareObjects(object dbnRecord, object jsonRecord, string path, HashSet<string> ignored, List<string> problems)
         {
-            Dictionary<string, (object Value, Type Type)> dbnValues = Flatten(dbn, isDbn: true);
-            Dictionary<string, (object Value, Type Type)> jsonValues = Flatten(json, isDbn: false);
-            string dbnModel = dbn.GetType().Name;
-            string jsonModel = json.GetType().Name;
+            Dictionary<string, (object Value, Type Type)> dbnValues = Flatten(dbnRecord, isDbn: true);
+            Dictionary<string, (object Value, Type Type)> jsonValues = Flatten(jsonRecord, isDbn: false);
+            string dbnModel = dbnRecord.GetType().Name;
+            string jsonModel = jsonRecord.GetType().Name;
 
             foreach(string name in dbnValues.Keys.Union(jsonValues.Keys).Where(n => !ignored.Contains(n)))
             {
-                bool inDbn = dbnValues.TryGetValue(name, out (object Value, Type Type) d);
-                bool inJson = jsonValues.TryGetValue(name, out (object Value, Type Type) j);
-                if(!inDbn || !inJson)
+                bool isInDbn = dbnValues.TryGetValue(name, out (object Value, Type Type) dbnField);
+                bool isInJson = jsonValues.TryGetValue(name, out (object Value, Type Type) jsonField);
+                if(!isInDbn || !isInJson)
                 {
-                    string model = inDbn ? jsonModel : dbnModel;
+                    string model = isInDbn ? jsonModel : dbnModel;
                     if(!OneSided.Contains("*." + name) && !OneSided.Contains(model + "." + name))
                     {
-                        problems.Add($"{path} {(inDbn ? jsonModel : dbnModel)} has no {name}, which {(inDbn ? dbnModel : jsonModel)} has");
+                        problems.Add($"{path} {(isInDbn ? jsonModel : dbnModel)} has no {name}, which {(isInDbn ? dbnModel : jsonModel)} has");
                     }
 
                     continue;
                 }
 
-                if(d.Value is IList dbnList && j.Value is IList jsonList)
+                if(dbnField.Value is IList dbnList && jsonField.Value is IList jsonList)
                 {
                     if(dbnList.Count != jsonList.Count)
                     {
@@ -92,9 +92,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
                     continue;
                 }
 
-                if(!SameValue(d.Value, j.Value))
+                if(!SameValue(dbnField.Value, jsonField.Value))
                 {
-                    problems.Add($"{path} {dbnModel}.{name} = {Show(d.Value)} but {jsonModel}.{name} = {Show(j.Value)}");
+                    problems.Add($"{path} {dbnModel}.{name} = {Show(dbnField.Value)} but {jsonModel}.{name} = {Show(jsonField.Value)}");
                 }
             }
         }
@@ -119,10 +119,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 bool liftLevels = name == "Levels" && value is IList list && list.Count == 1 && !LevelsStayAList(record);
                 if(liftHeader || liftLevel || liftLevels)
                 {
-                    object inner = liftLevels ? ((IList)value)[0] : value;
-                    if(inner != null)
+                    object liftedValue = liftLevels ? ((IList)value)[0] : value;
+                    if(liftedValue != null)
                     {
-                        foreach(KeyValuePair<string, (object Value, Type Type)> lifted in Flatten(inner, isDbn))
+                        foreach(KeyValuePair<string, (object Value, Type Type)> lifted in Flatten(liftedValue, isDbn))
                         {
                             values[lifted.Key] = lifted.Value;
                         }
@@ -148,43 +148,43 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
         private static bool IsModel(Type type) => type.IsClass && type != typeof(string);
 
-        private static bool SameValue(object dbn, object json)
+        private static bool SameValue(object dbnValue, object jsonValue)
         {
             // a status flag the JSON encoding sends as "Y", "N" or "~" (not available); the DBN model's bool? reads "~" as null
-            if(json is string yesNo && (dbn is bool || (dbn == null && yesNo == "~")))
+            if(jsonValue is string yesNo && (dbnValue is bool || (dbnValue == null && yesNo == "~")))
             {
-                return dbn is bool flag ? yesNo == (flag ? "Y" : "N") : true;
+                return dbnValue is bool flag ? yesNo == (flag ? "Y" : "N") : true;
             }
 
-            if(dbn == null || json == null)
+            if(dbnValue == null || jsonValue == null)
             {
-                return IsUnset(dbn) && IsUnset(json);
+                return IsUnset(dbnValue) && IsUnset(jsonValue);
             }
 
-            if(dbn is double || dbn is float || json is double || json is float)
+            if(dbnValue is double || dbnValue is float || jsonValue is double || jsonValue is float)
             {
-                double a = Convert.ToDouble(dbn, CultureInfo.InvariantCulture);
-                double b = Convert.ToDouble(json, CultureInfo.InvariantCulture);
-                return (double.IsNaN(a) && double.IsNaN(b)) || Math.Abs(a - b) <= 1e-9 * Math.Max(1.0, Math.Abs(a));
+                double dbnNumber = Convert.ToDouble(dbnValue, CultureInfo.InvariantCulture);
+                double jsonNumber = Convert.ToDouble(jsonValue, CultureInfo.InvariantCulture);
+                return (double.IsNaN(dbnNumber) && double.IsNaN(jsonNumber)) || Math.Abs(dbnNumber - jsonNumber) <= 1e-9 * Math.Max(1.0, Math.Abs(dbnNumber));
             }
 
-            if(dbn is DateTime || dbn is DateTimeOffset || json is DateTime || json is DateTimeOffset)
+            if(dbnValue is DateTime || dbnValue is DateTimeOffset || jsonValue is DateTime || jsonValue is DateTimeOffset)
             {
-                return ToUtc(dbn) == ToUtc(json);
+                return ToUtc(dbnValue) == ToUtc(jsonValue);
             }
 
             // a character code: a char, a one-letter string, or an enum whose value is the character
-            if(IsCharLike(dbn) || IsCharLike(json))
+            if(IsCharLike(dbnValue) || IsCharLike(jsonValue))
             {
-                return CharOf(dbn) == CharOf(json);
+                return CharOf(dbnValue) == CharOf(jsonValue);
             }
 
-            if(dbn is Enum || json is Enum || IsNumber(dbn) || IsNumber(json))
+            if(dbnValue is Enum || jsonValue is Enum || IsNumber(dbnValue) || IsNumber(jsonValue))
             {
-                return Convert.ToDecimal(dbn, CultureInfo.InvariantCulture) == Convert.ToDecimal(json, CultureInfo.InvariantCulture);
+                return Convert.ToDecimal(dbnValue, CultureInfo.InvariantCulture) == Convert.ToDecimal(jsonValue, CultureInfo.InvariantCulture);
             }
 
-            return Equals(dbn, json);
+            return Equals(dbnValue, jsonValue);
         }
 
         private static bool IsUnset(object value) => value == null || (value is string s && s.Length == 0);

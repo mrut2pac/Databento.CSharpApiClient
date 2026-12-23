@@ -13,8 +13,8 @@ namespace Databento.CSharpApiClient.UnitTests
     {
         private readonly long failAfterBytes;
 
-        public FakeContentStream(byte[] bytes, long failAfterBytes = long.MaxValue)
-            : base(bytes, writable: false)
+        public FakeContentStream(byte[] contentBytes, long failAfterBytes = long.MaxValue)
+            : base(contentBytes, writable: false)
         {
             this.failAfterBytes = failAfterBytes;
         }
@@ -34,16 +34,16 @@ namespace Databento.CSharpApiClient.UnitTests
 
         public override int Read(Span<byte> buffer)
         {
-            byte[] chunk = new byte[buffer.Length];
-            int read = this.Read(chunk, 0, chunk.Length);
-            chunk.AsSpan(0, read).CopyTo(buffer);
-            return read;
+            byte[] chunkBytes = new byte[buffer.Length];
+            int bytesRead = this.Read(chunkBytes, 0, chunkBytes.Length);
+            chunkBytes.AsSpan(0, bytesRead).CopyTo(buffer);
+            return bytesRead;
         }
 
         public override int ReadByte()
         {
-            byte[] one = new byte[1];
-            return this.Read(one, 0, 1) == 0 ? -1 : one[0];
+            byte[] singleByte = new byte[1];
+            return this.Read(singleByte, 0, 1) == 0 ? -1 : singleByte[0];
         }
 
         public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)

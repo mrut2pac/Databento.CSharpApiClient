@@ -63,8 +63,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task GatewayCloses_ReconnectsSubscribesAgainAndReadsOn()
         {
             Harness harness = new Harness(Auto());
-            FakeGatewayStream first = harness.Gateway(end: true, Trade(0, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(9, 2));
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: true, Trade(0, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(9, 2));
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.Parent, new[] { "NQ.FUT" });
@@ -74,11 +74,11 @@ namespace Databento.CSharpApiClient.UnitTests
             harness.OnDelay = () => harness.Now = T0.AddSeconds(8);
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.IsTrue(first.IsDisposed);
-            CollectionAssert.AreEqual(first.Lines.Skip(1).ToList(), second.Lines.Skip(1).ToList());
-            Assert.AreEqual("schema=trades|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=0|is_last=1", second.Lines[1]);
-            Assert.AreEqual("schema=trades|stype_in=parent|id=1|symbols=NQ.FUT|snapshot=0|is_last=1", second.Lines[2]);
-            Assert.AreEqual(StartSession, second.Lines[3]);
+            Assert.IsTrue(firstGateway.IsDisposed);
+            CollectionAssert.AreEqual(firstGateway.Lines.Skip(1).ToList(), secondGateway.Lines.Skip(1).ToList());
+            Assert.AreEqual("schema=trades|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=0|is_last=1", secondGateway.Lines[1]);
+            Assert.AreEqual("schema=trades|stype_in=parent|id=1|symbols=NQ.FUT|snapshot=0|is_last=1", secondGateway.Lines[2]);
+            Assert.AreEqual(StartSession, secondGateway.Lines[3]);
             LiveReconnectedEventArgs raised = harness.Raised.Single();
             Assert.AreEqual(T0.AddSeconds(5), raised.FailedAt);
             Assert.AreEqual(T0.AddSeconds(8), raised.ResumedAt);
@@ -91,10 +91,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task HeartbeatTimeout_Reconnects()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: false, Trade(0, 1));
-            harness.Gateway(end: false, Trade(1, 2));
+            harness.Gateway(endStream: false, Trade(0, 1));
+            harness.Gateway(endStream: false, Trade(1, 2));
             harness.Client.SilenceTimeout = TimeSpan.FromMilliseconds(100);
-            harness.Client.Reconnected += (sender, e) => harness.Client.SilenceTimeout = TimeSpan.FromSeconds(30);
+            harness.Client.Reconnected += (sender, eventArgs) => harness.Client.SilenceTimeout = TimeSpan.FromSeconds(30);
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
@@ -106,8 +106,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task TbboSession_StaysTbboAfterAReconnect()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
-            harness.Gateway(end: false, LiveStreamBuilder.Raw(RType.Mbp1, 80, 11));
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: false, LiveStreamBuilder.Raw(RType.Mbp1, 80, 11));
             await harness.StartAsync(Schema.Tbbo);
 
             List<IRecord> records = await harness.ReadAsync(1);
@@ -121,7 +121,7 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto();
             options.MaxReconnectAttempts = 3;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true, Trade(0, 1));
+            harness.Gateway(endStream: true, Trade(0, 1));
             harness.Unreachable("refused 1");
             harness.Unreachable("refused 2");
             harness.Unreachable("refused 3");
@@ -143,13 +143,13 @@ namespace Databento.CSharpApiClient.UnitTests
             options.ReconnectBaseDelay = TimeSpan.FromSeconds(2);
             options.MaxReconnectDelay = TimeSpan.FromSeconds(10);
             Harness harness = new Harness(options);
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             for(int i = 0; i < 4; i++)
             {
                 harness.Unreachable("refused");
             }
 
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
             await harness.ReadAsync(1);
@@ -171,16 +171,16 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto();
             options.MaxReconnectAttempts = 2;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true);
-            harness.Gateway(end: true);
-            harness.Gateway(end: true);
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
             await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(1));
 
             Assert.AreEqual(3, harness.Connections);
-            CollectionAssert.AreEqual(new[] { 1, 2 }, harness.Raised.Select(e => e.Attempts).ToList());
+            CollectionAssert.AreEqual(new[] { 1, 2 }, harness.Raised.Select(eventArgs => eventArgs.Attempts).ToList());
         }
 
         [TestMethod]
@@ -192,12 +192,12 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(options);
             for(int i = 0; i < 4; i++)
             {
-                harness.Gateway(end: false);
+                harness.Gateway(endStream: false);
             }
 
             // each is closed after longer than the maximum delay, but only since the silence is waited out
             harness.Client.SilenceTimeout = TimeSpan.FromMilliseconds(100);
-            harness.Client.Reconnected += (sender, e) => harness.Now += TimeSpan.FromMilliseconds(1050);
+            harness.Client.Reconnected += (sender, eventArgs) => harness.Now += TimeSpan.FromMilliseconds(1050);
             await harness.StartAsync(Schema.Trades);
 
             DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(1));
@@ -210,15 +210,15 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DroppedBeforeTheMetadata_IsClosedAndTriedAgainWithTheSameSubscriptions()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1));
-            FakeGatewayStream second = harness.StartedThenDropped();
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(10, 1), Trade(11, 2));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            FakeGatewayStream secondGateway = harness.StartedThenDropped();
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(10, 1), Trade(11, 2));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.IsTrue(second.IsDisposed);
-            CollectionAssert.AreEqual(second.Lines.Skip(1).ToList(), third.Lines.Skip(1).ToList());
+            Assert.IsTrue(secondGateway.IsDisposed);
+            CollectionAssert.AreEqual(secondGateway.Lines.Skip(1).ToList(), thirdGateway.Lines.Skip(1).ToList());
             Assert.AreEqual(2, harness.Raised.Single().Attempts);
         }
 
@@ -226,14 +226,14 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DisposedDuringAnAttempt_ClosesItsConnection()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Silent();
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Silent();
             await harness.StartAsync(Schema.Trades);
             harness.OnDelay = () => Task.Delay(50).ContinueWith(_ => harness.Client.Dispose(), TaskScheduler.Default);
 
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => harness.ReadAsync(1));
 
-            Assert.IsTrue(second.IsDisposed);
+            Assert.IsTrue(secondGateway.IsDisposed);
         }
 
         [TestMethod]
@@ -242,15 +242,15 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto();
             options.MaxReconnectAttempts = 1;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true);
-            harness.Gateway(end: true);
-            harness.Gateway(end: false, Trade(1, 1));
-            harness.Client.Reconnected += (sender, e) => harness.Now += TimeSpan.FromSeconds(31);
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: false, Trade(1, 1));
+            harness.Client.Reconnected += (sender, eventArgs) => harness.Now += TimeSpan.FromSeconds(31);
             await harness.StartAsync(Schema.Trades);
 
             await harness.ReadAsync(1);
 
-            CollectionAssert.AreEqual(new[] { 1, 1 }, harness.Raised.Select(e => e.Attempts).ToList());
+            CollectionAssert.AreEqual(new[] { 1, 1 }, harness.Raised.Select(eventArgs => eventArgs.Attempts).ToList());
         }
 
         [TestMethod]
@@ -264,8 +264,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ClosedAfterAnError_IsNotRetried(LiveErrorCode? code)
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "invented error", code, isLast: true));
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "invented error", code, isLast: true));
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
             DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(2));
@@ -280,8 +280,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ClosedAfterAnErrorTheSessionSurvives_Reconnects(LiveErrorCode code)
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "invented error", code));
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "invented error", code));
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
             List<IRecord> records = await harness.ReadAsync(2);
@@ -293,7 +293,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task SecondErrorWithoutACode_ThatTheCloseFollowed_IsNotRetried()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "invented error 1"), Trade(0, 1), LiveStreamBuilder.Error(3, "invented error 2"));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "invented error 1"), Trade(0, 1), LiveStreamBuilder.Error(3, "invented error 2"));
             await harness.StartAsync(Schema.Trades);
 
             DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(4));
@@ -306,7 +306,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ErrorWithoutACode_ThatRecordsFollowed_IsStillNamedByTheClose()
         {
             Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key" });
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "invented error"), Trade(0, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "invented error"), Trade(0, 1));
             await harness.StartAsync(Schema.Trades);
 
             DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(3));
@@ -318,8 +318,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ErrorWithoutACode_ThatRecordsFollowed_DoesNotStopALaterReconnect()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "invented error"), Trade(0, 1));
-            harness.Gateway(end: false, Trade(1, 2));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "invented error"), Trade(0, 1));
+            harness.Gateway(endStream: false, Trade(1, 2));
             await harness.StartAsync(Schema.Trades);
 
             await harness.ReadAsync(3);
@@ -333,9 +333,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task LoginRefusedOnReconnecting_ThrowsAtOnce(string reply, LiveFailureReason reason)
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             harness.Refusing(reply);
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
             DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(1));
@@ -350,10 +350,10 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto();
             options.AuthTimeout = TimeSpan.FromMilliseconds(200);
             Harness harness = new Harness(options);
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             harness.Refusing("invented=1");
             harness.Silent();
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
             await harness.ReadAsync(1);
@@ -365,9 +365,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task HandlerThrows_EndsTheReading_AndTheClientCanBeReadAgain()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
-            harness.Gateway(end: false, Trade(1, 1), Trade(2, 2));
-            EventHandler<LiveReconnectedEventArgs> throws = (sender, e) => throw new NotSupportedException("invented");
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: false, Trade(1, 1), Trade(2, 2));
+            EventHandler<LiveReconnectedEventArgs> throws = (sender, eventArgs) => throw new NotSupportedException("invented");
             harness.Client.Reconnected += throws;
             await harness.StartAsync(Schema.Trades);
 
@@ -380,7 +380,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task CanceledWhileWaitingToReconnect_ThrowsCanceled()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             await harness.StartAsync(Schema.Trades);
             using(CancellationTokenSource cancel = new CancellationTokenSource())
             {
@@ -400,7 +400,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DisposedWhileWaitingToReconnect_ThrowsDisposed()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             await harness.StartAsync(Schema.Trades);
             harness.Client.DelayAsync = (delay, cancellationToken) =>
             {
@@ -418,8 +418,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task SubscribeWhileReconnecting_WaitsAndGoesToTheNewSession()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
             Task subscribing = null;
             harness.OnDelay = () =>
@@ -431,22 +431,22 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.ReadAsync(1);
             await subscribing.WaitAsync(TimeSpan.FromSeconds(5));
 
-            Assert.AreEqual(StartSession, second.Lines[2]);
-            Assert.AreEqual("schema=definition|stype_in=raw_symbol|id=1|symbols=ESH7|snapshot=0|is_last=1", second.Lines[3]);
+            Assert.AreEqual(StartSession, secondGateway.Lines[2]);
+            Assert.AreEqual("schema=definition|stype_in=raw_symbol|id=1|symbols=ESH7|snapshot=0|is_last=1", secondGateway.Lines[3]);
         }
 
         [TestMethod]
         public async Task SubscribeFromTheReconnectedHandler_IsSent()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 1));
-            harness.Client.Reconnected += (sender, e) => harness.Client.Subscribe(Schema.Definition, SymbolTypes.RawSymbol, new[] { "ESH7" });
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 1));
+            harness.Client.Reconnected += (sender, eventArgs) => harness.Client.Subscribe(Schema.Definition, SymbolTypes.RawSymbol, new[] { "ESH7" });
             await harness.StartAsync(Schema.Trades);
 
             await harness.ReadAsync(1).WaitAsync(TimeSpan.FromSeconds(5));
 
-            StringAssert.StartsWith(second.Lines[3], "schema=definition|");
+            StringAssert.StartsWith(secondGateway.Lines[3], "schema=definition|");
         }
 
         // =====================================================================
@@ -456,13 +456,13 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         [DataRow(ReconnectSnapshot.Resend, "1", true)]
         [DataRow(ReconnectSnapshot.None, "0", false)]
-        public async Task SnapshotSubscription_IsSentAgainAsTheOptionSays(ReconnectSnapshot choice, string snapshot, bool replayed)
+        public async Task SnapshotSubscription_IsSentAgainAsTheOptionSays(ReconnectSnapshot choice, string snapshot, bool isSnapshotReplayed)
         {
             DatabentoLiveOptions options = Auto(ReconnectReplay.FromLastRecord);
             options.ReconnectSnapshot = choice;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true, Mbo(0, MessageInfoBits.Snapshot));
-            FakeGatewayStream second = harness.Gateway(end: false, Mbo(0, MessageInfoBits.Snapshot));
+            harness.Gateway(endStream: true, Mbo(0, MessageInfoBits.Snapshot));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Mbo(0, MessageInfoBits.Snapshot));
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeWithSnapshotAsync(Schema.Mbo, SymbolTypes.RawSymbol, new[] { "ESH7" });
             await harness.Client.StartAsync();
@@ -470,8 +470,8 @@ namespace Databento.CSharpApiClient.UnitTests
             // the new snapshot repeats the old one's record, which is read again: the caller rebuilds its book from it
             await harness.ReadAsync(2);
 
-            Assert.AreEqual("schema=mbo|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=" + snapshot + "|is_last=1", second.Lines[1]);
-            Assert.AreEqual(replayed, harness.Raised.Single().SnapshotReplayed);
+            Assert.AreEqual("schema=mbo|stype_in=raw_symbol|id=0|symbols=ESH7|snapshot=" + snapshot + "|is_last=1", secondGateway.Lines[1]);
+            Assert.AreEqual(isSnapshotReplayed, harness.Raised.Single().SnapshotReplayed);
             Assert.IsFalse(harness.Raised.Single().GapReplayed);
         }
 
@@ -485,14 +485,14 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
 
             // two trades share the last receive time, and the gateway holds a third with it that never arrived
-            harness.Gateway(end: true, Trade(10, 1), Trade(11, 2), Trade(11, 3));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(10, 1), Trade(11, 2), Trade(11, 3), Trade(11, 4), Trade(12, 5), Finished("trades"), Trade(13, 6));
+            harness.Gateway(endStream: true, Trade(10, 1), Trade(11, 2), Trade(11, 3));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(10, 1), Trade(11, 2), Trade(11, 3), Trade(11, 4), Trade(12, 5), Finished("trades"), Trade(13, 6));
             await harness.StartAsync(Schema.Trades);
             harness.Now = T0.AddSeconds(20);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3, 4, 5, 6 }, await harness.ReadTradesAsync(7));
 
-            Assert.AreEqual(T0.AddSeconds(10), StartOf(second, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(10), StartOf(secondGateway, Schema.Trades));
             Assert.IsTrue(harness.Raised.Single().GapReplayed);
         }
 
@@ -502,11 +502,11 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
 
             // each gateway stamps ts_recv by itself: here the second one received the last trade later than the first did, and the third one received a new trade before that time
-            harness.Gateway(end: true, Trade(10, 1));
-            byte[] laterFirst = LiveStreamBuilder.Trade(11, T0.AddSeconds(10), 1, receivedAfterMilliseconds: 5);
-            byte[] laterSecond = LiveStreamBuilder.Trade(11, T0.AddSeconds(11), 2, receivedAfterMilliseconds: 5);
-            harness.Gateway(end: true, laterFirst, laterSecond);
-            harness.Gateway(end: false, Trade(10, 1), Trade(11, 2), Trade(11.001, 3));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            byte[] laterFirstBytes = LiveStreamBuilder.Trade(11, T0.AddSeconds(10), 1, receivedAfterMilliseconds: 5);
+            byte[] laterSecondBytes = LiveStreamBuilder.Trade(11, T0.AddSeconds(11), 2, receivedAfterMilliseconds: 5);
+            harness.Gateway(endStream: true, laterFirstBytes, laterSecondBytes);
+            harness.Gateway(endStream: false, Trade(10, 1), Trade(11, 2), Trade(11.001, 3));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3 }, await harness.ReadTradesAsync(3));
@@ -516,8 +516,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_NewRecordsSharingATime_AreAllDelivered()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1));
-            harness.Gateway(end: false, Trade(10, 1), Trade(11, 2, 12), Trade(11, 3, 12), Trade(11, 4, 12));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            harness.Gateway(endStream: false, Trade(10, 1), Trade(11, 2, 12), Trade(11, 3, 12), Trade(11, 4, 12));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3, 4 }, await harness.ReadTradesAsync(4));
@@ -527,23 +527,23 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_LastRecordBehindAnotherInstruments_StartsFromTheNewest()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(11, 1, 11), Trade(10.9, 2, 12));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(12, 3));
+            harness.Gateway(endStream: true, Trade(11, 1, 11), Trade(10.9, 2, 12));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(12, 3));
             await harness.StartAsync(Schema.Trades);
 
             await harness.ReadAsync(3);
 
-            Assert.AreEqual(T0.AddSeconds(10), StartOf(second, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(10), StartOf(secondGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_RecordWithoutAnEventTime_IsDelivered()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            byte[] undefined = Trade(10, 2);
-            undefined.AsSpan(8, 8).Fill(0xFF);
-            harness.Gateway(end: true, Trade(10, 1));
-            harness.Gateway(end: false, Trade(10, 1), undefined, Trade(11, 3));
+            byte[] undefinedTimeBytes = Trade(10, 2);
+            undefinedTimeBytes.AsSpan(8, 8).Fill(0xFF);
+            harness.Gateway(endStream: true, Trade(10, 1));
+            harness.Gateway(endStream: false, Trade(10, 1), undefinedTimeBytes, Trade(11, 3));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3 }, await harness.ReadTradesAsync(3));
@@ -553,10 +553,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_AnInstrumentBehindTheOthers_LosesNothing()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1, 11), Trade(11, 2, 12));
+            harness.Gateway(endStream: true, Trade(10, 1, 11), Trade(11, 2, 12));
 
             // instrument 11's trade at 10.5 s was on its way when the connection dropped
-            harness.Gateway(end: false, Trade(10.5, 3, 11), Trade(11, 2, 12), Trade(12, 4, 12));
+            harness.Gateway(endStream: false, Trade(10.5, 3, 11), Trade(11, 2, 12), Trade(12, 4, 12));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3, 4 }, await harness.ReadTradesAsync(4));
@@ -568,8 +568,8 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
 
             // dropped at 119 s: the bar of 60 s has not arrived, since it comes at 120 s
-            harness.Gateway(end: true, Bar(0), Trade(119, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(119, 1), Bar(0), Bar(60), Trade(120, 2));
+            harness.Gateway(endStream: true, Bar(0), Trade(119, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(119, 1), Bar(0), Bar(60), Trade(120, 2));
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" });
             await harness.Client.SubscribeAsync(Schema.Ohlcv1Min, SymbolTypes.RawSymbol, new[] { "ESH7" });
@@ -578,8 +578,8 @@ namespace Databento.CSharpApiClient.UnitTests
 
             List<IRecord> records = await harness.ReadAsync(4);
 
-            Assert.AreEqual(T0.AddSeconds(118), StartOf(second, Schema.Trades));
-            Assert.AreEqual(T0.AddSeconds(-1), StartOf(second, Schema.Ohlcv1Min));
+            Assert.AreEqual(T0.AddSeconds(118), StartOf(secondGateway, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(-1), StartOf(secondGateway, Schema.Ohlcv1Min));
             Assert.AreEqual(T0.AddSeconds(60).UtcDateTime, ((OhlcvRecordDbn)records[2]).TsEventUtc);
             Assert.AreEqual(2U, ((TradeRecordDbn)records[3]).Sequence);
         }
@@ -594,14 +594,14 @@ namespace Databento.CSharpApiClient.UnitTests
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
 
             // a quiet contract: the bar is of 30 s, its last trade hours old
-            harness.Gateway(end: true, QuoteBar(recordType, 30));
-            FakeGatewayStream second = harness.Gateway(end: false, QuoteBar(recordType, 30), QuoteBar(recordType, 31), Trade(40, 1));
+            harness.Gateway(endStream: true, QuoteBar(recordType, 30));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, QuoteBar(recordType, 30), QuoteBar(recordType, 31), Trade(40, 1));
             await harness.StartAsync(schema);
             harness.Now = T0.AddSeconds(40);
 
             List<IRecord> records = await harness.ReadAsync(3);
 
-            Assert.AreEqual(T0.AddSeconds(29), StartOf(second, schema));
+            Assert.AreEqual(T0.AddSeconds(29), StartOf(secondGateway, schema));
             CollectionAssert.AreEqual(new[] { recordType, recordType, RType.Mbp0 }, records.Select(record => record.RecordType).ToList());
         }
 
@@ -613,74 +613,74 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
             harness.Now = T0.AddSeconds(25);
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(30, 1));
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(30, 1));
             await harness.StartAsync(schema);
             harness.Now = T0.AddSeconds(600);
 
             await harness.ReadAsync(1);
 
-            Assert.AreEqual(T0.AddSeconds(expectedSeconds), StartOf(second, schema));
+            Assert.AreEqual(T0.AddSeconds(expectedSeconds), StartOf(secondGateway, schema));
         }
 
         [TestMethod]
         public async Task Replay_NothingReadYet_KeepsTheSubscriptionsOwnStart()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(30, 1));
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(30, 1));
             await harness.StartAsync(Schema.Trades, T0.AddHours(-2));
 
             await harness.ReadAsync(1);
 
-            Assert.AreEqual(T0.AddHours(-2), StartOf(second, Schema.Trades));
+            Assert.AreEqual(T0.AddHours(-2), StartOf(secondGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_DroppedDuringTheSubscriptionsOwnReplay_StartsItOver()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(-7000, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(-7000, 1), Trade(-6000, 2));
+            harness.Gateway(endStream: true, Trade(-7000, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(-7000, 1), Trade(-6000, 2));
             await harness.StartAsync(Schema.Trades, T0.AddHours(-2));
 
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.AreEqual(T0.AddHours(-2), StartOf(second, Schema.Trades));
+            Assert.AreEqual(T0.AddHours(-2), StartOf(secondGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_OfTheGatewaysWholeWindow_IsAskedForAgain()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades, DatabentoLiveClient.ReplayWindowStart);
 
             await harness.ReadAsync(1);
 
-            Assert.AreEqual(DatabentoLiveClient.ReplayWindowStart, StartOf(second, Schema.Trades));
+            Assert.AreEqual(DatabentoLiveClient.ReplayWindowStart, StartOf(secondGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_OwnReplayFinished_StartsNoEarlierThanTheSubscription()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(-7000, 1), Finished("trades"));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 2));
+            harness.Gateway(endStream: true, Trade(-7000, 1), Finished("trades"));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 2));
             await harness.StartAsync(Schema.Trades, T0.AddHours(-2));
 
             await harness.ReadAsync(3);
 
-            Assert.AreEqual(T0.AddSeconds(-5), StartOf(second, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(-5), StartOf(secondGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_RecordOutOfOrder_IsLeftOutOnlyWhileReplaying()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(11, 1), Trade(10, 2));
-            harness.Gateway(end: false, Trade(10, 2), Trade(11, 1), Finished("trades"), Trade(10, 3));
+            harness.Gateway(endStream: true, Trade(11, 1), Trade(10, 2));
+            harness.Gateway(endStream: false, Trade(10, 2), Trade(11, 1), Finished("trades"), Trade(10, 3));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3 }, await harness.ReadTradesAsync(4));
@@ -690,10 +690,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_APublisherBehindAnother_LosesNothing()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            byte[] other = Trade(10.5, 2);
-            other[2] = 2;
-            harness.Gateway(end: true, Trade(11, 1));
-            harness.Gateway(end: false, other, Trade(11, 1), Trade(12, 3));
+            byte[] otherTradeBytes = Trade(10.5, 2);
+            otherTradeBytes[2] = 2;
+            harness.Gateway(endStream: true, Trade(11, 1));
+            harness.Gateway(endStream: false, otherTradeBytes, Trade(11, 1), Trade(12, 3));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3 }, await harness.ReadTradesAsync(3));
@@ -703,21 +703,21 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_TbboOfDbnVersion4_StartsFromItsLastRecord()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, LiveStreamBuilder.Timed(RType.Tbbo, 80, 11, T0.AddSeconds(10), T0.AddSeconds(10)));
-            FakeGatewayStream second = harness.Gateway(end: false, LiveStreamBuilder.Timed(RType.Tbbo, 80, 11, T0.AddSeconds(11), T0.AddSeconds(11)));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Timed(RType.Tbbo, 80, 11, T0.AddSeconds(10), T0.AddSeconds(10)));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, LiveStreamBuilder.Timed(RType.Tbbo, 80, 11, T0.AddSeconds(11), T0.AddSeconds(11)));
             await harness.StartAsync(Schema.Tbbo);
 
             await harness.ReadAsync(2);
 
-            Assert.AreEqual(T0.AddSeconds(9), StartOf(second, Schema.Tbbo));
+            Assert.AreEqual(T0.AddSeconds(9), StartOf(secondGateway, Schema.Tbbo));
         }
 
         [TestMethod]
         public async Task Replay_SnapshotBesideAReplayedSubscription_IsDelivered()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Mbo(5, MessageInfoBits.Snapshot), Mbo(10, 0));
-            FakeGatewayStream second = harness.Gateway(end: false, Mbo(5, MessageInfoBits.Snapshot), Mbo(10, 0), Mbo(11, 0));
+            harness.Gateway(endStream: true, Mbo(5, MessageInfoBits.Snapshot), Mbo(10, 0));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Mbo(5, MessageInfoBits.Snapshot), Mbo(10, 0), Mbo(11, 0));
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeWithSnapshotAsync(Schema.Mbo, SymbolTypes.RawSymbol, new[] { "ESH7" });
             await harness.Client.SubscribeAsync(Schema.Mbo, SymbolTypes.RawSymbol, new[] { "NQH7" });
@@ -727,52 +727,52 @@ namespace Databento.CSharpApiClient.UnitTests
 
             double[] expected = { 5, 10, 5, 11 };
             CollectionAssert.AreEqual(expected, records.Select(record => (record.TsEventUtc.Value - T0.UtcDateTime).TotalSeconds).ToArray());
-            Assert.IsFalse(second.Lines[1].Contains("start=", StringComparison.Ordinal));
-            StringAssert.Contains(second.Lines[2], "|start=");
+            Assert.IsFalse(secondGateway.Lines[1].Contains("start=", StringComparison.Ordinal));
+            StringAssert.Contains(secondGateway.Lines[2], "|start=");
         }
 
         [TestMethod]
         public async Task Replay_DroppedDuringAReplay_KeepsItsStart()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1, 11), Trade(10, 2, 12));
+            harness.Gateway(endStream: true, Trade(10, 1, 11), Trade(10, 2, 12));
 
             // instrument 11 is ahead of 12 when the replay is cut, so its last record is no start for 12
-            harness.Gateway(end: true, Trade(10, 1, 11), Trade(10, 2, 12), Trade(20, 3, 11));
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(10, 1, 11), Trade(10, 2, 12), Trade(12, 4, 12), Trade(20, 3, 11), Trade(21, 5, 11));
+            harness.Gateway(endStream: true, Trade(10, 1, 11), Trade(10, 2, 12), Trade(20, 3, 11));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(10, 1, 11), Trade(10, 2, 12), Trade(12, 4, 12), Trade(20, 3, 11), Trade(21, 5, 11));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3, 4, 5 }, await harness.ReadTradesAsync(5));
 
-            Assert.AreEqual(T0.AddSeconds(9), StartOf(third, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(9), StartOf(thirdGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_DroppedAfterAFinishedReplay_StartsFromTheNewLastRecord()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1));
-            harness.Gateway(end: true, Trade(10, 1), Trade(20, 2), Finished("trades"));
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(20, 2), Trade(21, 3));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            harness.Gateway(endStream: true, Trade(10, 1), Trade(20, 2), Finished("trades"));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(20, 2), Trade(21, 3));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2, 3 }, await harness.ReadTradesAsync(4));
 
-            Assert.AreEqual(T0.AddSeconds(19), StartOf(third, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(19), StartOf(thirdGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_LastRecordOlderThan23Hours_StartsFrom23HoursAgo()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, LiveStreamBuilder.Timed(RType.InstrumentDef, 520, 11, T0, T0, receivedOffset: 16));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Timed(RType.InstrumentDef, 520, 11, T0, T0, receivedOffset: 16));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Definition);
             harness.Now = T0.AddHours(40);
 
             await harness.ReadAsync(2);
 
-            Assert.AreEqual(T0.AddHours(17), StartOf(second, Schema.Definition));
+            Assert.AreEqual(T0.AddHours(17), StartOf(secondGateway, Schema.Definition));
             Assert.IsTrue(harness.Raised.Single().GapReplayed);
         }
 
@@ -780,9 +780,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_StillOlderThan23HoursAfterFailedAttempts_IsMovedAgain()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, LiveStreamBuilder.Timed(RType.InstrumentDef, 520, 11, T0, T0, receivedOffset: 16));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Timed(RType.InstrumentDef, 520, 11, T0, T0, receivedOffset: 16));
             harness.StartedThenDropped();
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(1, 1));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Definition);
             harness.Now = T0.AddHours(40);
             harness.OnDelay = () => harness.Now += TimeSpan.FromHours(2);
@@ -790,17 +790,17 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.ReadAsync(2);
 
             // connected until 40 h, so nothing before that was missed
-            Assert.AreEqual(T0.AddHours(44 - 23), StartOf(third, Schema.Definition));
+            Assert.AreEqual(T0.AddHours(44 - 23), StartOf(thirdGateway, Schema.Definition));
         }
 
         [TestMethod]
         public async Task Replay_CutShortWithRecordsMissingFromBefore23Hours_IsNotMoved()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1));
-            harness.Gateway(end: true, Trade(10, 1));
-            FakeGatewayStream third = harness.Gateway(end: true, Trade(10, 1));
-            FakeGatewayStream fourth = harness.Gateway(end: false, Trade(10, 1), Trade(20, 2));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: true, Trade(10, 1));
+            FakeGatewayStream fourthGateway = harness.Gateway(endStream: false, Trade(10, 1), Trade(20, 2));
             await harness.StartAsync(Schema.Trades);
             Queue<TimeSpan> outages = new Queue<TimeSpan>(new[] { TimeSpan.FromMinutes(1370), TimeSpan.FromMinutes(30), TimeSpan.FromMinutes(1) });
             harness.OnDelay = () => harness.Now += outages.Dequeue();
@@ -808,36 +808,36 @@ namespace Databento.CSharpApiClient.UnitTests
             // the first outage's records are missing still, so the gateway is asked for all of them, and may refuse
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.AreEqual(T0.AddSeconds(9), StartOf(third, Schema.Trades));
-            Assert.AreEqual(T0.AddSeconds(9), StartOf(fourth, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(9), StartOf(thirdGateway, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(9), StartOf(fourthGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_AfterOneWasRefused_MovesAnOldStartAgain()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, LiveStreamBuilder.Timed(RType.InstrumentDef, 520, 11, T0, T0, receivedOffset: 16));
-            harness.Gateway(end: false, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Timed(RType.InstrumentDef, 520, 11, T0, T0, receivedOffset: 16));
+            harness.Gateway(endStream: false, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
 
             // its heartbeat is read at 40 h, so the connection was up until then
-            harness.Gateway(end: true, LiveStreamBuilder.System(3, LiveSystemCode.Heartbeat, "Heartbeat"));
-            FakeGatewayStream fourth = harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.System(3, LiveSystemCode.Heartbeat, "Heartbeat"));
+            FakeGatewayStream fourthGateway = harness.Gateway(endStream: false, Trade(1, 1));
             harness.Now = T0.AddHours(10);
             await harness.StartAsync(Schema.Definition);
-            harness.Client.Reconnected += (sender, e) => harness.Now = e.GapReplayed ? harness.Now : T0.AddHours(40);
+            harness.Client.Reconnected += (sender, eventArgs) => harness.Now = eventArgs.GapReplayed ? harness.Now : T0.AddHours(40);
 
             await harness.ReadAsync(2);
 
             // the gap of 10 h was reported lost, so only the one at 40 h is asked for
-            Assert.AreEqual(T0.AddHours(17), StartOf(fourth, Schema.Definition));
+            Assert.AreEqual(T0.AddHours(17), StartOf(fourthGateway, Schema.Definition));
         }
 
         [TestMethod]
         public async Task Replay_LiveOnlySubscriptionBesideAReplayedOne_StartsFromWhenItWasMade()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(-3600, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 2));
+            harness.Gateway(endStream: true, Trade(-3600, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 2));
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddHours(-2));
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" });
@@ -845,17 +845,17 @@ namespace Databento.CSharpApiClient.UnitTests
 
             await harness.ReadAsync(2);
 
-            StringAssert.Contains(second.Lines[1], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddHours(-2)) + "|");
-            StringAssert.Contains(second.Lines[2], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddSeconds(-5)) + "|");
+            StringAssert.Contains(secondGateway.Lines[1], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddHours(-2)) + "|");
+            StringAssert.Contains(secondGateway.Lines[2], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddSeconds(-5)) + "|");
         }
 
         [TestMethod]
         public async Task ByHand_NewSubscriptionWithAnOlderStart_LeavesTheOthersStartAlone()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1));
-            harness.Gateway(end: false, Trade(10, 1), Finished("trades"), Trade(100, 2));
-            FakeGatewayStream third = harness.Gateway(end: false);
+            harness.Gateway(endStream: true, Trade(10, 1));
+            harness.Gateway(endStream: false, Trade(10, 1), Finished("trades"), Trade(100, 2));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false);
             await harness.StartAsync(Schema.Trades);
             await harness.ReadAsync(3);
 
@@ -863,15 +863,15 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" }, DatabentoLiveClient.ReplayWindowStart);
             await harness.Client.ResubscribeAsync();
 
-            StringAssert.Contains(third.Lines[2], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddSeconds(99)) + "|");
+            StringAssert.Contains(thirdGateway.Lines[2], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddSeconds(99)) + "|");
         }
 
         [TestMethod]
         public async Task ByHand_LongAfterTheLastRead_SaysTheGapIsLost()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: false, Trade(10, 1));
-            harness.Gateway(end: false);
+            harness.Gateway(endStream: false, Trade(10, 1));
+            harness.Gateway(endStream: false);
             await harness.StartAsync(Schema.Trades);
             await harness.ReadAsync(1);
 
@@ -886,8 +886,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ByHand_WhileAnAutomaticReconnectWaits_ThrowsAtOnce()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true);
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
             Task reconnecting = null;
             Task resubscribing = null;
@@ -908,8 +908,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Replay_OfTwoOwnStarts_NeitherIsMoved()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true);
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true);
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(1, 1));
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddHours(-23.5));
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" }, T0.AddHours(-1));
@@ -917,8 +917,8 @@ namespace Databento.CSharpApiClient.UnitTests
 
             await harness.ReadAsync(1);
 
-            StringAssert.Contains(second.Lines[1], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddHours(-23.5)) + "|");
-            StringAssert.Contains(second.Lines[2], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddHours(-1)) + "|");
+            StringAssert.Contains(secondGateway.Lines[1], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddHours(-23.5)) + "|");
+            StringAssert.Contains(secondGateway.Lines[2], "|start=" + LiveStreamBuilder.Nanoseconds(T0.AddHours(-1)) + "|");
         }
 
         [TestMethod]
@@ -926,27 +926,27 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
             DateTimeOffset start = T0.AddHours(-23.5);
-            harness.Gateway(end: true, Trade(-84_000, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(-84_000, 1), Trade(-83_000, 2));
+            harness.Gateway(endStream: true, Trade(-84_000, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(-84_000, 1), Trade(-83_000, 2));
             await harness.StartAsync(Schema.Trades, start);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.AreEqual(start, StartOf(second, Schema.Trades));
+            Assert.AreEqual(start, StartOf(secondGateway, Schema.Trades));
         }
 
         [TestMethod]
         public async Task Replay_OutageLongerThan23Hours_IsReportedLost()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, Trade(10, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(90_000, 2));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(90_000, 2));
             await harness.StartAsync(Schema.Trades);
             harness.OnDelay = () => harness.Now += TimeSpan.FromHours(23) + TimeSpan.FromSeconds(1);
 
             await harness.ReadAsync(2);
 
-            Assert.IsNull(StartOf(second, Schema.Trades));
+            Assert.IsNull(StartOf(secondGateway, Schema.Trades));
             Assert.IsFalse(harness.Raised.Single().GapReplayed);
         }
 
@@ -958,18 +958,18 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto(ReconnectReplay.FromLastRecord);
             options.MaxReconnectAttempts = 1;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true, Trade(10, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, LiveStreamBuilder.Error(3, message, code, isLast: true));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, LiveStreamBuilder.Error(3, message, code, isLast: true));
 
             // a new trade at the last one's time: nothing is replayed now, so nothing is left out
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(10, 2));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(10, 2));
             await harness.StartAsync(Schema.Trades);
 
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.IsTrue(second.IsDisposed);
-            Assert.IsNull(StartOf(third, Schema.Trades));
-            CollectionAssert.AreEqual(new[] { true, false }, harness.Raised.Select(e => e.GapReplayed).ToList());
+            Assert.IsTrue(secondGateway.IsDisposed);
+            Assert.IsNull(StartOf(thirdGateway, Schema.Trades));
+            CollectionAssert.AreEqual(new[] { true, false }, harness.Raised.Select(eventArgs => eventArgs.GapReplayed).ToList());
             Assert.AreEqual(harness.Raised[0].FailedAt, harness.Raised[1].FailedAt);
         }
 
@@ -977,8 +977,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task CallersOwnStartRefused_IsDeliveredAndNotRetried()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades, T0.AddHours(-30));
 
             Assert.IsInstanceOfType((await harness.ReadAsync(1))[0], typeof(ErrorRecordDbn));
@@ -989,14 +989,14 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task NoReplay_DropsTheSubscriptionsOwnStart()
         {
             Harness harness = new Harness(Auto());
-            harness.Gateway(end: true, Trade(0, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(0, 1));
+            harness.Gateway(endStream: true, Trade(0, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(0, 1));
             await harness.StartAsync(Schema.Trades, T0.AddHours(-2));
 
             // nothing is left out either: without a replay the client keeps no track of what it gave
             CollectionAssert.AreEqual(new uint[] { 1, 1 }, await harness.ReadTradesAsync(2));
 
-            Assert.IsNull(StartOf(second, Schema.Trades));
+            Assert.IsNull(StartOf(secondGateway, Schema.Trades));
         }
 
         // =====================================================================
@@ -1009,30 +1009,30 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto(ReconnectReplay.FromLastRecord);
             options.AutoReconnect = false;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true, Trade(10, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(10, 1), Trade(11, 2));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(10, 1), Trade(11, 2));
             await harness.StartAsync(Schema.Trades);
             await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(2));
 
             await harness.Client.ReconnectAsync();
             await harness.Client.SubscribeAsync(Schema.Definition, SymbolTypes.RawSymbol, new[] { "ESH7" });
-            bool replayed = await harness.Client.ResubscribeAsync();
+            bool isGapReplayed = await harness.Client.ResubscribeAsync();
             await harness.Client.StartAsync();
 
             CollectionAssert.AreEqual(new uint[] { 2 }, await harness.ReadTradesAsync(1));
-            Assert.IsTrue(replayed);
+            Assert.IsTrue(isGapReplayed);
             Assert.AreEqual(0, harness.Raised.Count);
 
             // the subscription made on the new session is not sent a second time
-            CollectionAssert.AreEqual(new[] { "schema=definition", "schema=trades", StartSession }, second.Lines.Skip(1).Select(line => line.Split('|')[0]).ToList());
+            CollectionAssert.AreEqual(new[] { "schema=definition", "schema=trades", StartSession }, secondGateway.Lines.Skip(1).Select(line => line.Split('|')[0]).ToList());
         }
 
         [TestMethod]
         public async Task ByHand_ResubscribeTwice_SendsAndReplaysOnce()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: false, Trade(10, 1));
-            FakeGatewayStream second = harness.Gateway(end: false, Trade(10, 1), Trade(11, 2));
+            harness.Gateway(endStream: false, Trade(10, 1));
+            FakeGatewayStream secondGateway = harness.Gateway(endStream: false, Trade(10, 1), Trade(11, 2));
             await harness.StartAsync(Schema.Trades);
             await harness.ReadAsync(1);
 
@@ -1042,28 +1042,28 @@ namespace Databento.CSharpApiClient.UnitTests
             await harness.Client.StartAsync();
 
             CollectionAssert.AreEqual(new uint[] { 2 }, await harness.ReadTradesAsync(1));
-            Assert.AreEqual(3, second.Lines.Count);
+            Assert.AreEqual(3, secondGateway.Lines.Count);
         }
 
         [TestMethod]
         public async Task Reconnect_WhileConnecting_WaitsAndClosesThatConnection()
         {
-            FakeGatewayStream first = new FakeGatewayStream();
-            first.Handshake("Vh8Qk3mZpR7tW2xY9bN4cL6dF1gJ5sA0", Accepted);
-            FakeGatewayStream second = new FakeGatewayStream();
-            second.Handshake("Vh8Qk3mZpR7tW2xY9bN4cL6dF1gJ5sA0", Accepted);
+            FakeGatewayStream firstGateway = new FakeGatewayStream();
+            firstGateway.Handshake("Vh8Qk3mZpR7tW2xY9bN4cL6dF1gJ5sA0", Accepted);
+            FakeGatewayStream secondGateway = new FakeGatewayStream();
+            secondGateway.Handshake("Vh8Qk3mZpR7tW2xY9bN4cL6dF1gJ5sA0", Accepted);
             TaskCompletionSource<Stream> late = new TaskCompletionSource<Stream>(TaskCreationOptions.RunContinuationsAsynchronously);
             int connections = 0;
-            using(DatabentoLiveClient client = new DatabentoLiveClient(Auto(), (host, port, cancellationToken) => connections++ == 0 ? late.Task : Task.FromResult<Stream>(second)))
+            using(DatabentoLiveClient client = new DatabentoLiveClient(Auto(), (host, port, cancellationToken) => connections++ == 0 ? late.Task : Task.FromResult<Stream>(secondGateway)))
             {
                 Task connecting = client.ConnectAsync(Datasets.GlbxMdp3);
                 Task reconnecting = client.ReconnectAsync();
-                late.SetResult(first);
+                late.SetResult(firstGateway);
                 await connecting.WaitAsync(TimeSpan.FromSeconds(5));
                 await reconnecting.WaitAsync(TimeSpan.FromSeconds(5));
 
-                Assert.IsTrue(first.IsDisposed);
-                Assert.IsFalse(second.IsDisposed);
+                Assert.IsTrue(firstGateway.IsDisposed);
+                Assert.IsFalse(secondGateway.IsDisposed);
             }
         }
 
@@ -1071,8 +1071,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ByHand_WithoutReplay_ResubscribeSaysTheGapIsLost()
         {
             Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key" });
-            harness.Gateway(end: false);
-            harness.Gateway(end: false);
+            harness.Gateway(endStream: false);
+            harness.Gateway(endStream: false);
             await harness.StartAsync(Schema.Trades);
 
             // an open session may be left for a new one too
@@ -1085,9 +1085,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ByHand_ASubscriptionMadeMeanwhile_KeepsItsOwnStart()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: false);
-            harness.Gateway(end: true, Trade(-7000, 1));
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(-7000, 1), Trade(-6000, 2));
+            harness.Gateway(endStream: false);
+            harness.Gateway(endStream: true, Trade(-7000, 1));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(-7000, 1), Trade(-6000, 2));
             await harness.StartAsync(Schema.Definition);
             await harness.Client.ReconnectAsync();
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7" }, T0.AddHours(-2));
@@ -1097,7 +1097,7 @@ namespace Databento.CSharpApiClient.UnitTests
             // the next drop, before that replay finished, starts it over
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.AreEqual(T0.AddHours(-2), StartOf(third, Schema.Trades));
+            Assert.AreEqual(T0.AddHours(-2), StartOf(thirdGateway, Schema.Trades));
         }
 
         [TestMethod]
@@ -1105,9 +1105,9 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
             harness.Client.DelayAsync = (delay, cancellationToken) => throw new OperationCanceledException();
-            harness.Gateway(end: true);
-            harness.Gateway(end: true, Trade(80_000, 1));
-            FakeGatewayStream third = harness.Gateway(end: false, Trade(80_000, 1), Trade(80_001, 2));
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: true, Trade(80_000, 1));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: false, Trade(80_000, 1), Trade(80_001, 2));
             await harness.StartAsync(Schema.Definition);
             await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => harness.ReadAsync(1));
             harness.Client.DelayAsync = (delay, cancellationToken) => Task.CompletedTask;
@@ -1119,7 +1119,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
 
-            Assert.AreEqual(T0.AddHours(22), StartOf(third, Schema.Trades));
+            Assert.AreEqual(T0.AddHours(22), StartOf(thirdGateway, Schema.Trades));
         }
 
         [TestMethod]
@@ -1128,10 +1128,10 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto();
             options.MaxReconnectAttempts = 1;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             harness.Unreachable("refused");
-            harness.Gateway(end: true);
-            harness.Gateway(end: false, Trade(1, 1));
+            harness.Gateway(endStream: true);
+            harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
             await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(1));
 
@@ -1147,9 +1147,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ByHand_WithAutoReconnect_ARefusedReplayIsRecovered_AfterAtLeastASecond()
         {
             Harness harness = new Harness(Auto(ReconnectReplay.FromLastRecord));
-            harness.Gateway(end: false, Trade(10, 1));
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
-            harness.Gateway(end: false, Trade(20, 2));
+            harness.Gateway(endStream: false, Trade(10, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
+            harness.Gateway(endStream: false, Trade(20, 2));
             await harness.StartAsync(Schema.Trades);
             await harness.ReadAsync(1);
             await harness.Client.ReconnectAsync();
@@ -1168,9 +1168,9 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto(ReconnectReplay.FromLastRecord);
             options.AutoReconnect = false;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true);
+            harness.Gateway(endStream: true);
             harness.Unreachable("refused");
-            harness.Gateway(end: false);
+            harness.Gateway(endStream: false);
             await harness.StartAsync(Schema.Trades);
             await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(1));
             harness.Now = T0.AddHours(22);
@@ -1188,10 +1188,10 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Auto(ReconnectReplay.FromLastRecord);
             options.AutoReconnect = false;
             Harness harness = new Harness(options);
-            harness.Gateway(end: true, Trade(10, 1));
-            harness.Gateway(end: true, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
-            FakeGatewayStream third = harness.Gateway(end: true, Trade(20, 2));
-            FakeGatewayStream fourth = harness.Gateway(end: false, Trade(20, 2), Trade(21, 3));
+            harness.Gateway(endStream: true, Trade(10, 1));
+            harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
+            FakeGatewayStream thirdGateway = harness.Gateway(endStream: true, Trade(20, 2));
+            FakeGatewayStream fourthGateway = harness.Gateway(endStream: false, Trade(20, 2), Trade(21, 3));
             await harness.StartAsync(Schema.Trades);
             await harness.ReadAsync(1);
 
@@ -1204,14 +1204,14 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.IsFalse(harness.Client.Resubscribe());
             harness.Client.Start();
             CollectionAssert.AreEqual(new uint[] { 2 }, await harness.ReadTradesAsync(1));
-            Assert.IsNull(StartOf(third, Schema.Trades));
+            Assert.IsNull(StartOf(thirdGateway, Schema.Trades));
 
             // the drop after it replays as usual
             harness.Client.Reconnect();
             Assert.IsTrue(harness.Client.Resubscribe());
             harness.Client.Start();
             CollectionAssert.AreEqual(new uint[] { 3 }, await harness.ReadTradesAsync(1));
-            Assert.AreEqual(T0.AddSeconds(19), StartOf(fourth, Schema.Trades));
+            Assert.AreEqual(T0.AddSeconds(19), StartOf(fourthGateway, Schema.Trades));
         }
 
         [TestMethod]
@@ -1219,7 +1219,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = "databento-fake-key" });
             harness.Unreachable("refused");
-            harness.Gateway(end: false, Trade(0, 1));
+            harness.Gateway(endStream: false, Trade(0, 1));
             await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.Client.ConnectAsync(Datasets.GlbxMdp3));
 
             await harness.Client.ReconnectAsync();
@@ -1234,28 +1234,28 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             Harness harness = new Harness(Auto());
             await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Client.ReconnectAsync());
-            FakeGatewayStream first = harness.Gateway(end: false, Trade(0, 1));
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: false, Trade(0, 1));
             await harness.StartAsync(Schema.Trades);
-            await using(IAsyncEnumerator<IRecord> reading = harness.Client.ReadAllAsync().GetAsyncEnumerator())
+            await using(IAsyncEnumerator<IRecord> recordEnumerator = harness.Client.ReadAllAsync().GetAsyncEnumerator())
             {
-                await reading.MoveNextAsync();
+                await recordEnumerator.MoveNextAsync();
 
                 await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Client.ReconnectAsync());
             }
 
-            Assert.IsFalse(first.IsDisposed);
+            Assert.IsFalse(firstGateway.IsDisposed);
         }
 
         [TestMethod]
         public async Task Resubscribe_AfterStart_Throws()
         {
             Harness harness = new Harness(Auto());
-            FakeGatewayStream first = harness.Gateway(end: false);
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: false);
             await harness.StartAsync(Schema.Trades);
 
             await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Client.ResubscribeAsync());
 
-            Assert.AreEqual(3, first.Lines.Count);
+            Assert.AreEqual(3, firstGateway.Lines.Count);
         }
 
         // =====================================================================
@@ -1266,7 +1266,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Subscribe_ASymbolAgain_ThrowsWithoutSending()
         {
             Harness harness = new Harness(Auto());
-            FakeGatewayStream gateway = harness.Gateway(end: false);
+            FakeGatewayStream gateway = harness.Gateway(endStream: false);
             await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
             await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ESH7", "NQH7" });
 
@@ -1286,7 +1286,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Subscribe_WithAStartAfterStart_ThrowsWithoutSending()
         {
             Harness harness = new Harness(Auto());
-            FakeGatewayStream gateway = harness.Gateway(end: false);
+            FakeGatewayStream gateway = harness.Gateway(endStream: false);
             await harness.StartAsync(Schema.Trades);
 
             await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" }, T0));
@@ -1303,10 +1303,10 @@ namespace Databento.CSharpApiClient.UnitTests
             return new DatabentoLiveOptions { ApiKey = "databento-fake-key", AutoReconnect = true, ReconnectReplay = replay };
         }
 
-        private static void AssertRefused(Action<DatabentoLiveOptions> change)
+        private static void AssertRefused(Action<DatabentoLiveOptions> changeOptions)
         {
             DatabentoLiveOptions options = Auto();
-            change(options);
+            changeOptions(options);
             Assert.ThrowsException<ArgumentOutOfRangeException>(() => new DatabentoLiveClient(options));
         }
 
@@ -1322,16 +1322,16 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static byte[] QuoteBar(RType recordType, double seconds)
         {
-            byte[] record = LiveStreamBuilder.Timed(recordType, 80, 11, T0.AddHours(-4), T0.AddSeconds(seconds));
-            record[29] = (byte)'N'; // the last trade's side, which the consolidated record's decoder requires
-            return record;
+            byte[] recordBytes = LiveStreamBuilder.Timed(recordType, 80, 11, T0.AddHours(-4), T0.AddSeconds(seconds));
+            recordBytes[29] = (byte)'N'; // the last trade's side, which the consolidated record's decoder requires
+            return recordBytes;
         }
 
         private static byte[] Mbo(double seconds, MessageInfoBits flags)
         {
-            byte[] record = LiveStreamBuilder.Timed(RType.Mbo, 56, 11, T0.AddSeconds(seconds), T0.AddSeconds(seconds), receivedOffset: 40);
-            record[36] = (byte)flags;
-            return record;
+            byte[] recordBytes = LiveStreamBuilder.Timed(RType.Mbo, 56, 11, T0.AddSeconds(seconds), T0.AddSeconds(seconds), receivedOffset: 40);
+            recordBytes[36] = (byte)flags;
+            return recordBytes;
         }
 
         private static byte[] Finished(string schema)
@@ -1368,7 +1368,7 @@ namespace Databento.CSharpApiClient.UnitTests
                         return Task.CompletedTask;
                     },
                 };
-                this.Client.Reconnected += (sender, e) => this.Raised.Add(e);
+                this.Client.Reconnected += (sender, eventArgs) => this.Raised.Add(eventArgs);
             }
 
             public DatabentoLiveClient Client { get; }
@@ -1383,18 +1383,18 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public List<LiveReconnectedEventArgs> Raised { get; } = new List<LiveReconnectedEventArgs>();
 
-            /// <summary>Adds a connection that authenticates, answers the start with the records, and then ends if <paramref name="end"/> is set.</summary>
-            public FakeGatewayStream Gateway(bool end, params byte[][] records)
+            /// <summary>Adds a connection that authenticates, answers the start with the records, and then ends if <paramref name="endStream"/> is set.</summary>
+            public FakeGatewayStream Gateway(bool endStream, params byte[][] records)
             {
                 FakeGatewayStream gateway = this.Refusing(Accepted);
-                Action<string> next = gateway.OnLine;
+                Action<string> handleLine = gateway.OnLine;
                 gateway.OnLine = line =>
                 {
-                    next(line);
+                    handleLine(line);
                     if(line == StartSession)
                     {
                         gateway.Send(LiveStreamBuilder.Build(3, records));
-                        if(end)
+                        if(endStream)
                         {
                             gateway.End();
                         }
@@ -1424,10 +1424,10 @@ namespace Databento.CSharpApiClient.UnitTests
             public FakeGatewayStream StartedThenDropped()
             {
                 FakeGatewayStream gateway = this.Refusing(Accepted);
-                Action<string> next = gateway.OnLine;
+                Action<string> handleLine = gateway.OnLine;
                 gateway.OnLine = line =>
                 {
-                    next(line);
+                    handleLine(line);
                     if(line == StartSession)
                     {
                         gateway.End();

@@ -30,9 +30,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void SymbolMapping_V3ParentMapping_ReadsEveryField()
         {
-            byte[] bytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
+            byte[] recordBytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
 
-            SymbolMappingRecordDbn record = SymbolMappingRecordDbn.Read(bytes);
+            SymbolMappingRecordDbn record = SymbolMappingRecordDbn.Read(recordBytes);
 
             Assert.AreEqual(RType.SymbolMapping, record.RecordType);
             Assert.AreEqual((ushort)1, record.PublisherId);
@@ -51,9 +51,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public void SymbolMapping_V1Mapping_ReadsWithoutSymbolTypes()
         {
             DateTime end = MappingStart.AddDays(1);
-            byte[] bytes = SymbolMappingV1("ESZ6", "ESZ6", Ns(MappingStart), Ns(end));
+            byte[] recordBytes = SymbolMappingV1("ESZ6", "ESZ6", Ns(MappingStart), Ns(end));
 
-            SymbolMappingRecordDbn record = SymbolMappingRecordDbn.Read(bytes);
+            SymbolMappingRecordDbn record = SymbolMappingRecordDbn.Read(recordBytes);
 
             Assert.AreEqual(5602u, record.InstrumentId);
             Assert.IsNull(record.STypeIn, "v1 has no symbol-type bytes");
@@ -69,30 +69,30 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)3)]
         public void SymbolMapping_WriteV2V3_WritesTheBytesItRead(byte version)
         {
-            byte[] bytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
+            byte[] recordBytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
 
-            CollectionAssert.AreEqual(bytes, Write(writer => SymbolMappingRecordDbn.Read(bytes).WriteToBytes(writer, version)));
+            CollectionAssert.AreEqual(recordBytes, Write(writer => SymbolMappingRecordDbn.Read(recordBytes).WriteToBytes(writer, version)));
         }
 
         [TestMethod]
         public void SymbolMapping_WriteV1_WritesTheBytesItRead()
         {
-            byte[] bytes = SymbolMappingV1("ESZ6", "ESZ6", Ns(MappingStart), Ns(MappingStart.AddDays(1)));
+            byte[] recordBytes = SymbolMappingV1("ESZ6", "ESZ6", Ns(MappingStart), Ns(MappingStart.AddDays(1)));
 
-            CollectionAssert.AreEqual(bytes, Write(writer => SymbolMappingRecordDbn.Read(bytes).WriteToBytes(writer, 1)));
+            CollectionAssert.AreEqual(recordBytes, Write(writer => SymbolMappingRecordDbn.Read(recordBytes).WriteToBytes(writer, 1)));
         }
 
         [TestMethod]
         public void SymbolMapping_ReadFromBytesAfterTheHeader_ReadsTheRecord()
         {
-            byte[] bytes = SymbolMappingV3(stypeIn: 1, "ESH7", stypeOut: 1, "ESH7", Ns(MappingStart), ulong.MaxValue);
-            using BinaryReader reader = new BinaryReader(new MemoryStream(bytes));
+            byte[] recordBytes = SymbolMappingV3(stypeIn: 1, "ESH7", stypeOut: 1, "ESH7", Ns(MappingStart), ulong.MaxValue);
+            using BinaryReader reader = new BinaryReader(new MemoryStream(recordBytes));
 
             SymbolMappingRecordDbn record = SymbolMappingRecordDbn.ReadFromBytes(DbnRecordHeader.ReadFromBytes(reader), reader);
 
             Assert.AreEqual("ESH7", record.STypeInSymbol);
             Assert.AreEqual(DbnSType.RawSymbol, record.STypeIn);
-            Assert.AreEqual(bytes.Length, reader.BaseStream.Position);
+            Assert.AreEqual(recordBytes.Length, reader.BaseStream.Position);
         }
 
         [TestMethod]
@@ -112,9 +112,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void SymbolMapping_TruncatedRecord_Throws()
         {
-            byte[] bytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
+            byte[] recordBytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
 
-            Assert.ThrowsException<InvalidDataException>(() => SymbolMappingRecordDbn.Read(bytes.AsSpan(0, 100)));
+            Assert.ThrowsException<InvalidDataException>(() => SymbolMappingRecordDbn.Read(recordBytes.AsSpan(0, 100)));
         }
 
         // =====================================================================
@@ -124,9 +124,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void System_V3SubscriptionAck_ReadsEveryField()
         {
-            byte[] bytes = SystemV3("Subscription request 0 for trades data succeeded", 1);
+            byte[] recordBytes = SystemV3("Subscription request 0 for trades data succeeded", 1);
 
-            SystemRecordDbn record = SystemRecordDbn.Read(bytes);
+            SystemRecordDbn record = SystemRecordDbn.Read(recordBytes);
 
             Assert.AreEqual(RType.System, record.RecordType);
             Assert.AreEqual((ushort)0, record.PublisherId);
@@ -149,11 +149,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow("Subscription request 0 for trades data succeeded", (byte)0, true)]
         [DataRow("Heartbeat", (byte)6, true)]
         [DataRow("Something else", (byte)6, false)]
-        public void System_V3_IsHeartbeatByKnownCodeElseByExactMessage(string message, byte code, bool heartbeat)
+        public void System_V3_IsHeartbeatByKnownCodeElseByExactMessage(string message, byte code, bool isHeartbeat)
         {
             SystemRecordDbn record = SystemRecordDbn.Read(SystemV3(message, code));
 
-            Assert.AreEqual(heartbeat, record.IsHeartbeat);
+            Assert.AreEqual(isHeartbeat, record.IsHeartbeat);
             Assert.AreEqual(code == 255 ? null : (LiveSystemCode?)code, record.Code);
         }
 
@@ -172,19 +172,19 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)3)]
         public void System_WriteV2V3_WritesTheBytesItRead(byte version)
         {
-            byte[] ack = SystemV3("Subscription request 0 for trades data succeeded", 1);
-            byte[] unset = SystemV3("Heartbeat", 255);
+            byte[] acknowledgmentBytes = SystemV3("Subscription request 0 for trades data succeeded", 1);
+            byte[] unsetCodeBytes = SystemV3("Heartbeat", 255);
 
-            CollectionAssert.AreEqual(ack, Write(writer => SystemRecordDbn.Read(ack).WriteToBytes(writer, version)));
-            CollectionAssert.AreEqual(unset, Write(writer => SystemRecordDbn.Read(unset).WriteToBytes(writer, version)));
+            CollectionAssert.AreEqual(acknowledgmentBytes, Write(writer => SystemRecordDbn.Read(acknowledgmentBytes).WriteToBytes(writer, version)));
+            CollectionAssert.AreEqual(unsetCodeBytes, Write(writer => SystemRecordDbn.Read(unsetCodeBytes).WriteToBytes(writer, version)));
         }
 
         [TestMethod]
         public void System_WriteV1_WritesTheBytesItRead()
         {
-            byte[] bytes = SystemV1("Heartbeat");
+            byte[] recordBytes = SystemV1("Heartbeat");
 
-            CollectionAssert.AreEqual(bytes, Write(writer => SystemRecordDbn.Read(bytes).WriteToBytes(writer, 1)));
+            CollectionAssert.AreEqual(recordBytes, Write(writer => SystemRecordDbn.Read(recordBytes).WriteToBytes(writer, 1)));
         }
 
         [TestMethod]
@@ -205,9 +205,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Error_V3NotAuthorized_ReadsEveryField()
         {
-            byte[] bytes = ErrorV3("Not authorized for mbo schema", 255, 1);
+            byte[] recordBytes = ErrorV3("Not authorized for mbo schema", 255, 1);
 
-            ErrorRecordDbn record = ErrorRecordDbn.Read(bytes);
+            ErrorRecordDbn record = ErrorRecordDbn.Read(recordBytes);
 
             Assert.AreEqual(RType.Error, record.RecordType);
             Assert.AreEqual(0u, record.InstrumentId);
@@ -243,19 +243,19 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)3)]
         public void Error_WriteV2V3_WritesTheBytesItRead(byte version)
         {
-            byte[] notAuthorized = ErrorV3("Not authorized for mbo schema", 255, 1);
-            byte[] unresolved = ErrorV3("Failed to resolve symbol: ZZZZ9", 4, 0);
+            byte[] notAuthorizedBytes = ErrorV3("Not authorized for mbo schema", 255, 1);
+            byte[] unresolvedBytes = ErrorV3("Failed to resolve symbol: ZZZZ9", 4, 0);
 
-            CollectionAssert.AreEqual(notAuthorized, Write(writer => ErrorRecordDbn.Read(notAuthorized).WriteToBytes(writer, version)));
-            CollectionAssert.AreEqual(unresolved, Write(writer => ErrorRecordDbn.Read(unresolved).WriteToBytes(writer, version)));
+            CollectionAssert.AreEqual(notAuthorizedBytes, Write(writer => ErrorRecordDbn.Read(notAuthorizedBytes).WriteToBytes(writer, version)));
+            CollectionAssert.AreEqual(unresolvedBytes, Write(writer => ErrorRecordDbn.Read(unresolvedBytes).WriteToBytes(writer, version)));
         }
 
         [TestMethod]
         public void Error_WriteV1_WritesTheBytesItRead()
         {
-            byte[] bytes = ErrorV1("Not authorized for mbo schema");
+            byte[] recordBytes = ErrorV1("Not authorized for mbo schema");
 
-            CollectionAssert.AreEqual(bytes, Write(writer => ErrorRecordDbn.Read(bytes).WriteToBytes(writer, 1)));
+            CollectionAssert.AreEqual(recordBytes, Write(writer => ErrorRecordDbn.Read(recordBytes).WriteToBytes(writer, 1)));
         }
 
         [TestMethod]
@@ -278,13 +278,13 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Error_ReadFromBytesAfterTheHeader_ReadsTheRecord()
         {
-            byte[] bytes = ErrorV3("Failed to resolve symbol: ZZZZ9", 4, 0);
-            using BinaryReader reader = new BinaryReader(new MemoryStream(bytes));
+            byte[] recordBytes = ErrorV3("Failed to resolve symbol: ZZZZ9", 4, 0);
+            using BinaryReader reader = new BinaryReader(new MemoryStream(recordBytes));
 
             ErrorRecordDbn record = ErrorRecordDbn.ReadFromBytes(DbnRecordHeader.ReadFromBytes(reader), reader);
 
             Assert.AreEqual(LiveErrorCode.SymbolResolutionFailed, record.Code);
-            Assert.AreEqual(bytes.Length, reader.BaseStream.Position);
+            Assert.AreEqual(recordBytes.Length, reader.BaseStream.Position);
         }
 
         // =====================================================================
@@ -294,29 +294,29 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Read_TruncatedRecord_Throws()
         {
-            byte[] system = SystemV3("Heartbeat", 0);
-            byte[] error = ErrorV3("Not authorized for mbo schema", 255, 1);
-            byte[] systemV1 = SystemV1("Heartbeat");
+            byte[] systemBytes = SystemV3("Heartbeat", 0);
+            byte[] errorBytes = ErrorV3("Not authorized for mbo schema", 255, 1);
+            byte[] systemV1Bytes = SystemV1("Heartbeat");
 
-            Assert.ThrowsException<InvalidDataException>(() => SystemRecordDbn.Read(system.AsSpan(0, 200)));
-            Assert.ThrowsException<InvalidDataException>(() => ErrorRecordDbn.Read(error.AsSpan(0, 319)));
-            Assert.ThrowsException<InvalidDataException>(() => SystemRecordDbn.Read(systemV1.AsSpan(0, 60)));
+            Assert.ThrowsException<InvalidDataException>(() => SystemRecordDbn.Read(systemBytes.AsSpan(0, 200)));
+            Assert.ThrowsException<InvalidDataException>(() => ErrorRecordDbn.Read(errorBytes.AsSpan(0, 319)));
+            Assert.ThrowsException<InvalidDataException>(() => SystemRecordDbn.Read(systemV1Bytes.AsSpan(0, 60)));
         }
 
         [TestMethod]
         public void Read_LengthOfNeitherLayout_IsRefused()
         {
             // a length byte that gives neither the v1 nor the v2/v3 length, such as a corrupt one, is refused rather than read in the wrong layout
-            byte[] mapping = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
-            byte[] system = SystemV3("Heartbeat", 0);
-            byte[] error = ErrorV3("Not authorized for mbo schema", 255, 1);
-            mapping[0] = 120 / 4;
-            system[0] = 200 / 4;
-            error[0] = 200 / 4;
+            byte[] mappingBytes = SymbolMappingV3(stypeIn: 4, "ES.FUT", stypeOut: 1, "ESZ6", Ns(MappingStart), ulong.MaxValue);
+            byte[] systemBytes = SystemV3("Heartbeat", 0);
+            byte[] errorBytes = ErrorV3("Not authorized for mbo schema", 255, 1);
+            mappingBytes[0] = 120 / 4;
+            systemBytes[0] = 200 / 4;
+            errorBytes[0] = 200 / 4;
 
-            Assert.ThrowsException<InvalidDataException>(() => SymbolMappingRecordDbn.Read(mapping));
-            Assert.ThrowsException<InvalidDataException>(() => SystemRecordDbn.Read(system));
-            Assert.ThrowsException<InvalidDataException>(() => ErrorRecordDbn.Read(error));
+            Assert.ThrowsException<InvalidDataException>(() => SymbolMappingRecordDbn.Read(mappingBytes));
+            Assert.ThrowsException<InvalidDataException>(() => SystemRecordDbn.Read(systemBytes));
+            Assert.ThrowsException<InvalidDataException>(() => ErrorRecordDbn.Read(errorBytes));
         }
 
         [TestMethod]
@@ -363,87 +363,87 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static byte[] SymbolMappingV3(byte stypeIn, string inSymbol, byte stypeOut, string outSymbol, ulong start, ulong end)
         {
-            byte[] record = Header(176, RType.SymbolMapping, 1, 5602);
-            record[16] = stypeIn;
-            Ascii(record, 17, inSymbol);
-            record[88] = stypeOut;
-            Ascii(record, 89, outSymbol);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(160), start);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(168), end);
-            return record;
+            byte[] recordBytes = Header(176, RType.SymbolMapping, 1, 5602);
+            recordBytes[16] = stypeIn;
+            Ascii(recordBytes, 17, inSymbol);
+            recordBytes[88] = stypeOut;
+            Ascii(recordBytes, 89, outSymbol);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(160), start);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(168), end);
+            return recordBytes;
         }
 
         private static byte[] SymbolMappingV1(string inSymbol, string outSymbol, ulong start, ulong end)
         {
-            byte[] record = Header(80, RType.SymbolMapping, 1, 5602);
-            Ascii(record, 16, inSymbol);
-            Ascii(record, 38, outSymbol);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(64), start);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(72), end);
-            return record;
+            byte[] recordBytes = Header(80, RType.SymbolMapping, 1, 5602);
+            Ascii(recordBytes, 16, inSymbol);
+            Ascii(recordBytes, 38, outSymbol);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(64), start);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(72), end);
+            return recordBytes;
         }
 
         private static byte[] SystemV3(string message, byte code)
         {
-            byte[] record = Header(320, RType.System, 0, 0);
-            Ascii(record, 16, message);
-            record[319] = code;
-            return record;
+            byte[] recordBytes = Header(320, RType.System, 0, 0);
+            Ascii(recordBytes, 16, message);
+            recordBytes[319] = code;
+            return recordBytes;
         }
 
         private static byte[] SystemV1(string message)
         {
-            byte[] record = Header(80, RType.System, 0, 0);
-            Ascii(record, 16, message);
-            return record;
+            byte[] recordBytes = Header(80, RType.System, 0, 0);
+            Ascii(recordBytes, 16, message);
+            return recordBytes;
         }
 
         private static byte[] ErrorV3(string message, byte code, byte isLast)
         {
-            byte[] record = Header(320, RType.Error, 0, 0);
-            Ascii(record, 16, message);
-            record[318] = code;
-            record[319] = isLast;
-            return record;
+            byte[] recordBytes = Header(320, RType.Error, 0, 0);
+            Ascii(recordBytes, 16, message);
+            recordBytes[318] = code;
+            recordBytes[319] = isLast;
+            return recordBytes;
         }
 
         private static byte[] ErrorV1(string message)
         {
-            byte[] record = Header(80, RType.Error, 0, 0);
-            Ascii(record, 16, message);
-            return record;
+            byte[] recordBytes = Header(80, RType.Error, 0, 0);
+            Ascii(recordBytes, 16, message);
+            return recordBytes;
         }
 
         private static byte[] Header(int length, RType type, ushort publisherId, uint instrumentId)
         {
-            byte[] record = new byte[length];
-            record[0] = (byte)(length / 4);
-            record[1] = (byte)type;
-            BinaryPrimitives.WriteUInt16LittleEndian(record.AsSpan(2), publisherId);
-            BinaryPrimitives.WriteUInt32LittleEndian(record.AsSpan(4), instrumentId);
-            BinaryPrimitives.WriteUInt64LittleEndian(record.AsSpan(8), Ns(TsEvent));
-            return record;
+            byte[] recordBytes = new byte[length];
+            recordBytes[0] = (byte)(length / 4);
+            recordBytes[1] = (byte)type;
+            BinaryPrimitives.WriteUInt16LittleEndian(recordBytes.AsSpan(2), publisherId);
+            BinaryPrimitives.WriteUInt32LittleEndian(recordBytes.AsSpan(4), instrumentId);
+            BinaryPrimitives.WriteUInt64LittleEndian(recordBytes.AsSpan(8), Ns(TsEvent));
+            return recordBytes;
         }
 
-        private static void Ascii(byte[] record, int offset, string text)
+        private static void Ascii(byte[] recordBytes, int offset, string text)
         {
-            Encoding.ASCII.GetBytes(text).CopyTo(record, offset);
+            Encoding.ASCII.GetBytes(text).CopyTo(recordBytes, offset);
         }
 
-        private static ulong Ns(DateTime utc)
+        private static ulong Ns(DateTime utcTime)
         {
-            return (ulong)(utc.Ticks - DateTime.UnixEpoch.Ticks) * 100UL;
+            return (ulong)(utcTime.Ticks - DateTime.UnixEpoch.Ticks) * 100UL;
         }
 
-        private static byte[] Write(Action<BinaryWriter> write)
+        private static byte[] Write(Action<BinaryWriter> writeFields)
         {
-            using MemoryStream stream = new MemoryStream();
-            using (BinaryWriter writer = new BinaryWriter(stream))
+            using MemoryStream recordStream = new MemoryStream();
+            using (BinaryWriter writer = new BinaryWriter(recordStream))
             {
-                write(writer);
+                writeFields(writer);
             }
 
-            return stream.ToArray();
+            return recordStream.ToArray();
         }
     }
 }

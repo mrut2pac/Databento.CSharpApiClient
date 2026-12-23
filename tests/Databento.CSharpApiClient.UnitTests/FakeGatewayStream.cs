@@ -19,7 +19,7 @@ namespace Databento.CSharpApiClient.UnitTests
         private readonly CancellationTokenSource closed = new CancellationTokenSource();
         private readonly StringBuilder written = new StringBuilder();
         private readonly List<string> lines = new List<string>();
-        private byte[] current = Array.Empty<byte>();
+        private byte[] currentBytes = Array.Empty<byte>();
         private int currentPosition;
         private int writesInFlight;
         private int maxWritesInFlight;
@@ -69,9 +69,9 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>Queues bytes for the client to read.</summary>
-        public void Send(byte[] bytes)
+        public void Send(byte[] sentBytes)
         {
-            this.incoming.Writer.TryWrite(bytes);
+            this.incoming.Writer.TryWrite(sentBytes);
         }
 
         /// <summary>Queues a control line, its newline added.</summary>
@@ -85,7 +85,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             this.SendLine("lsg_version=0.9.4");
             this.SendLine("cram=" + challenge);
-            Action<string> next = this.OnLine;
+            Action<string> handleLine = this.OnLine;
             this.OnLine = line =>
             {
                 if(line.StartsWith("auth=", StringComparison.Ordinal))
@@ -93,7 +93,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     this.SendLine(authReply);
                 }
 
-                next?.Invoke(line);
+                handleLine?.Invoke(line);
             };
         }
 
@@ -118,37 +118,37 @@ namespace Databento.CSharpApiClient.UnitTests
             ObjectDisposedException.ThrowIf(this.IsDisposed, this);
             using(CancellationTokenSource linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, this.closed.Token))
             {
-                while(this.currentPosition == this.current.Length)
+                while(this.currentPosition == this.currentBytes.Length)
                 {
-                    bool more;
+                    bool hasMore;
                     try
                     {
-                        more = await this.incoming.Reader.WaitToReadAsync(linked.Token).ConfigureAwait(false);
+                        hasMore = await this.incoming.Reader.WaitToReadAsync(linked.Token).ConfigureAwait(false);
                     }
                     catch(OperationCanceledException) when(this.IsDisposed && !cancellationToken.IsCancellationRequested)
                     {
                         throw new ObjectDisposedException(nameof(FakeGatewayStream));
                     }
 
-                    if(!more)
+                    if(!hasMore)
                     {
                         return 0;
                     }
 
-                    if(this.incoming.Reader.TryRead(out byte[] next))
+                    if(this.incoming.Reader.TryRead(out byte[] nextBytes))
                     {
-                        this.current = next;
+                        this.currentBytes = nextBytes;
                         this.currentPosition = 0;
                     }
                 }
 
-                int count = Math.Min(buffer.Length, this.current.Length - this.currentPosition);
+                int count = Math.Min(buffer.Length, this.currentBytes.Length - this.currentPosition);
                 if(this.MaxReadBytes > 0)
                 {
                     count = Math.Min(count, this.MaxReadBytes);
                 }
 
-                this.current.AsSpan(this.currentPosition, count).CopyTo(buffer.Span);
+                this.currentBytes.AsSpan(this.currentPosition, count).CopyTo(buffer.Span);
                 this.currentPosition += count;
                 return count;
             }
@@ -199,8 +199,8 @@ namespace Databento.CSharpApiClient.UnitTests
             }
 
             int inFlight = Interlocked.Increment(ref this.writesInFlight);
-            int max;
-            while(inFlight > (max = Volatile.Read(ref this.maxWritesInFlight)) && Interlocked.CompareExchange(ref this.maxWritesInFlight, inFlight, max) != max)
+            int maxWrites;
+            while(inFlight > (maxWrites = Volatile.Read(ref this.maxWritesInFlight)) && Interlocked.CompareExchange(ref this.maxWritesInFlight, inFlight, maxWrites) != maxWrites)
             {
             }
 

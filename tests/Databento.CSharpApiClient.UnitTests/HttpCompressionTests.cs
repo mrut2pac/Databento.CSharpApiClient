@@ -42,9 +42,9 @@ namespace Databento.CSharpApiClient.UnitTests
 
             // a batch artifact is already compressed; if the runtime decoded it in flight the bytes would
             // no longer match the file name it is saved under, nor its published hash
-            byte[] body = await client.GetByteArrayAsync(server.Uri);
+            byte[] bodyBytes = await client.GetByteArrayAsync(server.Uri);
 
-            Assert.AreEqual(Payload, Encoding.UTF8.GetString(body));
+            Assert.AreEqual(Payload, Encoding.UTF8.GetString(bodyBytes));
             Assert.AreEqual("<none>", server.LastAcceptEncoding);
         }
 
@@ -55,11 +55,11 @@ namespace Databento.CSharpApiClient.UnitTests
             using HttpClient client = new HttpClient(HttpCompression.CreatePlainHandler(), disposeHandler: true);
 
             // the server compressed it anyway - the point is that this handler does not silently undo it
-            byte[] body = await client.GetByteArrayAsync(server.Uri);
+            byte[] bodyBytes = await client.GetByteArrayAsync(server.Uri);
 
-            Assert.AreNotEqual(Payload, Encoding.UTF8.GetString(body));
-            Assert.AreEqual(0x1f, body[0]);
-            Assert.AreEqual(0x8b, body[1]);
+            Assert.AreNotEqual(Payload, Encoding.UTF8.GetString(bodyBytes));
+            Assert.AreEqual(0x1f, bodyBytes[0]);
+            Assert.AreEqual(0x8b, bodyBytes[1]);
         }
 
         [TestMethod]
@@ -70,13 +70,13 @@ namespace Databento.CSharpApiClient.UnitTests
             using LoopbackServer server = new LoopbackServer(compressResponse: true);
             using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = "db-test" });
 
-            using Stream artifact = await client.DownloadBatchFileAsync(server.Uri.ToString());
-            using MemoryStream received = new MemoryStream();
-            await artifact.CopyToAsync(received);
-            byte[] body = received.ToArray();
+            using Stream artifactStream = await client.DownloadBatchFileAsync(server.Uri.ToString());
+            using MemoryStream receivedStream = new MemoryStream();
+            await artifactStream.CopyToAsync(receivedStream);
+            byte[] bodyBytes = receivedStream.ToArray();
 
-            Assert.AreEqual(0x1f, body[0]);
-            Assert.AreEqual(0x8b, body[1]);
+            Assert.AreEqual(0x1f, bodyBytes[0]);
+            Assert.AreEqual(0x8b, bodyBytes[1]);
             Assert.AreEqual("<none>", server.LastAcceptEncoding);
         }
 
@@ -102,15 +102,15 @@ namespace Databento.CSharpApiClient.UnitTests
                     HttpListenerContext context = await this.listener.GetContextAsync().ConfigureAwait(false);
                     this.LastAcceptEncoding = context.Request.Headers["Accept-Encoding"] ?? "<none>";
 
-                    byte[] body = Encoding.UTF8.GetBytes(Payload);
+                    byte[] bodyBytes = Encoding.UTF8.GetBytes(Payload);
                     if(compressResponse)
                     {
-                        body = Gzip(body);
+                        bodyBytes = Gzip(bodyBytes);
                         context.Response.AddHeader("Content-Encoding", "gzip");
                     }
 
-                    context.Response.ContentLength64 = body.Length;
-                    await context.Response.OutputStream.WriteAsync(body, 0, body.Length).ConfigureAwait(false);
+                    context.Response.ContentLength64 = bodyBytes.Length;
+                    await context.Response.OutputStream.WriteAsync(bodyBytes, 0, bodyBytes.Length).ConfigureAwait(false);
                     context.Response.Close();
                 });
             }
@@ -134,15 +134,15 @@ namespace Databento.CSharpApiClient.UnitTests
                 ((IDisposable)this.listener).Dispose();
             }
 
-            private static byte[] Gzip(byte[] body)
+            private static byte[] Gzip(byte[] bodyBytes)
             {
-                using MemoryStream output = new MemoryStream();
-                using(GZipStream gzip = new GZipStream(output, CompressionMode.Compress, leaveOpen: true))
+                using MemoryStream outputStream = new MemoryStream();
+                using(GZipStream gzipStream = new GZipStream(outputStream, CompressionMode.Compress, leaveOpen: true))
                 {
-                    gzip.Write(body, 0, body.Length);
+                    gzipStream.Write(bodyBytes, 0, bodyBytes.Length);
                 }
 
-                return output.ToArray();
+                return outputStream.ToArray();
             }
 
             private static int GetFreePort()

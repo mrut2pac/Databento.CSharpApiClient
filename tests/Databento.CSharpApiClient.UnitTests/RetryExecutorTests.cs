@@ -54,9 +54,9 @@ namespace Databento.CSharpApiClient.UnitTests
                     if(callCount <= 2)
                         return new HttpResponseMessage(HttpStatusCode.InternalServerError);
 
-                    HttpResponseMessage ok = new HttpResponseMessage(HttpStatusCode.OK);
-                    ok.Content = new ByteArrayContent(dbnBytes);
-                    return ok;
+                    HttpResponseMessage okResponse = new HttpResponseMessage(HttpStatusCode.OK);
+                    okResponse.Content = new ByteArrayContent(dbnBytes);
+                    return okResponse;
                 });
             mockTransport.Setup(t => t.Dispose());
 
@@ -156,9 +156,9 @@ namespace Databento.CSharpApiClient.UnitTests
                         return rateLimit;
                     }
 
-                    HttpResponseMessage ok = new HttpResponseMessage(HttpStatusCode.OK);
-                    ok.Content = new ByteArrayContent(dbnBytes);
-                    return ok;
+                    HttpResponseMessage okResponse = new HttpResponseMessage(HttpStatusCode.OK);
+                    okResponse.Content = new ByteArrayContent(dbnBytes);
+                    return okResponse;
                 });
             mockTransport.Setup(t => t.Dispose());
 
@@ -231,9 +231,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 .ReturnsAsync(() =>
                 {
                     callCount++;
-                    HttpResponseMessage ok = new HttpResponseMessage(HttpStatusCode.OK);
-                    ok.Content = new ByteArrayContent(dbnBytes);
-                    return ok;
+                    HttpResponseMessage okResponse = new HttpResponseMessage(HttpStatusCode.OK);
+                    okResponse.Content = new ByteArrayContent(dbnBytes);
+                    return okResponse;
                 });
             mockTransport.Setup(t => t.Dispose());
 
@@ -250,12 +250,12 @@ namespace Databento.CSharpApiClient.UnitTests
         // Helpers
         // =====================================================================================
 
-        private static async Task AssertThrowsAsync<TException>(Func<Task> action)
+        private static async Task AssertThrowsAsync<TException>(Func<Task> runAsync)
             where TException : Exception
         {
             try
             {
-                await action();
+                await runAsync();
             }
             catch(TException)
             {

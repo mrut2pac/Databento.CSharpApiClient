@@ -44,8 +44,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
             this.SkipIfNoApiKey();
             using IDatabentoTimeseriesClient binaryClient = this.CreateBinaryClient();
             using IDatabentoTimeseriesClient jsonClient = this.CreateJsonClient();
-            DateTimeOffset from = DateTimeOffset.Parse(start, CultureInfo.InvariantCulture);
-            DateTimeOffset to = DateTimeOffset.Parse(end, CultureInfo.InvariantCulture);
+            DateTimeOffset startUtc = DateTimeOffset.Parse(start, CultureInfo.InvariantCulture);
+            DateTimeOffset endUtc = DateTimeOffset.Parse(end, CultureInfo.InvariantCulture);
             MethodInfo call = typeof(IDatabentoTimeseriesClient).GetMethod(method);
             Assert.True(call != null, "IDatabentoTimeseriesClient has no " + method);
 
@@ -53,8 +53,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
             IList jsonRecords;
             try
             {
-                dbnRecords = await Fetch(binaryClient, call, dataset, symbol, from, to);
-                jsonRecords = await Fetch(jsonClient, call, dataset, symbol, from, to);
+                dbnRecords = await Fetch(binaryClient, call, dataset, symbol, startUtc, endUtc);
+                jsonRecords = await Fetch(jsonClient, call, dataset, symbol, startUtc, endUtc);
             }
             catch(DatabentoHttpException ex)
             {
@@ -78,21 +78,21 @@ namespace Databento.CSharpApiClient.IntegrationTests
             Assert.All(dbnRecords.Cast<IRecord>(), record => Assert.Equal(symbol, record.Symbol));
         }
 
-        private static async Task<IList> Fetch(IDatabentoTimeseriesClient client, MethodInfo call, string dataset, string symbol, DateTimeOffset from, DateTimeOffset to)
+        private static async Task<IList> Fetch(IDatabentoTimeseriesClient client, MethodInfo call, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
-            Task task = (Task)call.Invoke(client, new object[] { dataset, new[] { symbol }, from, to, CancellationToken.None });
+            Task task = (Task)call.Invoke(client, new object[] { dataset, new[] { symbol }, startUtc, endUtc, CancellationToken.None });
             await task.ConfigureAwait(false);
             return (IList)task.GetType().GetProperty("Result").GetValue(task);
         }
 
         // every member of the record interface and of the interfaces it extends, a book's levels item by item
-        private static void Compare(Type recordInterface, object dbn, object json, string path, HashSet<string> skipped, List<string> problems)
+        private static void Compare(Type recordInterface, object dbnRecord, object jsonRecord, string path, HashSet<string> skipped, List<string> problems)
         {
             IEnumerable<PropertyInfo> members = new[] { recordInterface }.Concat(recordInterface.GetInterfaces()).SelectMany(type => type.GetProperties());
             foreach(PropertyInfo member in members.Where(member => !skipped.Contains(member.Name)))
             {
-                object dbnValue = member.GetValue(dbn);
-                object jsonValue = member.GetValue(json);
+                object dbnValue = member.GetValue(dbnRecord);
+                object jsonValue = member.GetValue(jsonRecord);
                 if(dbnValue is IReadOnlyList<IBookLevel> dbnLevels && jsonValue is IReadOnlyList<IBookLevel> jsonLevels)
                 {
                     if(dbnLevels.Count != jsonLevels.Count)
@@ -117,14 +117,14 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         // a price the DBN decoder divides out of nanos and one the JSON client parses from decimal text may differ in the last bit
-        private static bool SameValue(object dbn, object json)
+        private static bool SameValue(object dbnValue, object jsonValue)
         {
-            if(dbn is double a && json is double b)
+            if(dbnValue is double dbnNumber && jsonValue is double jsonNumber)
             {
-                return Math.Abs(a - b) <= 1e-9 * Math.Max(1.0, Math.Abs(a));
+                return Math.Abs(dbnNumber - jsonNumber) <= 1e-9 * Math.Max(1.0, Math.Abs(dbnNumber));
             }
 
-            return Equals(dbn, json);
+            return Equals(dbnValue, jsonValue);
         }
 
         private static string Show(object value) => value switch

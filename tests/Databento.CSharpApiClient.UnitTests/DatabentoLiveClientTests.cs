@@ -97,10 +97,10 @@ namespace Databento.CSharpApiClient.UnitTests
             FakeGatewayStream gateway = Gateway();
             string host = null;
             int port = 0;
-            using(DatabentoLiveClient client = new DatabentoLiveClient(Options(), (h, p, ct) =>
+            using(DatabentoLiveClient client = new DatabentoLiveClient(Options(), (gatewayHost, gatewayPort, cancellationToken) =>
             {
-                host = h;
-                port = p;
+                host = gatewayHost;
+                port = gatewayPort;
                 return Task.FromResult<Stream>(gateway);
             }))
             {
@@ -122,10 +122,10 @@ namespace Databento.CSharpApiClient.UnitTests
             DatabentoLiveOptions options = Options();
             options.GatewayHost = "127.0.0.1";
             options.GatewayPort = 13001;
-            using(DatabentoLiveClient client = new DatabentoLiveClient(options, (h, p, ct) =>
+            using(DatabentoLiveClient client = new DatabentoLiveClient(options, (gatewayHost, gatewayPort, cancellationToken) =>
             {
-                host = h;
-                port = p;
+                host = gatewayHost;
+                port = gatewayPort;
                 return Task.FromResult<Stream>(gateway);
             }))
             {
@@ -645,7 +645,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ReadAll_GatewayClosesTheConnection_ThrowsConnectionClosed()
         {
             FakeGatewayStream gateway = Gateway();
-            AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11)), end: true);
+            AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11)), endStream: true);
             using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Trades))
             {
                 List<IRecord> records = new List<IRecord>();
@@ -670,7 +670,7 @@ namespace Databento.CSharpApiClient.UnitTests
             AnswerStart(
                 gateway,
                 LiveStreamBuilder.Build(3, LiveStreamBuilder.Error(3, "Invalid start time. Must be 2026-03-01T10:40:00Z or later, or 0", LiveErrorCode.InvalidSubscription, true)),
-                end: true);
+                endStream: true);
             using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Trades))
             {
                 List<IRecord> records = new List<IRecord>();
@@ -693,7 +693,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ReadAll_SchemaNotLicensed_ThrowsLicenseRequiredWithoutDeliveringTheError()
         {
             FakeGatewayStream gateway = Gateway();
-            AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11), LiveStreamBuilder.Error(3, "Not authorized for mbo schema", null, true)), end: true);
+            AnswerStart(gateway, LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11), LiveStreamBuilder.Error(3, "Not authorized for mbo schema", null, true)), endStream: true);
             using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Mbo))
             {
                 List<IRecord> records = new List<IRecord>();
@@ -802,8 +802,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ReadAll_ConnectionEndsInsideARecord_ThrowsConnectionClosed()
         {
             FakeGatewayStream gateway = Gateway();
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11));
-            AnswerStart(gateway, stream.AsSpan(0, stream.Length - 10).ToArray(), end: true);
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11));
+            AnswerStart(gateway, dbnBytes.AsSpan(0, dbnBytes.Length - 10).ToArray(), endStream: true);
             using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Trades))
             {
                 DatabentoLiveException ex = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(async () =>
@@ -842,8 +842,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ZstdSession_ReadsTheMetadataAndRecordsDecompressed()
         {
             FakeGatewayStream gateway = Gateway();
-            byte[] session = LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 11, DbnSType.RawSymbol, "ESH7", "ESH7"), LiveStreamBuilder.Trade(11));
-            AnswerStart(gateway, Compressed(session));
+            byte[] sessionBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 11, DbnSType.RawSymbol, "ESH7", "ESH7"), LiveStreamBuilder.Trade(11));
+            AnswerStart(gateway, Compressed(sessionBytes));
             using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Trades, ZstdOptions()))
             {
                 Assert.AreEqual((byte)3, client.Metadata.Version);
@@ -922,8 +922,8 @@ namespace Databento.CSharpApiClient.UnitTests
             FakeGatewayStream gateway = Gateway();
             using(ZstdFrameWriter zstd = new ZstdFrameWriter())
             {
-                byte[] session = zstd.Next(LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11)));
-                AnswerStart(gateway, frameEnded ? LiveStreamBuilder.Concat(session, zstd.Finish()) : session, end: true);
+                byte[] compressedBytes = zstd.Next(LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(11)));
+                AnswerStart(gateway, frameEnded ? LiveStreamBuilder.Concat(compressedBytes, zstd.Finish()) : compressedBytes, endStream: true);
                 using(DatabentoLiveClient client = await StartedAsync(gateway, Schema.Trades, ZstdOptions()))
                 {
                     List<IRecord> records = new List<IRecord>();
@@ -981,7 +981,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             FakeGatewayStream gateway = Gateway();
             TaskCompletionSource<Stream> opening = new TaskCompletionSource<Stream>();
-            DatabentoLiveClient client = new DatabentoLiveClient(Options(), (host, port, ct) => opening.Task);
+            DatabentoLiveClient client = new DatabentoLiveClient(Options(), (host, port, cancellationToken) => opening.Task);
             Task connecting = client.ConnectAsync(Datasets.GlbxMdp3);
 
             client.Dispose();
@@ -1001,7 +1001,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             using(DatabentoLiveClient client = new DatabentoLiveClient(
                 Options(),
-                (host, port, ct) => Task.FromException<Stream>(new SocketException((int)SocketError.ConnectionRefused))))
+                (host, port, cancellationToken) => Task.FromException<Stream>(new SocketException((int)SocketError.ConnectionRefused))))
             {
                 DatabentoLiveException ex = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => client.ConnectAsync(Datasets.GlbxMdp3));
 
@@ -1015,9 +1015,9 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             DatabentoLiveOptions options = Options();
             options.ConnectTimeout = TimeSpan.FromMilliseconds(100);
-            using(DatabentoLiveClient client = new DatabentoLiveClient(options, async (host, port, ct) =>
+            using(DatabentoLiveClient client = new DatabentoLiveClient(options, async (host, port, cancellationToken) =>
             {
-                await Task.Delay(Timeout.Infinite, ct);
+                await Task.Delay(Timeout.Infinite, cancellationToken);
                 return null;
             }))
             {
@@ -1092,10 +1092,10 @@ namespace Databento.CSharpApiClient.UnitTests
             using(CancellationTokenSource cancel = new CancellationTokenSource())
             using(DatabentoLiveClient client = await ConnectedAsync(gateway))
             {
-                Action<string> next = gateway.OnLine;
+                Action<string> handleLine = gateway.OnLine;
                 gateway.OnLine = line =>
                 {
-                    next?.Invoke(line);
+                    handleLine?.Invoke(line);
                     if(line.StartsWith("schema=", StringComparison.Ordinal))
                     {
                         cancel.Cancel();
@@ -1151,8 +1151,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task Start_GatewayClosesBeforeTheMetadataEnds_ThrowsConnectionClosed()
         {
             FakeGatewayStream gateway = Gateway();
-            byte[] metadata = LiveStreamBuilder.Build(3);
-            AnswerStart(gateway, metadata.AsSpan(0, metadata.Length / 2).ToArray(), end: true);
+            byte[] metadataBytes = LiveStreamBuilder.Build(3);
+            AnswerStart(gateway, metadataBytes.AsSpan(0, metadataBytes.Length / 2).ToArray(), endStream: true);
             using(DatabentoLiveClient client = await ConnectedAsync(gateway))
             {
                 DatabentoLiveException ex = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => client.StartAsync());
@@ -1311,11 +1311,11 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         /// <summary>The bytes as one whole zstd frame.</summary>
-        private static byte[] Compressed(byte[] data)
+        private static byte[] Compressed(byte[] plainBytes)
         {
             using(ZstdFrameWriter zstd = new ZstdFrameWriter())
             {
-                return LiveStreamBuilder.Concat(zstd.Next(data), zstd.Finish());
+                return LiveStreamBuilder.Concat(zstd.Next(plainBytes), zstd.Finish());
             }
         }
 
@@ -1327,17 +1327,17 @@ namespace Databento.CSharpApiClient.UnitTests
             return gateway;
         }
 
-        /// <summary>Has the gateway answer <c>start_session</c> with the stream's bytes, then end its side if <paramref name="end"/> is set.</summary>
-        private static void AnswerStart(FakeGatewayStream gateway, byte[] stream, bool end = false)
+        /// <summary>Has the gateway answer <c>start_session</c> with the stream's bytes, then end its side if <paramref name="endStream"/> is set.</summary>
+        private static void AnswerStart(FakeGatewayStream gateway, byte[] dbnBytes, bool endStream = false)
         {
-            Action<string> next = gateway.OnLine;
+            Action<string> handleLine = gateway.OnLine;
             gateway.OnLine = line =>
             {
-                next?.Invoke(line);
+                handleLine?.Invoke(line);
                 if(line == "start_session")
                 {
-                    gateway.Send(stream);
-                    if(end)
+                    gateway.Send(dbnBytes);
+                    if(endStream)
                     {
                         gateway.End();
                     }
@@ -1356,7 +1356,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static DatabentoLiveClient Client(FakeGatewayStream gateway, DatabentoLiveOptions options = null)
         {
-            return new DatabentoLiveClient(options ?? Options(), (host, port, ct) => Task.FromResult<Stream>(gateway));
+            return new DatabentoLiveClient(options ?? Options(), (host, port, cancellationToken) => Task.FromResult<Stream>(gateway));
         }
 
         private static async Task<DatabentoLiveClient> ConnectedAsync(FakeGatewayStream gateway, DatabentoLiveOptions options = null)

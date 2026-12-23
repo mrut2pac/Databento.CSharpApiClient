@@ -29,28 +29,28 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void WriteTrades_ReadersV1Stream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] originalBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTradesStreamV1(Trades(800, 101.25), Trades(801, 99.5)),
                 Mapping("SPY", "800"),
                 Mapping("QQQ", "801"));
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadTrades, DbnWriter.WriteTrades);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadTrades, DbnWriter.WriteTrades);
         }
 
         [TestMethod]
         public void WriteTrades_ReadersV2StreamWithWideSymbols_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.WithWideSymbolMappings(
+            byte[] originalBytes = DbnBinaryBuilder.WithWideSymbolMappings(
                 DbnBinaryBuilder.BuildTradesStream(Trades(800, 101.25), Trades(801, 99.5)),
                 Mapping("SPXW  261016C06600000", "800"));
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadTrades, DbnWriter.WriteTrades);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadTrades, DbnWriter.WriteTrades);
         }
 
         [TestMethod]
         public void WriteCbbo_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildCbboStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildCbboStream(
                 new CbboSeed
                 {
                     PublisherId = 30,
@@ -82,13 +82,13 @@ namespace Databento.CSharpApiClient.UnitTests
                     AskPublisherId = 42,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadCbbo, DbnWriter.WriteCbbo);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadCbbo, DbnWriter.WriteCbbo);
         }
 
         [TestMethod]
         public void WriteMbp1_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildMbp1Stream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildMbp1Stream(
                 new Mbp1Seed
                 {
                     PublisherId = 2,
@@ -107,13 +107,13 @@ namespace Databento.CSharpApiClient.UnitTests
                     AskCount = 3,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadMbp1, DbnWriter.WriteMbp1);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadMbp1, DbnWriter.WriteMbp1);
         }
 
         [TestMethod]
         public void WriteMbo_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildMboStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildMboStream(
                 new MboSeed
                 {
                     PublisherId = 2,
@@ -130,13 +130,13 @@ namespace Databento.CSharpApiClient.UnitTests
                     Sequence = 99,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadMbo, DbnWriter.WriteMbo);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadMbo, DbnWriter.WriteMbo);
         }
 
         [TestMethod]
         public void WriteMbp10_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildMbp10Stream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildMbp10Stream(
                 new Mbp10Seed
                 {
                     PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, Price = 101.25, Size = 5, TsInDelta = 17, Sequence = 99,
@@ -145,14 +145,14 @@ namespace Databento.CSharpApiClient.UnitTests
                         .ToArray(),
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadMbp10, DbnWriter.WriteMbp10);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadMbp10, DbnWriter.WriteMbp10);
         }
 
         [TestMethod]
         public void WriteBbo_ReadersStream_IsWrittenAgainByteForByte()
         {
             // the builder writes ts_in_delta into the field bbo reserves, so it stays 0 here
-            byte[] original = DbnBinaryBuilder.BuildBboStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildBboStream(
                 (byte)RType.Bbo1M,
                 new BboSeed
                 {
@@ -171,13 +171,13 @@ namespace Databento.CSharpApiClient.UnitTests
                     AskCount = 3,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadBbo, DbnWriter.WriteBbo);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadBbo, DbnWriter.WriteBbo);
         }
 
         [TestMethod]
         public void WriteTbbo_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildTbboStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildTbboStream(
                 new TbboSeed
                 {
                     PublisherId = 2,
@@ -196,27 +196,27 @@ namespace Databento.CSharpApiClient.UnitTests
                     AskCount = 3,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadTbbo, DbnWriter.WriteTbbo);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadTbbo, DbnWriter.WriteTbbo);
         }
 
         [TestMethod]
         public void WriteTcbbo_ReadersStream_IsWrittenAgainByteForByte()
         {
             // the builder writes sequence into the field tcbbo reserves, so it stays 0 here
-            byte[] original = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] originalBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800), Tcbbo(801)),
                 Mapping("SPXW  261016C06600000", "800"),
                 Mapping("SPXW  261016P06600000", "801"));
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadTcbbo, DbnWriter.WriteTcbbo);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadTcbbo, DbnWriter.WriteTcbbo);
         }
 
         [TestMethod]
         public void WriteCmbp1_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildCmbp1Stream(Tcbbo(800), Tcbbo(801));
+            byte[] originalBytes = DbnBinaryBuilder.BuildCmbp1Stream(Tcbbo(800), Tcbbo(801));
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadCmbp1, DbnWriter.WriteCmbp1);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadCmbp1, DbnWriter.WriteCmbp1);
         }
 
         [DataTestMethod]
@@ -227,11 +227,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)RType.OhlcvEod)]
         public void WriteOhlcv_ReadersStreamOfEveryBarInterval_IsWrittenAgainByteForByte(byte rtype)
         {
-            byte[] original = DbnBinaryBuilder.BuildOhlcvStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildOhlcvStream(
                 rtype,
                 new OhlcvSeed { PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, Open = 101.25, High = 102.5, Low = 100.75, Close = 101.0, Volume = 18_245_773UL });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadOhlcv, DbnWriter.WriteOhlcv);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadOhlcv, DbnWriter.WriteOhlcv);
         }
 
         // The builder's DBN v2 statistics stream is not here: its 60-byte record is no DBN layout (v1 and v2 statistics records
@@ -239,7 +239,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void WriteStatistics_ReadersV3Stream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildStatisticsStreamV3(
+            byte[] originalBytes = DbnBinaryBuilder.BuildStatisticsStreamV3(
                 new StatisticsSeed
                 {
                     PublisherId = 20,
@@ -272,13 +272,13 @@ namespace Databento.CSharpApiClient.UnitTests
                     UpdateAction = 1,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadStatistics, DbnWriter.WriteStatistics);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadStatistics, DbnWriter.WriteStatistics);
         }
 
         [TestMethod]
         public void WriteStatus_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildStatusStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildStatusStream(
                 new StatusSeed
                 {
                     PublisherId = 2,
@@ -293,13 +293,13 @@ namespace Databento.CSharpApiClient.UnitTests
                     IsShortSellRestricted = false,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadStatus, DbnWriter.WriteStatus);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadStatus, DbnWriter.WriteStatus);
         }
 
         [TestMethod]
         public void WriteImbalance_ReadersStream_IsWrittenAgainByteForByte()
         {
-            byte[] original = DbnBinaryBuilder.BuildImbalanceStream(
+            byte[] originalBytes = DbnBinaryBuilder.BuildImbalanceStream(
                 new ImbalanceSeed
                 {
                     PublisherId = 2, InstrumentId = 800, TsEvent = TsEvent, TsReceived = TsReceived, RefPrice = 101.25, AuctionTime = TsEvent.AddHours(7),
@@ -308,7 +308,7 @@ namespace Databento.CSharpApiClient.UnitTests
                     AuctionType = 'C', Side = 'B', AuctionStatus = 1, FreezeStatus = 2, NumExtensions = 3,
                 });
 
-            AssertWrittenAgainByteForByte(original, DbnReader.ReadImbalance, DbnWriter.WriteImbalance);
+            AssertWrittenAgainByteForByte(originalBytes, DbnReader.ReadImbalance, DbnWriter.WriteImbalance);
         }
 
         [DataTestMethod]
@@ -317,36 +317,36 @@ namespace Databento.CSharpApiClient.UnitTests
         public void DefinitionWriteToBytes_ReadersRecords_AreWrittenAgainByteForByte(byte version, string recordHex)
         {
             DefinitionRecordDbn record;
-            using(MemoryStream input = new MemoryStream(Convert.FromHexString(recordHex)))
-            using(BinaryReader reader = new BinaryReader(input))
+            using(MemoryStream recordStream = new MemoryStream(Convert.FromHexString(recordHex)))
+            using(BinaryReader reader = new BinaryReader(recordStream))
             {
                 record = DefinitionRecordDbn.ReadFromBytes(DbnRecordHeader.ReadFromBytes(reader), reader);
             }
 
-            using MemoryStream output = new MemoryStream();
-            using(BinaryWriter writer = new BinaryWriter(output, System.Text.Encoding.ASCII, leaveOpen: true))
+            using MemoryStream outputStream = new MemoryStream();
+            using(BinaryWriter writer = new BinaryWriter(outputStream, System.Text.Encoding.ASCII, leaveOpen: true))
             {
                 record.WriteToBytes(writer, version);
             }
 
-            Assert.AreEqual(recordHex, Convert.ToHexString(output.ToArray()));
+            Assert.AreEqual(recordHex, Convert.ToHexString(outputStream.ToArray()));
         }
 
         [TestMethod]
         public void WriteDefinitions_V1Stream_IsTheMetadataThenTheRecordsBytes()
         {
             DefinitionRecordDbn record;
-            using(MemoryStream input = new MemoryStream(Convert.FromHexString(DefinitionRecordDbnTests.SpxwCallV1Hex)))
-            using(BinaryReader reader = new BinaryReader(input))
+            using(MemoryStream recordStream = new MemoryStream(Convert.FromHexString(DefinitionRecordDbnTests.SpxwCallV1Hex)))
+            using(BinaryReader reader = new BinaryReader(recordStream))
             {
                 record = DefinitionRecordDbn.ReadFromBytes(DbnRecordHeader.ReadFromBytes(reader), reader);
             }
 
             DbnMetadata metadata = DbnWriterRoundTripTests.Metadata(1, DbnSchema.Definition);
-            byte[] metadataOnly = DbnWriterRoundTripTests.Write(metadata, Array.Empty<DefinitionRecordDbn>(), DbnWriter.WriteDefinitions);
-            byte[] dbn = DbnWriterRoundTripTests.Write(metadata, new[] { record }, DbnWriter.WriteDefinitions);
+            byte[] metadataOnlyBytes = DbnWriterRoundTripTests.Write(metadata, Array.Empty<DefinitionRecordDbn>(), DbnWriter.WriteDefinitions);
+            byte[] dbnBytes = DbnWriterRoundTripTests.Write(metadata, new[] { record }, DbnWriter.WriteDefinitions);
 
-            Assert.AreEqual(Convert.ToHexString(metadataOnly) + DefinitionRecordDbnTests.SpxwCallV1Hex, Convert.ToHexString(dbn));
+            Assert.AreEqual(Convert.ToHexString(metadataOnlyBytes) + DefinitionRecordDbnTests.SpxwCallV1Hex, Convert.ToHexString(dbnBytes));
         }
 
         // ---- the metadata block, laid out per version ----
@@ -377,16 +377,16 @@ namespace Databento.CSharpApiClient.UnitTests
                 STypeOut = DbnSType.InstrumentId,
             };
 
-            byte[] dbn = DbnWriterRoundTripTests.Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades);
+            byte[] dbnBytes = DbnWriterRoundTripTests.Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades);
 
-            Assert.AreEqual(expected, Convert.ToHexString(dbn));
+            Assert.AreEqual(expected, Convert.ToHexString(dbnBytes));
         }
 
         [DataTestMethod]
         [DataRow((byte)1, 22, 142)] // 100 fixed + 4 schema definition + (4 + 22) symbols + 4 partial + 4 not_found + 4 mappings
         [DataRow((byte)2, 71, 191)] // as v1 with 71-byte symbols; v2 is not padded
         [DataRow((byte)3, 71, 192)] // 191, padded to a multiple of 8 as DBN v3 is
-        public void WriteTrades_OneSymbol_MetadataLengthIsAsTheVersionLaysItOut(byte version, int symbolCStrLen, int metadataLength)
+        public void WriteTrades_OneSymbol_MetadataLengthIsAsTheVersionLaysItOut(byte version, int symbolWidth, int metadataLength)
         {
             DbnMetadata metadata = new DbnMetadata
             {
@@ -396,15 +396,15 @@ namespace Databento.CSharpApiClient.UnitTests
                 Start = new DateTimeOffset(2024, 1, 2, 14, 30, 0, TimeSpan.Zero),
                 STypeIn = DbnSType.RawSymbol,
                 STypeOut = DbnSType.InstrumentId,
-                SymbolCStrLen = (ushort)symbolCStrLen,
+                SymbolCStrLen = (ushort)symbolWidth,
                 Symbols = new List<string> { "SPY" },
             };
 
-            byte[] dbn = DbnWriterRoundTripTests.Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades);
+            byte[] dbnBytes = DbnWriterRoundTripTests.Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades);
 
-            Assert.AreEqual(metadataLength, BitConverter.ToInt32(dbn, 4));
-            Assert.AreEqual(8 + metadataLength, dbn.Length);
-            CollectionAssert.AreEqual(new List<string> { "SPY" }, DbnWriterRoundTripTests.ReadMetadata(dbn).Symbols);
+            Assert.AreEqual(metadataLength, BitConverter.ToInt32(dbnBytes, 4));
+            Assert.AreEqual(8 + metadataLength, dbnBytes.Length);
+            CollectionAssert.AreEqual(new List<string> { "SPY" }, DbnWriterRoundTripTests.ReadMetadata(dbnBytes).Symbols);
         }
 
         [DataTestMethod]
@@ -416,9 +416,9 @@ namespace Databento.CSharpApiClient.UnitTests
             DbnMetadata metadata = DbnWriterRoundTripTests.Metadata(version, DbnSchema.Trades);
             metadata.SymbolCStrLen = 0;
 
-            byte[] dbn = DbnWriterRoundTripTests.Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades);
+            byte[] dbnBytes = DbnWriterRoundTripTests.Write(metadata, Array.Empty<TradeRecordDbn>(), DbnWriter.WriteTrades);
 
-            Assert.AreEqual(expectedWidth, DbnWriterRoundTripTests.ReadMetadata(dbn).SymbolCStrLen);
+            Assert.AreEqual(expectedWidth, DbnWriterRoundTripTests.ReadMetadata(dbnBytes).SymbolCStrLen);
         }
 
         // ---- undefined values ----
@@ -430,10 +430,10 @@ namespace Databento.CSharpApiClient.UnitTests
             record.Price = double.NaN;
             record.TsReceivedUtc = DateTime.MinValue;
 
-            byte[] bytes = RecordBytes(record);
+            byte[] recordBytes = RecordBytes(record);
 
-            Assert.AreEqual("FFFFFFFFFFFFFF7F", Convert.ToHexString(bytes, 16, 8), "price: i64::MAX");
-            Assert.AreEqual("FFFFFFFFFFFFFFFF", Convert.ToHexString(bytes, 32, 8), "ts_recv: u64::MAX");
+            Assert.AreEqual("FFFFFFFFFFFFFF7F", Convert.ToHexString(recordBytes, 16, 8), "price: i64::MAX");
+            Assert.AreEqual("FFFFFFFFFFFFFFFF", Convert.ToHexString(recordBytes, 32, 8), "ts_recv: u64::MAX");
         }
 
         [TestMethod]
@@ -441,11 +441,11 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             StatisticsRecordDbn record = Statistics(long.MaxValue);
 
-            using MemoryStream stream = new MemoryStream(DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(1, DbnSchema.Statistics), new[] { record }, DbnWriter.WriteStatistics));
-            StatisticsRecordDbn read = DbnReader.ReadStatistics(stream).Single();
+            using MemoryStream dbnStream = new MemoryStream(DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(1, DbnSchema.Statistics), new[] { record }, DbnWriter.WriteStatistics));
+            StatisticsRecordDbn readRecord = DbnReader.ReadStatistics(dbnStream).Single();
 
-            Assert.AreEqual((long)int.MaxValue, read.Quantity);
-            Assert.IsNull(((IStatisticsRecord)read).Quantity);
+            Assert.AreEqual((long)int.MaxValue, readRecord.Quantity);
+            Assert.IsNull(((IStatisticsRecord)readRecord).Quantity);
         }
 
         [DataTestMethod]
@@ -454,14 +454,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)3, 80)]
         public void StatisticsWriteToBytes_RecordLengthIsTheVersions(byte version, int recordLength)
         {
-            using MemoryStream output = new MemoryStream();
-            using(BinaryWriter writer = new BinaryWriter(output, System.Text.Encoding.ASCII, leaveOpen: true))
+            using MemoryStream outputStream = new MemoryStream();
+            using(BinaryWriter writer = new BinaryWriter(outputStream, System.Text.Encoding.ASCII, leaveOpen: true))
             {
                 Statistics(12).WriteToBytes(writer, version);
             }
 
-            Assert.AreEqual(recordLength, output.Length);
-            Assert.AreEqual(recordLength / 4, output.ToArray()[0]);
+            Assert.AreEqual(recordLength, outputStream.Length);
+            Assert.AreEqual(recordLength / 4, outputStream.ToArray()[0]);
         }
 
         // ---- streams ----
@@ -471,23 +471,23 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // more records than the writer holds before passing them to the stream
             TradesSeed[] seeds = Enumerable.Range(0, 5000).Select(i => Trades((uint)(800 + i % 3), 100 + i * 0.25)).ToArray();
-            byte[] original = DbnBinaryBuilder.BuildTradesStream(seeds);
-            DbnMetadata metadata = DbnWriterRoundTripTests.ReadMetadata(original);
+            byte[] originalBytes = DbnBinaryBuilder.BuildTradesStream(seeds);
+            DbnMetadata metadata = DbnWriterRoundTripTests.ReadMetadata(originalBytes);
 
-            using MemoryStream input = new MemoryStream(original);
-            using MemoryStream output = new MemoryStream();
-            await DbnWriter.WriteTradesAsync(output, metadata, DbnReader.ReadTradesAsync(input));
+            using MemoryStream originalStream = new MemoryStream(originalBytes);
+            using MemoryStream outputStream = new MemoryStream();
+            await DbnWriter.WriteTradesAsync(outputStream, metadata, DbnReader.ReadTradesAsync(originalStream));
 
-            Assert.AreEqual(Convert.ToHexString(original), Convert.ToHexString(output.ToArray()));
+            Assert.AreEqual(Convert.ToHexString(originalBytes), Convert.ToHexString(outputStream.ToArray()));
         }
 
         [TestMethod]
         public async Task WriteTradesAsync_LeavesTheCallersStreamOpen()
         {
-            using MemoryStream output = new MemoryStream();
-            await DbnWriter.WriteTradesAsync(output, DbnWriterRoundTripTests.Metadata(3, DbnSchema.Trades), AsAsync(Trade()));
+            using MemoryStream outputStream = new MemoryStream();
+            await DbnWriter.WriteTradesAsync(outputStream, DbnWriterRoundTripTests.Metadata(3, DbnSchema.Trades), AsAsync(Trade()));
 
-            Assert.IsTrue(output.CanWrite);
+            Assert.IsTrue(outputStream.CanWrite);
         }
 
         [TestMethod]
@@ -513,10 +513,10 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             DbnMetadata metadata = DbnWriterRoundTripTests.Metadata(3, DbnSchema.Trades);
             metadata.Version = version;
-            using MemoryStream output = new MemoryStream();
+            using MemoryStream outputStream = new MemoryStream();
 
-            Assert.ThrowsException<ArgumentException>(() => DbnWriter.WriteTrades(output, metadata, new[] { Trade() }));
-            Assert.AreEqual(0, output.Length);
+            Assert.ThrowsException<ArgumentException>(() => DbnWriter.WriteTrades(outputStream, metadata, new[] { Trade() }));
+            Assert.AreEqual(0, outputStream.Length);
         }
 
         [TestMethod]
@@ -636,17 +636,17 @@ namespace Databento.CSharpApiClient.UnitTests
         public void WriteStatistics_V1UndefinedQuantityWrittenAsV3_IsTheSixtyFourBitUndefinedQuantity()
         {
             // a v1 statistics stream read back gives int.MaxValue for an undefined quantity; written as v3 it stays undefined, as Databento's v1-to-v3 upgrade maps it
-            byte[] v1 = DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(1, DbnSchema.Statistics), new[] { Statistics(long.MaxValue) }, DbnWriter.WriteStatistics);
+            byte[] v1Bytes = DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(1, DbnSchema.Statistics), new[] { Statistics(long.MaxValue) }, DbnWriter.WriteStatistics);
             StatisticsRecordDbn readFromV1;
-            using(MemoryStream stream = new MemoryStream(v1))
+            using(MemoryStream dbnStream = new MemoryStream(v1Bytes))
             {
-                readFromV1 = DbnReader.ReadStatistics(stream).Single();
+                readFromV1 = DbnReader.ReadStatistics(dbnStream).Single();
             }
 
             Assert.AreEqual((long)int.MaxValue, readFromV1.Quantity);
 
-            using MemoryStream v3 = new MemoryStream(DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(3, DbnSchema.Statistics), new[] { readFromV1 }, DbnWriter.WriteStatistics));
-            Assert.AreEqual(long.MaxValue, DbnReader.ReadStatistics(v3).Single().Quantity);
+            using MemoryStream v3Stream = new MemoryStream(DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.Metadata(3, DbnSchema.Statistics), new[] { readFromV1 }, DbnWriter.WriteStatistics));
+            Assert.AreEqual(long.MaxValue, DbnReader.ReadStatistics(v3Stream).Single().Quantity);
         }
 
         [TestMethod]
@@ -667,28 +667,28 @@ namespace Databento.CSharpApiClient.UnitTests
 
         // ---- helpers ----
 
-        private static void AssertWrittenAgainByteForByte<T>(byte[] original, Func<Stream, IEnumerable<T>> read, Action<Stream, DbnMetadata, IEnumerable<T>> write)
+        private static void AssertWrittenAgainByteForByte<T>(byte[] originalBytes, Func<Stream, IEnumerable<T>> readRecords, Action<Stream, DbnMetadata, IEnumerable<T>> writeRecords)
         {
             List<T> records;
-            using(MemoryStream input = new MemoryStream(original))
+            using(MemoryStream originalStream = new MemoryStream(originalBytes))
             {
-                records = read(input).ToList();
+                records = readRecords(originalStream).ToList();
             }
 
-            byte[] written = DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.ReadMetadata(original), records, write);
+            byte[] writtenBytes = DbnWriterRoundTripTests.Write(DbnWriterRoundTripTests.ReadMetadata(originalBytes), records, writeRecords);
 
-            Assert.AreEqual(Convert.ToHexString(original), Convert.ToHexString(written));
+            Assert.AreEqual(Convert.ToHexString(originalBytes), Convert.ToHexString(writtenBytes));
         }
 
         private static byte[] RecordBytes(TradeRecordDbn record)
         {
-            using MemoryStream output = new MemoryStream();
-            using(BinaryWriter writer = new BinaryWriter(output, System.Text.Encoding.ASCII, leaveOpen: true))
+            using MemoryStream outputStream = new MemoryStream();
+            using(BinaryWriter writer = new BinaryWriter(outputStream, System.Text.Encoding.ASCII, leaveOpen: true))
             {
                 record.WriteToBytes(writer);
             }
 
-            return output.ToArray();
+            return outputStream.ToArray();
         }
 
         private static async IAsyncEnumerable<T> AsAsync<T>(params T[] records)

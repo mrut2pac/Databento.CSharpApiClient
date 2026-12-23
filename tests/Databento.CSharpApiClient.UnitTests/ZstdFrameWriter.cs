@@ -9,42 +9,42 @@ namespace Databento.CSharpApiClient.UnitTests
     /// </summary>
     internal sealed class ZstdFrameWriter : IDisposable
     {
-        private readonly MemoryStream compressed = new MemoryStream();
-        private readonly ZstdSharp.CompressionStream zstd;
-        private int sent;
+        private readonly MemoryStream compressedStream = new MemoryStream();
+        private readonly ZstdSharp.CompressionStream zstdStream;
+        private int sentLength;
 
         public ZstdFrameWriter()
         {
-            this.zstd = new ZstdSharp.CompressionStream(this.compressed, 3, 0, leaveOpen: true);
+            this.zstdStream = new ZstdSharp.CompressionStream(this.compressedStream, 3, 0, leaveOpen: true);
         }
 
         /// <summary>Compresses and flushes the bytes, and gives the compressed bytes not given before.</summary>
-        public byte[] Next(byte[] data)
+        public byte[] Next(byte[] plainBytes)
         {
-            this.zstd.Write(data);
-            this.zstd.Flush();
+            this.zstdStream.Write(plainBytes);
+            this.zstdStream.Flush();
             return this.TakeNew();
         }
 
         /// <summary>Ends the frame, and gives the compressed bytes not given before.</summary>
         public byte[] Finish()
         {
-            this.zstd.Dispose();
+            this.zstdStream.Dispose();
             return this.TakeNew();
         }
 
         public void Dispose()
         {
-            this.zstd.Dispose();
-            this.compressed.Dispose();
+            this.zstdStream.Dispose();
+            this.compressedStream.Dispose();
         }
 
         private byte[] TakeNew()
         {
-            byte[] all = this.compressed.ToArray();
-            byte[] next = all.AsSpan(this.sent).ToArray();
-            this.sent = all.Length;
-            return next;
+            byte[] compressedBytes = this.compressedStream.ToArray();
+            byte[] nextBytes = compressedBytes.AsSpan(this.sentLength).ToArray();
+            this.sentLength = compressedBytes.Length;
+            return nextBytes;
         }
     }
 }

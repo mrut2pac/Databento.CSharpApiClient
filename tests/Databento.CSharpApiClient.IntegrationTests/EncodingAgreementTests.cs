@@ -77,15 +77,15 @@ namespace Databento.CSharpApiClient.IntegrationTests
             using DatabentoHistoricalClient binaryClient = this.CreateBinaryClient();
             using DatabentoHistoricalJsonClient jsonClient = this.CreateJsonClient();
 
-            DateTimeOffset from = DateTimeOffset.Parse(start, CultureInfo.InvariantCulture);
-            DateTimeOffset to = DateTimeOffset.Parse(end, CultureInfo.InvariantCulture);
+            DateTimeOffset startUtc = DateTimeOffset.Parse(start, CultureInfo.InvariantCulture);
+            DateTimeOffset endUtc = DateTimeOffset.Parse(end, CultureInfo.InvariantCulture);
 
             IList dbnRecords;
             IList jsonRecords;
             try
             {
-                dbnRecords = await Fetch(binaryClient, method, dataset, symbol, from, to);
-                jsonRecords = await Fetch(jsonClient, method, dataset, symbol, from, to);
+                dbnRecords = await Fetch(binaryClient, method, dataset, symbol, startUtc, endUtc);
+                jsonRecords = await Fetch(jsonClient, method, dataset, symbol, startUtc, endUtc);
             }
             catch(DatabentoHttpException ex)
             {
@@ -101,9 +101,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // records with a record interface are the ones that map, so a renamed method can't switch this check off unnoticed.
             // Definition records hold less than the JSON encoding sends (see DbnToJsonExtensions), so they don't map.
             MethodInfo toJsonRecord = typeof(DbnToJsonExtensions).GetMethod(nameof(DbnToJsonExtensions.ToJsonRecord), new[] { dbnRecords[0].GetType() });
-            bool maps = dbnRecords[0] is IRecord && !(dbnRecords[0] is DefinitionRecordDbn);
+            bool mapsToJson = dbnRecords[0] is IRecord && !(dbnRecords[0] is DefinitionRecordDbn);
             Assert.True(
-                maps == (toJsonRecord != null),
+                mapsToJson == (toJsonRecord != null),
                 dbnRecords[0].GetType().Name + (toJsonRecord == null ? " has a record interface but no ToJsonRecord()" : " has ToJsonRecord() but no record interface"));
             if(toJsonRecord != null)
             {
@@ -118,10 +118,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
             // the same request as JSON without pretty prices and timestamps, a batch job's default, read by JsonRecordReader, must give
             // the very records the JSON client reads from the pretty encoding
             Type jsonType = jsonRecords[0].GetType();
-            MethodInfo read = typeof(JsonRecordReader).GetMethods(BindingFlags.Public | BindingFlags.Static)
+            MethodInfo readMethod = typeof(JsonRecordReader).GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .Single(m => m.ReturnType == typeof(IEnumerable<>).MakeGenericType(jsonType));
-            byte[] plain = await this.FetchPlainJsonTimeseriesAsync(dataset, SchemaOf[method], symbol, start, end);
-            List<object> plainRecords = ((IEnumerable)read.Invoke(null, new object[] { new MemoryStream(plain) })).Cast<object>().ToList();
+            byte[] plainBytes = await this.FetchPlainJsonTimeseriesAsync(dataset, SchemaOf[method], symbol, start, end);
+            List<object> plainRecords = ((IEnumerable)readMethod.Invoke(null, new object[] { new MemoryStream(plainBytes) })).Cast<object>().ToList();
             Assert.Equal(jsonRecords.Count, plainRecords.Count);
             for(int i = 0; i < plainRecords.Count; ++i)
             {
@@ -131,14 +131,14 @@ namespace Databento.CSharpApiClient.IntegrationTests
             }
         }
 
-        // Both clients name the per-schema methods alike: Get*Async(dataset, symbol, startUtc, endUtc, ct)
-        private static async Task<IList> Fetch(object client, string method, string dataset, string symbol, DateTimeOffset from, DateTimeOffset to)
+        // Both clients name the per-schema methods alike: Get*Async(dataset, symbol, startUtc, endUtc, cancellationToken)
+        private static async Task<IList> Fetch(object client, string method, string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
-            MethodInfo info = client.GetType().GetMethod(
+            MethodInfo methodInfo = client.GetType().GetMethod(
                 method,
                 new[] { typeof(string), typeof(string), typeof(DateTimeOffset), typeof(DateTimeOffset), typeof(CancellationToken) });
-            Assert.True(info != null, client.GetType().Name + " has no " + method + "(dataset, symbol, start, end, ct)");
-            Task task = (Task)info.Invoke(client, new object[] { dataset, symbol, from, to, CancellationToken.None });
+            Assert.True(methodInfo != null, client.GetType().Name + " has no " + method + "(dataset, symbol, startUtc, endUtc, cancellationToken)");
+            Task task = (Task)methodInfo.Invoke(client, new object[] { dataset, symbol, startUtc, endUtc, CancellationToken.None });
             await task.ConfigureAwait(false);
             return (IList)task.GetType().GetProperty("Result").GetValue(task);
         }

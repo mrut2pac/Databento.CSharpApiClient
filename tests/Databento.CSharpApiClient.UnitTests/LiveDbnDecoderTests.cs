@@ -79,16 +79,16 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow((byte)0x17, 320, typeof(SystemRecordDbn))]
         public async Task EachRType_DecodesAsItsRecord(byte rtype, int length, Type expected)
         {
-            byte[] record = LiveStreamBuilder.Raw((RType)rtype, length, 7);
+            byte[] recordBytes = LiveStreamBuilder.Raw((RType)rtype, length, 7);
             if(expected == typeof(CbboRecordDbn))
             {
                 // the CBBO reader checks the side, at offset 29: 'N', no side
-                record[29] = (byte)'N';
+                recordBytes[29] = (byte)'N';
             }
 
-            byte[] stream = LiveStreamBuilder.Build(3, record);
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, recordBytes);
 
-            List<IRecord> records = await ReadAllAsync(stream);
+            List<IRecord> records = await ReadAllAsync(dbnBytes);
 
             Assert.AreEqual(1, records.Count);
             Assert.IsInstanceOfType(records[0], expected);
@@ -99,7 +99,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Mixed_DecodesInOrder_ThenNullAtEnd()
         {
-            byte[] stream = LiveStreamBuilder.Build(
+            byte[] dbnBytes = LiveStreamBuilder.Build(
                 3,
                 LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7"),
                 LiveStreamBuilder.System(3, LiveSystemCode.SubscriptionAck, "Subscription request 0 for trades data succeeded"),
@@ -109,7 +109,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 LiveStreamBuilder.Raw(RType.Ohlcv1S, 56, 1),
                 LiveStreamBuilder.System(3, LiveSystemCode.Heartbeat, "Heartbeat"));
 
-            List<IRecord> records = await ReadAllAsync(stream);
+            List<IRecord> records = await ReadAllAsync(dbnBytes);
 
             Type[] expected =
             {
@@ -142,8 +142,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task RType01_SwitchedBetweenReads_FollowsTheSwitch()
         {
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw(RType.Mbp1, 80, 1), LiveStreamBuilder.Raw(RType.Mbp1, 80, 1));
-            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(stream)))
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw(RType.Mbp1, 80, 1), LiveStreamBuilder.Raw(RType.Mbp1, 80, 1));
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(dbnBytes)))
             {
                 await decoder.ReadMetadataAsync(CancellationToken.None);
 
@@ -159,7 +159,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ParentMapping_EachContractsRecordsCarryTheirRawSymbol()
         {
-            byte[] stream = LiveStreamBuilder.Build(
+            byte[] dbnBytes = LiveStreamBuilder.Build(
                 3,
                 LiveStreamBuilder.Mapping(3, 1, DbnSType.Parent, "ES.FUT", "ESH7"),
                 LiveStreamBuilder.Mapping(3, 2, DbnSType.Parent, "ES.FUT", "ESM7"),
@@ -167,7 +167,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 LiveStreamBuilder.Trade(2),
                 LiveStreamBuilder.Trade(1));
 
-            List<IRecord> records = await ReadAllAsync(stream);
+            List<IRecord> records = await ReadAllAsync(dbnBytes);
 
             CollectionAssert.AreEqual(new[] { "ESH7", "ESM7", "ESH7" }, records.Skip(2).Select(record => record.Symbol).ToArray());
         }
@@ -175,7 +175,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task MappingArrivesMidStream_LaterRecordsTakeIt()
         {
-            byte[] stream = LiveStreamBuilder.Build(
+            byte[] dbnBytes = LiveStreamBuilder.Build(
                 3,
                 LiveStreamBuilder.Trade(1),
                 LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7"),
@@ -183,7 +183,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESM7", "ESM7"),
                 LiveStreamBuilder.Trade(1));
 
-            List<IRecord> records = await ReadAllAsync(stream);
+            List<IRecord> records = await ReadAllAsync(dbnBytes);
 
             Assert.IsNull(records[0].Symbol);
             Assert.AreEqual("ESH7", records[2].Symbol);
@@ -193,9 +193,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task UnmappedInstrument_SymbolIsNull()
         {
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7"), LiveStreamBuilder.Trade(2));
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7"), LiveStreamBuilder.Trade(2));
 
-            List<IRecord> records = await ReadAllAsync(stream);
+            List<IRecord> records = await ReadAllAsync(dbnBytes);
 
             Assert.IsNull(records[1].Symbol);
         }
@@ -203,9 +203,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task MappingRecord_IsDelivered_WithItsSymbolUnset()
         {
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 1, DbnSType.Parent, "ES.FUT", "ESH7"));
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Mapping(3, 1, DbnSType.Parent, "ES.FUT", "ESH7"));
 
-            SymbolMappingRecordDbn mapping = (SymbolMappingRecordDbn)(await ReadAllAsync(stream)).Single();
+            SymbolMappingRecordDbn mapping = (SymbolMappingRecordDbn)(await ReadAllAsync(dbnBytes)).Single();
 
             Assert.AreEqual("ES.FUT", mapping.STypeInSymbol);
             Assert.AreEqual("ESH7", mapping.STypeOutSymbol);
@@ -215,14 +215,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task OneByteReads_DecodeEveryRecord()
         {
-            byte[] stream = LiveStreamBuilder.Build(
+            byte[] dbnBytes = LiveStreamBuilder.Build(
                 3,
                 LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7"),
                 LiveStreamBuilder.Trade(1),
                 LiveStreamBuilder.Raw(RType.InstrumentDef, 520, 1),
                 LiveStreamBuilder.System(3, LiveSystemCode.Heartbeat, "Heartbeat"));
 
-            List<IRecord> records = await ReadAllAsync(new TrickleStream(stream));
+            List<IRecord> records = await ReadAllAsync(new TrickleStream(dbnBytes));
 
             Assert.AreEqual(4, records.Count);
             Assert.AreEqual("ESH7", records[1].Symbol);
@@ -244,25 +244,25 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task CurrentRecordBytes_AreTheRecordsBytes()
         {
-            byte[] mapping = LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7");
-            byte[] trade = LiveStreamBuilder.Trade(1);
-            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(LiveStreamBuilder.Build(3, mapping, trade))))
+            byte[] mappingBytes = LiveStreamBuilder.Mapping(3, 1, DbnSType.RawSymbol, "ESH7", "ESH7");
+            byte[] tradeBytes = LiveStreamBuilder.Trade(1);
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(LiveStreamBuilder.Build(3, mappingBytes, tradeBytes))))
             {
                 await decoder.ReadMetadataAsync(CancellationToken.None);
 
                 await decoder.NextRecordAsync(CancellationToken.None);
-                CollectionAssert.AreEqual(mapping, decoder.CurrentRecordBytes.ToArray());
+                CollectionAssert.AreEqual(mappingBytes, decoder.CurrentRecordBytes.ToArray());
                 await decoder.NextRecordAsync(CancellationToken.None);
-                CollectionAssert.AreEqual(trade, decoder.CurrentRecordBytes.ToArray());
+                CollectionAssert.AreEqual(tradeBytes, decoder.CurrentRecordBytes.ToArray());
             }
         }
 
         [TestMethod]
         public async Task UnknownRType_Throws()
         {
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw((RType)0x99, 16, 1));
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw((RType)0x99, 16, 1));
 
-            InvalidDataException ex = await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadAllAsync(stream));
+            InvalidDataException ex = await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadAllAsync(dbnBytes));
 
             StringAssert.Contains(ex.Message, "0x99");
         }
@@ -270,28 +270,28 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task RecordShorterThanItsHeader_Throws()
         {
-            byte[] record = LiveStreamBuilder.Trade(1);
-            record[0] = 2;
+            byte[] recordBytes = LiveStreamBuilder.Trade(1);
+            recordBytes[0] = 2;
 
-            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadAllAsync(LiveStreamBuilder.Build(3, record)));
+            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadAllAsync(LiveStreamBuilder.Build(3, recordBytes)));
         }
 
         [TestMethod]
         public async Task TruncatedRecord_Throws()
         {
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(1), LiveStreamBuilder.Trade(2));
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Trade(1), LiveStreamBuilder.Trade(2));
 
-            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadAllAsync(stream.Take(stream.Length - 5).ToArray()));
+            await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ReadAllAsync(dbnBytes.Take(dbnBytes.Length - 5).ToArray()));
         }
 
         [TestMethod]
         public async Task V1Stream_DecodesMappingAndData()
         {
-            byte[] mapping = LiveStreamBuilder.Mapping(1, 1, DbnSType.RawSymbol, "ESH7", "ESH7");
-            Assert.AreEqual(80, mapping.Length, "the v1 mapping layout");
-            byte[] stream = LiveStreamBuilder.Build(1, mapping, LiveStreamBuilder.System(1, LiveSystemCode.Heartbeat, "Heartbeat"), LiveStreamBuilder.Trade(1));
+            byte[] mappingBytes = LiveStreamBuilder.Mapping(1, 1, DbnSType.RawSymbol, "ESH7", "ESH7");
+            Assert.AreEqual(80, mappingBytes.Length, "the v1 mapping layout");
+            byte[] dbnBytes = LiveStreamBuilder.Build(1, mappingBytes, LiveStreamBuilder.System(1, LiveSystemCode.Heartbeat, "Heartbeat"), LiveStreamBuilder.Trade(1));
 
-            List<IRecord> records = await ReadAllAsync(stream);
+            List<IRecord> records = await ReadAllAsync(dbnBytes);
 
             Assert.AreEqual("ESH7", ((SymbolMappingRecordDbn)records[0]).STypeOutSymbol);
             Assert.IsTrue(((SystemRecordDbn)records[1]).IsHeartbeat);
@@ -301,8 +301,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task Canceled_WhileWaiting_ThrowsAndDisposesCleanly()
         {
-            byte[] metadata = LiveStreamBuilder.Build(3);
-            LiveDbnDecoder decoder = new LiveDbnDecoder(new PendingStream(metadata));
+            byte[] metadataBytes = LiveStreamBuilder.Build(3);
+            LiveDbnDecoder decoder = new LiveDbnDecoder(new PendingStream(metadataBytes));
             await decoder.ReadMetadataAsync(CancellationToken.None);
             using(CancellationTokenSource cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50)))
             {
@@ -317,14 +317,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task DisposedWhileReading_TheReadEndsDisposed_NotWithItsBytesInAFreedBuffer()
         {
-            GatedStream stream = new GatedStream(LiveStreamBuilder.Build(3));
-            LiveDbnDecoder decoder = new LiveDbnDecoder(stream);
+            GatedStream gatedStream = new GatedStream(LiveStreamBuilder.Build(3));
+            LiveDbnDecoder decoder = new LiveDbnDecoder(gatedStream);
             await decoder.ReadMetadataAsync(CancellationToken.None);
             ValueTask<IRecord> pending = decoder.NextRecordAsync(CancellationToken.None);
             Assert.IsFalse(pending.IsCompleted, "the read waits for the stream");
 
             decoder.Dispose();
-            stream.Release(LiveStreamBuilder.Trade(1));
+            gatedStream.Release(LiveStreamBuilder.Trade(1));
 
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(async () => await pending);
         }
@@ -332,9 +332,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task AfterMalformedMetadata_RecordsAreRefused()
         {
-            byte[] notDbn = new byte[64];
-            notDbn[0] = (byte)'X';
-            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(notDbn)))
+            byte[] notDbnBytes = new byte[64];
+            notDbnBytes[0] = (byte)'X';
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(notDbnBytes)))
             {
                 await Assert.ThrowsExceptionAsync<InvalidDataException>(() => decoder.ReadMetadataAsync(CancellationToken.None));
 
@@ -346,8 +346,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task AfterARecordFailsToDecode_TheNextReadIsRefused()
         {
             // a CBBO record whose side is 0, which the CBBO reader refuses
-            byte[] stream = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw(RType.Cbbo1S, 80, 1), LiveStreamBuilder.Trade(1));
-            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(stream)))
+            byte[] dbnBytes = LiveStreamBuilder.Build(3, LiveStreamBuilder.Raw(RType.Cbbo1S, 80, 1), LiveStreamBuilder.Trade(1));
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(new MemoryStream(dbnBytes)))
             {
                 await decoder.ReadMetadataAsync(CancellationToken.None);
                 await Assert.ThrowsExceptionAsync<InvalidDataException>(async () => await decoder.NextRecordAsync(CancellationToken.None));
@@ -356,15 +356,15 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        private static Task<List<IRecord>> ReadAllAsync(byte[] stream, bool mbp1RecordsAreTbbo = false)
+        private static Task<List<IRecord>> ReadAllAsync(byte[] dbnBytes, bool mbp1RecordsAreTbbo = false)
         {
-            return ReadAllAsync(new MemoryStream(stream), mbp1RecordsAreTbbo);
+            return ReadAllAsync(new MemoryStream(dbnBytes), mbp1RecordsAreTbbo);
         }
 
-        private static async Task<List<IRecord>> ReadAllAsync(Stream stream, bool mbp1RecordsAreTbbo = false)
+        private static async Task<List<IRecord>> ReadAllAsync(Stream dbnStream, bool mbp1RecordsAreTbbo = false)
         {
             List<IRecord> records = new List<IRecord>();
-            using(LiveDbnDecoder decoder = new LiveDbnDecoder(stream))
+            using(LiveDbnDecoder decoder = new LiveDbnDecoder(dbnStream))
             {
                 decoder.Mbp1RecordsAreTbbo = mbp1RecordsAreTbbo;
                 await decoder.ReadMetadataAsync(CancellationToken.None);
@@ -381,8 +381,8 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>Serves its bytes one at a time, as a socket may.</summary>
         private sealed class TrickleStream : MemoryStream
         {
-            public TrickleStream(byte[] bytes)
-                : base(bytes, writable: false)
+            public TrickleStream(byte[] dbnBytes)
+                : base(dbnBytes, writable: false)
             {
             }
 
@@ -400,46 +400,46 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>Serves its bytes, then holds the next read until the test releases more, as a socket does when data arrives late.</summary>
         private sealed class GatedStream : MemoryStream
         {
-            private readonly TaskCompletionSource<byte[]> next = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
+            private readonly TaskCompletionSource<byte[]> nextChunk = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
 
-            public GatedStream(byte[] bytes)
-                : base(bytes, writable: false)
+            public GatedStream(byte[] dbnBytes)
+                : base(dbnBytes, writable: false)
             {
             }
 
-            public void Release(byte[] bytes)
+            public void Release(byte[] lateBytes)
             {
-                this.next.SetResult(bytes);
+                this.nextChunk.SetResult(lateBytes);
             }
 
             public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
             {
-                int read = await base.ReadAsync(buffer, cancellationToken);
-                if(read > 0)
+                int bytesRead = await base.ReadAsync(buffer, cancellationToken);
+                if(bytesRead > 0)
                 {
-                    return read;
+                    return bytesRead;
                 }
 
-                byte[] late = await this.next.Task;
-                late.CopyTo(buffer);
-                return late.Length;
+                byte[] lateBytes = await this.nextChunk.Task;
+                lateBytes.CopyTo(buffer);
+                return lateBytes.Length;
             }
         }
 
         /// <summary>Serves its bytes, then waits for more that never come, as a quiet socket does, until the read is canceled.</summary>
         private sealed class PendingStream : MemoryStream
         {
-            public PendingStream(byte[] bytes)
-                : base(bytes, writable: false)
+            public PendingStream(byte[] dbnBytes)
+                : base(dbnBytes, writable: false)
             {
             }
 
             public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
             {
-                int read = await base.ReadAsync(buffer, cancellationToken);
-                if(read > 0)
+                int bytesRead = await base.ReadAsync(buffer, cancellationToken);
+                if(bytesRead > 0)
                 {
-                    return read;
+                    return bytesRead;
                 }
 
                 await Task.Delay(Timeout.Infinite, cancellationToken);

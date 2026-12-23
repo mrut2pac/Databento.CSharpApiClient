@@ -140,8 +140,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
             List<JsonElement> objects = new List<JsonElement>();
             foreach(string record in RecordsOf(response.Body))
             {
-                using JsonDocument doc = JsonDocument.Parse(record);
-                CollectObjects(doc.RootElement.Clone(), objects);
+                using JsonDocument document = JsonDocument.Parse(record);
+                CollectObjects(document.RootElement.Clone(), objects);
             }
 
             List<string> problems = new List<string>();
@@ -149,10 +149,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
             if(model == typeof(DefinitionRecordJson))
             {
                 // each layout must carry every key of its own, and only the other layout's keys may be missing
-                List<JsonElement> v3 = objects.Where(obj => obj.TryGetProperty("leg_count", out _)).ToList();
-                List<JsonElement> v1 = objects.Where(obj => !obj.TryGetProperty("leg_count", out _)).ToList();
-                CheckObjects(model, v1, symbolsMapped, problems, DefinitionV3Only);
-                CheckObjects(model, v3, symbolsMapped, problems, DefinitionV1Only);
+                List<JsonElement> v3Objects = objects.Where(obj => obj.TryGetProperty("leg_count", out _)).ToList();
+                List<JsonElement> v1Objects = objects.Where(obj => !obj.TryGetProperty("leg_count", out _)).ToList();
+                CheckObjects(model, v1Objects, symbolsMapped, problems, DefinitionV3Only);
+                CheckObjects(model, v3Objects, symbolsMapped, problems, DefinitionV1Only);
             }
             else
             {
@@ -174,10 +174,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
         {
             foreach(string pair in query.TrimStart('?').Split('&'))
             {
-                int eq = pair.IndexOf('=');
-                if(eq > 0 && pair.Substring(0, eq) == name)
+                int equalsIndex = pair.IndexOf('=');
+                if(equalsIndex > 0 && pair.Substring(0, equalsIndex) == name)
                 {
-                    return Uri.UnescapeDataString(pair.Substring(eq + 1));
+                    return Uri.UnescapeDataString(pair.Substring(equalsIndex + 1));
                 }
             }
 
@@ -232,13 +232,13 @@ namespace Databento.CSharpApiClient.IntegrationTests
             }
 
             // every key the API sends has a property
-            foreach(JsonElement obj in objects)
+            foreach(JsonElement jsonObject in objects)
             {
-                foreach(JsonProperty key in obj.EnumerateObject())
+                foreach(JsonProperty jsonProperty in jsonObject.EnumerateObject())
                 {
-                    if(!mapped.ContainsKey(key.Name))
+                    if(!mapped.ContainsKey(jsonProperty.Name))
                     {
-                        problems.Add($"unmapped key: {model.Name} has no property for \"{key.Name}\"");
+                        problems.Add($"unmapped key: {model.Name} has no property for \"{jsonProperty.Name}\"");
                     }
                 }
             }
@@ -247,24 +247,24 @@ namespace Databento.CSharpApiClient.IntegrationTests
             foreach(KeyValuePair<string, PropertyInfo> entry in mapped)
             {
                 List<JsonElement> values = new List<JsonElement>();
-                foreach(JsonElement obj in objects)
+                foreach(JsonElement jsonObject in objects)
                 {
-                    foreach(JsonProperty key in obj.EnumerateObject())
+                    foreach(JsonProperty jsonProperty in jsonObject.EnumerateObject())
                     {
-                        if(string.Equals(key.Name, entry.Key, StringComparison.OrdinalIgnoreCase))
+                        if(string.Equals(jsonProperty.Name, entry.Key, StringComparison.OrdinalIgnoreCase))
                         {
-                            values.Add(key.Value);
+                            values.Add(jsonProperty.Value);
                         }
                     }
                 }
 
                 if(values.Count == 0)
                 {
-                    bool obsolete = entry.Value.GetCustomAttribute<ObsoleteAttribute>() != null;
-                    bool optional = OptionalKeys.ContainsKey("*." + entry.Key) || OptionalKeys.ContainsKey(model.Name + "." + entry.Key)
+                    bool isObsolete = entry.Value.GetCustomAttribute<ObsoleteAttribute>() != null;
+                    bool isOptional = OptionalKeys.ContainsKey("*." + entry.Key) || OptionalKeys.ContainsKey(model.Name + "." + entry.Key)
                         || absentAllowed.Contains(entry.Key, StringComparer.OrdinalIgnoreCase);
-                    bool unrequestedSymbol = entry.Key == "symbol" && !symbolsMapped;
-                    if(!obsolete && !optional && !unrequestedSymbol)
+                    bool isUnrequestedSymbol = entry.Key == "symbol" && !symbolsMapped;
+                    if(!isObsolete && !isOptional && !isUnrequestedSymbol)
                     {
                         problems.Add($"never sent: {model.Name}.{entry.Value.Name} maps \"{entry.Key}\", which no object carries");
                     }

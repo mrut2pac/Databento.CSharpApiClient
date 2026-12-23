@@ -108,15 +108,15 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ReadTcbboAsync_ApiLines_YieldsTheRecordsTheJsonClientReads()
         {
-            string data = PrettyTcbbo + "\n\n" + SecondPrettyTcbbo + "\n";
+            string json = PrettyTcbbo + "\n\n" + SecondPrettyTcbbo + "\n";
 
-            TcbboRecordJson[] read = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream(data)));
-            TcbboRecordJson[] fromClient = await FetchAsync(data, client => client.GetTcbboAsync(Datasets.OpraPillar, Symbol, AnyStart, AnyEnd));
+            TcbboRecordJson[] readRecords = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream(json)));
+            TcbboRecordJson[] fromClient = await FetchAsync(json, client => client.GetTcbboAsync(Datasets.OpraPillar, Symbol, AnyStart, AnyEnd));
 
-            Assert.AreEqual(2, read.Length);
-            Assert.AreEqual(Serialize(fromClient), Serialize(read));
-            Assert.AreEqual(4.05, read[0].Price);
-            Assert.AreEqual(Symbol, read[1].Symbol);
+            Assert.AreEqual(2, readRecords.Length);
+            Assert.AreEqual(Serialize(fromClient), Serialize(readRecords));
+            Assert.AreEqual(4.05, readRecords[0].Price);
+            Assert.AreEqual(Symbol, readRecords[1].Symbol);
         }
 
         [TestMethod]
@@ -171,10 +171,10 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ReadTcbboAsync_MalformedLine_ThrowsInvalidDataNamingTheLine()
         {
-            string data = PrettyTcbbo + "\n{\"ts_recv\":\"2026-10-16T14:30:06Z\",\"hd\":";
+            string json = PrettyTcbbo + "\n{\"ts_recv\":\"2026-10-16T14:30:06Z\",\"hd\":";
 
             InvalidDataException ex = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream(data))));
+                () => ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream(json))));
 
             StringAssert.Contains(ex.Message, "line 2");
             Assert.IsInstanceOfType(ex.InnerException, typeof(JsonException));
@@ -184,10 +184,10 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task ReadTcbboAsync_LineWithoutARecordHeader_ThrowsInvalidDataNamingTheLine()
         {
             // valid JSON that is no record, e.g. a batch's condition.json, is refused rather than read as no records
-            string data = PrettyTcbbo + "\n{\"date\":\"2026-10-16\",\"condition\":\"available\"}";
+            string json = PrettyTcbbo + "\n{\"date\":\"2026-10-16\",\"condition\":\"available\"}";
 
             InvalidDataException ex = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream(data))));
+                () => ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream(json))));
 
             StringAssert.Contains(ex.Message, "line 2");
         }
@@ -204,10 +204,10 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ReadTcbboAsync_JsonArrayOfRecords_YieldsThem()
         {
-            TcbboRecordJson[] read = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream("[" + PrettyTcbbo + "," + SecondPrettyTcbbo + "]")));
+            TcbboRecordJson[] readRecords = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(ToStream("[" + PrettyTcbbo + "," + SecondPrettyTcbbo + "]")));
 
-            Assert.AreEqual(2, read.Length);
-            Assert.AreEqual(4.0, read[1].Price);
+            Assert.AreEqual(2, readRecords.Length);
+            Assert.AreEqual(4.0, readRecords[1].Price);
         }
 
         [TestMethod]
@@ -215,50 +215,50 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             // an array is read as it arrives, one record at a time, not whole: here the stream fails after its first 200 records
             string head = "[" + string.Join(",", Enumerable.Repeat(PrettyTcbbo, 200)) + ",";
-            List<TcbboRecordJson> read = new List<TcbboRecordJson>();
+            List<TcbboRecordJson> readRecords = new List<TcbboRecordJson>();
 
             await Assert.ThrowsExceptionAsync<IOException>(async () =>
             {
                 await foreach(TcbboRecordJson record in JsonRecordReader.ReadTcbboAsync(new FakeFailingAfterStream(Encoding.UTF8.GetBytes(head))))
                 {
-                    read.Add(record);
+                    readRecords.Add(record);
                 }
             });
 
-            Assert.IsTrue(read.Count > 0, "records came out before the stream failed");
+            Assert.IsTrue(readRecords.Count > 0, "records came out before the stream failed");
         }
 
         [TestMethod]
         public async Task ReadTcbboAsync_JsonArrayAfterAByteOrderMark_YieldsTheRecords()
         {
-            byte[] bom = Encoding.UTF8.GetPreamble();
-            byte[] array = Encoding.UTF8.GetBytes("[" + PrettyTcbbo + "," + SecondPrettyTcbbo + "]");
+            byte[] bomBytes = Encoding.UTF8.GetPreamble();
+            byte[] arrayBytes = Encoding.UTF8.GetBytes("[" + PrettyTcbbo + "," + SecondPrettyTcbbo + "]");
 
-            TcbboRecordJson[] read = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(new MemoryStream(bom.Concat(array).ToArray())));
+            TcbboRecordJson[] readRecords = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(new MemoryStream(bomBytes.Concat(arrayBytes).ToArray())));
 
-            Assert.AreEqual(2, read.Length);
-            Assert.AreEqual(4.0, read[1].Price);
+            Assert.AreEqual(2, readRecords.Length);
+            Assert.AreEqual(4.0, readRecords[1].Price);
         }
 
         [TestMethod]
         public async Task ReadTcbboAsync_JsonLinesAfterAByteOrderMark_YieldsTheRecords()
         {
-            byte[] bom = Encoding.UTF8.GetPreamble();
-            byte[] lines = Encoding.UTF8.GetBytes(PrettyTcbbo + "\n" + SecondPrettyTcbbo + "\n");
+            byte[] bomBytes = Encoding.UTF8.GetPreamble();
+            byte[] lineBytes = Encoding.UTF8.GetBytes(PrettyTcbbo + "\n" + SecondPrettyTcbbo + "\n");
 
-            TcbboRecordJson[] read = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(new FakeOneByteStream(bom.Concat(lines).ToArray())));
+            TcbboRecordJson[] readRecords = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(new FakeOneByteStream(bomBytes.Concat(lineBytes).ToArray())));
 
-            Assert.AreEqual(2, read.Length);
-            Assert.AreEqual(4.0, read[1].Price);
+            Assert.AreEqual(2, readRecords.Length);
+            Assert.AreEqual(4.0, readRecords[1].Price);
         }
 
         [TestMethod]
         public async Task ReadTcbboAsync_StreamThatCannotBeRead_ThrowsArgumentException()
         {
-            MemoryStream closed = ToStream(PrettyTcbbo);
-            closed.Dispose();
+            MemoryStream closedStream = ToStream(PrettyTcbbo);
+            closedStream.Dispose();
 
-            await Assert.ThrowsExceptionAsync<ArgumentException>(() => ReadAllAsync(JsonRecordReader.ReadTcbboAsync(closed)));
+            await Assert.ThrowsExceptionAsync<ArgumentException>(() => ReadAllAsync(JsonRecordReader.ReadTcbboAsync(closedStream)));
         }
 
         [TestMethod]
@@ -279,21 +279,21 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ReadTcbboAsync_JsonArrayOneByteAtATime_YieldsTheRecords()
         {
-            byte[] array = Encoding.UTF8.GetBytes("[" + PrettyTcbbo + ",\n " + SecondPrettyTcbbo + "]\n");
+            byte[] arrayBytes = Encoding.UTF8.GetBytes("[" + PrettyTcbbo + ",\n " + SecondPrettyTcbbo + "]\n");
 
-            TcbboRecordJson[] read = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(new FakeOneByteStream(array)));
+            TcbboRecordJson[] readRecords = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(new FakeOneByteStream(arrayBytes)));
 
-            Assert.AreEqual(2, read.Length);
-            Assert.AreEqual(4.0, read[1].Price);
+            Assert.AreEqual(2, readRecords.Length);
+            Assert.AreEqual(4.0, readRecords[1].Price);
         }
 
         [TestMethod]
         public async Task ReadCbboAsync_TradePriceThatIsNoPrice_ThrowsInvalidDataFromAJsonError()
         {
-            string data = PrettyCbbo.Replace("\"price\":\"4.010000000\"", "\"price\":\"not_a_price\"", StringComparison.Ordinal);
+            string json = PrettyCbbo.Replace("\"price\":\"4.010000000\"", "\"price\":\"not_a_price\"", StringComparison.Ordinal);
 
             InvalidDataException ex = await Assert.ThrowsExceptionAsync<InvalidDataException>(
-                () => ReadAllAsync(JsonRecordReader.ReadCbboAsync(ToStream(data))));
+                () => ReadAllAsync(JsonRecordReader.ReadCbboAsync(ToStream(json))));
 
             Assert.IsInstanceOfType(ex.InnerException, typeof(JsonException));
         }
@@ -301,9 +301,9 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ReadCbboAsync_TradePriceAsAJsonNumber_ReadsAsADisplayPrice()
         {
-            string data = PrettyCbbo.Replace("\"price\":\"4.010000000\"", "\"price\":4.01", StringComparison.Ordinal);
+            string json = PrettyCbbo.Replace("\"price\":\"4.010000000\"", "\"price\":4.01", StringComparison.Ordinal);
 
-            CbboRecordJson record = (await ReadAllAsync(JsonRecordReader.ReadCbboAsync(ToStream(data)))).Single();
+            CbboRecordJson record = (await ReadAllAsync(JsonRecordReader.ReadCbboAsync(ToStream(json)))).Single();
 
             Assert.AreEqual(4.01, record.Price);
         }
@@ -342,11 +342,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task ReadTcbboAsync_LeavesTheCallersStreamOpen()
         {
-            using MemoryStream stream = ToStream(PrettyTcbbo);
+            using MemoryStream jsonStream = ToStream(PrettyTcbbo);
 
-            await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(stream));
+            await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(jsonStream));
 
-            Assert.IsTrue(stream.CanRead);
+            Assert.IsTrue(jsonStream.CanRead);
         }
 
         [TestMethod]
@@ -359,10 +359,10 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void ReadTcbbo_Sync_YieldsTheRecords()
         {
-            TcbboRecordJson[] read = JsonRecordReader.ReadTcbbo(ToStream(PrettyTcbbo + "\n" + SecondPrettyTcbbo)).ToArray();
+            TcbboRecordJson[] readRecords = JsonRecordReader.ReadTcbbo(ToStream(PrettyTcbbo + "\n" + SecondPrettyTcbbo)).ToArray();
 
-            Assert.AreEqual(2, read.Length);
-            Assert.AreEqual(4.0, read[1].Price);
+            Assert.AreEqual(2, readRecords.Length);
+            Assert.AreEqual(4.0, readRecords[1].Price);
         }
 
         [TestMethod]
@@ -375,9 +375,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 Tcbbo(4.0, 1).ToJsonRecord(),
             };
 
-            using MemoryStream file = new MemoryStream();
-            using(GZipStream gzip = new GZipStream(file, CompressionLevel.Optimal, leaveOpen: true))
-            using(StreamWriter writer = new StreamWriter(gzip))
+            using MemoryStream gzippedStream = new MemoryStream();
+            using(GZipStream gzipStream = new GZipStream(gzippedStream, CompressionLevel.Optimal, leaveOpen: true))
+            using(StreamWriter writer = new StreamWriter(gzipStream))
             {
                 foreach(TcbboRecordJson record in saved)
                 {
@@ -385,11 +385,11 @@ namespace Databento.CSharpApiClient.UnitTests
                 }
             }
 
-            file.Position = 0;
-            using GZipStream unzip = new GZipStream(file, CompressionMode.Decompress);
-            TcbboRecordJson[] read = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(unzip));
+            gzippedStream.Position = 0;
+            using GZipStream gunzipStream = new GZipStream(gzippedStream, CompressionMode.Decompress);
+            TcbboRecordJson[] readRecords = await ReadAllAsync(JsonRecordReader.ReadTcbboAsync(gunzipStream));
 
-            Assert.AreEqual(Serialize(saved), Serialize(read));
+            Assert.AreEqual(Serialize(saved), Serialize(readRecords));
         }
 
         [TestMethod]
@@ -412,26 +412,26 @@ namespace Databento.CSharpApiClient.UnitTests
         [DataRow("ReadImbalance", 0x14)]
         public void EveryReader_ReadsItsSchemasRecordTypeAndRefusesAnother(string method, int rtype)
         {
-            MethodInfo read = typeof(JsonRecordReader).GetMethod(method, new[] { typeof(Stream) });
+            MethodInfo readMethod = typeof(JsonRecordReader).GetMethod(method, new[] { typeof(Stream) });
 
-            IEnumerable<object> records = ((System.Collections.IEnumerable)read.Invoke(null, new object[] { ToStream(MinimalLine(rtype)) })).Cast<object>();
+            IEnumerable<object> records = ((System.Collections.IEnumerable)readMethod.Invoke(null, new object[] { ToStream(MinimalLine(rtype)) })).Cast<object>();
             object record = records.Single();
             RecordHeaderJson header = (RecordHeaderJson)record.GetType().GetProperty("Header").GetValue(record);
             Assert.AreEqual((RType)rtype, header.RecordType);
             Assert.AreEqual(42u, header.InstrumentId);
 
             // the system record type belongs to no schema
-            IEnumerable<object> other = ((System.Collections.IEnumerable)read.Invoke(null, new object[] { ToStream(MinimalLine(0x17)) })).Cast<object>();
+            IEnumerable<object> other = ((System.Collections.IEnumerable)readMethod.Invoke(null, new object[] { ToStream(MinimalLine(0x17)) })).Cast<object>();
             Assert.ThrowsException<InvalidDataException>(() => other.ToArray());
         }
 
         [TestMethod]
         public void JsonRecordReader_ReadsEverySchemaDbnReaderReads()
         {
-            string[] dbn = typeof(DbnReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).OrderBy(n => n).ToArray();
-            string[] json = typeof(JsonRecordReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).OrderBy(n => n).ToArray();
+            string[] dbnMethodNames = typeof(DbnReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).OrderBy(n => n).ToArray();
+            string[] jsonMethodNames = typeof(JsonRecordReader).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).OrderBy(n => n).ToArray();
 
-            CollectionAssert.AreEqual(dbn, json);
+            CollectionAssert.AreEqual(dbnMethodNames, jsonMethodNames);
         }
 
         private static readonly DateTimeOffset AnyStart = new DateTimeOffset(2026, 10, 16, 0, 0, 0, TimeSpan.Zero);
@@ -468,25 +468,25 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static MemoryStream ToStream(string data) => new MemoryStream(Encoding.UTF8.GetBytes(data));
+        private static MemoryStream ToStream(string json) => new MemoryStream(Encoding.UTF8.GetBytes(json));
 
         /// <summary>
-        /// A stream that gives its bytes, at most <c>chunk</c> a read, then fails as a broken connection would or ends
+        /// A stream that gives its bytes, at most <c>maxBytesPerRead</c> a read, then fails as a broken connection would or ends
         /// </summary>
         private class FakeChunkedStream : Stream
         {
-            private readonly byte[] bytes;
+            private readonly byte[] contentBytes;
 
-            private readonly int chunk;
+            private readonly int maxBytesPerRead;
 
             private readonly bool failAtEnd;
 
             private int position;
 
-            public FakeChunkedStream(byte[] bytes, int chunk, bool failAtEnd)
+            public FakeChunkedStream(byte[] contentBytes, int maxBytesPerRead, bool failAtEnd)
             {
-                this.bytes = bytes;
-                this.chunk = chunk;
+                this.contentBytes = contentBytes;
+                this.maxBytesPerRead = maxBytesPerRead;
                 this.failAtEnd = failAtEnd;
             }
 
@@ -506,13 +506,13 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public override int Read(Span<byte> buffer)
             {
-                int count = Math.Min(Math.Min(this.chunk, buffer.Length), this.bytes.Length - this.position);
+                int count = Math.Min(Math.Min(this.maxBytesPerRead, buffer.Length), this.contentBytes.Length - this.position);
                 if(count == 0 && buffer.Length > 0 && this.failAtEnd)
                 {
                     throw new IOException("The connection broke.");
                 }
 
-                this.bytes.AsSpan(this.position, count).CopyTo(buffer);
+                this.contentBytes.AsSpan(this.position, count).CopyTo(buffer);
                 this.position += count;
                 return count;
             }
@@ -539,8 +539,8 @@ namespace Databento.CSharpApiClient.UnitTests
         /// </summary>
         private sealed class FakeFailingAfterStream : FakeChunkedStream
         {
-            public FakeFailingAfterStream(byte[] bytes)
-                : base(bytes, int.MaxValue, failAtEnd: true)
+            public FakeFailingAfterStream(byte[] contentBytes)
+                : base(contentBytes, int.MaxValue, failAtEnd: true)
             {
             }
         }
@@ -550,8 +550,8 @@ namespace Databento.CSharpApiClient.UnitTests
         /// </summary>
         private sealed class FakeOneByteStream : FakeChunkedStream
         {
-            public FakeOneByteStream(byte[] bytes)
-                : base(bytes, 1, failAtEnd: false)
+            public FakeOneByteStream(byte[] contentBytes)
+                : base(contentBytes, 1, failAtEnd: false)
             {
             }
         }
@@ -569,7 +569,7 @@ namespace Databento.CSharpApiClient.UnitTests
             return list.ToArray();
         }
 
-        private static async Task<T[]> FetchAsync<T>(string body, Func<DatabentoHistoricalJsonClient, Task<T[]>> fetch)
+        private static async Task<T[]> FetchAsync<T>(string body, Func<DatabentoHistoricalJsonClient, Task<T[]>> fetchAsync)
         {
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.OK)
             {
@@ -577,7 +577,7 @@ namespace Databento.CSharpApiClient.UnitTests
             });
 
             using DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = AnyApiKey }, transport.Object);
-            return await fetch(client);
+            return await fetchAsync(client);
         }
     }
 }

@@ -35,11 +35,11 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_YieldsEveryRecordInOrderWithItsSymbol()
         {
-            byte[] bytes = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(801, 4.10), Tcbbo(800, 4.15)),
                 Mapping("SPXW  261016C06600000", "800"),
                 Mapping("SPXW  261016P06600000", "801"));
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes)));
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes)));
 
             List<TcbboRecordDbn> records = await ToListAsync(BuildClient(transport).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End));
 
@@ -52,8 +52,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void StreamTcbbo_Sync_YieldsTheSameRecords()
         {
-            byte[] bytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10));
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes)));
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10));
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes)));
 
             List<TcbboRecordDbn> records = BuildClient(transport).StreamTcbbo(AnyDataset, new[] { AnySymbol }, Start, End).ToList();
 
@@ -64,8 +64,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task StreamTcbboAsync_ConnectionDropsAfterFirstRecord_YieldsItThenFailsWithoutRetrying()
         {
             // a retry after a yielded record would hand the caller that record twice
-            byte[] bytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10));
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes, failAfterBytes: MetadataBytes + TcbboBytes)));
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10));
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes, failAfterBytes: MetadataBytes + TcbboBytes)));
             List<TcbboRecordDbn> received = new List<TcbboRecordDbn>();
 
             await Assert.ThrowsExceptionAsync<IOException>(async () =>
@@ -83,10 +83,10 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_TransientErrorBeforeTheBody_IsRetried()
         {
-            byte[] bytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
             FakeTransport transport = new FakeTransport(call => call == 1
                 ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
-                : Ok(new FakeContentStream(bytes)));
+                : Ok(new FakeContentStream(dbnBytes)));
 
             List<TcbboRecordDbn> records = await ToListAsync(BuildClient(transport, maxRetries: 3).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End));
 
@@ -97,33 +97,33 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_CallerStopsEarly_DisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10)));
-            FakeTransport transport = new FakeTransport(_ => Ok(body));
+            FakeContentStream bodyStream = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10)));
+            FakeTransport transport = new FakeTransport(_ => Ok(bodyStream));
 
             await foreach(TcbboRecordDbn record in BuildClient(transport).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End))
             {
                 break;
             }
 
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
         public async Task StreamTcbboAsync_Completes_DisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05)));
-            FakeTransport transport = new FakeTransport(_ => Ok(body));
+            FakeContentStream bodyStream = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05)));
+            FakeTransport transport = new FakeTransport(_ => Ok(bodyStream));
 
             await ToListAsync(BuildClient(transport).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End));
 
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
         public async Task StreamTcbboAsync_CanceledAfterARecord_ThrowsAndDisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10)));
-            FakeTransport transport = new FakeTransport(_ => Ok(body));
+            FakeContentStream bodyStream = new FakeContentStream(DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10)));
+            FakeTransport transport = new FakeTransport(_ => Ok(bodyStream));
             using CancellationTokenSource cancellation = new CancellationTokenSource();
 
             await Assert.ThrowsExceptionAsync<OperationCanceledException>(async () =>
@@ -134,7 +134,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 }
             });
 
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
@@ -151,8 +151,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_RecordCutShort_ThrowsInvalidData()
         {
-            byte[] bytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes.AsSpan(0, MetadataBytes + (TcbboBytes / 2)).ToArray())));
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes.AsSpan(0, MetadataBytes + (TcbboBytes / 2)).ToArray())));
 
             await Assert.ThrowsExceptionAsync<InvalidDataException>(() => ToListAsync(BuildClient(transport).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End)));
         }
@@ -179,14 +179,14 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_HttpError_DisposesTheResponse()
         {
-            FakeContentStream body = new FakeContentStream(Encoding.UTF8.GetBytes("{\"detail\":\"bad request\"}"));
+            FakeContentStream bodyStream = new FakeContentStream(Encoding.UTF8.GetBytes("{\"detail\":\"bad request\"}"));
             FakeTransport transport = new FakeTransport(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
             {
-                Content = new StreamContent(body),
+                Content = new StreamContent(bodyStream),
             });
 
             await Assert.ThrowsExceptionAsync<DatabentoHttpException>(() => ToListAsync(BuildClient(transport).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End)));
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         [TestMethod]
@@ -212,8 +212,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task StreamTcbboAsync_ConnectionDropsInTheMetadata_IsNotRetried()
         {
             // only the HTTP status is retried; a failure while reading the body is thrown, even before the first record
-            byte[] bytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes, failAfterBytes: MetadataBytes / 2)));
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes, failAfterBytes: MetadataBytes / 2)));
 
             await Assert.ThrowsExceptionAsync<IOException>(() => ToListAsync(BuildClient(transport, maxRetries: 3).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End)));
             Assert.AreEqual(1, transport.CallCount);
@@ -222,8 +222,8 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_EnumeratedTwice_SendsTwoRequests()
         {
-            byte[] bytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
-            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(bytes)));
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
+            FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes)));
             IAsyncEnumerable<TcbboRecordDbn> records = BuildClient(transport).StreamTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             await ToListAsync(records);
@@ -235,17 +235,17 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task GetTcbboAsync_CollectsTheStream()
         {
-            byte[] bytes = DbnBinaryBuilder.WithSymbolMappings(
+            byte[] dbnBytes = DbnBinaryBuilder.WithSymbolMappings(
                 DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05), Tcbbo(800, 4.10)),
                 Mapping(AnySymbol, "800"));
-            FakeContentStream body = new FakeContentStream(bytes);
-            FakeTransport transport = new FakeTransport(_ => Ok(body));
+            FakeContentStream bodyStream = new FakeContentStream(dbnBytes);
+            FakeTransport transport = new FakeTransport(_ => Ok(bodyStream));
 
             TcbboRecordDbn[] records = await BuildClient(transport).GetTcbboAsync(AnyDataset, AnySymbol, Start, End);
 
             Assert.AreEqual(2, records.Length);
             Assert.AreEqual(AnySymbol, records[1].Symbol);
-            Assert.IsTrue(body.IsDisposed);
+            Assert.IsTrue(bodyStream.IsDisposed);
         }
 
         private static TcbboSeed Tcbbo(uint instrumentId, double price)
@@ -277,11 +277,11 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        private static HttpResponseMessage Ok(Stream body)
+        private static HttpResponseMessage Ok(Stream bodyStream)
         {
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StreamContent(body),
+                Content = new StreamContent(bodyStream),
             };
         }
 

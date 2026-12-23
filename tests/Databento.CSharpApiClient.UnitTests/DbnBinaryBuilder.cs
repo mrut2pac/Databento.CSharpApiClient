@@ -65,14 +65,14 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>Returns a DBN v2 byte stream containing the supplied CBBO records.</summary>
         public static byte[] BuildCbboStream(params CbboSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0xC0 /*Cbbo1S*/);
-                foreach(CbboSeed rec in records)
-                    WriteCbboRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0xC0 /*Cbbo1S*/);
+                foreach(CbboSeed seed in records)
+                    WriteCbboRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
@@ -81,196 +81,196 @@ namespace Databento.CSharpApiClient.UnitTests
         /// </summary>
         public static byte[] BuildTradesStreamV1(params TradesSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x00 /*Trades*/, version: 1);
-                foreach(TradesSeed rec in records)
-                    WriteTradesRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x00 /*Trades*/, version: 1);
+                foreach(TradesSeed seed in records)
+                    WriteTradesRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied Trades records.</summary>
         public static byte[] BuildTradesStream(params TradesSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x00 /*Trades*/);
-                foreach(TradesSeed rec in records)
-                    WriteTradesRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x00 /*Trades*/);
+                foreach(TradesSeed seed in records)
+                    WriteTradesRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied MBP-1 records.</summary>
         public static byte[] BuildMbp1Stream(params Mbp1Seed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x01 /*Mbp1*/);
-                foreach(Mbp1Seed rec in records)
-                    WriteMbp1Record(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x01 /*Mbp1*/);
+                foreach(Mbp1Seed seed in records)
+                    WriteMbp1Record(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied MBO records.</summary>
         public static byte[] BuildMboStream(params MboSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0xA0 /*Mbo*/);
-                foreach(MboSeed rec in records)
-                    WriteMboRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0xA0 /*Mbo*/);
+                foreach(MboSeed seed in records)
+                    WriteMboRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied MBP-10 records.</summary>
         public static byte[] BuildMbp10Stream(params Mbp10Seed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x0A /*Mbp10*/);
-                foreach(Mbp10Seed rec in records)
-                    WriteMbp10Record(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x0A /*Mbp10*/);
+                foreach(Mbp10Seed seed in records)
+                    WriteMbp10Record(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied BBO records (bbo-1s or bbo-1m).</summary>
         public static byte[] BuildBboStream(byte rtype, params BboSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: rtype);
-                foreach(BboSeed rec in records)
-                    WriteBboRecord(w, rtype, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: rtype);
+                foreach(BboSeed seed in records)
+                    WriteBboRecord(writer, rtype, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied TBBO records.</summary>
         public static byte[] BuildTbboStream(params TbboSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x03 /*Tbbo*/);
-                foreach(TbboSeed rec in records)
-                    WriteTbboRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x03 /*Tbbo*/);
+                foreach(TbboSeed seed in records)
+                    WriteTbboRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied TCBBO records.</summary>
         public static byte[] BuildTcbboStream(params TcbboSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0xC2 /*Tcbbo*/);
-                foreach(TcbboSeed rec in records)
-                    WriteTcbboRecord(w, 0xC2 /*Tcbbo*/, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0xC2 /*Tcbbo*/);
+                foreach(TcbboSeed seed in records)
+                    WriteTcbboRecord(writer, 0xC2 /*Tcbbo*/, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied CMBP-1 records.</summary>
         public static byte[] BuildCmbp1Stream(params TcbboSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0xB1 /*Cmbp1*/);
-                foreach(TcbboSeed rec in records)
-                    WriteTcbboRecord(w, 0xB1 /*Cmbp1*/, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0xB1 /*Cmbp1*/);
+                foreach(TcbboSeed seed in records)
+                    WriteTcbboRecord(writer, 0xB1 /*Cmbp1*/, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied OHLCV records.</summary>
         public static byte[] BuildOhlcvStream(byte rtype, params OhlcvSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: rtype);
-                foreach(OhlcvSeed rec in records)
-                    WriteOhlcvRecord(w, rtype, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: rtype);
+                foreach(OhlcvSeed seed in records)
+                    WriteOhlcvRecord(writer, rtype, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied Statistics records.</summary>
         public static byte[] BuildStatisticsStream(params StatisticsSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x18 /*Statistics*/);
-                foreach(StatisticsSeed rec in records)
-                    WriteStatisticsRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x18 /*Statistics*/);
+                foreach(StatisticsSeed seed in records)
+                    WriteStatisticsRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a byte stream of DBN v3 Statistics records, whose 80-byte layout carries a 64-bit quantity.</summary>
         public static byte[] BuildStatisticsStreamV3(params StatisticsSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x18 /*Statistics*/, version: 3);
-                foreach(StatisticsSeed rec in records)
-                    WriteStatisticsRecordV3(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x18 /*Statistics*/, version: 3);
+                foreach(StatisticsSeed seed in records)
+                    WriteStatisticsRecordV3(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied Status records.</summary>
         public static byte[] BuildStatusStream(params StatusSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x12 /*Status*/);
-                foreach(StatusSeed rec in records)
-                    WriteStatusRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x12 /*Status*/);
+                foreach(StatusSeed seed in records)
+                    WriteStatusRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
         /// <summary>Returns a DBN v2 byte stream containing the supplied Imbalance records.</summary>
         public static byte[] BuildImbalanceStream(params ImbalanceSeed[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x14 /*Imbalance*/);
-                foreach(ImbalanceSeed rec in records)
-                    WriteImbalanceRecord(w, rec);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x14 /*Imbalance*/);
+                foreach(ImbalanceSeed seed in records)
+                    WriteImbalanceRecord(writer, seed);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
@@ -279,14 +279,14 @@ namespace Databento.CSharpApiClient.UnitTests
         /// </summary>
         public static byte[] BuildDefinitionStream(byte recordVersion, params DefinitionRecordDbn[] records)
         {
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
-                WriteMetadata(w, schema: 0x13 /*Definition*/);
-                foreach(DefinitionRecordDbn rec in records)
-                    rec.WriteToBytes(w, recordVersion);
-                w.Flush();
-                return ms.ToArray();
+                WriteMetadata(writer, schema: 0x13 /*Definition*/);
+                foreach(DefinitionRecordDbn record in records)
+                    record.WriteToBytes(writer, recordVersion);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
@@ -294,42 +294,42 @@ namespace Databento.CSharpApiClient.UnitTests
         /// Returns a copy of a stream built above with symbol mappings in its metadata, laid out as a historical request sends them: stype_in raw_symbol and stype_out instrument_id,
         /// each interval's symbol the instrument ID as text.
         /// </summary>
-        public static byte[] WithSymbolMappings(byte[] stream, params SymbolMappingSeed[] mappings)
+        public static byte[] WithSymbolMappings(byte[] dbnBytes, params SymbolMappingSeed[] mappings)
         {
-            return WithSymbolMappings(stream, stypeOut: 0x00 /*InstrumentId*/, mappings);
+            return WithSymbolMappings(dbnBytes, stypeOut: 0x00 /*InstrumentId*/, mappings);
         }
 
         /// <summary>Returns a copy of a stream built above with symbol mappings in its metadata and the given stype_out.</summary>
-        public static byte[] WithSymbolMappings(byte[] stream, byte stypeOut, params SymbolMappingSeed[] mappings)
+        public static byte[] WithSymbolMappings(byte[] dbnBytes, byte stypeOut, params SymbolMappingSeed[] mappings)
         {
-            return WithSymbolMappings(stream, stypeOut, symbolCStrLen: 22, mappings);
+            return WithSymbolMappings(dbnBytes, stypeOut, symbolWidth: 22, mappings);
         }
 
         /// <summary>
         /// Returns a copy of a stream built above with symbol mappings in its metadata, its symbols 71 bytes wide as the live API sends them in DBN v2 and v3.
         /// </summary>
-        public static byte[] WithWideSymbolMappings(byte[] stream, params SymbolMappingSeed[] mappings)
+        public static byte[] WithWideSymbolMappings(byte[] dbnBytes, params SymbolMappingSeed[] mappings)
         {
-            return WithSymbolMappings(stream, stypeOut: 0x00 /*InstrumentId*/, symbolCStrLen: 71, mappings);
+            return WithSymbolMappings(dbnBytes, stypeOut: 0x00 /*InstrumentId*/, symbolWidth: 71, mappings);
         }
 
-        private static byte[] WithSymbolMappings(byte[] stream, byte stypeOut, ushort symbolCStrLen, SymbolMappingSeed[] mappings)
+        private static byte[] WithSymbolMappings(byte[] dbnBytes, byte stypeOut, ushort symbolWidth, SymbolMappingSeed[] mappings)
         {
             // the builders write a 120-byte metadata body that ends with mappings_length = 0; v1 has an 8-byte record_count
             // before stype_in and no symbol_cstr_len, its symbols always 22 bytes wide
-            const int preludeBytes = 8;
-            const int metadataBytes = 120;
-            bool version1 = stream[3] == 1;
-            if(version1 && symbolCStrLen != 22)
+            const int preludeLength = 8;
+            const int metadataLength = 120;
+            bool isVersion1 = dbnBytes[3] == 1;
+            if(isVersion1 && symbolWidth != 22)
             {
-                throw new ArgumentException("DBN v1 symbols are always 22 bytes wide.", nameof(symbolCStrLen));
+                throw new ArgumentException("DBN v1 symbols are always 22 bytes wide.", nameof(symbolWidth));
             }
 
-            int stypeInOffset = version1 ? 50 : 42;
+            int stypeInOffset = isVersion1 ? 50 : 42;
             const int symbolCStrLenOffset = 45;
 
-            using(MemoryStream ms = new MemoryStream())
-            using(BinaryWriter w = new BinaryWriter(ms, Encoding.ASCII, leaveOpen: true))
+            using(MemoryStream dbnStream = new MemoryStream())
+            using(BinaryWriter writer = new BinaryWriter(dbnStream, Encoding.ASCII, leaveOpen: true))
             {
                 using(MemoryStream mappingStream = new MemoryStream())
                 using(BinaryWriter mappingWriter = new BinaryWriter(mappingStream, Encoding.ASCII, leaveOpen: true))
@@ -337,36 +337,36 @@ namespace Databento.CSharpApiClient.UnitTests
                     mappingWriter.Write((uint)mappings.Length);
                     foreach(SymbolMappingSeed mapping in mappings)
                     {
-                        WriteFixedString(mappingWriter, mapping.RawSymbol, symbolCStrLen);
+                        WriteFixedString(mappingWriter, mapping.RawSymbol, symbolWidth);
                         mappingWriter.Write((uint)mapping.Intervals.Length);
                         foreach(SymbolMappingIntervalSeed interval in mapping.Intervals)
                         {
                             mappingWriter.Write(ToYyyyMmDd(interval.StartDate));
                             mappingWriter.Write(ToYyyyMmDd(interval.EndDate));
-                            WriteFixedString(mappingWriter, interval.Symbol, symbolCStrLen);
+                            WriteFixedString(mappingWriter, interval.Symbol, symbolWidth);
                         }
                     }
 
                     mappingWriter.Flush();
                     byte[] mappingBytes = mappingStream.ToArray();
 
-                    w.Write(stream, 0, 4);
-                    w.Write((uint)(metadataBytes - 4 + mappingBytes.Length));
-                    byte[] body = new byte[metadataBytes - 4];
-                    Array.Copy(stream, preludeBytes, body, 0, body.Length);
-                    body[stypeInOffset] = 0x01; // RawSymbol
-                    body[stypeInOffset + 1] = stypeOut;
-                    if(!version1)
+                    writer.Write(dbnBytes, 0, 4);
+                    writer.Write((uint)(metadataLength - 4 + mappingBytes.Length));
+                    byte[] bodyBytes = new byte[metadataLength - 4];
+                    Array.Copy(dbnBytes, preludeLength, bodyBytes, 0, bodyBytes.Length);
+                    bodyBytes[stypeInOffset] = 0x01; // RawSymbol
+                    bodyBytes[stypeInOffset + 1] = stypeOut;
+                    if(!isVersion1)
                     {
-                        BitConverter.GetBytes(symbolCStrLen).CopyTo(body, symbolCStrLenOffset);
+                        BitConverter.GetBytes(symbolWidth).CopyTo(bodyBytes, symbolCStrLenOffset);
                     }
-                    w.Write(body);
-                    w.Write(mappingBytes);
+                    writer.Write(bodyBytes);
+                    writer.Write(mappingBytes);
                 }
 
-                w.Write(stream, preludeBytes + metadataBytes, stream.Length - preludeBytes - metadataBytes);
-                w.Flush();
-                return ms.ToArray();
+                writer.Write(dbnBytes, preludeLength + metadataLength, dbnBytes.Length - preludeLength - metadataLength);
+                writer.Flush();
+                return dbnStream.ToArray();
             }
         }
 
@@ -379,78 +379,78 @@ namespace Databento.CSharpApiClient.UnitTests
         // Metadata block
         // =====================================================================================
 
-        private static void WriteMetadata(BinaryWriter w, ushort schema, byte version = 2)
+        private static void WriteMetadata(BinaryWriter writer, ushort schema, byte version = 2)
         {
             // DBN prelude: 'D','B','N', version (v2 metadata layout, which v3 shares; v1 below where it differs)
-            w.Write((byte)'D');
-            w.Write((byte)'B');
-            w.Write((byte)'N');
-            w.Write(version);
+            writer.Write((byte)'D');
+            writer.Write((byte)'B');
+            writer.Write((byte)'N');
+            writer.Write(version);
 
             // metadata_length (u32 LE) — must match the body we write next (120 bytes)
-            const uint metaLen = 120;
-            w.Write(metaLen);
+            const uint metadataLength = 120;
+            writer.Write(metadataLength);
 
             // ---- metadata body (120 bytes) ----
 
             // dataset: char[16]
-            WriteFixedString(w, "XNAS.ITCH", 16);
+            WriteFixedString(writer, "XNAS.ITCH", 16);
 
             // schema: u16
-            w.Write(schema);
+            writer.Write(schema);
 
             // start: u64 ns (2022-05-16 13:30:00 UTC)
-            w.Write(DateTimeOffsetToNs(new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero)));
+            writer.Write(DateTimeOffsetToNs(new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero)));
 
             // end: u64 ns (same day + 1h); 0 means null but non-zero is fine
-            w.Write(DateTimeOffsetToNs(new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero)));
+            writer.Write(DateTimeOffsetToNs(new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero)));
 
             // limit: u64 (0 = none)
-            w.Write(0UL);
+            writer.Write(0UL);
 
             // record_count: u64 (v1 only; u64::MAX = unknown, as the live API sends it)
             if(version == 1)
             {
-                w.Write(ulong.MaxValue);
+                writer.Write(ulong.MaxValue);
             }
 
             // stype_in: u8
-            w.Write((byte)0x00);
+            writer.Write((byte)0x00);
 
             // stype_out: u8
-            w.Write((byte)0x01);
+            writer.Write((byte)0x01);
 
             // ts_out: u8
-            w.Write((byte)0x00);
+            writer.Write((byte)0x00);
 
             if(version == 1)
             {
                 // reserved: 47 bytes (v1, whose symbols are always 22 bytes wide)
-                w.Write(new byte[47]);
+                writer.Write(new byte[47]);
             }
             else
             {
                 // symbol_cstr_len: u16 (v2 field)
-                w.Write((ushort)22);
+                writer.Write((ushort)22);
 
                 // reserved: 53 bytes (v2)
-                w.Write(new byte[53]);
+                writer.Write(new byte[53]);
             }
 
             // schema_definition_length: u32 = 0
-            w.Write(0u);
+            writer.Write(0u);
 
             // symbols_length: u32 = 0
-            w.Write(0u);
+            writer.Write(0u);
 
             // partial_length: u32 = 0
-            w.Write(0u);
+            writer.Write(0u);
 
             // not_found_length: u32 = 0
-            w.Write(0u);
+            writer.Write(0u);
 
             // mappings_length: u32 = 0
-            w.Write(0u);
+            writer.Write(0u);
 
             // Verify the metadata body is exactly 120 bytes.
             // 16+2+8+8+8+1+1+1+2+53+4+4+4+4+4 = 120 ✓
@@ -460,295 +460,295 @@ namespace Databento.CSharpApiClient.UnitTests
         // Individual record writers
         // =====================================================================================
 
-        private static void WriteCbboRecord(BinaryWriter w, CbboSeed rec)
+        private static void WriteCbboRecord(BinaryWriter writer, CbboSeed seed)
         {
-            w.Write((byte)(CbboRecordBytes / 4)); // length_byte = 20
-            w.Write((byte)0xC0);                  // rtype = Cbbo1S
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(CbboRecordBytes / 4)); // length_byte = 20
+            writer.Write((byte)0xC0);                  // rtype = Cbbo1S
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (64 bytes)
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x00);                    // skip
-            w.Write((byte)'N');                     // side = None
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // skip
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(0UL);                           // reserved
-            w.Write(PriceToNano(rec.BidPrice));
-            w.Write(PriceToNano(rec.AskPrice));
-            w.Write(rec.BidSize);
-            w.Write(rec.AskSize);
-            w.Write(rec.BidPublisherId);
-            w.Write((ushort)0);                     // reserved
-            w.Write(rec.AskPublisherId);
-            w.Write((ushort)0);                     // reserved
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x00);                    // skip
+            writer.Write((byte)'N');                     // side = None
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // skip
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(0UL);                           // reserved
+            writer.Write(PriceToNano(seed.BidPrice));
+            writer.Write(PriceToNano(seed.AskPrice));
+            writer.Write(seed.BidSize);
+            writer.Write(seed.AskSize);
+            writer.Write(seed.BidPublisherId);
+            writer.Write((ushort)0);                     // reserved
+            writer.Write(seed.AskPublisherId);
+            writer.Write((ushort)0);                     // reserved
         }
 
-        private static void WriteTradesRecord(BinaryWriter w, TradesSeed rec)
+        private static void WriteTradesRecord(BinaryWriter writer, TradesSeed seed)
         {
-            w.Write((byte)(TradesRecordBytes / 4)); // length_byte = 12
-            w.Write((byte)0x00);                    // rtype = Mbp0 (Trades)
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(TradesRecordBytes / 4)); // length_byte = 12
+            writer.Write((byte)0x00);                    // rtype = Mbp0 (Trades)
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (32 bytes)
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x54);                    // action = 'T' (Trade)
-            w.Write((byte)'B');                     // side = Buyer
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // depth
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x54);                    // action = 'T' (Trade)
+            writer.Write((byte)'B');                     // side = Buyer
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // depth
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
         }
 
-        private static void WriteMbp1Record(BinaryWriter w, Mbp1Seed rec)
+        private static void WriteMbp1Record(BinaryWriter writer, Mbp1Seed seed)
         {
-            w.Write((byte)(Mbp1RecordBytes / 4));   // length_byte = 20
-            w.Write((byte)0x01);                    // rtype = Mbp1
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(Mbp1RecordBytes / 4));   // length_byte = 20
+            writer.Write((byte)0x01);                    // rtype = Mbp1
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (64 bytes)
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x54);                    // action
-            w.Write((byte)'N');                     // side = None
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // depth
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
-            w.Write(PriceToNano(rec.BidPrice));
-            w.Write(PriceToNano(rec.AskPrice));
-            w.Write(rec.BidSize);
-            w.Write(rec.AskSize);
-            w.Write(rec.BidCount);
-            w.Write(rec.AskCount);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x54);                    // action
+            writer.Write((byte)'N');                     // side = None
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // depth
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
+            writer.Write(PriceToNano(seed.BidPrice));
+            writer.Write(PriceToNano(seed.AskPrice));
+            writer.Write(seed.BidSize);
+            writer.Write(seed.AskSize);
+            writer.Write(seed.BidCount);
+            writer.Write(seed.AskCount);
         }
 
-        private static void WriteMboRecord(BinaryWriter w, MboSeed rec)
+        private static void WriteMboRecord(BinaryWriter writer, MboSeed seed)
         {
-            w.Write((byte)(MboRecordBytes / 4));    // length_byte = 14
-            w.Write((byte)0xA0);                    // rtype = Mbo
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(MboRecordBytes / 4));    // length_byte = 14
+            writer.Write((byte)0xA0);                    // rtype = Mbo
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (40 bytes):
             // order_id(8)+price(8)+size(4)+flags(1)+channel_id(1)+action(1)+side(1)+ts_recv(8)+ts_in_delta(4)+sequence(4)
-            w.Write(rec.OrderId);
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)rec.Flags);
-            w.Write((byte)rec.ChannelId);
-            w.Write((byte)rec.Action);
-            w.Write((byte)'B');                     // side = Buyer
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
+            writer.Write(seed.OrderId);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)seed.Flags);
+            writer.Write((byte)seed.ChannelId);
+            writer.Write((byte)seed.Action);
+            writer.Write((byte)'B');                     // side = Buyer
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
         }
 
-        private static void WriteMbp10Record(BinaryWriter w, Mbp10Seed rec)
+        private static void WriteMbp10Record(BinaryWriter writer, Mbp10Seed seed)
         {
-            w.Write((byte)(Mbp10RecordBytes / 4));  // length_byte = 92
-            w.Write((byte)0x0A);                    // rtype = Mbp10
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(Mbp10RecordBytes / 4));  // length_byte = 92
+            writer.Write((byte)0x0A);                    // rtype = Mbp10
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Event section (32 bytes)
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x54);                    // action = Trade
-            w.Write((byte)'B');                     // side = Buyer
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // depth
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x54);                    // action = Trade
+            writer.Write((byte)'B');                     // side = Buyer
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // depth
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
 
             // 10 price levels (32 bytes each)
             for(int i = 0; i < 10; i++)
             {
-                LevelSeed lev = (rec.Levels != null && i < rec.Levels.Length) ? rec.Levels[i] : new LevelSeed();
-                w.Write(PriceToNano(lev.BidPrice));
-                w.Write(PriceToNano(lev.AskPrice));
-                w.Write(lev.BidSize);
-                w.Write(lev.AskSize);
-                w.Write(lev.BidCount);
-                w.Write(lev.AskCount);
+                LevelSeed level = (seed.Levels != null && i < seed.Levels.Length) ? seed.Levels[i] : new LevelSeed();
+                writer.Write(PriceToNano(level.BidPrice));
+                writer.Write(PriceToNano(level.AskPrice));
+                writer.Write(level.BidSize);
+                writer.Write(level.AskSize);
+                writer.Write(level.BidCount);
+                writer.Write(level.AskCount);
             }
         }
 
-        private static void WriteBboRecord(BinaryWriter w, byte rtype, BboSeed rec)
+        private static void WriteBboRecord(BinaryWriter writer, byte rtype, BboSeed seed)
         {
-            w.Write((byte)(BboRecordBytes / 4));    // length_byte = 20
-            w.Write(rtype);                         // 0xC3=Bbo1S or 0xC4=Bbo1M
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(BboRecordBytes / 4));    // length_byte = 20
+            writer.Write(rtype);                         // 0xC3=Bbo1S or 0xC4=Bbo1M
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (64 bytes): same layout as MBP-1 but action/depth are reserved
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x00);                    // _reserved (action slot)
-            w.Write((byte)'N');                     // side
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // _reserved (depth slot)
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
-            w.Write(PriceToNano(rec.BidPrice));
-            w.Write(PriceToNano(rec.AskPrice));
-            w.Write(rec.BidSize);
-            w.Write(rec.AskSize);
-            w.Write(rec.BidCount);
-            w.Write(rec.AskCount);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x00);                    // _reserved (action slot)
+            writer.Write((byte)'N');                     // side
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // _reserved (depth slot)
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
+            writer.Write(PriceToNano(seed.BidPrice));
+            writer.Write(PriceToNano(seed.AskPrice));
+            writer.Write(seed.BidSize);
+            writer.Write(seed.AskSize);
+            writer.Write(seed.BidCount);
+            writer.Write(seed.AskCount);
         }
 
-        private static void WriteTbboRecord(BinaryWriter w, TbboSeed rec)
+        private static void WriteTbboRecord(BinaryWriter writer, TbboSeed seed)
         {
-            w.Write((byte)(TbboRecordBytes / 4));   // length_byte = 20
-            w.Write((byte)0x01);                    // rtype = Mbp1 (TBBO schema sends Mbp1 rtype)
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(TbboRecordBytes / 4));   // length_byte = 20
+            writer.Write((byte)0x01);                    // rtype = Mbp1 (TBBO schema sends Mbp1 rtype)
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (64 bytes): identical layout to MBP-1
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x54);                    // action = Trade
-            w.Write((byte)'B');                     // side = Buyer
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // depth
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
-            w.Write(PriceToNano(rec.BidPrice));
-            w.Write(PriceToNano(rec.AskPrice));
-            w.Write(rec.BidSize);
-            w.Write(rec.AskSize);
-            w.Write(rec.BidCount);
-            w.Write(rec.AskCount);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x54);                    // action = Trade
+            writer.Write((byte)'B');                     // side = Buyer
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // depth
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
+            writer.Write(PriceToNano(seed.BidPrice));
+            writer.Write(PriceToNano(seed.AskPrice));
+            writer.Write(seed.BidSize);
+            writer.Write(seed.AskSize);
+            writer.Write(seed.BidCount);
+            writer.Write(seed.AskCount);
         }
 
-        private static void WriteTcbboRecord(BinaryWriter w, byte rtype, TcbboSeed rec)
+        private static void WriteTcbboRecord(BinaryWriter writer, byte rtype, TcbboSeed seed)
         {
-            w.Write((byte)(TcbboRecordBytes / 4)); // length_byte = 20
-            w.Write(rtype);                         // 0xC2=Tcbbo or 0xB1=Cmbp1
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(TcbboRecordBytes / 4)); // length_byte = 20
+            writer.Write(rtype);                         // 0xC2=Tcbbo or 0xB1=Cmbp1
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Event section (32 bytes)
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Size);
-            w.Write((byte)0x54);                    // action = Trade
-            w.Write((byte)'B');                     // side = Buyer
-            w.Write((byte)0x00);                    // flags
-            w.Write((byte)0x00);                    // depth
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsInDelta);
-            w.Write(rec.Sequence);
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Size);
+            writer.Write((byte)0x54);                    // action = Trade
+            writer.Write((byte)'B');                     // side = Buyer
+            writer.Write((byte)0x00);                    // flags
+            writer.Write((byte)0x00);                    // depth
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.Sequence);
 
             // CbboLevel (32 bytes): bid_pb and ask_pb are each followed by 2 reserved bytes
-            w.Write(PriceToNano(rec.BidPrice));
-            w.Write(PriceToNano(rec.AskPrice));
-            w.Write(rec.BidSize);
-            w.Write(rec.AskSize);
-            w.Write(rec.BidPublisherId);
-            w.Write((ushort)0);                     // reserved
-            w.Write(rec.AskPublisherId);
-            w.Write((ushort)0);                     // reserved
+            writer.Write(PriceToNano(seed.BidPrice));
+            writer.Write(PriceToNano(seed.AskPrice));
+            writer.Write(seed.BidSize);
+            writer.Write(seed.AskSize);
+            writer.Write(seed.BidPublisherId);
+            writer.Write((ushort)0);                     // reserved
+            writer.Write(seed.AskPublisherId);
+            writer.Write((ushort)0);                     // reserved
         }
 
-        private static void WriteOhlcvRecord(BinaryWriter w, byte rtype, OhlcvSeed rec)
+        private static void WriteOhlcvRecord(BinaryWriter writer, byte rtype, OhlcvSeed seed)
         {
-            w.Write((byte)(OhlcvRecordBytes / 4));  // length_byte = 14
-            w.Write(rtype);                         // 0x20=Ohlcv1S, 0x21=1M, 0x22=1H, 0x23=1D, 0x24=Eod
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(OhlcvRecordBytes / 4));  // length_byte = 14
+            writer.Write(rtype);                         // 0x20=Ohlcv1S, 0x21=1M, 0x22=1H, 0x23=1D, 0x24=Eod
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (40 bytes): open(8)+high(8)+low(8)+close(8)+volume(8)
-            w.Write(PriceToNano(rec.Open));
-            w.Write(PriceToNano(rec.High));
-            w.Write(PriceToNano(rec.Low));
-            w.Write(PriceToNano(rec.Close));
-            w.Write(rec.Volume);
+            writer.Write(PriceToNano(seed.Open));
+            writer.Write(PriceToNano(seed.High));
+            writer.Write(PriceToNano(seed.Low));
+            writer.Write(PriceToNano(seed.Close));
+            writer.Write(seed.Volume);
         }
 
-        private static void WriteStatisticsRecord(BinaryWriter w, StatisticsSeed rec)
+        private static void WriteStatisticsRecord(BinaryWriter writer, StatisticsSeed seed)
         {
-            w.Write((byte)(StatisticsRecordBytes / 4)); // length_byte = 15
-            w.Write((byte)0x18);                         // rtype = Statistics
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(StatisticsRecordBytes / 4)); // length_byte = 15
+            writer.Write((byte)0x18);                         // rtype = Statistics
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (44 bytes):
             // ts_recv(8)+ts_ref(8)+price(8)+quantity(4)+sequence(4)+ts_in_delta(4)+stat_type(2)+channel_id(2)+update_action(1)+stat_flags(1)+_reserved(2)
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(DateTimeOffsetToNs(rec.TsRef));
-            w.Write(PriceToNano(rec.Price));
-            w.Write((int)rec.Quantity);
-            w.Write(rec.Sequence);
-            w.Write(rec.TsInDelta);
-            w.Write(rec.StatType);
-            w.Write(rec.ChannelId);
-            w.Write(rec.UpdateAction);
-            w.Write((byte)0x00); // stat_flags
-            w.Write((ushort)0);  // _reserved (2 bytes)
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(DateTimeOffsetToNs(seed.TsRef));
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write((int)seed.Quantity);
+            writer.Write(seed.Sequence);
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.StatType);
+            writer.Write(seed.ChannelId);
+            writer.Write(seed.UpdateAction);
+            writer.Write((byte)0x00); // stat_flags
+            writer.Write((ushort)0);  // _reserved (2 bytes)
         }
 
-        private static void WriteStatisticsRecordV3(BinaryWriter w, StatisticsSeed rec)
+        private static void WriteStatisticsRecordV3(BinaryWriter writer, StatisticsSeed seed)
         {
-            w.Write((byte)(StatisticsRecordBytesV3 / 4)); // length_byte = 20
-            w.Write((byte)0x18);                           // rtype = Statistics
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(StatisticsRecordBytesV3 / 4)); // length_byte = 20
+            writer.Write((byte)0x18);                           // rtype = Statistics
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (64 bytes):
             // ts_recv(8)+ts_ref(8)+price(8)+quantity(8)+sequence(4)+ts_in_delta(4)+stat_type(2)+channel_id(2)+update_action(1)+stat_flags(1)+_reserved(18)
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.TsRefUndefined ? ulong.MaxValue : DateTimeOffsetToNs(rec.TsRef));
-            w.Write(PriceToNano(rec.Price));
-            w.Write(rec.Quantity);
-            w.Write(rec.Sequence);
-            w.Write(rec.TsInDelta);
-            w.Write(rec.StatType);
-            w.Write(rec.ChannelId);
-            w.Write(rec.UpdateAction);
-            w.Write(rec.StatFlags);
-            w.Write(new byte[18]); // _reserved
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.TsRefUndefined ? ulong.MaxValue : DateTimeOffsetToNs(seed.TsRef));
+            writer.Write(PriceToNano(seed.Price));
+            writer.Write(seed.Quantity);
+            writer.Write(seed.Sequence);
+            writer.Write(seed.TsInDelta);
+            writer.Write(seed.StatType);
+            writer.Write(seed.ChannelId);
+            writer.Write(seed.UpdateAction);
+            writer.Write(seed.StatFlags);
+            writer.Write(new byte[18]); // _reserved
         }
 
-        private static void WriteStatusRecord(BinaryWriter w, StatusSeed rec)
+        private static void WriteStatusRecord(BinaryWriter writer, StatusSeed seed)
         {
-            w.Write((byte)(StatusRecordBytes / 4)); // length_byte = 10
-            w.Write((byte)0x12);                    // rtype = Status
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(StatusRecordBytes / 4)); // length_byte = 10
+            writer.Write((byte)0x12);                    // rtype = Status
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // Body (24 bytes):
             // ts_recv(8)+action(2)+reason(2)+trading_event(2)+is_trading(1)+is_quoting(1)+is_short_sell_restricted(1)+_reserved(7)
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(rec.Action);
-            w.Write(rec.Reason);
-            w.Write(rec.TradingEvent);
-            w.Write(StatusFlag(rec.IsTrading));
-            w.Write(StatusFlag(rec.IsQuoting));
-            w.Write(StatusFlag(rec.IsShortSellRestricted));
-            w.Write(new byte[7]); // _reserved
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(seed.Action);
+            writer.Write(seed.Reason);
+            writer.Write(seed.TradingEvent);
+            writer.Write(StatusFlag(seed.IsTrading));
+            writer.Write(StatusFlag(seed.IsQuoting));
+            writer.Write(StatusFlag(seed.IsShortSellRestricted));
+            writer.Write(new byte[7]); // _reserved
         }
 
         private static byte StatusFlag(bool? flag)
@@ -756,40 +756,40 @@ namespace Databento.CSharpApiClient.UnitTests
             return flag == null ? (byte)'~' : flag.Value ? (byte)'Y' : (byte)'N';
         }
 
-        private static void WriteImbalanceRecord(BinaryWriter w, ImbalanceSeed rec)
+        private static void WriteImbalanceRecord(BinaryWriter writer, ImbalanceSeed seed)
         {
-            w.Write((byte)(ImbalanceRecordBytes / 4)); // length_byte = 28
-            w.Write((byte)0x14);                        // rtype = Imbalance
-            w.Write(rec.PublisherId);
-            w.Write(rec.InstrumentId);
-            w.Write(DateTimeOffsetToNs(rec.TsEvent));
+            writer.Write((byte)(ImbalanceRecordBytes / 4)); // length_byte = 28
+            writer.Write((byte)0x14);                        // rtype = Imbalance
+            writer.Write(seed.PublisherId);
+            writer.Write(seed.InstrumentId);
+            writer.Write(DateTimeOffsetToNs(seed.TsEvent));
 
             // i64/u64 block (9 × 8 = 72 bytes)
-            w.Write(DateTimeOffsetToNs(rec.TsReceived));
-            w.Write(PriceToNano(rec.RefPrice));
-            w.Write(DateTimeOffsetToNs(rec.AuctionTime));
-            w.Write(PriceToNano(rec.ContBookClrPrice));
-            w.Write(PriceToNano(rec.AuctInterestClrPrice));
-            w.Write(PriceToNano(rec.SsrFillingPrice));
-            w.Write(PriceToNano(rec.IndMatchPrice));
-            w.Write(PriceToNano(rec.UpperCollar));
-            w.Write(PriceToNano(rec.LowerCollar));
+            writer.Write(DateTimeOffsetToNs(seed.TsReceived));
+            writer.Write(PriceToNano(seed.RefPrice));
+            writer.Write(DateTimeOffsetToNs(seed.AuctionTime));
+            writer.Write(PriceToNano(seed.ContBookClrPrice));
+            writer.Write(PriceToNano(seed.AuctInterestClrPrice));
+            writer.Write(PriceToNano(seed.SsrFillingPrice));
+            writer.Write(PriceToNano(seed.IndMatchPrice));
+            writer.Write(PriceToNano(seed.UpperCollar));
+            writer.Write(PriceToNano(seed.LowerCollar));
 
             // u32 block (4 × 4 = 16 bytes)
-            w.Write(rec.PairedQty);
-            w.Write(rec.TotalImbalanceQty);
-            w.Write(rec.MarketImbalanceQty);
-            w.Write(rec.UnpairedQty);
+            writer.Write(seed.PairedQty);
+            writer.Write(seed.TotalImbalanceQty);
+            writer.Write(seed.MarketImbalanceQty);
+            writer.Write(seed.UnpairedQty);
 
             // char/u8 block (8 bytes)
-            w.Write((byte)(rec.AuctionType == 0 ? 'O' : rec.AuctionType));
-            w.Write((byte)(rec.Side == 0 ? 'N' : rec.Side));
-            w.Write(rec.AuctionStatus);
-            w.Write(rec.FreezeStatus);
-            w.Write(rec.NumExtensions);
-            w.Write((byte)'N'); // unpaired_side
-            w.Write((byte)'N'); // significant_imbalance
-            w.Write((byte)0x00); // _reserved
+            writer.Write((byte)(seed.AuctionType == 0 ? 'O' : seed.AuctionType));
+            writer.Write((byte)(seed.Side == 0 ? 'N' : seed.Side));
+            writer.Write(seed.AuctionStatus);
+            writer.Write(seed.FreezeStatus);
+            writer.Write(seed.NumExtensions);
+            writer.Write((byte)'N'); // unpaired_side
+            writer.Write((byte)'N'); // significant_imbalance
+            writer.Write((byte)0x00); // _reserved
         }
 
         // =====================================================================================
@@ -798,25 +798,25 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static long PriceToNano(double price) => (long)Math.Round(price * 1e9, MidpointRounding.AwayFromZero);
 
-        private static ulong DateTimeOffsetToNs(DateTimeOffset dt)
+        private static ulong DateTimeOffsetToNs(DateTimeOffset timestamp)
         {
-            if(dt == DateTimeOffset.MinValue)
+            if(timestamp == DateTimeOffset.MinValue)
                 return 0UL;
-            long ticks = (dt - DateTimeOffset.UnixEpoch).Ticks;
+            long ticks = (timestamp - DateTimeOffset.UnixEpoch).Ticks;
             return (ulong)(ticks * 100L); // 1 tick = 100 ns
         }
 
-        private static void WriteFixedString(BinaryWriter w, string value, int width)
+        private static void WriteFixedString(BinaryWriter writer, string value, int width)
         {
-            byte[] buf = new byte[width];
+            byte[] fieldBytes = new byte[width];
             if(!string.IsNullOrEmpty(value))
             {
-                byte[] encoded = Encoding.ASCII.GetBytes(value);
-                int copy = Math.Min(encoded.Length, width - 1); // leave room for NUL terminator
-                Array.Copy(encoded, buf, copy);
+                byte[] encodedBytes = Encoding.ASCII.GetBytes(value);
+                int copy = Math.Min(encodedBytes.Length, width - 1); // leave room for NUL terminator
+                Array.Copy(encodedBytes, fieldBytes, copy);
             }
 
-            w.Write(buf);
+            writer.Write(fieldBytes);
         }
     }
 

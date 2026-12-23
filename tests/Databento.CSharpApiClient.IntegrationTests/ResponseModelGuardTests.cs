@@ -103,14 +103,14 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public void Check_DefinitionLayouts_MayOnlyMissTheOtherLayoutsKeys()
         {
             // a v3 record (it carries leg_count) that lost leg_price must fail; a v1 record never carries legs
-            string v3 = DefinitionWith("\"leg_count\":0,\"leg_index\":0,\"leg_instrument_id\":0,\"leg_raw_symbol\":\"\",\"leg_instrument_class\":null,"
+            string v3Definition = DefinitionWith("\"leg_count\":0,\"leg_index\":0,\"leg_instrument_id\":0,\"leg_raw_symbol\":\"\",\"leg_instrument_class\":null,"
                 + "\"leg_side\":\"N\",\"leg_delta\":null,\"leg_ratio_price_numerator\":0,\"leg_ratio_price_denominator\":0,"
                 + "\"leg_ratio_qty_numerator\":0,\"leg_ratio_qty_denominator\":0,\"leg_underlying_id\":0");
-            string v1 = DefinitionWith("\"trading_reference_price\":null,\"trading_reference_date\":65535,\"md_security_trading_status\":255,\"settl_price_type\":255");
+            string v1Definition = DefinitionWith("\"trading_reference_price\":null,\"trading_reference_date\":65535,\"md_security_trading_status\":255,\"settl_price_type\":255");
 
-            Assert.Empty(Check("timeseries.get_range?dataset=OPRA.PILLAR&schema=definition", v1));
+            Assert.Empty(Check("timeseries.get_range?dataset=OPRA.PILLAR&schema=definition", v1Definition));
             Assert.Contains(
-                Check("timeseries.get_range?dataset=GLBX.MDP3&schema=definition", v3),
+                Check("timeseries.get_range?dataset=GLBX.MDP3&schema=definition", v3Definition),
                 problem => problem.StartsWith("never sent: DefinitionRecordJson.LegPrice", StringComparison.Ordinal));
         }
 

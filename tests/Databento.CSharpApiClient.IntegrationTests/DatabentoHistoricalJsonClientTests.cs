@@ -265,12 +265,12 @@ namespace Databento.CSharpApiClient.IntegrationTests
             this.SkipIfNoApiKey();
             using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
-            BatchJob[] all = await client.ListBatchJobsAsync();
-            Skip.If(all.Length == 0, "The account has no batch jobs.");
+            BatchJob[] allJobs = await client.ListBatchJobsAsync();
+            Skip.If(allJobs.Length == 0, "The account has no batch jobs.");
             BatchJob[] notDone = await client.ListBatchJobsAsync(new[] { "queued", "processing", "expired" });
 
             // a job can change state between the calls, so only what the filter returned is pinned
-            Assert.All(all, job => Assert.False(string.IsNullOrEmpty(job.JobId)));
+            Assert.All(allJobs, job => Assert.False(string.IsNullOrEmpty(job.JobId)));
             Assert.All(notDone, job => Assert.NotEqual("done", job.State));
         }
 
@@ -293,10 +293,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
             Assert.All(files, file => Assert.StartsWith("https://", file.HttpsUrl, StringComparison.Ordinal));
 
             BatchFile smallest = files.OrderBy(file => file.Size).First();
-            using Stream content = await client.DownloadBatchFileAsync(smallest.HttpsUrl);
-            using MemoryStream copy = new MemoryStream();
-            await content.CopyToAsync(copy);
-            Assert.Equal(smallest.Size, copy.Length);
+            using Stream contentStream = await client.DownloadBatchFileAsync(smallest.HttpsUrl);
+            using MemoryStream copyStream = new MemoryStream();
+            await contentStream.CopyToAsync(copyStream);
+            Assert.Equal(smallest.Size, copyStream.Length);
         }
 
         [SkippableFact]
@@ -336,8 +336,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             foreach(BatchFile file in dataFiles)
             {
-                using Stream content = await client.DownloadBatchFileAsync(file.HttpsUrl);
-                TradeRecordJson[] fromFile = JsonRecordReader.ReadTrades(content).ToArray();
+                using Stream contentStream = await client.DownloadBatchFileAsync(file.HttpsUrl);
+                TradeRecordJson[] fromFile = JsonRecordReader.ReadTrades(contentStream).ToArray();
                 string symbol = Assert.Single(fromFile.Select(record => record.Symbol).Distinct());
 
                 TradeRecordJson[] fromTimeseries = await client.GetTradesAsync(Datasets.XnasItch, symbol, start, end);
@@ -631,11 +631,11 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             if(records.Length == 0)
             {
-                string raw = this.FetchRawTimeseries(Datasets.XnasItch, Schema.Ohlcv1Sec, "SPY",
+                string rawJson = this.FetchRawTimeseries(Datasets.XnasItch, Schema.Ohlcv1Sec, "SPY",
                     "2022-05-16T00:00:00Z", "2022-05-17T00:00:00Z");
                 throw new Xunit.Sdk.XunitException(
                     "Records empty after deserialization. Raw API response (first 2000 chars):\n"
-                    + raw.Substring(0, Math.Min(raw.Length, 2000)));
+                    + rawJson.Substring(0, Math.Min(rawJson.Length, 2000)));
             }
 
             Assert.NotEmpty(records);
@@ -1257,10 +1257,10 @@ namespace Databento.CSharpApiClient.IntegrationTests
             DateTimeOffset start = new DateTimeOffset(2022, 5, 16, 13, 30, 0, TimeSpan.Zero);
             DateTimeOffset end   = new DateTimeOffset(2022, 5, 16, 14, 30, 0, TimeSpan.Zero);
 
-            long bytes;
+            long billableBytes;
             try
             {
-                bytes = await client.GetBillableSizeAsync(Datasets.XnasItch, ["SPY"], Schema.Trades, start, end);
+                billableBytes = await client.GetBillableSizeAsync(Datasets.XnasItch, ["SPY"], Schema.Trades, start, end);
             }
             catch(DatabentoHttpException ex)
             {
@@ -1268,7 +1268,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 throw;
             }
 
-            Assert.True(bytes > 0);
+            Assert.True(billableBytes > 0);
         }
 
         [SkippableFact]

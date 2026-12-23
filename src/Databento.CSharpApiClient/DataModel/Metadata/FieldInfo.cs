@@ -1,4 +1,3 @@
-using System;
 using System.Text.Json.Serialization;
 
 namespace Databento.CSharpApiClient.DataModel.Metadata
@@ -15,10 +14,5 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
         /// <summary>Data type of the field (e.g. <c>"int64_t"</c>, <c>"double"</c>, <c>"char[22]"</c>).</summary>
         [JsonPropertyName("type")]
         public string Type { get; set; }
-
-        /// <summary>Always <c>null</c>: the API sends only each field's name and type.</summary>
-        [Obsolete("metadata.list_fields sends only name and type, so this is always null.")]
-        [JsonPropertyName("description")]
-        public string Description { get; set; }
     }
 }

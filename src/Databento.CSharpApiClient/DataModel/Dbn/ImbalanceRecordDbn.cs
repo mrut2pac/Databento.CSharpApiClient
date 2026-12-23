@@ -29,10 +29,6 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Reference price used by the exchange (display-scaled).</summary>
         public double RefPrice { get; set; }
 
-        /// <summary>Scheduled auction time; <see cref="DateTime.MinValue"/> when the venue doesn't set it. Use <see cref="AuctionTime"/>.</summary>
-        [Obsolete("Reads an undefined auction time as DateTime.MinValue. Use AuctionTime, which is null then.")]
-        public DateTime AuctionTimeUtc { get; set; }
-
         /// <summary>
         /// Scheduled time of the auction as the venue sends it; <see langword="null"/> when the venue doesn't set it (e.g. XNAS.ITCH). NYSE venues send the date with the exchange-local time,
         /// e.g. 16:00 for the close, although it reads as UTC.
@@ -42,38 +38,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Continuous-book clearing price (display-scaled).</summary>
         public double ContinuousBookClearingPrice { get; set; }
 
-        /// <summary>The earlier name of <see cref="ContinuousBookClearingPrice"/>.</summary>
-        [Obsolete("Renamed to ContinuousBookClearingPrice.")]
-        public double ContBookClrPrice
-        {
-            get => this.ContinuousBookClearingPrice;
-            set => this.ContinuousBookClearingPrice = value;
-        }
-
         /// <summary>Auction interest clearing price (display-scaled).</summary>
         public double AuctionInterestClearingPrice { get; set; }
-
-        /// <summary>The earlier name of <see cref="AuctionInterestClearingPrice"/>.</summary>
-        [Obsolete("Renamed to AuctionInterestClearingPrice.")]
-        public double AuctInterestClrPrice
-        {
-            get => this.AuctionInterestClearingPrice;
-            set => this.AuctionInterestClearingPrice = value;
-        }
 
         /// <summary>SSR filling price (display-scaled).</summary>
         public double SsrFillingPrice { get; set; }
 
         /// <summary>Indicative match price (display-scaled).</summary>
         public double IndicativeMatchPrice { get; set; }
-
-        /// <summary>The earlier name of <see cref="IndicativeMatchPrice"/>.</summary>
-        [Obsolete("Renamed to IndicativeMatchPrice.")]
-        public double IndMatchPrice
-        {
-            get => this.IndicativeMatchPrice;
-            set => this.IndicativeMatchPrice = value;
-        }
 
         /// <summary>Upper price collar (display-scaled).</summary>
         public double UpperCollar { get; set; }
@@ -149,9 +121,6 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.RefPrice = reader.ReadPrice();
             ulong auctionTimeNanoseconds = reader.ReadUInt64();
             record.AuctionTime = auctionTimeNanoseconds == 0 || auctionTimeNanoseconds == DatabentoConstants.UndefinedTimestamp ? null : Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
-#pragma warning disable CS0618 // kept filled for existing callers
-            record.AuctionTimeUtc = Utils.FromUnixNs(auctionTimeNanoseconds).UtcDateTime;
-#pragma warning restore CS0618
             record.ContinuousBookClearingPrice = reader.ReadPrice();
             record.AuctionInterestClearingPrice = reader.ReadPrice();
             record.SsrFillingPrice = reader.ReadPrice();

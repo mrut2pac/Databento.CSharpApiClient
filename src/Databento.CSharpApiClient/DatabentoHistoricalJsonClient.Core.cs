@@ -361,9 +361,6 @@ namespace Databento.CSharpApiClient
         private static IAsyncEnumerable<ImbalanceRecordJson> DeserializeImbalanceJson(Stream jsonStream, CancellationToken cancellationToken)
             => JsonRecordLines.ReadAsync<ImbalanceRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
 
-        private static IAsyncEnumerable<SymbolMappingRecordJson> DeserializeSymbolMappingJson(Stream jsonStream, CancellationToken cancellationToken)
-            => JsonRecordLines.ReadAsync<SymbolMappingRecordJson>(jsonStream, record => record.Header, requireHeader: false, MalformedResponseLine, cancellationToken);
-
         // a response line that fails to parse is a real error, not "no data", thrown as a DatabentoException
         private static Exception MalformedResponseLine(string recordType, long lineNumber, Exception ex)
         {

@@ -62,7 +62,7 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        // the obsolete members are older views of the same bytes, such as ImbalanceRecordDbn.AuctionTimeUtc
+        // an obsolete member is an earlier name or view of the same bytes
         private static PropertyInfo[] Properties(Type type)
         {
             return type.GetProperties(BindingFlags.Public | BindingFlags.Instance)

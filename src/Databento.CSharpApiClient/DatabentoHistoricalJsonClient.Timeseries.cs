@@ -96,13 +96,6 @@ namespace Databento.CSharpApiClient
         public Task<OhlcvRecordJson[]> GetOhlcv1dAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.GetOhlcvAsync(dataset, new[] { symbol }, Schema.Ohlcv1Day, startUtc, endUtc, cancellationToken);
 
-        /// <summary>Returns end-of-day OHLCV bars for a single symbol. Filters on <c>ts_recv</c>.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbol">Instrument raw symbol.</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param><param name="cancellationToken">Cancellation token.</param>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public Task<OhlcvRecordJson[]> GetOhlcvEodAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
-            => this.GetOhlcvAsync(dataset, new[] { symbol }, Schema.OhlcvEod, startUtc, endUtc, cancellationToken);
-
         /// <summary>Returns 1-second OHLCV bars for a single symbol.</summary>
         /// <param name="dataset">The dataset code.</param><param name="symbol">Instrument raw symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -126,13 +119,6 @@ namespace Databento.CSharpApiClient
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public OhlcvRecordJson[] GetOhlcv1d(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
             => this.GetOhlcv1dAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
-
-        /// <summary>Returns end-of-day OHLCV bars for a single symbol.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbol">Instrument raw symbol.</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public OhlcvRecordJson[] GetOhlcvEod(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
-            => this.GetOhlcvEodAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
 
         /// <summary>Returns 1-second OHLCV bars for multiple symbols. Filters on <c>ts_recv</c>.</summary>
         /// <param name="dataset">The dataset code.</param>
@@ -159,13 +145,6 @@ namespace Databento.CSharpApiClient
         public Task<OhlcvRecordJson[]> GetOhlcv1dAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.GetOhlcvAsync(dataset, symbols, Schema.Ohlcv1Day, startUtc, endUtc, cancellationToken);
 
-        /// <summary>Returns end-of-day OHLCV bars for multiple symbols. Filters on <c>ts_recv</c>.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbols">Instrument raw symbols (up to 2,000).</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param><param name="cancellationToken">Cancellation token.</param>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public Task<OhlcvRecordJson[]> GetOhlcvEodAsync(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
-            => this.GetOhlcvAsync(dataset, symbols, Schema.OhlcvEod, startUtc, endUtc, cancellationToken);
-
         /// <summary>Returns 1-second OHLCV bars for multiple symbols.</summary>
         /// <param name="dataset">The dataset code.</param><param name="symbols">Instrument raw symbols (up to 2,000).</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
@@ -189,13 +168,6 @@ namespace Databento.CSharpApiClient
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public OhlcvRecordJson[] GetOhlcv1d(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
             => this.GetOhlcv1dAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
-
-        /// <summary>Returns end-of-day OHLCV bars for multiple symbols.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbols">Instrument raw symbols (up to 2,000).</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public OhlcvRecordJson[] GetOhlcvEod(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
-            => this.GetOhlcvEodAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
 
         // ================================================================
         // Timeseries — Trades
@@ -575,42 +547,5 @@ namespace Databento.CSharpApiClient
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public ImbalanceRecordJson[] GetImbalance(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
             => this.GetImbalanceAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
-
-        // ================================================================
-        // Timeseries — SymbolMapping
-        // ================================================================
-
-        /// <summary>Returns symbol-mapping records for a single symbol.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbol">Instrument raw symbol.</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param><param name="cancellationToken">Cancellation token.</param>
-        [Obsolete("timeseries.get_range has no symbol_mapping schema, so this always fails with 400. Use ResolveSymbols for symbol mappings.")]
-        public Task<SymbolMappingRecordJson[]> GetSymbolMappingsAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
-            => this.GetGenericRecordsAsync(dataset, new[] { symbol }, Schema.SymbolMapping, startUtc, endUtc, DeserializeSymbolMappingJson, cancellationToken);
-
-        /// <summary>Returns symbol-mapping records for multiple symbols.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbols">Instrument raw symbols (up to 2,000).</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param><param name="cancellationToken">Cancellation token.</param>
-        [Obsolete("timeseries.get_range has no symbol_mapping schema, so this always fails with 400. Use ResolveSymbols for symbol mappings.")]
-        public Task<SymbolMappingRecordJson[]> GetSymbolMappingsAsync(
-            string dataset,
-            IReadOnlyList<string> symbols,
-            DateTimeOffset startUtc,
-            DateTimeOffset endUtc,
-            CancellationToken cancellationToken = default)
-            => this.GetGenericRecordsAsync(dataset, symbols, Schema.SymbolMapping, startUtc, endUtc, DeserializeSymbolMappingJson, cancellationToken);
-
-        /// <summary>Returns symbol-mapping records for a single symbol.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbol">Instrument raw symbol.</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
-        [Obsolete("timeseries.get_range has no symbol_mapping schema, so this always fails with 400. Use ResolveSymbols for symbol mappings.")]
-        public SymbolMappingRecordJson[] GetSymbolMappings(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
-            => this.GetSymbolMappingsAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
-
-        /// <summary>Returns symbol-mapping records for multiple symbols.</summary>
-        /// <param name="dataset">The dataset code.</param><param name="symbols">Instrument raw symbols (up to 2,000).</param>
-        /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
-        [Obsolete("timeseries.get_range has no symbol_mapping schema, so this always fails with 400. Use ResolveSymbols for symbol mappings.")]
-        public SymbolMappingRecordJson[] GetSymbolMappings(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
-            => this.GetSymbolMappingsAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
     }
 }

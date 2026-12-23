@@ -514,30 +514,6 @@ namespace Databento.CSharpApiClient
             return this.GetOhlcvAsync(dataset, symbols, startUtc, endUtc, Schema.Ohlcv1Day, cancellationToken);
         }
 
-        /// <summary>Gets OHLCV end-of-day bar records for a single symbol.</summary>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public Task<OhlcvRecordDbn[]> GetOhlcvEodAsync(
-            string dataset,
-            string symbol,
-            DateTimeOffset startUtc,
-            DateTimeOffset endUtc,
-            CancellationToken cancellationToken = default)
-        {
-            return this.GetOhlcvAsync(dataset, new[] { symbol }, startUtc, endUtc, Schema.OhlcvEod, cancellationToken);
-        }
-
-        /// <summary>Gets OHLCV end-of-day bar records for multiple symbols.</summary>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public Task<OhlcvRecordDbn[]> GetOhlcvEodAsync(
-            string dataset,
-            IReadOnlyList<string> symbols,
-            DateTimeOffset startUtc,
-            DateTimeOffset endUtc,
-            CancellationToken cancellationToken = default)
-        {
-            return this.GetOhlcvAsync(dataset, symbols, startUtc, endUtc, Schema.OhlcvEod, cancellationToken);
-        }
-
         /// <summary>Synchronous convenience wrapper for <see cref="GetOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
         public OhlcvRecordDbn[] GetOhlcv1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
@@ -584,20 +560,6 @@ namespace Databento.CSharpApiClient
         public OhlcvRecordDbn[] GetOhlcv1d(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.GetOhlcv1dAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
-        }
-
-        /// <summary>Synchronous convenience wrapper for <see cref="GetOhlcvEodAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public OhlcvRecordDbn[] GetOhlcvEod(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
-        {
-            return this.GetOhlcvEodAsync(dataset, symbol, startUtc, endUtc).GetAwaiter().GetResult();
-        }
-
-        /// <summary>Synchronous convenience wrapper for <see cref="GetOhlcvEodAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
-        [Obsolete("No Databento dataset serves the ohlcv-eod schema, so this always fails. Use GetOhlcv1d.")]
-        public OhlcvRecordDbn[] GetOhlcvEod(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
-        {
-            return this.GetOhlcvEodAsync(dataset, symbols, startUtc, endUtc).GetAwaiter().GetResult();
         }
 
         // =====================================================================================

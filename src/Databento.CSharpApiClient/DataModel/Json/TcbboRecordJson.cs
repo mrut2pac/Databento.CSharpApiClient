@@ -41,12 +41,6 @@ namespace Databento.CSharpApiClient.DataModel.Json
         [JsonConverter(typeof(FlagsConverter))]
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>Always 0: the tcbbo schema carries no <c>depth</c>.</summary>
-        [Obsolete("The tcbbo schema carries no depth, so this is always 0.")]
-        [JsonPropertyName("depth")]
-        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-        public uint Depth { get; set; }
-
         /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
         [JsonPropertyName("ts_recv")]
         public DateTime TsReceivedUtc { get; set; }
@@ -55,12 +49,6 @@ namespace Databento.CSharpApiClient.DataModel.Json
         [JsonPropertyName("ts_in_delta")]
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public long TsInDelta { get; set; }
-
-        /// <summary>Always 0: the tcbbo schema carries no <c>sequence</c>.</summary>
-        [Obsolete("The tcbbo schema carries no sequence, so this is always 0.")]
-        [JsonPropertyName("sequence")]
-        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
-        public uint Sequence { get; set; }
 
         /// <summary>Consolidated BBO immediately before the trade. Always length 1; use <see cref="Level1"/> for convenient access.</summary>
         [JsonPropertyName("levels")]

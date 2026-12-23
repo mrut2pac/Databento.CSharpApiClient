@@ -38,10 +38,6 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Always 0: the BBO records have no ts_in_delta; DBN reserves these bytes.</summary>
-        [Obsolete("The bbo-1s and bbo-1m records have no ts_in_delta, so this is always 0.")]
-        public int TsInDelta { get; set; }
-
         /// <summary>Venue sequence number for ordering within the same nanosecond.</summary>
         public uint Sequence { get; set; }
 

@@ -186,7 +186,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public async Task ResolveSymbols_UnknownSymbolType_IsRefusedNamingExactlyTheTypesSymbolTypesOffers()
         {
             // symbology.resolve is not billed; refusing a symbology type, it lists the ones it takes, which are what SymbolTypes
-            // offers without [Obsolete]. A type the API adds shows up here.
+            // offers. A type the API adds shows up here.
             this.SkipIfNoApiKey();
             using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
 
@@ -208,7 +208,6 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 .OrderBy(value => value, StringComparer.Ordinal)
                 .ToArray();
             string[] offered = typeof(SymbolTypes).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
-                .Where(field => Attribute.GetCustomAttribute(field, typeof(ObsoleteAttribute)) == null)
                 .Select(field => (string)field.GetRawConstantValue())
                 .OrderBy(value => value, StringComparer.Ordinal)
                 .ToArray();
@@ -1196,29 +1195,6 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
             Assert.NotNull(records);
             Assert.NotEmpty(records);
-        }
-
-        // =====================================================================
-        // Timeseries: SymbolMapping
-        // =====================================================================
-
-        [SkippableFact]
-        public async Task GetSymbolMappings_ApiHasNoSymbolMappingSchema_Refuses()
-        {
-            // why GetSymbolMappings is obsolete: this test fails once the API starts serving the schema
-            this.SkipIfNoApiKey();
-            using DatabentoHistoricalJsonClient client = this.CreateJsonClient();
-
-            DateTimeOffset start = new DateTimeOffset(2025, 9, 5, 0, 0, 0, TimeSpan.Zero);
-            DateTimeOffset end   = new DateTimeOffset(2025, 9, 6, 0, 0, 0, TimeSpan.Zero);
-
-#pragma warning disable CS0618 // exercising the obsolete method on purpose
-            DatabentoHttpException ex = await Assert.ThrowsAsync<DatabentoHttpException>(
-                () => client.GetSymbolMappingsAsync(Datasets.OpraPillar, "SPXW  250908C06475000", start, end));
-#pragma warning restore CS0618
-
-            Assert.Equal(400, ex.StatusCode);
-            Assert.Equal("validation_invalid_parameter", ex.ErrorCase);
         }
 
         // =====================================================================

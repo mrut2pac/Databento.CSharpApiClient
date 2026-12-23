@@ -38,19 +38,11 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// <summary>Message info flags.</summary>
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>Always 0: the cmbp-1 record has no depth; DBN reserves this byte.</summary>
-        [Obsolete("The cmbp-1 record has no depth, so this is always 0.")]
-        public byte Depth { get; set; }
-
         /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
         public DateTime TsReceivedUtc { get; set; }
 
         /// <summary>Nanosecond latency delta from venue receipt to gateway receipt.</summary>
         public int TsInDelta { get; set; }
-
-        /// <summary>Always 0: the cmbp-1 record has no sequence; DBN reserves these bytes.</summary>
-        [Obsolete("The cmbp-1 record has no sequence, so this is always 0.")]
-        public uint Sequence { get; set; }
 
         /// <summary>Consolidated NBBO level after this event.</summary>
         public CbboLevelDbn Level { get; set; }

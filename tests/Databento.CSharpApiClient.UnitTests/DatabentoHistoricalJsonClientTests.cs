@@ -549,27 +549,19 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================
-        // SymbolMapping
+        // API constants
         // =====================================================================
 
         [TestMethod]
-        public void SymbolTypes_TheHistoricalApiTakesOnlyFour_TheRestAreObsolete()
+        public void SymbolTypes_AreTheFourTheHistoricalApiTakes()
         {
             // symbology.resolve refuses any other stype_in or stype_out: "Use any of [instrument_id, raw_symbol, parent, continuous]"
-            System.Reflection.FieldInfo[] constants = typeof(SymbolTypes).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-            string[] usable = constants
-                .Where(field => Attribute.GetCustomAttribute(field, typeof(ObsoleteAttribute)) == null)
+            string[] symbolTypes = typeof(SymbolTypes).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)
                 .Select(field => (string)field.GetRawConstantValue())
                 .OrderBy(value => value, StringComparer.Ordinal)
                 .ToArray();
-            string[] obsolete = constants
-                .Where(field => Attribute.GetCustomAttribute(field, typeof(ObsoleteAttribute)) != null)
-                .Select(field => field.Name)
-                .OrderBy(name => name, StringComparer.Ordinal)
-                .ToArray();
 
-            CollectionAssert.AreEqual(new[] { "continuous", "instrument_id", "parent", "raw_symbol" }, usable);
-            CollectionAssert.AreEqual(new[] { "Isin", "Nasdaq" }, obsolete);
+            CollectionAssert.AreEqual(new[] { "continuous", "instrument_id", "parent", "raw_symbol" }, symbolTypes);
         }
 
         [TestMethod]
@@ -579,54 +571,6 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.AreEqual("processing", BatchJobStates.Processing);
             Assert.AreEqual("done", BatchJobStates.Done);
             Assert.AreEqual("expired", BatchJobStates.Expired);
-        }
-
-        [TestMethod]
-        public void MethodsTheHistoricalApiCannotServe_AreObsolete()
-        {
-            // timeseries.get_range has no symbol_mapping schema, and no dataset lists ohlcv-eod
-            string[] names = { "GetSymbolMappings", "GetSymbolMappingsAsync", "GetOhlcvEod", "GetOhlcvEodAsync" };
-            int checkedMethods = 0;
-            foreach(Type type in new[] { typeof(DatabentoHistoricalJsonClient), typeof(DatabentoHistoricalClient) })
-            {
-                foreach(System.Reflection.MethodInfo method in type.GetMethods())
-                {
-                    if(Array.IndexOf(names, method.Name) >= 0)
-                    {
-                        Assert.IsNotNull(Attribute.GetCustomAttribute(method, typeof(ObsoleteAttribute)), type.Name + "." + method.Name);
-                        checkedMethods++;
-                    }
-                }
-            }
-
-            Assert.AreEqual(12, checkedMethods);
-        }
-
-        [TestMethod]
-        public void PropertiesTheApiNeverSends_AreObsolete()
-        {
-            (Type Type, string Property)[] neverSent =
-            {
-                (typeof(UnitPriceInfo), "UnitPrice"),
-                (typeof(DatasetCondition), "DateGenerated"),
-                (typeof(PublisherInfo), "Name"),
-                (typeof(FieldInfo), "Description"),
-                (typeof(BboRecordJson), "TsInDelta"),
-                (typeof(TcbboRecordJson), "Depth"),
-                (typeof(TcbboRecordJson), "Sequence"),
-                (typeof(Cmbp1RecordJson), "Depth"),
-                (typeof(Cmbp1RecordJson), "Sequence"),
-                (typeof(DataModel.Dbn.BboRecordDbn), "TsInDelta"),
-                (typeof(DataModel.Dbn.TcbboRecordDbn), "Depth"),
-                (typeof(DataModel.Dbn.TcbboRecordDbn), "Sequence"),
-                (typeof(DataModel.Dbn.Cmbp1RecordDbn), "Depth"),
-                (typeof(DataModel.Dbn.Cmbp1RecordDbn), "Sequence"),
-            };
-
-            foreach((Type type, string property) in neverSent)
-            {
-                Assert.IsNotNull(Attribute.GetCustomAttribute(type.GetProperty(property), typeof(ObsoleteAttribute)), type.Name + "." + property);
-            }
         }
 
         // =====================================================================
@@ -1117,19 +1061,6 @@ namespace Databento.CSharpApiClient.UnitTests
             await client.ListBatchJobsAsync();
 
             StringAssert.EndsWith(captured[0].RequestUri.ToString(), "batch.list_jobs");
-        }
-
-        [TestMethod]
-        public async Task ListBatchJobsAsync_ObsoleteOverload_SendsTheStateAsStatesAndNoDataset()
-        {
-            using DatabentoHistoricalJsonClient client = BuildClientCapturingRequest("[]", out List<HttpRequestMessage> captured);
-#pragma warning disable CS0618 // the obsolete overload's forwarding is what is under test
-            await client.ListBatchJobsAsync("XNAS.ITCH", "done");
-            await client.ListBatchJobsAsync("XNAS.ITCH");
-#pragma warning restore CS0618
-
-            StringAssert.EndsWith(captured[0].RequestUri.ToString(), "batch.list_jobs?states=done");
-            StringAssert.EndsWith(captured[1].RequestUri.ToString(), "batch.list_jobs");
         }
 
         [TestMethod]

@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Text.Json.Serialization;
 
@@ -20,10 +19,5 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
         /// </summary>
         [JsonPropertyName("unit_prices")]
         public Dictionary<string, decimal> UnitPrices { get; set; }
-
-        /// <summary>Always 0: the API sends no single price per mode. Use <see cref="UnitPrices"/>.</summary>
-        [Obsolete("metadata.list_unit_prices sends no single price per mode, so this is always 0. Use UnitPrices, keyed by schema.")]
-        [JsonPropertyName("unit_price")]
-        public decimal UnitPrice { get; set; }
     }
 }

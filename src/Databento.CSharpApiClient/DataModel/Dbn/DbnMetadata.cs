@@ -197,14 +197,6 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return metadata;
         }
 
-        /// <summary>The earlier name of <see cref="ReadFromBinaryReader"/>.</summary>
-        /// <param name="binaryReader">A <see cref="BinaryReader"/> positioned at the very start of a DBN stream.</param>
-        [Obsolete("Renamed to ReadFromBinaryReader.")]
-        public static DbnMetadata FromBinaryReader(BinaryReader binaryReader)
-        {
-            return ReadFromBinaryReader(binaryReader);
-        }
-
         /// <summary>
         /// Writes this metadata as the start of a DBN stream, in the layout of its <see cref="Version"/> that <see cref="ReadFromBinaryReader"/> reads:
         /// the <c>DBN</c> prelude, the metadata length and the metadata block, laid out as Databento's encoder lays it out

@@ -22,7 +22,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: |
+            8.0.x
+            11.0.x
 
       - name: Determine version
         id: version

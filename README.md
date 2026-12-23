@@ -3,11 +3,12 @@
 [![NuGet](https://img.shields.io/nuget/v/Databento.CSharpApiClient.svg)](https://www.nuget.org/packages/Databento.CSharpApiClient)
 [![CI](https://github.com/mrut2pac/Databento.CSharpApiClient/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mrut2pac/Databento.CSharpApiClient/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/main/LICENSE)
-[![Databento](https://img.shields.io/badge/Databento-Historical%20API-474BD7)](https://databento.com)
+[![Databento](https://img.shields.io/badge/Databento-Historical%20%7C%20Live%20API-474BD7)](https://databento.com)
 
-C# HTTP client for the [Databento Historical API](https://databento.com/docs/api-reference-historical).
+C# client for the [Databento Historical API](https://databento.com/docs/api-reference-historical) and [Live API](https://databento.com/docs/api-reference-live).
 
-- Timeseries streaming: DBN binary and JSON — full schema coverage (MBO, MBP-1/10, CBBO, BBO, TBBO, TCBBO, CMBP-1, Trades, OHLCV, Status, Imbalance, Statistics, Definitions, Symbol Mapping)
+- Timeseries streaming: DBN binary and JSON — full schema coverage (MBO, MBP-1/10, CBBO, BBO, TBBO, TCBBO, CMBP-1, Trades, OHLCV, Status, Imbalance, Statistics, Definitions)
+- Live data: several schemas and symbol sets in one session, replay, unsubscribing, automatic reconnect with gap replay
 - Metadata: datasets, schemas, fields, publishers, unit prices, conditions, date ranges, record count, cost
 - Symbology: symbol resolution across SType encodings
 - Batch jobs: submit, list, download files
@@ -192,6 +193,8 @@ Poll `GetBatchJobDetailsAsync(job.JobId)` until its `State` is `"done"`, then li
 ## Live data
 
 `DatabentoLiveClient` holds one session of the Live API: connect, subscribe, start, then read one stream of every subscribed schema's records. It needs a live license for the dataset.
+
+The client is verified live on CME Globex (`Datasets.GlbxMdp3`), except its mbo and mbp-10 schemas, which are tested only against made-up streams. It takes any other dataset too, such as OPRA options or equities, and should work with them the same way, but none has been tested live.
 
 ```csharp
 await using var live = new DatabentoLiveClient(new DatabentoLiveOptions { ApiKey = Environment.GetEnvironmentVariable("DATABENTO_API_KEY") });

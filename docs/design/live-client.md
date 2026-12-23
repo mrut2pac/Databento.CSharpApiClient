@@ -110,16 +110,16 @@ public sealed class DatabentoLiveClient : IDisposable, IAsyncDisposable
     public string SessionId { get; }        // after authentication
     public DbnMetadata Metadata { get; }    // after StartAsync
 
-    public Task ConnectAsync(string dataset, CancellationToken ct = default);
+    public Task ConnectAsync(string dataset, CancellationToken cancellationToken = default);
     // start: null = live only; a time = replay from it (by ts_event, inclusive); ReplayWindowStart = everything the gateway still holds (sends start=0)
     public static readonly DateTimeOffset ReplayWindowStart;   // DateTimeOffset.UnixEpoch, sent as 0
-    public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken ct = default);
-    public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken ct = default);
-    public Task<DbnMetadata> StartAsync(CancellationToken ct = default);
-    public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken ct = default);
+    public Task SubscribeAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, DateTimeOffset? start = null, CancellationToken cancellationToken = default);
+    public Task SubscribeWithSnapshotAsync(string schema, string stypeIn, IReadOnlyList<string> symbols, CancellationToken cancellationToken = default);
+    public Task<DbnMetadata> StartAsync(CancellationToken cancellationToken = default);
+    public IAsyncEnumerable<IRecord> ReadAllAsync(CancellationToken cancellationToken = default);
 
-    public Task ReconnectAsync(CancellationToken ct = default);   // new session, same dataset; does not resubscribe
-    public Task ResubscribeAsync(CancellationToken ct = default); // replays subscriptions in order; start per ReconnectReplay
+    public Task ReconnectAsync(CancellationToken cancellationToken = default);   // new session, same dataset; does not resubscribe
+    public Task<bool> ResubscribeAsync(CancellationToken cancellationToken = default); // resends the subscriptions in order; start per ReconnectReplay; whether the gap is replayed
 
     public event EventHandler<LiveReconnectedEventArgs> Reconnected; // raised after an automatic reconnect
 }
@@ -138,8 +138,8 @@ Typed helpers on the mixed stream are not needed: callers pattern-match (`if (re
 - `GatewayHost` (null = derived from dataset), `GatewayPort` (13000).
 - `HeartbeatInterval` (`TimeSpan?`, null = gateway default 30 s; sent as `heartbeat_interval_s`; validated 5–1800 s).
 - `DeliverHeartbeats` (`bool`, default `false`): when false, heartbeat system records are consumed internally; other system records are always delivered.
-- `SlowReaderBehavior` (`Warn` default / `Skip`), sent only when set.
-- `AutoReconnect` (`bool`, default `false`, mirroring C++, which restarts only when asked), `MaxReconnectAttempts` (default 5),
+- `SlowReaderBehavior` (`Warn` / `Skip`), sent only when set; unset, the gateway skips (Databento's docs), for mbp-1, mbp-10, cmbp-1, bbo and cbbo only.
+- `AutoReconnect` (`bool`, default `false`, mirroring C++, which restarts only when asked), `MaxReconnectAttempts` (default 60, below),
   `ReconnectBaseDelay` / `MaxReconnectDelay` (exponential backoff, defaults 1 s / 30 s, as `DatabentoHistoricalOptions` retry delays).
 - `ReconnectSnapshot` (`Resend` default / `None`): whether a reconnect asks again for the snapshot of a subscription made with one (below). Applies to
   automatic reconnects and to `ResubscribeAsync`.
@@ -210,7 +210,7 @@ Symbol-mapping records are always delivered (C++ delivers them).
     failing on the close.
 - Heartbeat timeout, connection reset, EOF → `DatabentoLiveException` (`Reason = HeartbeatTimeout | ConnectionClosed`) from `ReadAllAsync`, unless
   auto-reconnect handles it.
-- Error records (0x15) are delivered as records. Fatal codes (AuthFailed, ApiKeyDeactivated, ConnectionLimitExceeded, InvalidSubscription) are not
+- Error records (0x15) are delivered as records. Fatal codes (AuthFailed, ApiKeyDeactivated, ConnectionLimitExceeded, InvalidSubscription, InternalError, ReplayDataAgedOut) are not
   retried by auto-reconnect: after delivering the record, the following disconnect is raised, not reconnected. The gateway closes the connection after
   a fatal error record (verified: InvalidSubscription for a bad start time or an unsupported snapshot). SymbolResolutionFailed is not fatal: verified
   live, `"Failed to resolve symbol: ZZZZ9"` (code 4) comes alongside the subscription's ack and the good symbols keep streaming.
@@ -227,35 +227,85 @@ Symbol-mapping records are always delivered (C++ delivers them).
   to other control calls, but may run while `ReadAllAsync` is being enumerated, since writes and reads use separate directions of the socket.
  
 - Auto-reconnect: on a retryable failure, reconnect with backoff up to `MaxReconnectAttempts`, resubscribe, start, read the new metadata, then raise
-  `Reconnected` with the time of the failure, the time the stream resumed, the attempt count and whether the gap was replayed, and continue the same
-  `ReadAllAsync` enumeration. When attempts run out, the last failure is thrown.
+  `Reconnected` and continue the same `ReadAllAsync` enumeration. When attempts run out, the last failure is thrown.
+
+### Reconnecting (#89)
+
+**Structure.** Three ways were considered:
+
+- Reset the client's session fields in place: the least code moved, but one forgotten field leaves a session that is half old.
+- An internal `LiveSession` that a reconnect replaces (chosen, 2026-12-22): it holds what belongs to one connection (the streams, the decoder with its symbol map, the silence watchdog, the closed
+  and reading flags). The client keeps what outlives a connection: options, the subscriptions, the replay state and the send lock.
+- A wrapper creating a new client each time: does not fit, since the reconnect calls and the continuing enumeration are on the client itself.
+
+The symbol map goes with the session: the gateway sends a new session's mappings again.
+
+**Behavior.**
+
+- Automatic reconnects happen inside `ReadAllAsync`, on the caller's enumeration; there is no background thread. A failed `ConnectAsync` or `StartAsync` is thrown, not retried.
+- Retried: `HeartbeatTimeout`, `ConnectionClosed` without a fatal error record before it, and in an attempt also a connect or handshake timeout and `GatewayError`. Not retried: `LicenseRequired`,
+  `AuthenticationFailed`, a close after a fatal error record, unreadable data (`InvalidDataException`), cancellation and `Dispose`.
+- The wait before an attempt is never under 1 s, as Databento asks: its gateways close connections that come too fast. Jitter is added on top of the backoff.
+- `MaxReconnectAttempts` defaults to 60, about half an hour at the 30 s maximum delay: the CME gateways restart every Saturday at 02:15 CT, and Databento advises waiting 15 minutes.
+- The attempt count and the backoff start over once a new session has lasted longer than `MaxReconnectDelay`, the silence before a `HeartbeatTimeout` not counted, so a gateway that accepts and
+  drops at once, or says nothing, still runs out of attempts.
+- The client keeps each subscription once all its lines are sent, and resends them in that order. One whose sending failed is not kept: its caller got the exception.
+- Subscribing a symbol again in the same schema and symbology throws `InvalidOperationException` before sending, with or without a start: an older start belongs on the first subscription. It is not
+  skipped silently, since the caller would wait for records that never come. Only the same symbol is caught, not an overlap such as `ES.FUT` with `ESH7`.
+- `SubscribeAsync` with a `start` after `StartAsync` throws `InvalidOperationException` before sending: the gateway replays nothing for a subscription added to a started session.
+- A reconnect holds the send lock, so a `SubscribeAsync` on another thread waits and goes to the new session. One made before the reader has noticed the drop throws, since the caller may be the
+  reader itself, whose next read is what reconnects.
+- `Reconnected` is raised from within the read (possibly on a thread-pool thread), before the new session's first record: `FailedAt`, `ResumedAt`, `Attempts`, `GapReplayed`, `SnapshotReplayed`.
+- By hand: `ReconnectAsync`, `ResubscribeAsync`, `StartAsync`, then a new `ReadAllAsync`. `Reconnected` is not raised; `ResubscribeAsync` returns what `GapReplayed` would say.
+  `ReconnectAsync` during an enumeration throws `InvalidOperationException`, and so does `ResubscribeAsync` after `StartAsync`. When the gateway refuses the replay of a reconnect made by
+  hand, its error record is delivered and the next `ResubscribeAsync` asks for none.
 
 ### Replaying the gap (`ReconnectReplay`)
 
 Intent: fill the gap of a short outage (a network blip, a brief power or internet loss), so a long-running consumer such as MDS sees no
 hole. Long outages are not the target; the gateway's replay window is about 24 hours, far more than needed. Verified live 2026-12-21: a start 23 h
 back replayed; 30 h back was refused with `"Invalid start time. Must be 2026-12-20T10:40:00Z or later, or 0"` (code 5, InvalidSubscription, not
-ReplayDataAgedOut), and the gateway closed the connection; `start=0` asks for the whole window.
+ReplayDataAgedOut), and the gateway closed the connection; `start=0` asks for the whole window. The gateway filters replay on ts_event, inclusively, replays, then sends a system
+record code 3, `"Finished trades replay"`, and continues live. Replayed records are byte-identical to the originals of the same gateway.
 
-- `None` (default, C++ behavior): resubscribing drops start times; records sent while disconnected are lost, and `Reconnected` says so.
-- `FromLastRecord`: each subscription made without a snapshot is resubscribed with `start` = the **ts_event** of the last data record delivered before
-  the failure. Verified live 2026-12-21: the gateway filters replay on ts_event, inclusively (`start` = a record's ts_event replays that record first;
-  `start` = its ts_recv, a little later, leaves it out), replays, then sends a system record code 3, `"Finished trades replay"`, and continues live.
-- Duplicates at the boundary are dropped, not flagged. Since replay goes by ts_event while records arrive in ts_recv order, the
-  client keeps a short window of what it delivered (records whose ts_event is within a second of the newest, by content), and during the replay skips
-  every data record identical, byte for byte, to one in that window. Symbol-mapping and system records are always delivered. Verified live: replayed
-  records are byte-identical to the originals.
-- Subscriptions made with a snapshot (MBO) are not replayed: they get a new snapshot, or none, as `ReconnectSnapshot` says.
-- A start older than the window is refused with code 5 and a closed connection (above), so the client does not send one: when the last record's ts_event
-  is more than 23 hours old it resubscribes without a start, and `Reconnected` reports the gap as lost. Should the gateway still refuse the start
-  ("Invalid start time"), the client reconnects once more without it, likewise reporting the gap lost.
-- With no data record delivered yet, there is nothing to replay from; the subscription's own start (if any) is kept, as in `None`.
-- Live test: drop the connection mid-stream and check that the records around the gap arrive once and in order.
+- `None` (default, C++ behavior): resubscribing drops start times; records sent while disconnected are lost, and `GapReplayed` is false.
+- `FromLastRecord`: each subscription made without a snapshot is resent with a start, tracked **per schema**. One start for all would lose records: a 10:00 one-minute bar arrives at 10:01, so after
+  a drop at 10:00:59, replaying from the last trade would skip it. For the same reason heartbeats do not advance a start.
+  - The gateway filters a replay by ts_event, but quote bars (bbo-1s, bbo-1m, cbbo-1s, cbbo-1m) by ts_recv: their ts_event is the last trade's, hours old for a quiet contract. The start follows
+    the time the gateway filters by.
+  - The start is one second before the newest such time delivered for the schema. Within an instrument records come in strict order; between instruments ts_event does not (up to 0.22 s apart in a
+    day of CME tbbo).
+  - One earlier than 23 h ago is moved to 23 h ago when nothing before that is missing: a definition or a daily bar can be that old, since the client was connected until the failure. When a
+    replay reaching further back was cut short, the start stays, and the gateway refuses it if it no longer holds the records, so the loss is reported.
+  - A schema that has delivered nothing starts from its subscription's own start, or else from 5 s before it was subscribed (the local clock may be fast), which is also the earliest start once
+    nothing older is missing; for bars, from the beginning of the bar then in progress.
+  - A subscription whose replay has not finished when the connection drops again keeps that replay's start, since one instrument may be ahead of another. The gateway sends one
+    `"Finished <schema> replay"` per schema, whatever the number of subscriptions.
+- Duplicates are dropped, not flagged. The client keeps, per schema, publisher and instrument, the time the gateway filters by (above) of the last record delivered, and how
+  many records had it, since several can share one. From a reconnect until the schema's replay finishes, it skips an instrument's records before that position, and as many at it as were
+  delivered. No record bytes are kept, and with `None` nothing is. Symbol-mapping and system records are always delivered.
+- The gap is reported lost (`GapReplayed` false) when the outage itself, counted from the last record or heartbeat read, is longer than 23 h, and the subscriptions are then resent without a start.
+  Should the gateway still refuse a start ("Invalid start time"), or give up a reconnect's replay because its data aged out (ReplayDataAgedOut), the client reconnects once more without any, without
+  using up an attempt; that error record is not delivered. The refusal can come after `Reconnected` was raised, which is then raised again with `GapReplayed` false.
+- Subscriptions made with a snapshot (MBO) are not replayed: they get a new snapshot, or none, as `ReconnectSnapshot` says, and do not count in `GapReplayed`.
+- The position is not kept by ts_recv: each gateway stamps its own, and ts_in_delta with it, so a record replayed by another gateway may carry another one (verified live 2026-12-22, two sessions
+  side by side; quote bars, whose ts_recv is the bar's end, were identical). Within an instrument ts_event never stepped back in 5.4 million cached records (CME tbbo, OPRA tcbbo and statistics).
+- Databento's recovery article describes the same scheme (last position and count per schema and instrument, bbo and cbbo by ts_recv), but starts from the lowest position of any instrument. That would
+  replay hours for one quiet contract, so the client starts from the newest, less one second.
+- Known limits: a record of one instrument whose time is more than a second behind the schema's newest is missed if it was due during the outage; so is a bar that began over 23 h ago. When two
+  subscriptions of a schema overlap through different symbols (`ES.FUT` and `ESH7`) and the later one's replay from an older start is cut by a drop, the rest of that older part is skipped.
+- Verified live 2026-12-22 (ESH7, NQH7 and quiet ES and NQ contracts, a replay of 4 minutes): bbo-1s replayed by ts_recv, with ts_event up to 4.5 hours before the start; an ohlcv-1m start inside a
+  minute left that minute's bar out; two trades subscriptions got one `"Finished trades replay"`; each instrument's records came in ts_recv order, 1,249 trades sharing it with the one before.
+- Verified live 2026-12-22 (trades, tbbo and bbo-1s of ESH7 and NQH7): the connection was cut mid-stream and came back after 18 s, beside a second session that stayed up. Every record was read
+  once and in the same order as on that session, the 263 ESH7 and 240 NQH7 trades of the outage among them, ts_recv and ts_in_delta aside.
+
+### Closing
+
 - Cancellation of `ReadAllAsync` or `Dispose` closes the socket; a disposed client cannot be restarted (C++ `Stop`).
 
 ## Testing
 
-- Unit: an internal connection factory (`Func<host, port, ct, Task<Stream>>`) lets tests supply a fake duplex stream. Cover greeting parse, CRAM response
+- Unit: an internal connection factory (`Func<host, port, cancellationToken, Task<Stream>>`) lets tests supply a fake duplex stream. Cover greeting parse, CRAM response
   (known challenge/key → known hash), auth line contents and options, auth failure, subscribe framing incl. 500-symbol chunking and `is_last`, snapshot
   frame, `start_session`, metadata then mixed records dispatched by rtype, symbol mapping → `Symbol`, heartbeat consumed vs delivered, heartbeat timeout
   (short interval), error record delivery, tbbo+mbp-1 rejection, auto-reconnect with resubscribe and the `Reconnected` event, cancellation closes the
@@ -295,7 +345,7 @@ ReplayDataAgedOut), and the gateway closed the connection; `start=0` asks for th
 - mbo and mbp-10: not covered by the Standard plan, which has them historical only (error records `"Not authorized for mbo schema"`,
   `"Not authorized for mbp-10 schema"`), so the snapshot's shape (snapshot flag, last-record flag, a `ReplayCompleted` or
   other system record after it) and MBO in general are built from DBN's documentation and the C++ client, and unit-tested only.
-- Not exercised: slow-reader warnings and skips, `ts_out`, 500-symbol chunking (only 2-symbol subscriptions were sent), reconnect under a real drop.
+- Not exercised: slow-reader warnings and skips, `ts_out`, 500-symbol chunking (only 2-symbol subscriptions were sent), a refused replay after a reconnect, a gateway restart.
 
 - Done in #83: `DbnSType` now has DBN's values, which the live mapping records confirm; `SymbolMappingRecordDbn` exposes it.
 

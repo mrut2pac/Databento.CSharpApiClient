@@ -36,7 +36,7 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// What the gateway does when the client reads more slowly than it sends, sent as <c>slow_reader_behavior</c> only when set. Default: <see langword="null"/>, the gateway's own,
-        /// which warns.
+        /// which skips records of mbp-1, mbp-10, cmbp-1 and the bbo and cbbo schemas to catch up, and says so with an error record; set <see cref="SlowReaderBehavior.Warn"/> to keep every record.
         /// </summary>
         public SlowReaderBehavior? SlowReaderBehavior { get; set; }
 
@@ -51,6 +51,39 @@ namespace Databento.CSharpApiClient
 
         /// <summary>Longest wait for the whole authentication, from the gateway's greeting to its reply. Default: 30 seconds.</summary>
         public TimeSpan AuthTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// Whether <see cref="DatabentoLiveClient.ReadAllAsync"/> connects again by itself when the connection drops or goes silent, sends the subscriptions again and reads on, raising
+        /// <see cref="DatabentoLiveClient.Reconnected"/>. Default: <see langword="false"/>, so the failure is thrown. A session the gateway ended with an error is not retried.
+        /// </summary>
+        public bool AutoReconnect { get; set; }
+
+        /// <summary>
+        /// Most attempts to connect again before the last failure is thrown, counted anew once a session has held longer than <see cref="MaxReconnectDelay"/>.
+        /// Default: 60, about half an hour at the default delays, which outlasts the gateways' weekly restart.
+        /// </summary>
+        public int MaxReconnectAttempts { get; set; } = 60;
+
+        /// <summary>
+        /// Wait before the first attempt to connect again, doubled for each one after it. Default: 1 second, also the least, since the gateway refuses connections that come too fast.
+        /// Up to a quarter more is added at random, so that clients dropped together do not come back together.
+        /// </summary>
+        public TimeSpan ReconnectBaseDelay { get; set; } = TimeSpan.FromSeconds(1);
+
+        /// <summary>Longest wait before an attempt to connect again, before the random part is added. Default: 30 seconds.</summary>
+        public TimeSpan MaxReconnectDelay { get; set; } = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// Whether the records sent while disconnected are replayed after a reconnect, automatic or by <see cref="DatabentoLiveClient.ResubscribeAsync"/>.
+        /// Default: <see cref="ReconnectReplay.None"/>, so they are lost.
+        /// </summary>
+        public ReconnectReplay ReconnectReplay { get; set; } = ReconnectReplay.None;
+
+        /// <summary>
+        /// Whether subscriptions made with a snapshot ask for a new one after a reconnect, automatic or by <see cref="DatabentoLiveClient.ResubscribeAsync"/>.
+        /// Default: <see cref="ReconnectSnapshot.Resend"/>.
+        /// </summary>
+        public ReconnectSnapshot ReconnectSnapshot { get; set; } = ReconnectSnapshot.Resend;
 
         /// <summary>
         /// A copy of these options, which a client keeps, so changes made to these after the client was built do not reach it. Every property is copied, those added later too; a shallow copy is

@@ -17,7 +17,12 @@ namespace Databento.CSharpApiClient
         /// <summary>Value sent in the <c>User-Agent</c> header. Defaults to <c>DatabentoClient/1.0</c>.</summary>
         public string UserAgent { get; set; } = DatabentoConstants.DefaultHistoricalUserAgent;
 
-        /// <summary>Per-request HTTP timeout. Default: 5 minutes (suitable for large timeseries fetches).</summary>
+        /// <summary>
+        /// The longest a request waits for the server: for the response's headers, and then for each next piece of its body. Default: 5 minutes. It does not limit the whole download, so a large one
+        /// that keeps coming is never cut off, and the time the caller spends between reads does not count. A successful response whose body stalls throws <see cref="TimeoutException"/>; headers
+        /// that do not come throw <see cref="System.Threading.Tasks.TaskCanceledException"/>, as <see cref="System.Net.Http.HttpClient"/> does.
+        /// A client given its own transport leaves the timeout to it.
+        /// </summary>
         public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(5);
 
         /// <summary>Maximum number of automatic retries on transient HTTP errors (429, 5xx). Default: 3. Values below 0 are treated as 0.</summary>

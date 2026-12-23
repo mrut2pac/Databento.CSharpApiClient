@@ -383,13 +383,17 @@ namespace Databento.CSharpApiClient
             return DatabentoHttpException.CreateFromResponse(statusCode, body);
         }
 
+        /// <summary>
+        /// Reads a response's whole body. A failure to read an error response's body gives an empty one, since its status says what went wrong; a failure to read a successful response's
+        /// body is thrown.
+        /// </summary>
         private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)
         {
             try
             {
                 return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
             }
-            catch
+            catch when(!response.IsSuccessStatusCode)
             {
                 return string.Empty;
             }

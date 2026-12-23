@@ -245,13 +245,15 @@ It tries 60 times, about 1 to 30 seconds apart, unless `MaxReconnectAttempts`, `
 var options = new DatabentoHistoricalOptions
 {
     ApiKey        = Environment.GetEnvironmentVariable("DATABENTO_API_KEY"),
-    Timeout       = TimeSpan.FromMinutes(10),  // default 5m
+    Timeout       = TimeSpan.FromMinutes(10),  // default 5m, for each wait
     MaxRetries    = 3,                          // default 3
     RetryBaseDelay = TimeSpan.FromSeconds(1),  // default 1s
     MaxRetryDelay  = TimeSpan.FromSeconds(30), // default 30s
     Compression    = DataCompression.Zstd,     // default: each client's own
 };
 ```
+
+`Timeout` is the longest a request waits for the server: for the response's headers, and then for each next piece of its body. It does not limit the whole download, so a large one that keeps coming is never cut off. A successful response whose body stalls for that long throws `TimeoutException`.
 
 `Compression` is the compression timeseries responses are asked for in (the API's `compression` parameter); the clients decompress them as they read. Left unset, `DatabentoHistoricalClient` asks for zstd, since the API sends DBN uncompressed otherwise: an hour of SPY trades came as 601 KB rather than 1.86 MB. `DatabentoHistoricalJsonClient` asks for none, as JSON is gzipped by the transport (`RequestCompressedResponses`) about as small: 1.05 MB gzipped against 1.11 MB with zstd for the same hour.
 

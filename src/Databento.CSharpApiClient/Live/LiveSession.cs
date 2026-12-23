@@ -82,7 +82,9 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets the schemas subscribed on this session, those unsubscribed since included: records of theirs may still come.</summary>
         public HashSet<string> SubscribedSchemas { get; } = new HashSet<string>(StringComparer.Ordinal);
 
-        /// <summary>Gets or sets whether an unsubscribe request was sent on this session, after which an <see cref="LiveErrorCode.InvalidSubscription"/> may be about it and not end the session.</summary>
+        /// <summary>
+        /// Gets or sets whether an unsubscribe request was sent on this session, after which an <see cref="LiveErrorCode.InvalidSubscription"/> may be about it and not end the session.
+        /// </summary>
         public bool HasUnsubscribed { get; set; }
 
         /// <summary>

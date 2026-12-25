@@ -1,6 +1,6 @@
 # Live quote feed (`DatabentoLiveQuoteFeed`) - design
 
-Status: approved 2026-12-25, being built. Issue: [#112](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/112).
+Status: approved 2026-12-25 and built, except for what "Still to check" below lists. Issue: [#112](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/112).
 
 ## Intent
 
@@ -13,7 +13,7 @@ session starts. This class does that work and gives a stream of quotes.
 - Subscribe a symbol at any time and get its quotes at once, with its totals as soon as they are worked out.
 - Never give a wrong total: until the totals are complete they are `null`.
 - A symbol added later, or its replay failing, does not disturb the symbols already subscribed.
-- `DatabentoLiveClient` stays one gateway session, for callers who want records. Its only change is a new `Disconnected` event beside its `Reconnected`, which the feed needs and its other callers lack too.
+- `DatabentoLiveClient` stays one gateway session, for callers who want records. Its only change is a new `Disconnected` event beside its `Reconnected`, which its callers lack. The feed does not use it: it reads the client itself, and so sees a loss first.
 
 Not goals: every past trade of a symbol added late, order books, venue calendars, and totals that match another vendor's to the lot.
 
@@ -57,6 +57,9 @@ The caller chooses who reconnects, with `DatabentoLiveOptions.AutoReconnect`, `f
 
 - `ReconnectAsync` is one call: the feed keeps its symbols, so it subscribes them itself. It also brings back a feed whose attempts ran out, or whose read was canceled. It is called once the read has
   ended, and throws while one is under way, so not from the event's handler.
+- The feed reconnects with a new `DatabentoLiveClient` for each session rather than with the client's own `AutoReconnect`, which would subscribe a continuous symbol again and might get another contract.
+- A symbol subscribed while the feed reconnects by itself goes to the new session. With no session, and none on its way, subscribing throws.
+- Canceling a read closes the session without an event, as the caller asked for it; `ConnectionStatus` is then `Disconnected`.
 - Either way the totals are rebuilt as on subscribing.
 - `Disconnected` is raised as soon as the loss is noticed, before any wait, and once for each outage, not for each attempt. A caller can mark its quotes as stale, or turn to another source.
 - The event's data are `Status`, `Failure` (`null` for `Connected`) and `LastHeardAt`, when the main session was last heard from. The property changes before the event is raised. `Dispose` raises none.
@@ -77,6 +80,7 @@ The caller chooses who reconnects, with `DatabentoLiveOptions.AutoReconnect`, `f
   for the contract. It gives each update once for each symbol subscribed, the same but for `RequestedSymbol`, so a caller finds the quotes under the symbol it asked for.
   - The second of them needs no replay: it takes over the contract's totals as they are.
   - Unsubscribing one of them only stops its quotes. The gateway is told once the last is unsubscribed, since taking `ESH7` off there ends an `ES.v.0` subscription as well.
+- A symbol unsubscribed before its contract is known is taken off at the gateway once it is. Contracts are also taken off only while no symbol's contract is unknown, since that may be the same one.
 - Checked live 2026-12-25: `ES.v.0`, `ES.c.0` and `NQ.v.0` added to a started session were mapped to `ESH7`, `ESH7` and `NQH7`, and an instrument ID was taken on a started session and in a replay.
 
 ### `Quote`
@@ -198,6 +202,7 @@ too, which a bar does not show. And a dataset covers certain venues only: the vo
 
 - The past always comes from a replay of `ohlcv-1s`, whatever the granularity, so there is one replay to get right.
 - There is no `OneMinute` from `bbo-1m`: the totals would still need `ohlcv-1s`, so it would save little, and a caller can take the latest `OneSecond` quote each minute. It can be added later.
+- `OneSecond` gives a contract's quote on the gateway's end-of-interval record for `bbo-1s`, which follows the second's records, so there is one quote a second and not one for each record.
 - With `EveryTrade` and `EveryChange` the live trades go into the totals themselves, so the high is never below the last trade, as it could be for up to a second with bars.
 - With `EveryTrade` the bid and ask are those just before the trade, and stay so until the next one: for a quiet contract they may be old, and nothing comes before its first trade. A caller who needs
   the bid and ask at all times takes `OneSecond` or `EveryChange`.
@@ -238,7 +243,8 @@ bars exactly; grouped by `ts_event`, 16 bars were different.
 Invented example: acknowledged at 11:00:05.3, so the cut is 11:00:07. The second session gives every bar up to and including 11:00:06, the main session 11:00:07 and later. No bar can count twice
 or be missed, without comparing records, and the bar in progress on subscribing comes whole from the replay.
 
-Every subscription goes this way, the first ones too, so there is one path to test. One second session runs at a time; symbols added while it runs share the next one. The feed so never has more than
+Every subscription goes this way, the first ones too, so there is one path to test. One second session runs at a time; symbols added while it runs share the next one. It starts once every subscription sent so far is
+acknowledged, so symbols subscribed one right after another share it too. The feed so never has more than
 two sessions open, of the 10 a team has for each dataset on the Standard plan.
 
 ### A reset
@@ -273,8 +279,10 @@ back 7 days at most, and the gateway keeps bars no longer than that. `TotalsRese
 
 ### Reading
 
-As in `DatabentoLiveClient`, there is no background thread: both sessions are read within `ReadQuotesAsync`. A caller that stops reading for long falls behind.
+As in `DatabentoLiveClient`, the main session is read within `ReadQuotesAsync` and by nothing else, so a caller that stops reading for long falls behind.
 Its quotes are then late until it has caught up, which `CombineChanges` makes quick for `EveryChange`. The totals stay right, since nothing they are made from is ever skipped.
+
+The second session is started from within `ReadQuotesAsync` and then read on the thread pool, so adding up a day's bars does not hold up the quotes. Its totals are handed over within `ReadQuotesAsync`.
 
 ## Known limits
 
@@ -317,11 +325,21 @@ Its quotes are then late until it has caught up, which `CombineChanges` makes qu
 - The most `mbp-1` records of the two contracts within one second were 10,493, in the first two minutes after each of 13 openings of the US stock market (2026-12-07 to 2026-12-23) and after 14:00 on
   2026-12-09 and 08:30 on 2026-12-10, New York time. That is about 10 ms of processor time.
 
+2026-12-25, with the market closed for the holiday:
+
+- A subscription is acknowledged with the gateway's time, then come its mapping records, which name the symbol as it was sent. A symbol that does not resolve gives an error for each schema, before the
+  acknowledgment.
+- The end-of-interval record comes every second although nothing trades, and in a replay without a gap from the past to the present. So the cut is reached, and the totals are worked out, on a closed
+  market too.
+- The feed itself, with resets that leave out the holiday's, gave the last session's totals for two contracts: about 5 s after subscribing, of which 2 s are the cut's. They were the same after unsubscribing
+  and subscribing again and on another feed. A second name of a contract, a name subscribed again while another one held the contract, an unknown symbol, and `ReconnectAsync` after a canceled read did as
+  described above.
+
 So the past bars come from the live replay. `ohlcv-1s` alone is chosen over `ohlcv-1m` with `ohlcv-1s` for the last minutes: that saves about 2 s for each addition, while quotes flow already, and costs a second
 schema and a second boundary to join. It is an internal choice, which can change without the caller noticing.
 
 Still to check while the market trades, before building on it: that the replay goes over to live without leaving out the bar in progress, without which the cut needs another rule and this design comes
-back for review; that the one-second bars of two sessions side by side are the same, second by second, which tells how often a trade could fall on the wrong side of the cut; and the totals against another vendor's, for two contracts.
+back for review; that the one-second bars of two sessions side by side are the same, second by second, which tells how often a trade could fall on the wrong side of the cut; the totals against another vendor's, for two contracts; and whether a session stays connected through the weekly restart.
 
 ## Testing
 
@@ -331,7 +349,7 @@ Unit tests on the fake gateway, for each granularity where it matters: the cut (
 
 ## Steps
 
-1. The live checks still open.
-2. `Quote`, `QuoteOptions`, `ITotalsResets`, `TotalsResets` with the ready-made ones, and the totals, which need no gateway.
-3. The feed on the fake gateway, then the live test.
-4. README, CHANGELOG and this document's status.
+1. `Quote`, `QuoteOptions`, `ITotalsResets`, `TotalsResets` with the ready-made ones, and the totals, which need no gateway: done.
+2. The feed on the fake gateway: done.
+3. README and CHANGELOG: done.
+4. The live checks still open, then the live test.

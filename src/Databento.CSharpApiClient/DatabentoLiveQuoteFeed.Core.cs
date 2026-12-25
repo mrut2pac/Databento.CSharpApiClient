@@ -253,16 +253,20 @@ namespace Databento.CSharpApiClient
                 }
             }
 
-            try
+            foreach(string instrumentId in instrumentIds)
             {
-                foreach(string schema in this.ContractSchemas)
+                try
                 {
-                    await currentSession.Client.UnsubscribeAsync(schema, SymbolTypes.InstrumentId, instrumentIds).ConfigureAwait(false);
+                    foreach(string schema in this.ContractSchemas)
+                    {
+                        await currentSession.Client.UnsubscribeAsync(schema, SymbolTypes.InstrumentId, new[] { instrumentId }).ConfigureAwait(false);
+                    }
                 }
-            }
-            catch(Exception ex) when(ex is DatabentoLiveException || ex is InvalidOperationException)
-            {
-                // the session is closing, which the read tells of, or the client no longer lists a contract its symbol was subscribed for anew; records that still come are not the feed's
+                catch(Exception ex) when(ex is DatabentoLiveException || ex is InvalidOperationException)
+                {
+                    // the session is closing, which the read tells of, or the client no longer lists the contract, since its symbol was subscribed again and is another one now;
+                    // records that still come for it are left out
+                }
             }
         }
 
@@ -317,14 +321,19 @@ namespace Databento.CSharpApiClient
                 lock(this.stateLock)
                 {
                     ObjectDisposedException.ThrowIf(this.isDisposed, this);
-                    this.TakeFinishedReplay();
                     bool hasRecord = false;
-                    IRecord record = null;
                     if(currentSession.Failure == null)
                     {
+                        // a failure in taking what was read, as when the caller's resets have none left, ends the session like one of the connection, rather than leaving totals half done
                         try
                         {
-                            hasRecord = currentSession.TryReadRecord(out record);
+                            this.TakeFinishedReplay();
+                            hasRecord = currentSession.TryReadRecord(out IRecord record);
+                            if(hasRecord)
+                            {
+                                this.recordsSincePause++;
+                                this.TakeRecord(currentSession, record);
+                            }
                         }
                         catch(Exception ex)
                         {
@@ -334,13 +343,7 @@ namespace Databento.CSharpApiClient
 
                     failure = currentSession.Failure;
 
-                    if(hasRecord)
-                    {
-                        this.recordsSincePause++;
-                        this.TakeRecord(currentSession, record);
-                    }
-
-                    if(!hasRecord || this.recordsSincePause >= RecordsBetweenQuotes)
+                    if(!hasRecord || failure != null || this.recordsSincePause >= RecordsBetweenQuotes)
                     {
                         this.recordsSincePause = 0;
                         if(this.quoteOptions.Granularity == QuoteGranularity.EveryChange || failure != null)
@@ -450,12 +453,30 @@ namespace Databento.CSharpApiClient
         /// <summary>Tells of a failed session, and opens another if the options say so; else throws the failure.</summary>
         private async Task RecoverAsync(QuoteFeedSession failedSession, Exception failure, CancellationToken cancellationToken)
         {
+            try
+            {
+                await this.RecoverOrThrowAsync(failedSession, failure, cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                // also when a handler threw or the wait for the lock was canceled, or later symbols would wait for a session that does not come
+                this.isReconnecting = false;
+            }
+        }
+
+        private async Task RecoverOrThrowAsync(QuoteFeedSession failedSession, Exception failure, CancellationToken cancellationToken)
+        {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
             DateTimeOffset? lastHeardAt = failedSession.Client.LastSession.LastHeardAt;
             bool isReconnecting = this.options.AutoReconnect && LiveRetryPolicy.IsConnectionLoss(failedSession.Client.LastSession, failure);
             this.isReconnecting = isReconnecting;
             this.isConnected = false;
             failedSession.Close();
+            lock(this.stateLock)
+            {
+                this.replay?.Cancel();
+            }
+
             this.ConnectionStatusChanged?.Invoke(this, new LiveConnectionStatusChangedEventArgs(LiveConnectionStatus.Disconnected, failure, lastHeardAt));
             if(!isReconnecting)
             {
@@ -756,7 +777,9 @@ namespace Databento.CSharpApiClient
             foreach(QuoteContract contract in finishedReplay.Contracts.Where(this.IsCurrent))
             {
                 QuoteTotals totals = finishedReplay.TotalsOf(contract);
-                contract.SetTotals(totals ?? new QuoteTotals(this.priceSchedule, this.volumeSchedule, contract.AcknowledgedAt.Value, isComplete: false));
+
+                // from the cut, since the live updates before it were left to the replay: a reset before it does not make the totals complete
+                contract.SetTotals(totals ?? new QuoteTotals(this.priceSchedule, this.volumeSchedule, contract.Cut, isComplete: false));
                 if(totals == null)
                 {
                     string message = finishedReplay.ErrorOf(contract) ?? finishedReplay.Failure.Message;

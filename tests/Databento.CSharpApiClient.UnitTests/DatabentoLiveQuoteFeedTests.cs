@@ -498,6 +498,75 @@ namespace Databento.CSharpApiClient.UnitTests
             AssertTotals(await harness.NextAsync(), 103, 104, 103, 5);
         }
 
+        [TestMethod]
+        public async Task ReplayAttemptsRunOut_ToldOnce()
+        {
+            await using Harness harness = new Harness(new QuoteOptions(), maxReconnectAttempts: 1);
+            harness.AddGateway();
+            harness.AddUnreachable();
+            harness.AddUnreachable();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+
+            Assert.AreEqual(QuoteTotalsStatus.Unavailable, (await harness.NextAsync()).TotalsStatus);
+            Assert.AreEqual(QuoteSubscriptionFault.TotalsUnavailable, harness.Faults.Single().Fault);
+            Assert.AreEqual(1, harness.Delays.Count);
+        }
+
+        [TestMethod]
+        public async Task ReplayRefused_AResetBeforeTheCut_DoesNotCompleteTheTotals()
+        {
+            // the reset is 1 second in and the cut 2, so the live updates of the second between them were left to the replay
+            DailyReset[] resets = { new DailyReset(new TimeOnly(14, 30, 1)) };
+            await using Harness harness = new Harness(new QuoteOptions { TotalsResets = new TotalsResets("UTC", resets, resets) });
+            Gateway main = harness.AddGateway();
+            Gateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            main.Send(Bar(Esh7, 1, 90, 90, 90, 20));
+            replay.Send(LiveStreamBuilder.Error(3, "Invalid start time.", LiveErrorCode.InvalidSubscription, isLast: true));
+            replay.End();
+            await harness.NextAsync();
+
+            main.Send(Bar(Esh7, 2, 101, 102, 101, 30), EndOfInterval("bbo-1s", 3));
+            Quote quote = await harness.NextAsync();
+            Assert.AreEqual(QuoteTotalsStatus.Unavailable, quote.TotalsStatus);
+            Assert.IsNull(quote.Volume);
+        }
+
+        [TestMethod]
+        public async Task ResetsRunOut_EndsTheReadLoudly()
+        {
+            RunningOutResets resets = new RunningOutResets();
+            await using Harness harness = new Harness(new QuoteOptions { TotalsResets = resets }, autoReconnect: true);
+            harness.AddGateway();
+            await harness.Feed.ConnectAsync(Datasets.GlbxMdp3);
+            resets.HasRunOut = true;
+            await harness.Feed.SubscribeQuotesAsync("ESH7");
+            await harness.NextAsync();
+
+            await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.NextAsync());
+            Assert.AreEqual(LiveConnectionStatus.Disconnected, harness.StatusChanges.Last().Status);
+            Assert.AreEqual(2, harness.StatusChanges.Count);
+        }
+
+        [TestMethod]
+        public async Task UnsubscribedDuringAReplay_ClosesIt()
+        {
+            await using Harness harness = new Harness(new QuoteOptions());
+            harness.AddGateway();
+            Gateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            await harness.AssertNoQuoteAsync();
+            await harness.UntilAsync(() => replay.SubscriptionsTo("ohlcv-1s").Count == 1);
+
+            await harness.Feed.UnsubscribeQuotesAsync("ESH7");
+            await harness.UntilAsync(() => replay.Stream.IsDisposed);
+            await harness.AssertNoQuoteAsync();
+            Assert.AreEqual(0, harness.Faults.Count);
+        }
+
         // =====================================================================
         // Connection
         // =====================================================================
@@ -626,6 +695,66 @@ namespace Databento.CSharpApiClient.UnitTests
 
             CollectionAssert.AreEquivalent(new[] { "ESH7", "NQH7" }, new[] { (await harness.NextAsync()).RequestedSymbol, (await harness.NextAsync()).RequestedSymbol });
             Assert.AreEqual(2, second.SubscriptionsTo("bbo-1s").Count);
+        }
+
+        [DataTestMethod]
+        [DataRow(true)]
+        [DataRow(false)]
+        public async Task DisconnectedHandler_CancelsOrThrows_LaterSubscriptionsAreSent(bool isCanceling)
+        {
+            await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false }, autoReconnect: true);
+            Gateway first = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            using CancellationTokenSource cancellation = new CancellationTokenSource();
+            EventHandler<LiveConnectionStatusChangedEventArgs> handler = (sender, eventArgs) =>
+            {
+                if(!isCanceling)
+                {
+                    throw new NotSupportedException("handler");
+                }
+
+                cancellation.Cancel();
+            };
+            harness.Feed.ConnectionStatusChanged += handler;
+            first.End();
+            Func<Task> read = async () =>
+            {
+                await foreach(Quote quote in harness.Feed.ReadQuotesAsync(cancellation.Token))
+                {
+                }
+            };
+            if(isCanceling)
+            {
+                await Assert.ThrowsExceptionAsync<OperationCanceledException>(read);
+            }
+            else
+            {
+                await Assert.ThrowsExceptionAsync<NotSupportedException>(read);
+            }
+
+            harness.Feed.ConnectionStatusChanged -= handler;
+            await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Feed.SubscribeQuotesAsync("NQH7"));
+
+            Gateway second = harness.AddGateway();
+            await harness.Feed.ReconnectAsync();
+            await harness.Feed.SubscribeQuotesAsync("NQH7");
+            CollectionAssert.AreEqual(new[] { "ESH7", "NQH7" }, new[] { (await harness.NextAsync()).RequestedSymbol, (await harness.NextAsync()).RequestedSymbol });
+            Assert.AreEqual(2, second.SubscriptionsTo("bbo-1s").Count);
+        }
+
+        [TestMethod]
+        public async Task SubscribedOnALostConnection_BeforeItIsNoticed_GoesToTheNewSession()
+        {
+            await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false }, autoReconnect: true);
+            Gateway first = harness.AddGateway();
+            harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            first.Stream.FailWrites = true;
+
+            await harness.Feed.SubscribeQuotesAsync("NQH7");
+            CollectionAssert.AreEquivalent(new[] { "ESH7", "NQH7" }, new[] { (await harness.NextAsync()).RequestedSymbol, (await harness.NextAsync()).RequestedSymbol });
+            Assert.AreEqual(2, harness.Connections);
         }
 
         [TestMethod]
@@ -1043,6 +1172,24 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 this.enumerator ??= this.Feed.ReadQuotesAsync().GetAsyncEnumerator();
                 return this.waitingMove ??= this.enumerator.MoveNextAsync().AsTask();
+            }
+        }
+
+        /// <summary>CME Globex's resets, until the test says there are no more.</summary>
+        private sealed class RunningOutResets : ITotalsResets
+        {
+            public bool HasRunOut { get; set; }
+
+            public TimeZoneInfo TimeZone => TotalsResets.CmeGlobex.TimeZone;
+
+            public IReadOnlyList<TimeOnly> GetPriceResets(DateOnly date)
+            {
+                return this.HasRunOut ? Array.Empty<TimeOnly>() : TotalsResets.CmeGlobex.GetPriceResets(date);
+            }
+
+            public IReadOnlyList<TimeOnly> GetVolumeResets(DateOnly date)
+            {
+                return this.GetPriceResets(date);
             }
         }
 

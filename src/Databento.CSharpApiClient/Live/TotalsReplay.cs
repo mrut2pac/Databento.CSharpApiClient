@@ -64,9 +64,10 @@ namespace Databento.CSharpApiClient.Live
             this.Completion = Task.Run(this.ReplayWithRetriesAsync);
         }
 
+        /// <summary>Ends the replay, on the thread pool: what waits for it must not go on within the caller, which may hold the feed's locks.</summary>
         public void Cancel()
         {
-            this.cancellation.Cancel();
+            _ = this.cancellation.CancelAsync();
         }
 
         /// <summary>The contract's totals, or <see langword="null"/> if they could not be worked out.</summary>

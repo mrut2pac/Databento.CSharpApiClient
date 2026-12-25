@@ -91,12 +91,18 @@ namespace Databento.CSharpApiClient
         /// Raised when the connection is lost or made. <see cref="LiveConnectionStatus.Disconnected"/> comes once for each loss, as soon as it is noticed, from within the read of the quotes and so
         /// possibly on a thread-pool thread: before the first wait to reconnect with <see cref="DatabentoLiveOptions.AutoReconnect"/>, else before the read throws. It is not raised when the caller
         /// cancels the read or disposes the feed. A connection that only goes silent is noticed after <see cref="DatabentoLiveOptions.HeartbeatInterval"/> and 5 seconds.
+        /// <see cref="ReconnectAsync"/> on a feed that is still connected closes that session without an event, and raises only <see cref="LiveConnectionStatus.Connected"/> for the new one.
         /// </summary>
+        /// <remarks>
+        /// An exception a handler throws comes out of the call that raised the event. Out of the read on a loss, it leaves the feed disconnected, for <see cref="ReconnectAsync"/>; on a connection
+        /// made, the feed stays connected.
+        /// </remarks>
         public event EventHandler<LiveConnectionStatusChangedEventArgs> ConnectionStatusChanged;
 
         /// <summary>
         /// Raised when the gateway does not know a symbol, or its totals could not be worked out, from within the read of the quotes and so possibly on a thread-pool thread. The other symbols go on.
         /// </summary>
+        /// <remarks>An exception a handler throws ends the read and leaves the session open, so the quotes can be read again.</remarks>
         public event EventHandler<QuoteSubscriptionFaultedEventArgs> SubscriptionFaulted;
 
         /// <summary>Gets whether the feed is connected. Any thread may ask.</summary>
@@ -176,14 +182,19 @@ namespace Databento.CSharpApiClient
             await this.controlLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
-                this.ThrowIfReading();
-                if(this.session == null)
+                // in one step, so no read begins in between
+                lock(this.stateLock)
                 {
-                    throw new InvalidOperationException("Connect the feed before reconnecting it.");
+                    this.ThrowIfReading();
+                    if(this.session == null)
+                    {
+                        throw new InvalidOperationException("Connect the feed before reconnecting it.");
+                    }
+
+                    lastHeardAt = this.session.Client.LastSession?.LastHeardAt;
+                    this.CloseSession();
                 }
 
-                lastHeardAt = this.session.Client.LastSession?.LastHeardAt;
-                this.CloseSession();
                 this.reconnectAttempts = 0;
                 await this.OpenSessionAsync(cancellationToken).ConfigureAwait(false);
             }
@@ -210,6 +221,7 @@ namespace Databento.CSharpApiClient
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
             QuoteSymbol newSymbol = ToQuoteSymbol(symbol);
+            newSymbol.Subscription = new QuoteSubscription { Symbols = new[] { newSymbol } };
             await this.controlLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
@@ -240,14 +252,21 @@ namespace Databento.CSharpApiClient
                 try
                 {
                     // an earlier subscription may still hold at the gateway, for another symbol of the same contract
-                    await currentSession.Client.ForgetSymbolAsync(newSymbol.STypeIn, newSymbol.SentSymbol, cancellationToken).ConfigureAwait(false);
-                    await this.SendSubscriptionAsync(currentSession, new QuoteSubscription { Symbols = new[] { newSymbol } }, newSymbol.STypeIn, cancellationToken).ConfigureAwait(false);
+                    await currentSession.Client.ForgetSymbolAsync(newSymbol.STypeIn, newSymbol.SentSymbol, CancellationToken.None).ConfigureAwait(false);
+                    // not canceled any more, since a request cut off in the middle would cost the session
+                    await this.SendSubscriptionAsync(currentSession, newSymbol.Subscription, newSymbol.STypeIn, CancellationToken.None).ConfigureAwait(false);
+                }
+                catch(Exception) when(this.options.AutoReconnect && !this.isDisposed && currentSession.Client.LastSession.ClosedAt.HasValue)
+                {
+                    // the connection was lost and the reader has not noticed yet; the new session has the symbol
                 }
                 catch
                 {
                     lock(this.stateLock)
                     {
                         this.symbols.Remove(newSymbol.SentSymbol);
+                        newSymbol.IsWanted = false;
+                        newSymbol.Contract?.Subscribers.Remove(newSymbol);
                     }
 
                     throw;
@@ -306,6 +325,9 @@ namespace Databento.CSharpApiClient
         /// Thrown while reading: the connection was lost, or the license does not cover the schemas. With <see cref="DatabentoLiveOptions.AutoReconnect"/>, a failure not worth reconnecting after, or
         /// the last attempt's.
         /// </exception>
+        /// <exception cref="InvalidOperationException">
+        /// Thrown while reading: the caller's <see cref="QuoteOptions.TotalsResets"/> has no reset in the last 7 days any more, or one that is not at a whole second. It ends the session.
+        /// </exception>
         /// <exception cref="TimeoutException">Thrown while reading: the last attempt to reconnect took longer than its timeout.</exception>
         /// <exception cref="ObjectDisposedException">The feed was disposed, before or while reading.</exception>
         public IAsyncEnumerable<Quote> ReadQuotesAsync(CancellationToken cancellationToken = default)
@@ -356,7 +378,7 @@ namespace Databento.CSharpApiClient
 
             this.disposeCancellation.Cancel();
             lastReplay?.Cancel();
-            lastSession?.Client.Dispose();
+            lastSession?.Close();
         }
 
         /// <summary>Closes the feed's sessions, as <see cref="Dispose"/> does.</summary>

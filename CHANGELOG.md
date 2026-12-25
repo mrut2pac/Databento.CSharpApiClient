@@ -7,7 +7,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Changed
-- `DatabentoLiveClient` with `AutoReconnect`: a session the gateway closes right after a `SymbolResolutionFailed` error is reconnected once, and the reading ends with that error if the next one is closed the same way. Before, that depended on the error's text: it either ended at once or used up `MaxReconnectAttempts`.
+- `DatabentoLiveClient` with `AutoReconnect`: a session the gateway closes right after a `SymbolResolutionFailed` error, without having acknowledged every subscription, is reconnected once, and the reading ends with that error if the next one is closed the same way. Before, that depended on the error's text: it either ended at once or used up `MaxReconnectAttempts`.
 - `DatabentoLiveClient`: an error line from the gateway before the login is always `LiveFailureReason.GatewayError`, which `AutoReconnect` retries. Before, one with the word "license" was `LicenseRequired`.
 
 ### Fixed

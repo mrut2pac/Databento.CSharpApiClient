@@ -397,6 +397,7 @@ namespace Databento.CSharpApiClient
 
             prefix.Append("|id=").Append(subscription.Id.ToString(CultureInfo.InvariantCulture));
             targetSession.SubscribedSchemas.Add(subscription.Schema);
+            targetSession.CountSubscriptionRequest();
             await SendInChunksAsync(targetSession, prefix.ToString(), subscription.Symbols, requestSnapshot ? "|snapshot=1" : "|snapshot=0", cancellationToken).ConfigureAwait(false);
         }
 

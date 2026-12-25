@@ -309,6 +309,50 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        [DataRow(1)]
+        [DataRow(501)]
+        public async Task DroppedRightAfterASymbolThatDidNotResolve_AcknowledgedBeforeTheError_IsRetriedEachTime(int symbolCount)
+        {
+            Harness harness = new Harness(Auto());
+            for(int i = 0; i < 3; i++)
+            {
+                // the order for a symbol subscribed before the start, so the error is the last record until something else comes; 501 symbols take two lines and get one acknowledgement
+                harness.Gateway(
+                    endStream: true,
+                    LiveStreamBuilder.System(3, LiveSystemCode.SubscriptionAck, "invented"),
+                    LiveStreamBuilder.Error(3, "invented error", LiveErrorCode.SymbolResolutionFailed));
+            }
+
+            harness.Gateway(endStream: false, Trade(1, 1));
+            await harness.Client.ConnectAsync(Datasets.GlbxMdp3);
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, Enumerable.Range(0, symbolCount).Select(number => "TEST" + number).ToArray());
+            await harness.Client.StartAsync();
+
+            CollectionAssert.AreEqual(new uint[] { 1 }, await harness.ReadTradesAsync(7));
+        }
+
+        [TestMethod]
+        public async Task MalformedSymbolSubscribedAfterTheStart_EndsTheReading_AfterOneReconnect()
+        {
+            Harness harness = new Harness(Auto());
+            byte[] errorBytes = LiveStreamBuilder.Error(3, "invented error", LiveErrorCode.SymbolResolutionFailed);
+            FakeGatewayStream firstGateway = harness.Gateway(endStream: false, LiveStreamBuilder.System(3, LiveSystemCode.SubscriptionAck, "invented"));
+
+            // sent before the start this time, so no request is acknowledged
+            harness.Gateway(endStream: true, errorBytes);
+            harness.Gateway(endStream: true, errorBytes);
+            await harness.StartAsync(Schema.Trades);
+            await harness.ReadAsync(1);
+            await harness.Client.SubscribeAsync(Schema.Trades, SymbolTypes.RawSymbol, new[] { "ES.NEW" });
+            firstGateway.Send(errorBytes);
+            firstGateway.End();
+
+            await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(3));
+
+            Assert.AreEqual(2, harness.Connections);
+        }
+
+        [TestMethod]
         public async Task ClosedRightAfterASymbolsError_NotTwiceInARow_IsRetried()
         {
             Harness harness = new Harness(Auto());

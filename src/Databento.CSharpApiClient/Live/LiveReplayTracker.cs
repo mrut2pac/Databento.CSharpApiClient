@@ -25,10 +25,15 @@ namespace Databento.CSharpApiClient.Live
 
         private readonly Dictionary<RType, SchemaPosition> schemaPositions = new Dictionary<RType, SchemaPosition>();
         private readonly HashSet<string> unsubscribedSchemas = new HashSet<string>(StringComparer.Ordinal);
+        private int finishedReplayCount;
+
+        /// <summary>Gets whether the gateway may still be replaying on this session.</summary>
+        public bool IsReplaying => this.schemaPositions.Values.Any(schemaPosition => schemaPosition.ReplayingSubscriptions.Count > 0);
 
         /// <summary>Forgets the last session's replays, which ended with it: each of the new session's own is noted as it is asked for.</summary>
         public void BeginSession()
         {
+            this.finishedReplayCount = 0;
             foreach(SchemaPosition schemaPosition in this.schemaPositions.Values)
             {
                 schemaPosition.SkipsReadRecords = false;
@@ -44,6 +49,18 @@ namespace Databento.CSharpApiClient.Live
         public void NoteUnsubscribed(string schema)
         {
             this.unsubscribedSchemas.Add(schema);
+        }
+
+        /// <summary>
+        /// Forgets the replays of subscriptions without a symbol left, before the session starts: the gateway then replays nothing for them, and does not say it finished either. After the start
+        /// it may have finished one before the unsubscribe reached it, so those are kept.
+        /// </summary>
+        public void ForgetUnsubscribedReplays()
+        {
+            foreach(SchemaPosition schemaPosition in this.schemaPositions.Values)
+            {
+                schemaPosition.ReplayingSubscriptions.RemoveWhere(subscription => subscription.Symbols.Count == 0);
+            }
         }
 
         /// <summary>Takes note that the gateway replays a subscription from the start its caller gave, so a drop before the replay finishes starts it over.</summary>
@@ -126,7 +143,7 @@ namespace Databento.CSharpApiClient.Live
             {
                 if(system.Code == LiveSystemCode.ReplayCompleted)
                 {
-                    this.FinishReplay(system.Message);
+                    this.FinishReplay();
                 }
 
                 return true;
@@ -194,28 +211,29 @@ namespace Databento.CSharpApiClient.Live
             return newestStart > earliestStart ? newestStart : earliestStart;
         }
 
-        private void FinishReplay(string message)
+        /// <summary>
+        /// Counts a schema's replay as finished. The gateway sends one such record for each schema that has a replay, whatever the number of its subscriptions, and only the record's text names the
+        /// schema, so which one it was is not known: all are taken as finished once each schema has had its record. Until then a schema that is done already only goes on leaving out read records.
+        /// </summary>
+        private void FinishReplay()
         {
-            foreach(KeyValuePair<RType, SchemaPosition> entry in this.schemaPositions)
+            this.finishedReplayCount++;
+            IEnumerable<LiveSubscription> replayingSubscriptions = this.schemaPositions.Values.SelectMany(schemaPosition => schemaPosition.ReplayingSubscriptions);
+            if(this.finishedReplayCount < replayingSubscriptions.Select(subscription => subscription.Schema).Distinct(StringComparer.Ordinal).Count())
             {
-                if(IsFinishOf(message, entry.Key))
-                {
-                    entry.Value.SkipsReadRecords = false;
-                    foreach(LiveSubscription subscription in entry.Value.ReplayingSubscriptions)
-                    {
-                        subscription.MissingFrom = null;
-                    }
-
-                    entry.Value.ReplayingSubscriptions.Clear();
-                }
+                return;
             }
-        }
 
-        /// <summary>Whether the gateway's message, such as <c>Finished trades replay</c>, names the schema of the record type.</summary>
-        private static bool IsFinishOf(string message, RType recordType)
-        {
-            string[] words = (message ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            return words.Length == 3 && RecordTypeOf(words[1]) == recordType;
+            foreach(SchemaPosition schemaPosition in this.schemaPositions.Values)
+            {
+                schemaPosition.SkipsReadRecords = false;
+                foreach(LiveSubscription subscription in schemaPosition.ReplayingSubscriptions)
+                {
+                    subscription.MissingFrom = null;
+                }
+
+                schemaPosition.ReplayingSubscriptions.Clear();
+            }
         }
 
         private SchemaPosition PositionOf(RType recordType)

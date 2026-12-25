@@ -59,7 +59,7 @@ namespace Databento.CSharpApiClient
                         failure = ex;
                     }
 
-                    bool isReplayRefusal = failure == null && IsRefusedReplay(currentSession, record);
+                    bool isReplayRefusal = failure == null && this.IsRefusedReplay(currentSession, record);
                     this.wasReplayRefused |= isReplayRefusal && !this.options.AutoReconnect;
                     if(failure != null || (isReplayRefusal && this.options.AutoReconnect))
                     {

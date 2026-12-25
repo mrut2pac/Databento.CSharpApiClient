@@ -45,6 +45,7 @@ namespace Databento.CSharpApiClient.Live
 
         // the text of an error the session should survive, while no other record has followed it
         private string survivableError;
+        private bool isSymbolErrorLast;
         private bool isReading;
         private bool isClosed;
         private bool isDisposed;
@@ -76,7 +77,16 @@ namespace Databento.CSharpApiClient.Live
         public bool IsStarted => this.decoder != null;
 
         /// <summary>Gets whether the gateway sent an error that ends a session, which connecting again would only bring back.</summary>
-        public bool EndedByError => this.fatalError != null || (this.unclassifiedError != null && !this.recordsFollowedError);
+        public bool EndedByError => this.fatalError != null || (this.unclassifiedError != null && !this.recordsFollowedError) || (this.FollowsSymbolError && this.ClosedAfterSymbolError);
+
+        /// <summary>
+        /// Gets whether the session was closed right after a <see cref="LiveErrorCode.SymbolResolutionFailed"/>. That is how the gateway ends one over a symbol it cannot parse; after a symbol that
+        /// only does not resolve, with the same code, it sends the acknowledgement and goes on.
+        /// </summary>
+        public bool ClosedAfterSymbolError => this.isSymbolErrorLast && this.ClosedAt.HasValue;
+
+        /// <summary>Gets or sets whether the session was opened after one that was <see cref="ClosedAfterSymbolError"/>: a drop can come right after such an error by chance, but not twice.</summary>
+        public bool FollowsSymbolError { get; set; }
 
         /// <summary>Gets or sets whether the session's subscriptions replay the gap since the session before it, so a refused replay is the client's to handle.</summary>
         public bool ReplaysGap { get; set; }
@@ -220,6 +230,7 @@ namespace Databento.CSharpApiClient.Live
             }
 
             this.LastHeardAt = this.getUtcNow();
+            this.isSymbolErrorLast = record is ErrorRecordDbn { Code: LiveErrorCode.SymbolResolutionFailed };
             if(record is ErrorRecordDbn received)
             {
                 if(IsUnlicensedSchema(received))
@@ -328,8 +339,8 @@ namespace Databento.CSharpApiClient.Live
                 }
                 else if(received.TryGetValue(ErrorKey, out string error))
                 {
-                    LiveFailureReason reason = error.Contains("license", StringComparison.OrdinalIgnoreCase) ? LiveFailureReason.LicenseRequired : LiveFailureReason.GatewayError;
-                    throw new DatabentoLiveException(reason, "The live gateway sent an error instead of its authentication challenge: " + error);
+                    // not over a license: the gateway does not know yet who is asking, or for what
+                    throw new DatabentoLiveException(LiveFailureReason.GatewayError, "The live gateway sent an error instead of its authentication challenge: " + error);
                 }
             }
 
@@ -346,6 +357,8 @@ namespace Databento.CSharpApiClient.Live
             if(success != "1")
             {
                 string error = fields.TryGetValue(ErrorKey, out string message) ? message : reply;
+
+                // only the text tells a missing license; should it change, the reason is the other one, which is no more retried
                 LiveFailureReason reason = error.Contains("license", StringComparison.OrdinalIgnoreCase) ? LiveFailureReason.LicenseRequired : LiveFailureReason.AuthenticationFailed;
                 throw new DatabentoLiveException(reason, "The live gateway refused the authentication: " + error);
             }
@@ -407,13 +420,7 @@ namespace Databento.CSharpApiClient.Live
 
             switch(error.Code)
             {
-                // the gateway closes the connection over a symbol it cannot parse, as "Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7" with the code of one that does not resolve, so only the
-                // text tells; the client refuses those formats itself, but the gateway's may change
-                case LiveErrorCode.SymbolResolutionFailed when error.Message != null && error.Message.Contains(" format should be ", StringComparison.OrdinalIgnoreCase):
-                    this.fatalError = error.Message;
-                    break;
-
-                // not fatal, so a close right after it is retried; should the gateway close every session over one, the exception that ends the retries names it
+                // not fatal, so a close right after it is retried, though after a symbol's only once, since the gateway closes every session over one it cannot parse; the exception names it
                 case LiveErrorCode.SymbolResolutionFailed:
                 case LiveErrorCode.SkippedRecordsAfterSlowReading:
                     this.survivableError = error.Message;
@@ -438,7 +445,8 @@ namespace Databento.CSharpApiClient.Live
 
         /// <summary>
         /// Whether an error record is the gateway's refusal of a schema the license does not cover, which it tells only by its text, with the code unset, as
-        /// <c>Not authorized for mbo schema</c>.
+        /// <c>Not authorized for mbo schema</c>. Should the text change, the caller gets the record, and the close after it as <see cref="LiveFailureReason.ConnectionClosed"/>, which is no more
+        /// retried than <see cref="LiveFailureReason.LicenseRequired"/>.
         /// </summary>
         private static bool IsUnlicensedSchema(ErrorRecordDbn error)
         {

@@ -331,6 +331,11 @@ namespace Databento.CSharpApiClient
             }
 
             this.replayTracker?.NoteUnsubscribed(schema);
+            if(!currentSession.IsStarted)
+            {
+                this.replayTracker?.ForgetUnsubscribedReplays();
+            }
+
             this.subscriptions.RemoveAll(subscription => subscription.Symbols.Count == 0);
             this.PublishActiveSubscriptions();
         }

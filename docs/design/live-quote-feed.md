@@ -1,0 +1,337 @@
+# Live quote feed (`DatabentoLiveQuoteFeed`) - design
+
+Status: approved 2026-12-25, being built. Issue: [#112](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/112).
+
+## Intent
+
+Many programs want a quote, not records: the bid and ask, the last trade, and the open, high, low and volume of the trading day so far. Some market data APIs keep those totals on their side and send
+them on subscribing. Databento's Live API sends records only, so each caller has to combine schemas, replay the session so far, and work around the gateway taking a replay start only before the
+session starts. This class does that work and gives a stream of quotes.
+
+## Goals
+
+- Subscribe a symbol at any time and get its quotes at once, with its totals as soon as they are worked out.
+- Never give a wrong total: until the totals are complete they are `null`.
+- A symbol added later, or its replay failing, does not disturb the symbols already subscribed.
+- `DatabentoLiveClient` stays one gateway session, for callers who want records. Its only change is a new `Disconnected` event beside its `Reconnected`, which the feed needs and its other callers lack too.
+
+Not goals: every past trade of a symbol added late, order books, venue calendars, and totals that match another vendor's to the lot.
+
+## What the caller writes
+
+```csharp
+await using DatabentoLiveQuoteFeed quoteFeed = new DatabentoLiveQuoteFeed(
+    new DatabentoLiveOptions { ApiKey = apiKey },
+    new QuoteOptions()); // one quote a second, with the totals reset as the dataset's venue does
+await quoteFeed.ConnectAsync(Datasets.GlbxMdp3);
+await quoteFeed.SubscribeQuotesAsync("ESH7");
+
+await foreach(Quote quote in quoteFeed.ReadQuotesAsync(cancellationToken))
+{
+    // from any thread, at any time: quoteFeed.SubscribeQuotesAsync("NQH7")
+}
+```
+
+| Member | Does |
+|---|---|
+| The constructor (live options, quote options) | Checks and copies both, so later changes to them do not reach the feed. The quote options hold for every symbol. |
+| `ConnectAsync(dataset)` | Connects and starts the session. There is no separate start call. |
+| `SubscribeQuotesAsync(symbol)` | Adds one contract, by its own symbol (`ESH7`) or a continuous one (`ES.v.0`). One subscribed already throws. |
+| `UnsubscribeQuotesAsync(symbol)` | Removes it, by the symbol it was subscribed with. |
+| `ReadQuotesAsync()` | The one stream of quotes, one reader at a time. |
+| `ReconnectAsync()` | Opens a new session and subscribes every symbol again, for a caller who reconnects by hand. |
+| `ConnectionStatus` | The main session's status now, `Connected` or `Disconnected`. Any thread may read it. |
+| `ConnectionStatusChanged` | Raised when it changes, with the new status and, for a loss, the reason. |
+| `SubscriptionFaulted` | A symbol did not resolve, or its totals could not be worked out, with the reason. Quotes of the latter go on without totals. |
+
+Each asynchronous call but `ReadQuotesAsync` has a synchronous form.
+
+### Losing the connection
+
+The caller chooses who reconnects, with `DatabentoLiveOptions.AutoReconnect`, `false` by default as in `DatabentoLiveClient`:
+
+| `AutoReconnect` | On a loss | Then |
+|---|---|---|
+| `true` | `ConnectionStatusChanged` with `Disconnected`; `ReadQuotesAsync` goes on waiting | The feed reconnects and raises `Connected`. When the attempts run out, or the failure is not worth retrying, `ReadQuotesAsync` throws it. |
+| `false` | `ConnectionStatusChanged` with `Disconnected`; `ReadQuotesAsync` throws the failure | The caller calls `ReconnectAsync` when it wants to, which raises `Connected`, and reads again. |
+
+- `ReconnectAsync` is one call: the feed keeps its symbols, so it subscribes them itself. It also brings back a feed whose attempts ran out, or whose read was canceled. It is called once the read has
+  ended, and throws while one is under way, so not from the event's handler.
+- Either way the totals are rebuilt as on subscribing.
+- `Disconnected` is raised as soon as the loss is noticed, before any wait, and once for each outage, not for each attempt. A caller can mark its quotes as stale, or turn to another source.
+- The event's data are `Status`, `Failure` (`null` for `Connected`) and `LastHeardAt`, when the main session was last heard from. The property changes before the event is raised. `Dispose` raises none.
+- The second session has no part in it: losing it stops no quotes, and it is tried again by itself whatever `AutoReconnect` says.
+- A closed connection is noticed at once. One that only goes silent is noticed after the heartbeat interval and 5 seconds, 35 s by default; `DatabentoLiveOptions.HeartbeatInterval` can be set as low
+  as 5 s, which makes it 10 s.
+- The first `Connected` is raised within `ConnectAsync` and a loss within `ReadQuotesAsync`, so a loss is noticed only while the quotes are being read.
+
+### One symbol, one contract
+
+- The feed takes a symbol as it is, without a symbol type, and tells a continuous one by its form, `ROOT.c.0` (or `n` or `v`, and another rank). A parent (`ES.FUT`) or `ALL_SYMBOLS` throws
+  `ArgumentException`, since a quote is of one contract.
+- No resolve call is needed: the live gateway takes a continuous symbol and answers with a mapping record that has the contract's instrument ID and raw symbol.
+- From then on the feed goes by that instrument ID: the second session replays it, and a reconnect subscribes it. So the quotes, the totals and a reconnect are always of the same contract.
+- The contract is fixed until the caller unsubscribes and subscribes again, so it never changes in the middle of a running subscription. A caller who wants the next month on a roll subscribes again
+  when the totals are reset.
+- `ESH7` and `ES.v.0` may both be subscribed and be the same contract. The gateway sends each record once, however many subscriptions cover it (checked live 2026-12-23), and the feed keeps one state
+  for the contract. It gives each update once for each symbol subscribed, the same but for `RequestedSymbol`, so a caller finds the quotes under the symbol it asked for.
+  - The second of them needs no replay: it takes over the contract's totals as they are.
+  - Unsubscribing one of them only stops its quotes. The gateway is told once the last is unsubscribed, since taking `ESH7` off there ends an `ES.v.0` subscription as well.
+- Checked live 2026-12-25: `ES.v.0`, `ES.c.0` and `NQ.v.0` added to a started session were mapped to `ESH7`, `ESH7` and `NQH7`, and an instrument ID was taken on a started session and in a replay.
+
+### `Quote`
+
+An immutable snapshot, a new one whenever a record changes it:
+
+- `RequestedSymbol`, as it was subscribed (`ES.v.0`); `Symbol`, the contract's own (`ESH7`); `InstrumentId`; `Time`
+- `Bid`, `BidSize`, `Ask`, `AskSize`, `Last`, `LastSize`; `null` for a side nobody quotes
+- `HasQuote`, `false` while neither a bid, an ask nor a last trade has come for the symbol; see No quote yet
+- `Open`, `High`, `Low` and `PriceTotalsSince`, the reset they count from; `Volume` and `VolumeSince`, the same for the volume
+- `TotalsStatus`: `NotRequested`, `Pending`, `Ready` or `Unavailable`. `Volume` is `null` unless it is `Ready`. Open, high and low are also `null` until the first trade since the reset, when the volume
+  is 0.
+
+### No quote yet
+
+The gateway sends nothing for a contract that is not quoted, so on a weekend or a holiday a caller would hear nothing at all. So the first quote of a symbol comes as soon as its subscription is
+acknowledged and its contract known, with `HasQuote` `false` and `Bid`, `Ask` and `Last` `null`. Another follows when the totals are ready, and may have the last session's while there is still no bid or
+ask. With `WaitForTotals` only that one comes.
+
+- While the market is open the first real quote replaces it, within about a second for an active contract.
+- `HasQuote` `false` means that none has come yet, not that the market is closed: the feed has no calendar of market hours, and needs neither one nor a timer for this.
+- A quote from before the close is not rebuilt. It could be, from a replay of `bbo-1m`, but only for 24 hours after it, and that took 9 s for two contracts. It can be added later.
+
+### `QuoteOptions`
+
+Given to the constructor, so every symbol of a feed follows the same rules, and whoever reads its quotes knows which:
+
+- `Granularity`, `OneSecond` by default, says how often a symbol's quote comes; see the table in How it works.
+- `IncludeTotals`, `true` by default. `false` gives quotes without totals, and no second session is needed.
+- `CombineChanges`, `true` by default, is for `EveryChange` only. The feed takes in every record that has already arrived, and then gives one quote for each symbol that changed, the latest.
+  - A caller that keeps up gets its quotes without delay. For one that does not, the changes that wait become one quote instead of a growing queue. The totals count every trade either way.
+  - `false` gives a quote for each record, and keeping up is then the caller's part. `EveryTrade` always gives each trade.
+- `TotalsResets`, an `ITotalsResets`, says when the totals start again from nothing. Left `null`, the dataset's default is used. See When the totals are reset.
+- `WaitForTotals`, `false` by default, says what happens while the totals are `Pending`:
+  - `false`: quotes flow at once, without totals until they are ready.
+  - `true`: the symbol's quotes are held back until its totals are ready. The first one given is then the latest, not the backlog. It is the same after a reconnect, while the totals are rebuilt.
+    Should the totals turn out `Unavailable`, the quotes start without them, after `SubscriptionFaulted`, rather than never. Without `IncludeTotals` there is nothing to wait for, so the constructor throws.
+
+So a caller has three choices: quotes only, quotes at once with the totals following, or quotes only once they are complete. The feed makes it for all its symbols.
+
+There is no option for precision. The totals are never more than about a second behind, and a choice between more and less right totals would only add a way to get them wrong.
+
+The feed takes the connection's settings from `DatabentoLiveOptions`, but not `ReconnectReplay` and `ReconnectSnapshot`, which are about records, since it rebuilds its totals its own way, nor, with `EveryChange`, `SlowReaderBehavior`, which it then sets itself.
+
+### When the totals are reset
+
+A total counts everything since its last reset, and has no end: it goes on until the next one. The open, high and low have their own resets, and the volume its own. The caller only lists the times, and the feed does the rest:
+
+```csharp
+public interface ITotalsResets
+{
+    TimeZoneInfo TimeZone { get; }
+    IReadOnlyList<TimeOnly> GetPriceResets(DateOnly date);  // open, high and low: the resets of that date, none on a day without
+    IReadOnlyList<TimeOnly> GetVolumeResets(DateOnly date); // the same for the volume
+}
+```
+
+`TotalsResets` implements it from times of day in a time zone, each with the first and last day of the week it applies to. The ready-made ones are static properties of it, and a caller who needs something else makes another:
+
+```csharp
+new TotalsResets("America/New_York",
+    priceResets: new[] { new DailyReset(new TimeOnly(4, 0), DayOfWeek.Monday, DayOfWeek.Friday), new DailyReset(new TimeOnly(9, 30), DayOfWeek.Monday, DayOfWeek.Friday) },
+    volumeResets: new[] { new DailyReset(new TimeOnly(4, 0), DayOfWeek.Monday, DayOfWeek.Friday) })
+```
+
+| Ready-made | Open, high, low reset at | Volume reset at | Default for |
+|---|---|---|---|
+| `TotalsResets.CmeGlobex` | 17:00 Chicago, Sunday to Thursday | the same | `GLBX.MDP3` |
+| `TotalsResets.UsEquities` | 04:00 and 09:30 New York, Monday to Friday | 04:00 | the US equities datasets |
+| `TotalsResets.UsEquitiesOvernight` | 21:00 New York, Sunday to Thursday, then as `UsEquities` | 21:00 | `OCEA.MEMOIR` |
+| `TotalsResets.UsOptions` | 20:15 New York, Sunday to Thursday, and 09:30, Monday to Friday | 20:15 | `OPRA.PILLAR` |
+| `TotalsResets.UsIndices` | 00:00 and 09:30 New York, Monday to Friday | the same | `DBIX.CORE` |
+| `TotalsResets.UtcMidnight` | 00:00 UTC, every day | the same | every other dataset, such as those of ICE and Eurex |
+
+- All are in the first version, since they are only lists of times. The feed itself still takes `GLBX.MDP3` alone, so the others wait for their datasets, and are checked against real data then.
+- The default is chosen in `ConnectAsync`, where the dataset is known. It is there to work without settings, not to suit every product: `UtcMidnight` is the day of Databento's own daily bars, and serves
+  any dataset without a better one. A caller who needs something else passes its own.
+- `UsEquitiesOvernight` follows the overnight session that Nasdaq, NYSE Arca and others have had since 2026-12-06, when the consolidated tape's trading day began to start at 21:00.
+- `UsOptions` serves equity and index options alike, which come in one dataset and so may be on one feed. Index options (SPX, XSP, VIX) trade from 20:15 the evening before; the equity options that
+  trade before the open do so from 07:30, and nothing of theirs trades between 20:15 and then. So the same resets are right for both.
+- `UsIndices` has midnight so that values from before the open count in the new day, whenever an index starts. An index has no volume.
+
+So with `UsEquities` a stock has:
+
+| Time | Open, high, low | Volume |
+|---|---|---|
+| 08:00 | of the pre-market so far, since 04:00 | since 04:00 |
+| 11:00 | since 09:30 | since 04:00 |
+| 17:00 | since 09:30, with the trades after the close | since 04:00 |
+
+- A date without resets keeps the totals: Friday's stay over the weekend. `TotalsResets` knows no holidays, so on one the totals are reset and stay empty until something trades: on 2026-12-25 `CmeGlobex` counts from the evening before and has
+  nothing, while a calendar without that reset gives the session of 2026-12-24. A caller who minds
+  implements the interface with its own calendar and returns no times for a holiday.
+- `CmeGlobex` serves the products that close for the weekend; one that opens later than 17:00 only has no bars before it does. It does not serve those that trade around the clock, as the
+  cryptocurrency futures have since 2026-05-29: they stop for two minutes at 16:00 Chicago time and trade over the weekend. They need resets, and so a feed, of their own.
+- A reset has to be at a whole second, since bars cannot be split; the feed refuses another time. One that the clocks skip in spring counts at the first time after the gap, and one that comes twice in
+  autumn counts the first time.
+
+A stock's totals can differ from the consolidated tape's. There, trades after the close count in the volume but not in the high and low, and trades such as odd lots are left out of the high and low
+too, which a bar does not show. And a dataset covers certain venues only: the volume of `XNAS.ITCH` is Nasdaq's own.
+
+### One implementation, options for the whole feed
+
+- Granularity has to be the feed's in any case: a quote for every trade needs `tbbo` and one for every change needs `mbp-1`, and one session cannot have both, since their records cannot be told apart.
+- Connecting, the replay, the totals, reconnecting and the resets are the same at every granularity. What differs is the quote schema and how live updates feed the totals, so that
+  is one internal piece, chosen by the option, and not a class of the public API for each.
+- A caller who wants two behaviors makes two feeds. Each is a session of its own, and a second one while it replays.
+- Should one symbol ever need its own setting, `SubscribeQuotesAsync` can get an optional argument without breaking callers. Moving options the other way would break them.
+
+## How it works
+
+### The schemas
+
+| `Granularity` | A quote comes | Bid and ask from | Last trade from | Totals, once ready, from |
+|---|---|---|---|---|
+| `OneSecond` (default) | every second in which something changed | `bbo-1s` | `bbo-1s` | `ohlcv-1s` |
+| `EveryTrade` | on every trade | `tbbo` | `tbbo` | `tbbo`'s trades |
+| `EveryChange` | on every trade and every change of the best bid and ask or their sizes, those that wait combined | `mbp-1` | `mbp-1`'s trades | `mbp-1`'s trades |
+
+- The past always comes from a replay of `ohlcv-1s`, whatever the granularity, so there is one replay to get right.
+- There is no `OneMinute` from `bbo-1m`: the totals would still need `ohlcv-1s`, so it would save little, and a caller can take the latest `OneSecond` quote each minute. It can be added later.
+- With `EveryTrade` and `EveryChange` the live trades go into the totals themselves, so the high is never below the last trade, as it could be for up to a second with bars.
+- With `EveryTrade` the bid and ask are those just before the trade, and stay so until the next one: for a quiet contract they may be old, and nothing comes before its first trade. A caller who needs
+  the bid and ask at all times takes `OneSecond` or `EveryChange`.
+- `EveryChange` needs `mbp-1` alone, which has every trade too, so trades and changes of the bid and ask come in one order.
+- With `EveryChange` the feed sets `SlowReaderBehavior` to `Warn` itself, whatever the caller's options say. Unset, the gateway skips `mbp-1` records for a reader that falls behind, and a skipped trade
+  would make the volume wrong. With `Warn` it keeps every record, and a feed that is behind is late instead.
+- With the others the caller's setting holds, since no total depends on it: the gateway never skips `tbbo` or `ohlcv-1s`, and a skipped `bbo-1s` quote is put right by the next one.
+- An `ohlcv-1s` bar covers its own second only, so the feed adds the bars up: the open is the first bar's, the high and low are the extremes of all, the volume is the sum. A second
+  without trades has no bar and adds nothing. An invented example:
+
+| Bar | High | Low | Volume | Session high / low | Session volume |
+|---|---|---|---|---|---|
+| 18:00:00 | 100.50 | 100.00 | 40 | 100.50 / 100.00 | 40 |
+| 18:00:01 | 100.75 | 100.25 | 25 | 100.75 / 100.00 | 65 |
+| 18:00:03 | 100.25 | 99.75 | 10 | 100.75 / 99.75 | 75 |
+
+### Combining changes
+
+The feed is at the end of what has arrived when the next read of the main session does not complete at once. It then gives the quotes it holds, and waits. While records keep coming without a pause it
+gives them at the latest after 1,000 records, so that a long burst or a feed catching up does not hold them back.
+
+This needs no timer. Giving at most one quote in a set time, such as 1 ms, was considered: the last change of a burst would need a timer to be given at all, and timers on Windows normally tick about
+every 15 ms.
+
+### The bars from before the subscription
+
+The gateway ends a started session that is sent a subscription with a start, so past bars come from a second, short session:
+
+1. Subscribe the granularity's schemas on the main session, without a start. Quotes flow at once, with `TotalsStatus.Pending`, or are held back with `WaitForTotals`.
+2. When the gateway has acknowledged them all, set the cut: the first whole second after the acknowledgment, plus one second to spare.
+3. A second session replays `ohlcv-1s` from the last reset, the earlier of the two if they differ, and runs on past the end of the replay until the gateway's end-of-interval record reaches the cut. Then it is closed.
+4. Bars that start before the cut are taken from the second session. From the main one come the bars that start at the cut or later, or the trades received at it or later. They wait in memory until
+   step 3 is done.
+
+A trade is placed by its receive time, `ts_recv`, and not by its event time, since that is how Databento makes the bars. Checked on an hour of ES and NQ: grouped by `ts_recv`, the trades gave all 6,739
+bars exactly; grouped by `ts_event`, 16 bars were different.
+
+Invented example: acknowledged at 11:00:05.3, so the cut is 11:00:07. The second session gives every bar up to and including 11:00:06, the main session 11:00:07 and later. No bar can count twice
+or be missed, without comparing records, and the bar in progress on subscribing comes whole from the replay.
+
+Every subscription goes this way, the first ones too, so there is one path to test. One second session runs at a time; symbols added while it runs share the next one. The feed so never has more than
+two sessions open, of the 10 a team has for each dataset on the Standard plan.
+
+### A reset
+
+For each of the two kinds the feed keeps the last reset and the next one. To find the last, it asks the caller's object for today's times, then yesterday's, and so on until a date has one, since weekends
+and holidays have none. On an ordinary day that is within 24 hours; over a weekend it is three days, from Thursday evening to Sunday evening for CME Globex, and a holiday can add one or two. It looks
+back 7 days at most, and the gateway keeps bars no longer than that. `TotalsResets` needs at least one time of each kind, or its constructor throws. A caller's own `ITotalsResets` without any in 7 days makes
+`ConnectAsync` throw.
+
+- When a bar, trade or quote has a time at or after the next reset, those totals start again from nothing, that reset becomes the last, and the one after it is looked up. The feed has everything since,
+  having listened from before it. The two kinds are apart: at 09:30 a stock's open, high and low start again while its volume goes on.
+- It goes by the records' own time and not the computer's clock, which may be off, and records come a little late. A bar or trade from before a reset that arrives after it does not count in the totals
+  that were reset, but still does in the others.
+- A replay, on subscribing and after a reconnect alike, starts from the last reset at that moment, never from the one the feed had first. If the two kinds differ, it starts from the earlier, and each bar
+  counts only in the totals whose last reset is not after it. Invented example: a stock's feed reconnects at 10:00. The replay starts at 04:00; every bar counts in the volume, and those from 09:30 on
+  also in the open, high and low.
+- So a reset missed while disconnected needs nothing more, and one that comes during a replay is met by the bars in their order like any other.
+
+`TotalsStatus` is for both together. After a failed replay it stays `Unavailable`, with all totals `null`, until both have been reset, and is then `Ready`.
+
+### Failures
+
+| What happens | Result |
+|---|---|
+| The main session drops | `Disconnected`, then the feed or the caller reconnects, as above. Every total goes back to `Pending` and is rebuilt by the same steps. |
+| The second session drops or cannot connect | It is tried again from the start, with the attempts and delays `DatabentoLiveOptions` sets. Its bars count only once it is done, so a half-read replay leaves nothing behind. |
+| The attempts run out, or the start is refused | `SubscriptionFaulted`, and `Unavailable` until both kinds of totals have been reset. Quotes go on. |
+| The last reset was before the gateway's weekly restart, on Saturday morning | The gateway no longer has the bars and refuses the start, as above. So from then until the reset on Sunday evening, Friday's totals are not to be had. |
+| The gateway keeps to the documented 24 hours for bars too, one day | The same. It would be noticed only when the last reset is older than that, on weekends and holidays. |
+| A symbol does not resolve | `SubscriptionFaulted`. The other symbols go on. |
+| Unsubscribed during its replay | Its bars are ignored; the second session is closed if no other symbol needs it. |
+
+### Reading
+
+As in `DatabentoLiveClient`, there is no background thread: both sessions are read within `ReadQuotesAsync`. A caller that stops reading for long falls behind.
+Its quotes are then late until it has caught up, which `CombineChanges` makes quick for `EveryChange`. The totals stay right, since nothing they are made from is ever skipped.
+
+## Known limits
+
+- A symbol's totals are seen to be reset with its next quote, not at the reset's exact time. The feed does not make a quote of its own then: most symbols have an update soon after, and one can be
+  added later if it is ever needed. A caller can tell from `PriceTotalsSince` and `VolumeSince` which reset a quote's totals count from.
+- The bars cover the electronic session only, so block trades are not in the volume.
+- With `OneSecond` a quote and its totals may differ by a second, since they come from separate records.
+- Each gateway stamps its own `ts_recv`. A trade within that difference of the cut may fall on one side of it for the one session and on the other side for the other, and so count twice or not at
+  all. How large the difference is, is still to be checked (below).
+- The schemas are those of CME Globex. Options need consolidated ones, such as `cbbo-1s`, and neither options nor equities can be tested without a live license for them, so the first version refuses
+  datasets other than `GLBX.MDP3`.
+
+## Checked on the live gateway
+
+2026-12-24, `GLBX.MDP3`, after a session of 19 hours that closed early, timed from `start_session` to the end of the replay; connecting and logging in took 0.5 s more:
+
+| Replayed | Time | Bars | Received |
+|---|---|---|---|
+| `ohlcv-1s`, two contracts, from the session start (three runs) | 3.1 to 3.3 s | 61,510 | 26.5 MB |
+| `ohlcv-1m`, the same (three runs) | 1.1 s | 2,310 | 0.5 MB |
+| `ohlcv-1s`, six roots with every month | 4.8 s | 177,535 | 33 MB |
+| `ohlcv-1m`, the same | 1.3 s | 7,569 | 0.8 MB |
+| `ohlcv-1s`, two contracts, `start=0` | 32 s | 368,405 | 171 MB |
+| `ohlcv-1m`, the same | 1.6 s | 10,590 | 3.1 MB |
+| Historical API, `ohlcv-1s`, the session, CSV (three runs) | 6 to 14 s | 61,510 | 6.5 MB |
+| Historical API, `ohlcv-1m`, the same (three runs) | 6 to 8 s | 2,310 | 0.25 MB |
+
+- Most of what an `ohlcv-1s` replay sends is the end-of-interval record of every second, traded or not.
+- The end-of-interval record's time is the interval's end, and it came after that second's bars.
+- For both contracts the open, high, low and volume from `ohlcv-1s`, from `ohlcv-1m` and from the `trades` schema were the same, to the lot.
+- The replay of a symbol that does not resolve ends like any other.
+- `tbbo` and `mbp-1` each held the same trades as the `trades` schema, all 70,340 of an hour, and the license covers both.
+- Databento documents a replay of 24 hours at most, and longer ones only for `mbo` and `definition` on `GLBX.MDP3`. The gateway kept to it for `trades`, `tbbo`, `mbp-1`, `bbo-1s` and `bbo-1m`. It gave
+  bars from further back: on Friday 2026-12-25 it took a start on Sunday 23:00 UTC, 4.6 days before, and refused earlier ones with "Must be 2026-12-19T08:15:00Z or later", that Saturday.
+- On that holiday, with the market closed, a replay from the session's start on 2026-12-23 gave the whole last session, in 4.6 s with `ohlcv-1s`.
+- The Historical API's data ended 88 s before the one time it was asked, so a replay would still have to follow.
+
+- An hour of `mbp-1` for the two contracts, 1,437,423 records, came through `DatabentoLiveClient` in 9.6 s, with 0.93 us of processor time a record. Updating the totals and making a new quote took
+  about 0.05 us more.
+- The most `mbp-1` records of the two contracts within one second were 10,493, in the first two minutes after each of 13 openings of the US stock market (2026-12-07 to 2026-12-23) and after 14:00 on
+  2026-12-09 and 08:30 on 2026-12-10, New York time. That is about 10 ms of processor time.
+
+So the past bars come from the live replay. `ohlcv-1s` alone is chosen over `ohlcv-1m` with `ohlcv-1s` for the last minutes: that saves about 2 s for each addition, while quotes flow already, and costs a second
+schema and a second boundary to join. It is an internal choice, which can change without the caller noticing.
+
+Still to check while the market trades, before building on it: that the replay goes over to live without leaving out the bar in progress, without which the cut needs another rule and this design comes
+back for review; that the one-second bars of two sessions side by side are the same, second by second, which tells how often a trade could fall on the wrong side of the cut; and the totals against another vendor's, for two contracts.
+
+## Testing
+
+Unit tests on the fake gateway, for each granularity where it matters: the cut (bars on both sides of it, on both sessions, none counted twice or missed), no trades since the reset, a reset of both totals and of only one, while disconnected and during a replay, a bar that comes after the reset it precedes, each failure above, a symbol without any quote,
+`WaitForTotals` on subscribing, after a reconnect and when the totals fail, two symbols of one contract, symbols added during a replay, unsubscribing during one, `CombineChanges` on and off with records waiting and in an unbroken run, the connection's status with and without `AutoReconnect`, `ReconnectAsync`, stopping and resuming the read, and `Dispose`.
+`TotalsResets` and each ready-made one over a week and both clock changes, the default of each dataset and of an unknown one, and a caller's own `ITotalsResets`. One live test on ES and NQ that compares the totals of a symbol subscribed late with those of one subscribed first.
+
+## Steps
+
+1. The live checks still open.
+2. `Quote`, `QuoteOptions`, `ITotalsResets`, `TotalsResets` with the ready-made ones, and the totals, which need no gateway.
+3. The feed on the fake gateway, then the live test.
+4. README, CHANGELOG and this document's status.

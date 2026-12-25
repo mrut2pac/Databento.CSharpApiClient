@@ -27,8 +27,8 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets the subscribed symbols that are this contract. Without any it is idle, until it is unsubscribed or subscribed again.</summary>
         public List<QuoteSymbol> Subscribers { get; } = new List<QuoteSymbol>();
 
-        /// <summary>Gets when the gateway acknowledged the contract's subscriptions on this session, or <see langword="null"/> before.</summary>
-        public DateTime? AcknowledgedAt { get; private set; }
+        /// <summary>Gets the time of the last mapping record of the contract's subscriptions on this session, or <see langword="null"/> before.</summary>
+        public DateTime? MappedAt { get; private set; }
 
         /// <summary>Gets the time that parts the replayed bars, which start before it, from the live updates.</summary>
         public DateTime Cut { get; private set; }
@@ -63,7 +63,7 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Forgets everything that came on a session, for a new one.</summary>
         public void BeginSession(bool includeTotals)
         {
-            this.AcknowledgedAt = null;
+            this.MappedAt = null;
             this.Cut = default;
             this.NeedsReplay = false;
             this.IsChanged = false;
@@ -81,14 +81,14 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>Notes that the gateway sends the contract's records from now on, and sets the cut: the first whole second after, and one more to spare.</summary>
-        public void Acknowledge(DateTime acknowledgedAt)
+        public void BeginRecords(DateTime mappedAt)
         {
-            this.AcknowledgedAt = acknowledgedAt;
-            this.Cut = acknowledgedAt.AddTicks(-(acknowledgedAt.Ticks % TimeSpan.TicksPerSecond)).AddSeconds(2);
+            this.MappedAt = mappedAt;
+            this.Cut = mappedAt.AddTicks(-(mappedAt.Ticks % TimeSpan.TicksPerSecond)).AddSeconds(2);
             this.NeedsReplay = this.TotalsStatus == QuoteTotalsStatus.Pending;
-            if(this.Time < acknowledgedAt && !this.HasQuote)
+            if(this.Time < mappedAt && !this.HasQuote)
             {
-                this.Time = acknowledgedAt;
+                this.Time = mappedAt;
             }
         }
 

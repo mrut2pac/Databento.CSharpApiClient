@@ -24,7 +24,7 @@ namespace Databento.CSharpApiClient.Live
         private readonly CancellationTokenSource cancellation = new CancellationTokenSource();
         private readonly Dictionary<uint, ReplayedContract> replayedContracts;
 
-        /// <summary>Initializes a replay for contracts the gateway has acknowledged.</summary>
+        /// <summary>Initializes a replay for contracts the gateway has mapped.</summary>
         /// <param name="contracts">Contracts to work the totals out for</param>
         /// <param name="dataset">Dataset of the contracts</param>
         /// <param name="options">Options of the feed, for the attempts</param>
@@ -47,7 +47,7 @@ namespace Databento.CSharpApiClient.Live
             this.createTotals = createTotals;
 
             // copied, since the contracts belong to the feed's reader
-            this.replayedContracts = contracts.ToDictionary(contract => contract.InstrumentId, contract => new ReplayedContract(contract.AcknowledgedAt.Value, contract.Cut));
+            this.replayedContracts = contracts.ToDictionary(contract => contract.InstrumentId, contract => new ReplayedContract(contract.MappedAt.Value, contract.Cut));
         }
 
         public IReadOnlyList<QuoteContract> Contracts { get; }
@@ -76,7 +76,7 @@ namespace Databento.CSharpApiClient.Live
             return this.Failure == null ? this.replayedContracts[contract.InstrumentId].Totals : null;
         }
 
-        /// <summary>The gateway's error for the contract, if it had one.</summary>
+        /// <summary>Why the contract has no totals although the replay went well, or <see langword="null"/>.</summary>
         public string ErrorOf(QuoteContract contract)
         {
             return this.replayedContracts[contract.InstrumentId].Error;
@@ -124,12 +124,14 @@ namespace Databento.CSharpApiClient.Live
             DateTime lastCut = DateTime.MinValue;
             foreach(ReplayedContract contract in this.replayedContracts.Values)
             {
-                contract.Totals = this.createTotals(contract.AcknowledgedAt);
+                contract.Totals = this.createTotals(contract.MappedAt);
+                contract.IsMapped = false;
                 contract.Error = null;
                 start = contract.Totals.EarliestReset < start ? contract.Totals.EarliestReset : start;
                 lastCut = contract.Cut > lastCut ? contract.Cut : lastCut;
             }
 
+            List<string> symbolErrors = new List<string>();
             string[] instrumentIds = this.replayedContracts.Keys.Select(instrumentId => instrumentId.ToString(CultureInfo.InvariantCulture)).ToArray();
             CancellationToken cancellationToken = this.cancellation.Token;
             await client.ConnectAsync(this.dataset, cancellationToken).ConfigureAwait(false);
@@ -140,48 +142,63 @@ namespace Databento.CSharpApiClient.Live
                 switch(record)
                 {
                     case OhlcvRecordDbn bar:
-                        if(this.replayedContracts.TryGetValue(bar.InstrumentId, out ReplayedContract contract) && contract.Totals != null && bar.TsEventUtc < contract.Cut)
+                        if(this.replayedContracts.TryGetValue(bar.InstrumentId, out ReplayedContract contract) && bar.TsEventUtc < contract.Cut)
                         {
                             contract.Totals.Add(bar.TsEventUtc, bar.Open, bar.High, bar.Low, (long)bar.Volume);
                         }
 
                         break;
 
+                    case SymbolMappingRecordDbn mapping:
+                        if(this.replayedContracts.TryGetValue(mapping.InstrumentId, out ReplayedContract mappedContract))
+                        {
+                            mappedContract.IsMapped = true;
+                        }
+
+                        break;
+
                     // it comes after the bars of the interval that ends at its time, also while the market is closed
                     case SystemRecordDbn system when system.Code == LiveSystemCode.EndOfInterval && system.TsEventUtc >= lastCut:
+                        this.GiveUpUnmapped(symbolErrors);
                         return;
 
                     case ErrorRecordDbn error when error.Code == LiveErrorCode.SymbolResolutionFailed:
-                        this.KeepUnresolved(error.Message);
+                        symbolErrors.Add(error.Message);
                         break;
                 }
             }
         }
 
-        private void KeepUnresolved(string message)
+        /// <summary>Leaves the contracts the gateway did not map without totals: it sent no bars of theirs, which must not pass for a day without trades.</summary>
+        private void GiveUpUnmapped(List<string> symbolErrors)
         {
-            string unresolvedSymbol = LiveMessages.UnresolvedSymbolOf(message);
-            if(uint.TryParse(unresolvedSymbol, NumberStyles.None, CultureInfo.InvariantCulture, out uint instrumentId)
-                && this.replayedContracts.TryGetValue(instrumentId, out ReplayedContract contract))
+            foreach((uint instrumentId, ReplayedContract contract) in this.replayedContracts)
             {
-                contract.Totals = null;
-                contract.Error = message;
+                if(!contract.IsMapped)
+                {
+                    contract.Totals = null;
+                    contract.Error = PendingMapping.ErrorMessage(instrumentId.ToString(CultureInfo.InvariantCulture), symbolErrors);
+                }
             }
         }
 
         private sealed class ReplayedContract
         {
-            public ReplayedContract(DateTime acknowledgedAt, DateTime cut)
+            public ReplayedContract(DateTime mappedAt, DateTime cut)
             {
-                this.AcknowledgedAt = acknowledgedAt;
+                this.MappedAt = mappedAt;
                 this.Cut = cut;
             }
 
-            public DateTime AcknowledgedAt { get; }
+            /// <summary>Gets when the contract was mapped on the feed's main session.</summary>
+            public DateTime MappedAt { get; }
 
             public DateTime Cut { get; }
 
             public QuoteTotals Totals { get; set; }
+
+            /// <summary>Gets or sets whether the replay's own session has mapped the contract.</summary>
+            public bool IsMapped { get; set; }
 
             public string Error { get; set; }
         }

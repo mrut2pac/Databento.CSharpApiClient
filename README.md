@@ -259,9 +259,9 @@ await foreach(Quote quote in quoteFeed.ReadQuotesAsync(cancellationToken))
 
 - Symbols can be subscribed and unsubscribed at any time, from any thread. A continuous symbol stays the contract it was when subscribed, also over a reconnect.
 - The first quote comes at once, also while the market is closed; `HasQuote` is then `false`. The totals follow a few seconds later; until `TotalsStatus` is `Ready` they are `null`. Set `QuoteOptions.WaitForTotals` to get no quote before that.
-- `QuoteOptions.Granularity` gives a quote every second (default), on every trade, or on every change of the bid and ask.
+- `QuoteOptions.Granularity` gives quotes every second (default), on every trade, or on every change of the bid and ask.
 - The totals start again at the times `QuoteOptions.TotalsResets` lists: by default 17:00 Chicago time, Sunday to Thursday. `TotalsResets` has others ready-made and makes more from times and days of the week; implement `ITotalsResets` for a calendar with holidays.
-- `ConnectionStatusChanged` tells of a lost connection and of the new one, `SubscriptionFaulted` of a symbol the gateway does not know or whose totals could not be worked out. Without `AutoReconnect`, reading throws when the connection is lost, and `ReconnectAsync` opens another with the same symbols.
+- `ConnectionStatusChanged` tells of a lost connection and of the new one, `SubscriptionFaulted` of a symbol the gateway does not know, after 10 seconds, or whose totals could not be worked out. Without `AutoReconnect`, reading throws when the connection is lost, and `ReconnectAsync` opens another with the same symbols.
 - A feed uses one session of the dataset, and a second one for a few seconds after subscribing or reconnecting.
 
 The [design](docs/design/live-quote-feed.md) has the details.

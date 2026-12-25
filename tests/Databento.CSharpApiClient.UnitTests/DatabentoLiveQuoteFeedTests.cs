@@ -15,7 +15,8 @@ using Databento.CSharpApiClient.Exceptions;
 namespace Databento.CSharpApiClient.UnitTests
 {
     /// <summary>
-    /// The quote feed on fake gateways, which acknowledge and map as the live one does: one for each main session, and one for each replay of the totals. Every price, size and ID is invented.
+    /// The quote feed on fake gateways, which acknowledge and map as the live one does: one for each main session, and one for each replay of the totals. Every price, size and ID is
+    /// invented, and so are the texts of the system and error records, on which the feed must not depend.
     /// </summary>
     [TestClass]
     public class DatabentoLiveQuoteFeedTests
@@ -305,7 +306,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             await harness.Feed.UnsubscribeQuotesAsync("ES.v.0");
             CollectionAssert.AreEqual(
-                new[] { "unsubscribe|schema=bbo-1s|stype_in=instrument_id|symbols=11|is_last=1", "unsubscribe|schema=ohlcv-1s|stype_in=instrument_id|symbols=11|is_last=1" },
+                new[] { "unsubscribe|schema=ohlcv-1s|stype_in=instrument_id|symbols=11|is_last=1", "unsubscribe|schema=bbo-1s|stype_in=instrument_id|symbols=11|is_last=1" },
                 main.Unsubscriptions.ToArray());
             main.Send(Bbo(Esh7, 5, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 5));
             await harness.AssertNoQuoteAsync();
@@ -359,6 +360,8 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task SubscribedOneAfterAnother_ShareAReplay()
         {
             await using Harness harness = new Harness(new QuoteOptions());
+            harness.Feed.ReplayWait = TimeSpan.FromMinutes(1);
+            harness.Feed.MappingTimeout = TimeSpan.FromMinutes(2);
             Gateway main = harness.AddGateway();
             Gateway replay = harness.AddGateway();
             await harness.StartAsync("ESH7");
@@ -412,20 +415,155 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task UnknownSymbol_RaisesOnce_AndTheOthersGoOn()
         {
-            await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = true });
-            harness.AddGateway();
+            await using Harness harness = new Harness(new QuoteOptions());
+            harness.Feed.MappingTimeout = TimeSpan.FromMilliseconds(300);
+            Gateway main = harness.AddGateway();
             harness.AddGateway();
             await harness.StartAsync("ZZZZ9");
             await harness.Feed.SubscribeQuotesAsync("ESH7");
 
             Assert.AreEqual("ESH7", (await harness.NextAsync()).RequestedSymbol);
+            Assert.AreEqual(0, harness.Faults.Count);
+            Task<Quote> next = harness.NextAsync();
+            await harness.UntilAsync(() => harness.Faults.Count > 0);
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 3));
+            Assert.AreEqual(101, (await next).Bid);
             QuoteSubscriptionFaultedEventArgs fault = harness.Faults.Single();
             Assert.AreEqual("ZZZZ9", fault.RequestedSymbol);
             Assert.AreEqual(QuoteSubscriptionFault.SymbolNotResolved, fault.Fault);
-            Assert.AreEqual("Failed to resolve symbol: ZZZZ9", fault.Message);
+            Assert.AreEqual("The gateway did not say which contract ZZZZ9 is. Its errors over symbols meanwhile: unknown: ZZZZ9", fault.Message);
 
             // it can be tried again
             await harness.Feed.SubscribeQuotesAsync("ZZZZ9");
+        }
+
+        [TestMethod]
+        public async Task UnknownSymbol_HoldsUpTheOthersTotalsOnlyBriefly()
+        {
+            await using Harness harness = new Harness(new QuoteOptions());
+            harness.Feed.ReplayWait = TimeSpan.FromMilliseconds(50);
+            harness.AddGateway();
+            Gateway replay = harness.AddGateway();
+            await harness.StartAsync("ZZZZ9");
+            await harness.Feed.SubscribeQuotesAsync("ESH7");
+            await harness.NextAsync();
+            replay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            Assert.AreEqual(500, (await harness.NextAsync()).Volume);
+            Assert.AreEqual(0, harness.Faults.Count);
+        }
+
+        [TestMethod]
+        public async Task ContractIsKnown_OnlyOnceEveryRequestWasMapped()
+        {
+            await using Harness harness = new Harness(new QuoteOptions());
+            harness.Feed.MappingTimeout = TimeSpan.FromMilliseconds(300);
+            harness.AddGateway().UnansweredSchema = "bbo-1s";
+            await harness.StartAsync("ESH7");
+            await harness.AssertNoQuoteAsync();
+            await harness.UntilAsync(() => harness.Faults.Count > 0);
+            Assert.AreEqual("The gateway did not say which contract ESH7 is.", harness.Faults.Single().Message);
+        }
+
+        [TestMethod]
+        public async Task TheWaitBeforeASubscription_DoesNotCountAsWaitingForItsMapping()
+        {
+            await using Harness harness = new Harness(new QuoteOptions());
+            harness.Feed.MappingTimeout = TimeSpan.FromMilliseconds(600);
+            Gateway main = harness.AddGateway();
+            main.UnansweredSchema = "bbo-1s";
+            await harness.Feed.ConnectAsync(Datasets.GlbxMdp3);
+            Task<Quote> next = harness.NextAsync();
+            await Task.Delay(500);
+            await harness.Feed.SubscribeQuotesAsync("ESH7");
+
+            // the answer to the second request comes on its own, after the wait has gone on for longer than the timeout
+            await Task.Delay(200);
+            main.Send(LiveStreamBuilder.Mapping(3, Esh7, DbnSType.RawSymbol, "ESH7", "ESH7", 0.4));
+            Assert.AreEqual("ESH7", (await next).RequestedSymbol);
+            Assert.AreEqual(0, harness.Faults.Count);
+        }
+
+        [TestMethod]
+        public async Task ConnectionBreaksBetweenTheRequests_SubscribingAgainSaysSo()
+        {
+            await using Harness harness = new Harness(new QuoteOptions());
+            Gateway main = harness.AddGateway();
+            main.BreaksAfterARequest = true;
+            await harness.Feed.ConnectAsync(Datasets.GlbxMdp3);
+            await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.Feed.SubscribeQuotesAsync("ESH7"));
+            Assert.AreEqual(1, main.SubscriptionsTo("ohlcv-1s").Count);
+            await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Feed.SubscribeQuotesAsync("ESH7"));
+        }
+
+        [TestMethod]
+        public async Task TheCallersOwnTime_DoesNotCountAsWaitingForAMapping()
+        {
+            await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false });
+            harness.Feed.MappingTimeout = TimeSpan.FromMilliseconds(300);
+            Gateway main = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            main.HoldsAnswers = true;
+            await harness.Feed.SubscribeQuotesAsync("NQH7");
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 3));
+            await harness.NextAsync();
+            await Task.Delay(500);
+            Task<Quote> next = harness.NextAsync();
+            await Task.Delay(50);
+            main.SendHeldAnswers();
+            Assert.AreEqual("NQH7", (await next).RequestedSymbol);
+            Assert.AreEqual(0, harness.Faults.Count);
+        }
+
+        [TestMethod]
+        public async Task ContractGoneAfterAReconnect_Raises_AndTheOthersGoOn()
+        {
+            await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false }, autoReconnect: true);
+            harness.Feed.MappingTimeout = TimeSpan.FromMilliseconds(300);
+            Gateway first = harness.AddGateway();
+            Gateway second = harness.AddGateway();
+            second.UnknownSymbols.Add("11");
+            await harness.StartAsync("ES.v.0");
+            await harness.Feed.SubscribeQuotesAsync("NQH7");
+            await harness.NextAsync();
+            await harness.NextAsync();
+            first.End();
+
+            Assert.AreEqual("NQH7", (await harness.NextAsync()).RequestedSymbol);
+            Task<Quote> next = harness.NextAsync();
+            await harness.UntilAsync(() => harness.Faults.Count > 0);
+            QuoteSubscriptionFaultedEventArgs fault = harness.Faults.Single();
+            Assert.AreEqual("ES.v.0", fault.RequestedSymbol);
+            Assert.AreEqual(QuoteSubscriptionFault.SymbolNotResolved, fault.Fault);
+
+            // it can be subscribed again, to the contract it is now
+            second.UnknownSymbols.Clear();
+            await harness.Feed.SubscribeQuotesAsync("ES.v.0");
+            Assert.AreEqual("ES.v.0", (await next).RequestedSymbol);
+        }
+
+        [TestMethod]
+        public async Task ContractUnknownToTheReplay_HasNoTotals_AndTheOthersDo()
+        {
+            await using Harness harness = new Harness(new QuoteOptions());
+            Gateway main = harness.AddGateway();
+            Gateway replay = harness.AddGateway();
+            replay.UnknownSymbols.Add("11");
+            main.HoldsAnswers = true;
+            await harness.StartAsync("ESH7");
+            await harness.Feed.SubscribeQuotesAsync("NQH7");
+            main.SendHeldAnswers();
+            await harness.NextAsync();
+            await harness.NextAsync();
+            replay.Send(Bar(Nqh7, -60, 200, 205, 195, 70), EndOfInterval("ohlcv-1s", 2));
+
+            Quote[] quotes = { await harness.NextAsync(), await harness.NextAsync() };
+            Assert.AreEqual(QuoteTotalsStatus.Unavailable, quotes.Single(quote => quote.Symbol == "ESH7").TotalsStatus);
+            Assert.AreEqual(70, quotes.Single(quote => quote.Symbol == "NQH7").Volume);
+            QuoteSubscriptionFaultedEventArgs fault = harness.Faults.Single();
+            Assert.AreEqual("ESH7", fault.RequestedSymbol);
+            Assert.AreEqual(QuoteSubscriptionFault.TotalsUnavailable, fault.Fault);
+            Assert.AreEqual("The gateway did not say which contract 11 is. Its errors over symbols meanwhile: unknown: 11", fault.Message);
         }
 
         [DataTestMethod]
@@ -901,7 +1039,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
         private static byte[] EndOfInterval(string schema, double seconds)
         {
-            return System(LiveSystemCode.EndOfInterval, "End of interval for " + schema, seconds);
+            return System(LiveSystemCode.EndOfInterval, "interval over: " + schema, seconds);
         }
 
         private static byte[] System(LiveSystemCode code, string message, double seconds)
@@ -946,7 +1084,8 @@ namespace Databento.CSharpApiClient.UnitTests
         private sealed class Gateway
         {
             private readonly object sendLock = new object();
-            private readonly List<byte[]> heldBytes = new List<byte[]>();
+            private readonly List<byte[]> heldAnswers = new List<byte[]>();
+            private readonly List<byte[]> heldRecords = new List<byte[]>();
             private bool isStarted;
             private bool isEnding;
 
@@ -961,6 +1100,15 @@ namespace Databento.CSharpApiClient.UnitTests
             /// <summary>Gets or sets whether the answers to subscriptions wait for <see cref="SendHeldAnswers"/>.</summary>
             public bool HoldsAnswers { get; set; }
 
+            /// <summary>Gets the symbols, or instrument IDs, the gateway answers with an error.</summary>
+            public HashSet<string> UnknownSymbols { get; } = new HashSet<string> { "ZZZZ9" };
+
+            /// <summary>Gets or sets a schema whose subscriptions are not answered at all.</summary>
+            public string UnansweredSchema { get; set; }
+
+            /// <summary>Gets or sets whether writing to the gateway fails after its first subscription request.</summary>
+            public bool BreaksAfterARequest { get; set; }
+
             public List<string> Unsubscriptions => this.Stream.Lines.Where(line => line.StartsWith("unsubscribe|", StringComparison.Ordinal)).ToList();
 
             public List<string> SubscriptionsTo(string schema)
@@ -973,7 +1121,14 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 lock(this.sendLock)
                 {
-                    this.SendOrHold(LiveStreamBuilder.Concat(records), isHeld: false);
+                    if(this.isStarted)
+                    {
+                        this.Stream.Send(LiveStreamBuilder.Concat(records));
+                    }
+                    else
+                    {
+                        this.heldRecords.Add(LiveStreamBuilder.Concat(records));
+                    }
                 }
             }
 
@@ -995,7 +1150,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 lock(this.sendLock)
                 {
                     this.HoldsAnswers = false;
-                    this.SendHeld();
+                    this.SendHeld(this.heldAnswers);
                 }
             }
 
@@ -1007,60 +1162,61 @@ namespace Databento.CSharpApiClient.UnitTests
                     {
                         this.isStarted = true;
                         this.Stream.Send(LiveStreamBuilder.Build(3));
-                        this.SendHeld();
+                        if(!this.HoldsAnswers)
+                        {
+                            this.SendHeld(this.heldAnswers);
+                        }
+
+                        this.SendHeld(this.heldRecords);
                         if(this.isEnding)
                         {
                             this.Stream.End();
                         }
                     }
-                    else if(line.StartsWith("schema=", StringComparison.Ordinal))
+                    else if(line.StartsWith("schema=", StringComparison.Ordinal) && !line.StartsWith("schema=" + this.UnansweredSchema + "|", StringComparison.Ordinal))
                     {
-                        this.SendOrHold(AnswerTo(line), this.HoldsAnswers);
+                        this.Stream.FailWrites = this.BreaksAfterARequest;
+                        if(this.isStarted && !this.HoldsAnswers)
+                        {
+                            this.Stream.Send(this.AnswerTo(line));
+                        }
+                        else
+                        {
+                            this.heldAnswers.Add(this.AnswerTo(line));
+                        }
                     }
                 }
             }
 
-            private void SendOrHold(byte[] sentBytes, bool isHeld)
+            private void SendHeld(List<byte[]> heldBytes)
             {
-                if(this.isStarted && !isHeld)
-                {
-                    this.Stream.Send(sentBytes);
-                }
-                else
-                {
-                    this.heldBytes.Add(sentBytes);
-                }
-            }
-
-            private void SendHeld()
-            {
-                foreach(byte[] sentBytes in this.heldBytes)
+                foreach(byte[] sentBytes in heldBytes)
                 {
                     this.Stream.Send(sentBytes);
                 }
 
-                this.heldBytes.Clear();
+                heldBytes.Clear();
             }
 
-            private static byte[] AnswerTo(string line)
+            private byte[] AnswerTo(string line)
             {
                 Dictionary<string, string> fields = line.Split('|').Select(pair => pair.Split('=', 2)).ToDictionary(pair => pair[0], pair => pair[1]);
                 List<byte[]> errors = new List<byte[]>();
                 List<byte[]> mappings = new List<byte[]>();
                 foreach(string symbol in fields["symbols"].Split(','))
                 {
-                    if(symbol == "ZZZZ9")
+                    if(this.UnknownSymbols.Contains(symbol))
                     {
-                        errors.Add(LiveStreamBuilder.Error(3, "Failed to resolve symbol: ZZZZ9", LiveErrorCode.SymbolResolutionFailed));
+                        errors.Add(LiveStreamBuilder.Error(3, "unknown: " + symbol, LiveErrorCode.SymbolResolutionFailed));
                         continue;
                     }
 
                     bool isNq = symbol.StartsWith("NQ", StringComparison.Ordinal) || symbol == "12";
                     DbnSType stypeIn = fields["stype_in"] == "continuous" ? DbnSType.Continuous : fields["stype_in"] == "instrument_id" ? DbnSType.InstrumentId : DbnSType.RawSymbol;
-                    mappings.Add(LiveStreamBuilder.Mapping(3, isNq ? Nqh7 : Esh7, stypeIn, symbol, isNq ? "NQH7" : "ESH7"));
+                    mappings.Add(LiveStreamBuilder.Mapping(3, isNq ? Nqh7 : Esh7, stypeIn, symbol, isNq ? "NQH7" : "ESH7", 0.4));
                 }
 
-                byte[] acknowledgment = System(LiveSystemCode.SubscriptionAck, "Subscription request " + fields["id"] + " for " + fields["schema"] + " data succeeded", 0.4);
+                byte[] acknowledgment = System(LiveSystemCode.SubscriptionAck, "accepted", 0.4);
                 return LiveStreamBuilder.Concat(errors.Append(acknowledgment).Concat(mappings).ToArray());
             }
         }

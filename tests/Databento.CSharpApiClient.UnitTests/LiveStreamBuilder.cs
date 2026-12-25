@@ -93,10 +93,10 @@ namespace Databento.CSharpApiClient.UnitTests
             return (ulong)(time - DateTimeOffset.UnixEpoch).Ticks * 100;
         }
 
-        internal static byte[] Mapping(byte dbnVersion, uint instrumentId, DbnSType stypeIn, string inputSymbol, string rawSymbol)
+        internal static byte[] Mapping(byte dbnVersion, uint instrumentId, DbnSType stypeIn, string inputSymbol, string rawSymbol, double seconds = 0)
         {
             SymbolMappingRecordDbn mapping = LiveSymbolMapTests.Mapping(instrumentId, stypeIn, inputSymbol, rawSymbol);
-            mapping.TsEventUtc = SessionStart.UtcDateTime;
+            mapping.TsEventUtc = SessionStart.UtcDateTime.AddSeconds(seconds);
             return Write(writer => mapping.WriteToBytes(writer, dbnVersion));
         }
 

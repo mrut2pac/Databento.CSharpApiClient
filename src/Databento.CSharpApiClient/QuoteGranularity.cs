@@ -3,7 +3,7 @@ namespace Databento.CSharpApiClient
     /// <summary>How often <see cref="DatabentoLiveQuoteFeed"/> gives a symbol's quote.</summary>
     public enum QuoteGranularity
     {
-        /// <summary>Once for every second in which something changed, from the <c>bbo-1s</c> and <c>ohlcv-1s</c> schemas.</summary>
+        /// <summary>For every second in which something changed, from the <c>bbo-1s</c> and <c>ohlcv-1s</c> schemas: one quote, or two when the bid and ask and the totals both changed.</summary>
         OneSecond = 0,
 
         /// <summary>

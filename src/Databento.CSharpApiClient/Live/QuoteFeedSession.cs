@@ -21,11 +21,11 @@ namespace Databento.CSharpApiClient.Live
 
         public DatabentoLiveClient Client { get; }
 
-        /// <summary>Gets or sets the ID the client gives its next subscription, so an acknowledgment read before the subscribe call returns is known.</summary>
-        public int NextSubscriptionId { get; set; }
+        /// <summary>Gets the names subscribed whose mapping records have not all come yet, as they were sent.</summary>
+        public Dictionary<string, PendingMapping> PendingMappings { get; } = new Dictionary<string, PendingMapping>(StringComparer.Ordinal);
 
-        /// <summary>Gets the subscriptions with a request not acknowledged yet, by the request's ID.</summary>
-        public Dictionary<int, QuoteSubscription> UnacknowledgedRequests { get; } = new Dictionary<int, QuoteSubscription>();
+        /// <summary>Gets the texts of the errors over symbols that came while a mapping was awaited: for people to read, since nothing else says which symbol one is about.</summary>
+        public List<string> SymbolErrors { get; } = new List<string>();
 
         /// <summary>Gets or sets what ended the session, kept while the quotes read before it are given.</summary>
         public Exception Failure { get; set; }

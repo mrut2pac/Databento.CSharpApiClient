@@ -100,7 +100,8 @@ namespace Databento.CSharpApiClient
         public event EventHandler<LiveConnectionStatusChangedEventArgs> ConnectionStatusChanged;
 
         /// <summary>
-        /// Raised when the gateway does not know a symbol, or its totals could not be worked out, from within the read of the quotes and so possibly on a thread-pool thread. The other symbols go on.
+        /// Raised when the gateway does not know a symbol, which is noticed after 10 seconds without an answer to it, or its totals could not be worked out, from within the read of the quotes and so
+        /// possibly on a thread-pool thread. The other symbols go on.
         /// </summary>
         /// <remarks>An exception a handler throws ends the read and leaves the session open, so the quotes can be read again.</remarks>
         public event EventHandler<QuoteSubscriptionFaultedEventArgs> SubscriptionFaulted;
@@ -113,6 +114,12 @@ namespace Databento.CSharpApiClient
 
         /// <summary>Gets or sets the clock of the feed's sessions, which the tests replace.</summary>
         internal Func<DateTimeOffset> GetUtcNow { get; set; } = () => DateTimeOffset.UtcNow;
+
+        /// <summary>Gets or sets how long the reader waits for the gateway to say which contract a symbol is before it gives the symbol up, which the tests shorten.</summary>
+        internal TimeSpan MappingTimeout { get; set; } = TimeSpan.FromSeconds(10);
+
+        /// <summary>Gets or sets how long a replay waits for the contracts of symbols just subscribed, to share it with them. They normally come within milliseconds.</summary>
+        internal TimeSpan ReplayWait { get; set; } = TimeSpan.FromSeconds(1);
 
         /// <summary>Gets or sets the wait before an attempt to connect again, which the tests replace.</summary>
         internal Func<TimeSpan, CancellationToken, Task> DelayAsync { get; set; } = Task.Delay;
@@ -208,7 +215,7 @@ namespace Databento.CSharpApiClient
 
         /// <summary>
         /// Subscribes a contract's quotes, by its own symbol, such as <c>ESH7</c>, or a continuous one, such as <c>ES.v.0</c>. A continuous symbol stays the contract it is now, also over a reconnect,
-        /// until it is unsubscribed and subscribed again. The first quote comes as soon as the gateway acknowledges the symbol, also while the market is closed (<see cref="Quote.HasQuote"/>).
+        /// until it is unsubscribed and subscribed again. The first quote comes as soon as the gateway says which contract it is, also while the market is closed (<see cref="Quote.HasQuote"/>).
         /// A symbol the gateway does not know is told of by <see cref="SubscriptionFaulted"/>.
         /// </summary>
         /// <param name="symbol">Symbol of one contract; not a parent, such as <c>ES.FUT</c>, nor <c>ALL_SYMBOLS</c>.</param>
@@ -221,7 +228,6 @@ namespace Databento.CSharpApiClient
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
             QuoteSymbol newSymbol = ToQuoteSymbol(symbol);
-            newSymbol.Subscription = new QuoteSubscription { Symbols = new[] { newSymbol } };
             await this.controlLock.WaitAsync(cancellationToken).ConfigureAwait(false);
             try
             {
@@ -254,7 +260,8 @@ namespace Databento.CSharpApiClient
                     // an earlier subscription may still hold at the gateway, for another symbol of the same contract
                     await currentSession.Client.ForgetSymbolAsync(newSymbol.STypeIn, newSymbol.SentSymbol, CancellationToken.None).ConfigureAwait(false);
                     // not canceled any more, since a request cut off in the middle would cost the session
-                    await this.SendSubscriptionAsync(currentSession, newSymbol.Subscription, newSymbol.STypeIn, CancellationToken.None).ConfigureAwait(false);
+                    Dictionary<string, PendingMapping> pendingMappings = new Dictionary<string, PendingMapping> { [newSymbol.SentSymbol] = new PendingMapping { Symbol = newSymbol } };
+                    await this.SendSubscriptionAsync(currentSession, pendingMappings, newSymbol.STypeIn, CancellationToken.None).ConfigureAwait(false);
                 }
                 catch(Exception) when(this.options.AutoReconnect && !this.isDisposed && currentSession.Client.LastSession.ClosedAt.HasValue)
                 {

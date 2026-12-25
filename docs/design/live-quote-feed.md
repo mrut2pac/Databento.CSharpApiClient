@@ -22,7 +22,7 @@ Not goals: every past trade of a symbol added late, order books, venue calendars
 ```csharp
 await using DatabentoLiveQuoteFeed quoteFeed = new DatabentoLiveQuoteFeed(
     new DatabentoLiveOptions { ApiKey = apiKey },
-    new QuoteOptions()); // one quote a second, with the totals reset as the dataset's venue does
+    new QuoteOptions()); // quotes every second, with the totals reset as the dataset's venue does
 await quoteFeed.ConnectAsync(Datasets.GlbxMdp3);
 await quoteFeed.SubscribeQuotesAsync("ESH7");
 
@@ -96,8 +96,8 @@ An immutable snapshot, a new one whenever a record changes it:
 
 ### No quote yet
 
-The gateway sends nothing for a contract that is not quoted, so on a weekend or a holiday a caller would hear nothing at all. So the first quote of a symbol comes as soon as its subscription is
-acknowledged and its contract known, with `HasQuote` `false` and `Bid`, `Ask` and `Last` `null`. Another follows when the totals are ready, and may have the last session's while there is still no bid or
+The gateway sends nothing for a contract that is not quoted, so on a weekend or a holiday a caller would hear nothing at all. So the first quote of a symbol comes as soon as its contract
+is known, with `HasQuote` `false` and `Bid`, `Ask` and `Last` `null`. Another follows when the totals are ready, and may have the last session's while there is still no bid or
 ask. With `WaitForTotals` only that one comes.
 
 - While the market is open the first real quote replaces it, within about a second for an active contract.
@@ -196,13 +196,14 @@ too, which a bar does not show. And a dataset covers certain venues only: the vo
 
 | `Granularity` | A quote comes | Bid and ask from | Last trade from | Totals, once ready, from |
 |---|---|---|---|---|
-| `OneSecond` (default) | every second in which something changed | `bbo-1s` | `bbo-1s` | `ohlcv-1s` |
+| `OneSecond` (default) | every second in which something changed, once or twice | `bbo-1s` | `bbo-1s` | `ohlcv-1s` |
 | `EveryTrade` | on every trade | `tbbo` | `tbbo` | `tbbo`'s trades |
 | `EveryChange` | on every trade and every change of the best bid and ask or their sizes, those that wait combined | `mbp-1` | `mbp-1`'s trades | `mbp-1`'s trades |
 
 - The past always comes from a replay of `ohlcv-1s`, whatever the granularity, so there is one replay to get right.
 - There is no `OneMinute` from `bbo-1m`: the totals would still need `ohlcv-1s`, so it would save little, and a caller can take the latest `OneSecond` quote each minute. It can be added later.
-- `OneSecond` gives a contract's quote on the gateway's end-of-interval record for `bbo-1s`, which follows the second's records, so there is one quote a second and not one for each record.
+- `OneSecond` gives the changed contracts' quotes on each end-of-interval record, which follows the second's records. The gateway sends one for `bbo-1s` and one for `ohlcv-1s`, and only the text says
+  which is which. So a second gives one quote, or two when both the bid and ask and the totals changed, each right as it is.
 - With `EveryTrade` and `EveryChange` the live trades go into the totals themselves, so the high is never below the last trade, as it could be for up to a second with bars.
 - With `EveryTrade` the bid and ask are those just before the trade, and stay so until the next one: for a quiet contract they may be old, and nothing comes before its first trade. A caller who needs
   the bid and ask at all times takes `OneSecond` or `EveryChange`.
@@ -232,7 +233,7 @@ every 15 ms.
 The gateway ends a started session that is sent a subscription with a start, so past bars come from a second, short session:
 
 1. Subscribe the granularity's schemas on the main session, without a start. Quotes flow at once, with `TotalsStatus.Pending`, or are held back with `WaitForTotals`.
-2. When the gateway has acknowledged them all, set the cut: the first whole second after the acknowledgment, plus one second to spare.
+2. When the gateway has sent a mapping record for each of them, set the cut: the first whole second after the last one's time, plus one second to spare.
 3. A second session replays `ohlcv-1s` from the last reset, the earlier of the two if they differ, and runs on past the end of the replay until the gateway's end-of-interval record reaches the cut. Then it is closed.
 4. Bars that start before the cut are taken from the second session. From the main one come the bars that start at the cut or later, or the trades received at it or later. They wait in memory until
    step 3 is done.
@@ -240,12 +241,33 @@ The gateway ends a started session that is sent a subscription with a start, so 
 A trade is placed by its receive time, `ts_recv`, and not by its event time, since that is how Databento makes the bars. Checked on an hour of ES and NQ: grouped by `ts_recv`, the trades gave all 6,739
 bars exactly; grouped by `ts_event`, 16 bars were different.
 
-Invented example: acknowledged at 11:00:05.3, so the cut is 11:00:07. The second session gives every bar up to and including 11:00:06, the main session 11:00:07 and later. No bar can count twice
+Invented example: mapped at 11:00:05.3, so the cut is 11:00:07. The second session gives every bar up to and including 11:00:06, the main session 11:00:07 and later. No bar can count twice
 or be missed, without comparing records, and the bar in progress on subscribing comes whole from the replay.
 
-Every subscription goes this way, the first ones too, so there is one path to test. One second session runs at a time; symbols added while it runs share the next one. It starts once every subscription sent so far is
-acknowledged, so symbols subscribed one right after another share it too. The feed so never has more than
+Every subscription goes this way, the first ones too, so there is one path to test. One second session runs at a time; symbols added while it runs share the next one. It waits up to a second for the
+mappings still to come, so symbols subscribed one right after another share it too, and a symbol the gateway does not know holds up the others' totals no longer than that. The feed so never has more than
 two sessions open, of the 10 a team has for each dataset on the Standard plan.
+
+### What the feed takes from the gateway's records
+
+Only typed fields: the kind of record, its code, its time, its instrument ID and, in a mapping record, the symbol as it was sent. The texts of system and error records are written for people. They are no
+part of DBN, and Databento can change them at any time, so the feed does not read them. `DatabentoLiveClient` under it still does in a few places, to tell errors with the same code apart, which is a matter
+of its own.
+
+| The feed needs to know | It goes by | Not by the text |
+|---|---|---|
+| That a subscription is in effect, since when, and for which contract | The mapping records, one for each request: the symbol sent, the instrument ID and the time | `Subscription request 0 for ...` |
+| That a second's records have all come | The code `EndOfInterval` and the time | `End of interval for bbo-1s` |
+| That a symbol does not resolve | No mapping within 10 seconds | `Failed to resolve symbol: ...` |
+
+- The `ohlcv-1s` request is sent before that for the quotes, so the contract is known before its first quote record.
+- A contract counts as known only once every request was mapped. A record left from an earlier subscription so cannot be taken for one of a symbol that was unsubscribed and subscribed again.
+- The error record for an unknown symbol has a code but no field for the symbol, so with several symbols on their way it does not say which one failed. Waiting is what is left, and it costs little: an
+  unknown symbol is told of after 10 seconds instead of at once. The gateway's errors are passed on in the event's message, for people to read.
+- Only the time the feed waits for records counts, for the 10 seconds and for the second a replay waits, not the time the caller takes between two quotes, since the mapping may have come by then, unread.
+  So both take longer in a feed that is behind.
+- A replay goes by the mapping records too. A contract without one gets `Unavailable`, so that missing bars do not pass for a day without trades.
+- Resolving the symbols with the Historical API first was considered. It would tell at once, but adds a second service that can fail, or disagree with the gateway.
 
 ### A reset
 
@@ -274,7 +296,7 @@ back 7 days at most, and the gateway keeps bars no longer than that. `TotalsRese
 | The attempts run out, or the start is refused | `SubscriptionFaulted`, and `Unavailable` until both kinds of totals have been reset. Quotes go on. |
 | The last reset was before the gateway's weekly restart, on Saturday morning | The gateway no longer has the bars and refuses the start, as above. So from then until the reset on Sunday evening, Friday's totals are not to be had. |
 | The gateway keeps to the documented 24 hours for bars too, one day | The same. It would be noticed only when the last reset is older than that, on weekends and holidays. |
-| A symbol does not resolve | `SubscriptionFaulted`. The other symbols go on. |
+| A symbol does not resolve, or a contract is gone after a reconnect | `SubscriptionFaulted` after 10 seconds without a mapping. The other symbols go on. |
 | Unsubscribed during its replay | Its bars are ignored; the second session is closed if no other symbol needs it. |
 
 ### Reading
@@ -327,13 +349,16 @@ The second session is started from within `ReadQuotesAsync` and then read on the
 
 2026-12-25, with the market closed for the holiday:
 
-- A subscription is acknowledged with the gateway's time, then come its mapping records, which name the symbol as it was sent. A symbol that does not resolve gives an error for each schema, before the
-  acknowledgment.
+- Every subscription request that resolves is answered with a mapping record of its own, which has the gateway's time and names the symbol as it was sent: also a second request for the same symbol with
+  another schema, another name of a contract already subscribed, and an instrument ID. A symbol that does not resolve gives an error for each schema and no mapping record.
 - The end-of-interval record comes every second although nothing trades, and in a replay without a gap from the past to the present. So the cut is reached, and the totals are worked out, on a closed
   market too.
 - The feed itself, with resets that leave out the holiday's, gave the last session's totals for two contracts: about 5 s after subscribing, of which 2 s are the cut's. They were the same after unsubscribing
   and subscribing again and on another feed. A second name of a contract, a name subscribed again while another one held the contract, an unknown symbol, and `ReconnectAsync` after a canceled read did as
   described above.
+
+- How long the totals take varies: over 12 more subscriptions, on two feeds at a time, from 5 to 22 s. The same replay with `DatabentoLiveClient` alone took 5 to 7 s ten times and 15 s once, its records
+  coming slowly but without a pause, so it is the delivery that varies and not the feed's own work.
 
 So the past bars come from the live replay. `ohlcv-1s` alone is chosen over `ohlcv-1m` with `ohlcv-1s` for the last minutes: that saves about 2 s for each addition, while quotes flow already, and costs a second
 schema and a second boundary to join. It is an internal choice, which can change without the caller noticing.

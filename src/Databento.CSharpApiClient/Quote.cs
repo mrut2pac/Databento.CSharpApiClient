@@ -16,7 +16,7 @@ namespace Databento.CSharpApiClient
         /// <summary>Gets the contract's instrument ID.</summary>
         public uint InstrumentId { get; init; }
 
-        /// <summary>Gets when the gateway received the contract's last update (<c>ts_recv</c>), or acknowledged the subscription while there was none.</summary>
+        /// <summary>Gets when the gateway received the contract's last update (<c>ts_recv</c>), or mapped the subscribed symbol to the contract while there was none.</summary>
         public DateTimeOffset Time { get; init; }
 
         /// <summary>

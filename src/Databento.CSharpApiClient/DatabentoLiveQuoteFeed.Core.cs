@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
 using System.Runtime.ExceptionServices;
@@ -36,9 +37,12 @@ namespace Databento.CSharpApiClient
             _ => Schema.Bbo1Sec,
         };
 
-        /// <summary>The schemas a contract is subscribed to: the quotes' and, unless its trades make the totals, the bars'.</summary>
+        /// <summary>
+        /// The schemas a contract is subscribed to: the quotes' and, unless its trades make the totals, the bars'. The quotes' is last, so that none of its records is read before the contract is
+        /// known.
+        /// </summary>
         private string[] ContractSchemas => this.quoteOptions.IncludeTotals && this.quoteOptions.Granularity == QuoteGranularity.OneSecond
-            ? new[] { this.QuoteSchema, Schema.Ohlcv1Sec }
+            ? new[] { Schema.Ohlcv1Sec, this.QuoteSchema }
             : new[] { this.QuoteSchema };
 
         private static QuoteSymbol ToQuoteSymbol(string symbol)
@@ -108,12 +112,16 @@ namespace Databento.CSharpApiClient
 
                     if(knownContracts.Length > 0)
                     {
-                        await this.SendSubscriptionAsync(newSession, new QuoteSubscription { Contracts = knownContracts }, SymbolTypes.InstrumentId, linkedCancellation.Token).ConfigureAwait(false);
+                        Dictionary<string, PendingMapping> contractMappings = knownContracts.ToDictionary(
+                            contract => contract.InstrumentId.ToString(CultureInfo.InvariantCulture),
+                            contract => new PendingMapping { Contract = contract });
+                        await this.SendSubscriptionAsync(newSession, contractMappings, SymbolTypes.InstrumentId, linkedCancellation.Token).ConfigureAwait(false);
                     }
 
                     foreach(IGrouping<string, QuoteSymbol> group in unresolvedSymbols.GroupBy(symbol => symbol.STypeIn))
                     {
-                        await this.SendSubscriptionAsync(newSession, new QuoteSubscription { Symbols = group.ToArray() }, group.Key, linkedCancellation.Token).ConfigureAwait(false);
+                        Dictionary<string, PendingMapping> symbolMappings = group.ToDictionary(symbol => symbol.SentSymbol, symbol => new PendingMapping { Symbol = symbol });
+                        await this.SendSubscriptionAsync(newSession, symbolMappings, group.Key, linkedCancellation.Token).ConfigureAwait(false);
                     }
                 }
             }
@@ -174,27 +182,17 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Sends a subscription, one request for each schema, whose acknowledgments may be read before this returns.</summary>
-        private async Task SendSubscriptionAsync(QuoteFeedSession targetSession, QuoteSubscription subscription, string stypeIn, CancellationToken cancellationToken)
+        /// <summary>Sends a subscription, one request for each schema, whose mapping records may be read before this returns.</summary>
+        private async Task SendSubscriptionAsync(QuoteFeedSession targetSession, Dictionary<string, PendingMapping> pendingMappings, string stypeIn, CancellationToken cancellationToken)
         {
             string[] schemas = this.ContractSchemas;
-            string[] names = subscription.Contracts.Count > 0
-                ? subscription.Contracts.Select(contract => contract.InstrumentId.ToString(CultureInfo.InvariantCulture)).ToArray()
-                : subscription.Symbols.Select(symbol => symbol.SentSymbol).ToArray();
-            int firstId;
+            string[] names = pendingMappings.Keys.ToArray();
             lock(this.stateLock)
             {
-                firstId = targetSession.NextSubscriptionId;
-                targetSession.NextSubscriptionId += schemas.Length;
-                subscription.UnacknowledgedCount = schemas.Length;
-                for(int i = 0; i < schemas.Length; i++)
+                foreach((string name, PendingMapping pendingMapping) in pendingMappings)
                 {
-                    targetSession.UnacknowledgedRequests.Add(firstId + i, subscription);
-                }
-
-                foreach(QuoteSymbol symbol in subscription.Symbols)
-                {
-                    symbol.Subscription = subscription;
+                    pendingMapping.RemainingCount = schemas.Length;
+                    targetSession.PendingMappings.Add(name, pendingMapping);
                 }
             }
 
@@ -205,15 +203,14 @@ namespace Databento.CSharpApiClient
                     // once one was sent the others are too, or the contract would be without its totals
                     await targetSession.Client.SubscribeAsync(schemas[i], stypeIn, names, start: null, i == 0 ? cancellationToken : CancellationToken.None).ConfigureAwait(false);
                 }
-                catch when(i == 0)
+                catch
                 {
                     // nothing was sent, or the session is closed
                     lock(this.stateLock)
                     {
-                        targetSession.NextSubscriptionId = firstId;
-                        for(int j = 0; j < schemas.Length; j++)
+                        foreach(string name in names)
                         {
-                            targetSession.UnacknowledgedRequests.Remove(firstId + j);
+                            RemovePending(targetSession, name);
                         }
                     }
 
@@ -315,6 +312,7 @@ namespace Databento.CSharpApiClient
 
                 Exception failure;
                 Task nextEvent = null;
+                TimeSpan waitLimit = TimeSpan.Zero;
                 bool hasQuote;
                 bool shouldUnsubscribe;
                 QuoteFeedSession currentSession = this.session;
@@ -353,12 +351,18 @@ namespace Databento.CSharpApiClient
 
                         if(failure == null)
                         {
+                            if(!hasRecord)
+                            {
+                                this.GiveUpMappings(currentSession);
+                            }
+
                             this.StartReplayIfNeeded();
                         }
                     }
 
                     if(!hasRecord && failure == null)
                     {
+                        waitLimit = this.NextMappingLimit(currentSession);
                         nextEvent = this.replay == null ? currentSession.WaitForRecord() : Task.WhenAny(currentSession.WaitForRecord(), this.replay.Completion);
                     }
 
@@ -386,18 +390,31 @@ namespace Databento.CSharpApiClient
 
                 if(nextEvent != null)
                 {
-                    // a failure is thrown by the next read; a cancellation is seen at the top
-                    await Task.WhenAny(nextEvent, WaitForCancellation(cancellationToken, out CancellationTokenRegistration registration)).ConfigureAwait(false);
-                    registration.Dispose();
+                    long waitStart = Stopwatch.GetTimestamp();
+                    await WaitAsync(nextEvent, waitLimit, cancellationToken).ConfigureAwait(false);
+                    lock(this.stateLock)
+                    {
+                        foreach(PendingMapping pendingMapping in currentSession.PendingMappings.Values)
+                        {
+                            pendingMapping.AddWait(waitStart);
+                        }
+                    }
                 }
             }
         }
 
-        private static Task WaitForCancellation(CancellationToken cancellationToken, out CancellationTokenRegistration registration)
+        /// <summary>Waits for a task, whose failure the next read throws, but no longer than a limit or until the cancellation, which the caller looks for.</summary>
+        private static async Task WaitAsync(Task task, TimeSpan limit, CancellationToken cancellationToken)
         {
-            TaskCompletionSource canceled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            registration = cancellationToken.Register(() => canceled.TrySetResult());
-            return canceled.Task;
+            using(CancellationTokenSource limitCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
+            {
+                TaskCompletionSource ended = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                using(limitCancellation.Token.Register(() => ended.TrySetResult()))
+                {
+                    limitCancellation.CancelAfter(limit);
+                    await Task.WhenAny(task, ended.Task).ConfigureAwait(false);
+                }
+            }
         }
 
         private async Task UnsubscribeIdleContractsFromReaderAsync(CancellationToken cancellationToken)
@@ -597,20 +614,20 @@ namespace Databento.CSharpApiClient
                     break;
 
                 case SymbolMappingRecordDbn mapping:
-                    this.TakeMapping(mapping);
+                    this.TakeMapping(currentSession, mapping);
                     break;
 
-                case SystemRecordDbn system when system.Code == LiveSystemCode.SubscriptionAck:
-                    this.TakeAcknowledgment(currentSession, system);
-                    break;
-
-                // it comes after the records of its interval, so each second gives one quote with all that changed
-                case SystemRecordDbn system when system.Code == LiveSystemCode.EndOfInterval && LiveMessages.IsEndOfInterval(system.Message, this.QuoteSchema):
+                // it comes after the records of its interval, one for the quotes and one for the bars, and only its text says which: so each second gives a quote, or two if both changed it
+                case SystemRecordDbn system when system.Code == LiveSystemCode.EndOfInterval:
                     this.GiveChangedQuotes();
                     break;
 
                 case ErrorRecordDbn error when error.Code == LiveErrorCode.SymbolResolutionFailed:
-                    this.TakeUnresolved(error.Message);
+                    if(currentSession.PendingMappings.Count > 0)
+                    {
+                        currentSession.SymbolErrors.Add(error.Message);
+                    }
+
                     break;
             }
         }
@@ -621,14 +638,29 @@ namespace Databento.CSharpApiClient
             contract.AddToTotals(receivedAt, price, price, price, size);
         }
 
-        /// <summary>Finds which contract a symbol is.</summary>
-        private void TakeMapping(SymbolMappingRecordDbn mapping)
+        /// <summary>Finds which contract a symbol is, once the mapping records of all its requests have come, so that none of an earlier subscription is taken for one of a later.</summary>
+        private void TakeMapping(QuoteFeedSession currentSession, SymbolMappingRecordDbn mapping)
         {
-            // on reconnecting the contracts are subscribed by their instrument IDs, which are no symbols of the caller's
-            if(mapping.STypeInSymbol == null
-                || !this.symbols.TryGetValue(mapping.STypeInSymbol, out QuoteSymbol symbol)
-                || symbol.Contract != null)
+            if(mapping.STypeInSymbol == null || !currentSession.PendingMappings.TryGetValue(mapping.STypeInSymbol, out PendingMapping pendingMapping))
             {
+                return;
+            }
+
+            pendingMapping.RemainingCount--;
+            if(pendingMapping.RemainingCount > 0)
+            {
+                return;
+            }
+
+            RemovePending(currentSession, mapping.STypeInSymbol);
+            QuoteSymbol symbol = pendingMapping.Symbol;
+            if(symbol == null)
+            {
+                if(this.IsCurrent(pendingMapping.Contract))
+                {
+                    this.BeginQuotes(pendingMapping.Contract, subscriber: null, mapping.TsEventUtc);
+                }
+
                 return;
             }
 
@@ -639,8 +671,6 @@ namespace Databento.CSharpApiClient
             }
 
             symbol.Contract = contract;
-            QuoteSubscription subscription = symbol.Subscription;
-            symbol.Subscription = null;
             if(symbol.IsWanted)
             {
                 contract.Subscribers.Add(symbol);
@@ -651,47 +681,17 @@ namespace Databento.CSharpApiClient
             }
 
             this.hasIdleContract |= contract.Subscribers.Count == 0;
-            if(subscription.UnacknowledgedCount == 0)
-            {
-                this.BeginQuotes(contract, symbol, subscription.AcknowledgedAt);
-            }
-        }
-
-        private void TakeAcknowledgment(QuoteFeedSession currentSession, SystemRecordDbn acknowledgment)
-        {
-            int? id = LiveMessages.AcknowledgedIdOf(acknowledgment.Message);
-            if(!id.HasValue || !currentSession.UnacknowledgedRequests.Remove(id.Value, out QuoteSubscription subscription))
-            {
-                return;
-            }
-
-            subscription.UnacknowledgedCount--;
-            subscription.AcknowledgedAt = acknowledgment.TsEventUtc;
-            if(subscription.UnacknowledgedCount > 0)
-            {
-                return;
-            }
-
-            foreach(QuoteContract contract in subscription.Contracts.Where(this.IsCurrent))
-            {
-                this.BeginQuotes(contract, subscriber: null, subscription.AcknowledgedAt);
-            }
-
-            foreach(QuoteSymbol symbol in subscription.Symbols.Where(symbol => symbol.Contract != null))
-            {
-                this.BeginQuotes(symbol.Contract, symbol, subscription.AcknowledgedAt);
-            }
+            this.BeginQuotes(contract, symbol, mapping.TsEventUtc);
         }
 
         /// <summary>
-        /// Gives a contract's first quote, once the gateway has acknowledged its subscriptions and the contract is known: to all its symbols, or only the one that joins a contract already
-        /// acknowledged, which needs no replay of its own.
+        /// Gives a contract's first quote, once the contract is known: to all its symbols, or only the one that joins a contract already mapped, which needs no replay of its own.
         /// </summary>
-        private void BeginQuotes(QuoteContract contract, QuoteSymbol subscriber, DateTime acknowledgedAt)
+        private void BeginQuotes(QuoteContract contract, QuoteSymbol subscriber, DateTime mappedAt)
         {
-            if(!contract.AcknowledgedAt.HasValue)
+            if(!contract.MappedAt.HasValue)
             {
-                contract.Acknowledge(acknowledgedAt);
+                contract.BeginRecords(mappedAt);
                 this.GiveQuotes(contract);
             }
             else if(subscriber != null && subscriber.IsWanted)
@@ -700,27 +700,66 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private void TakeUnresolved(string message)
+        /// <summary>
+        /// Gives up the names the gateway has not mapped in time. It sends an error for a symbol it does not know, but only the error's text names the symbol, and that may change.
+        /// </summary>
+        private void GiveUpMappings(QuoteFeedSession currentSession)
         {
-            string unresolvedName = LiveMessages.UnresolvedSymbolOf(message);
-            if(unresolvedName == null)
+            foreach((string name, PendingMapping pendingMapping) in currentSession.PendingMappings.Where(pending => pending.Value.Waited >= this.MappingTimeout).ToArray())
+            {
+                string message = PendingMapping.ErrorMessage(name, currentSession.SymbolErrors);
+                RemovePending(currentSession, name);
+                if(pendingMapping.Symbol != null)
+                {
+                    this.RemoveUnresolved(pendingMapping.Symbol, message);
+                }
+                else if(this.IsCurrent(pendingMapping.Contract))
+                {
+                    this.RemoveUnresolved(pendingMapping.Contract, message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// How long to wait at most for the next record: until a replay stops waiting for a mapping, or the mapping is given up. It has a limit without any too, since a symbol may be subscribed
+        /// during the wait.
+        /// </summary>
+        private TimeSpan NextMappingLimit(QuoteFeedSession currentSession)
+        {
+            TimeSpan nextLimit = this.MappingTimeout;
+            foreach(PendingMapping pendingMapping in currentSession.PendingMappings.Values)
+            {
+                TimeSpan limit = (pendingMapping.Waited < this.ReplayWait && this.ReplayWait < this.MappingTimeout ? this.ReplayWait : this.MappingTimeout) - pendingMapping.Waited;
+                nextLimit = limit < nextLimit ? limit : nextLimit;
+            }
+
+            // a wait may end a little early, and one of less than a millisecond would not wait at all
+            return nextLimit < TimeSpan.FromMilliseconds(1) ? TimeSpan.FromMilliseconds(1) : nextLimit;
+        }
+
+        private static void RemovePending(QuoteFeedSession currentSession, string name)
+        {
+            currentSession.PendingMappings.Remove(name);
+            if(currentSession.PendingMappings.Count == 0)
+            {
+                currentSession.SymbolErrors.Clear();
+            }
+        }
+
+        /// <summary>Takes off a contract the gateway no longer knows after a reconnect, as when it expired meanwhile.</summary>
+        private void RemoveUnresolved(QuoteContract contract, string message)
+        {
+            // its other names may have been mapped, and then it is known
+            if(contract.MappedAt.HasValue)
             {
                 return;
             }
 
-            if(this.symbols.TryGetValue(unresolvedName, out QuoteSymbol symbol) && symbol.Contract == null)
+            this.contracts.Remove(contract.InstrumentId);
+            this.changedContracts.Remove(contract);
+            foreach(QuoteSymbol subscriber in contract.Subscribers)
             {
-                this.RemoveUnresolved(symbol, message);
-            }
-            else if(uint.TryParse(unresolvedName, NumberStyles.None, CultureInfo.InvariantCulture, out uint instrumentId)
-                && this.contracts.Remove(instrumentId, out QuoteContract contract))
-            {
-                // a contract that expired while the feed was disconnected
-                this.changedContracts.Remove(contract);
-                foreach(QuoteSymbol subscriber in contract.Subscribers)
-                {
-                    this.RemoveUnresolved(subscriber, message);
-                }
+                this.RemoveUnresolved(subscriber, message);
             }
         }
 
@@ -739,12 +778,12 @@ namespace Databento.CSharpApiClient
         // =====================================================================
 
         /// <summary>
-        /// Starts a replay for the contracts that wait for one, unless one is running, which they then follow. It waits for the acknowledgments still to come, so contracts subscribed one right after
-        /// another share a replay.
+        /// Starts a replay for the contracts that wait for one, unless one is running, which they then follow. It waits a little for the mappings still to come, so contracts subscribed one right
+        /// after another share a replay.
         /// </summary>
         private void StartReplayIfNeeded()
         {
-            if(this.replay != null || this.session.UnacknowledgedRequests.Count > 0)
+            if(this.replay != null || this.session.PendingMappings.Values.Any(pendingMapping => pendingMapping.Waited < this.ReplayWait))
             {
                 return;
             }

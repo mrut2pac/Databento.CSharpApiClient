@@ -139,15 +139,16 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>
-        /// Whether a record is the gateway refusing, or giving up, the replay this client asked for on reconnecting.
-        /// The refusal has the code of any invalid subscription and is told by its text: <c>Invalid start time. Must be 2026-12-20T10:40:00Z or later, or 0</c>.
+        /// Whether a record is the gateway refusing, or giving up, the replay this client asked for on reconnecting. A refused start has the code of any invalid subscription, and only its text tells
+        /// it apart. So any such error is taken for one while the replay is not finished: if it was another, it comes again on the next session, which replays nothing, and ends the reading there.
+        /// After an unsubscribe the error may be about that, and does not end the session; if it does end, the next one, which has unsubscribed nothing, tells.
         /// </summary>
-        private static bool IsRefusedReplay(LiveSession currentSession, IRecord record)
+        private bool IsRefusedReplay(LiveSession currentSession, IRecord record)
         {
             return currentSession.ReplaysGap
                 && record is ErrorRecordDbn error
                 && (error.Code == LiveErrorCode.ReplayDataAgedOut
-                    || (error.Code == LiveErrorCode.InvalidSubscription && error.Message != null && error.Message.StartsWith("Invalid start time", StringComparison.OrdinalIgnoreCase)));
+                    || (error.Code == LiveErrorCode.InvalidSubscription && !currentSession.HasUnsubscribed && this.replayTracker.IsReplaying));
         }
 
         /// <summary>
@@ -215,6 +216,7 @@ namespace Databento.CSharpApiClient
                         }
                     }
 
+                    newSession.FollowsSymbolError = failedSession.ClosedAfterSymbolError;
                     newSession.BeginReading();
                     bool isSnapshotResent = this.options.ReconnectSnapshot == ReconnectSnapshot.Resend && this.subscriptions.Exists(subscription => subscription.IsMadeWithSnapshot);
                     eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.GetUtcNow(), this.reconnectAttempts, newSession.ReplaysGap, isSnapshotResent);

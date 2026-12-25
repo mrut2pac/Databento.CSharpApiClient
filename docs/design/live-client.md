@@ -205,13 +205,16 @@ Symbol-mapping records are always delivered (C++ delivers them).
 
 - Handshake failure (`success=0`, missing CRAM, connection closed) → `DatabentoLiveException` with the gateway's message.
   A refusal for a missing license gets `Reason = LicenseRequired`, so callers such as MDS and the live tests can tell it from other refusals; it is
-  never retried by auto-reconnect. The gateway signals it two ways, both verified live 2026-12-21, and both by text only:
+  never retried by auto-reconnect. The gateway signals it two ways, both verified live 2026-12-21, and both by text only. The text chooses nothing but the `Reason`: with another, the login is
+  refused as `AuthenticationFailed` and the schema's error record is delivered before a `ConnectionClosed`, neither of them retried:
   - at login, for a dataset without a live license: `success=0|error=A live data license is required to access XNAS.ITCH.`;
   - after `start_session`, for a schema the license does not cover: an error record, code 255 (unset), `is_last=1`, `"Not authorized for mbo schema"`,
     after which the gateway closes the connection. The client raises it from `ReadAllAsync` as `LicenseRequired` rather than delivering it and then
     failing on the close.
 - Heartbeat timeout, connection reset, EOF → `DatabentoLiveException` (`Reason = HeartbeatTimeout | ConnectionClosed`) from `ReadAllAsync`, unless
   auto-reconnect handles it.
+- What the client does goes by codes, times and what it has sent itself, not by the texts of system and error records, which are no part of DBN and may change at any time. The exceptions are the
+  license above, and a heartbeat without a code (DBN v1), which DBN itself defines by its text. The texts quoted in this document are what the gateway sent on the day, for people to recognize.
 - Error records (0x15) are delivered as records. Fatal codes (AuthFailed, ApiKeyDeactivated, ConnectionLimitExceeded, InvalidSubscription, InternalError, ReplayDataAgedOut) are not
   retried by auto-reconnect: after delivering the record, the following disconnect is raised, not reconnected. The gateway closes the connection after
   a fatal error record (verified: InvalidSubscription for a bad start time or an unsupported snapshot). SymbolResolutionFailed is not fatal: verified
@@ -219,8 +222,8 @@ Symbol-mapping records are always delivered (C++ delivers them).
 - A symbol the gateway cannot parse is another matter. Verified live 2026-12-23, before and after the start: `"Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7"` (also for `nq.fut`) and
   `"Continuous format should be ROOT.[c|n|v].RANKING: NQ"`, both also code 4, and `"Failed to parse instrument_id from abc"` (code 5), each without an acknowledgement and followed by a closed
   connection, though a good symbol was sent with it or streaming already. Auto-reconnect took code 4 as harmless and sent the symbol again, session after session. So `SubscribeAsync` checks the
-  format before sending, and an error text with `" format should be "` is fatal, should the gateway's formats change. Should it close every session over a symbol that is valid, with code 4 and another
-  text, the reconnects are retried as after a drop, end after `MaxReconnectAttempts`, and the exception has the gateway's text. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`,
+  format before sending. Should the gateway's formats change, a session closed right after a code 4 error, without the acknowledgement, is reconnected once, since it may be a drop at that moment; when
+  the next one ends the same way, the reading ends with the gateway's text. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`,
   instrument ID 1, raw `NQ.FUT`) bring only the error record, and the session goes on.
 - A fatal handshake result during a reconnect attempt (auth failed, API key deactivated, connection limit) stops retrying at once and is thrown; it does not
   use up the remaining attempts.
@@ -294,19 +297,30 @@ record code 3, `"Finished trades replay"`, and continues live. Replayed records 
   - A schema that has delivered nothing starts from its subscription's own start, or else from 5 s before it was subscribed (the local clock may be fast), which is also the earliest start once
     nothing older is missing; for bars, from the beginning of the bar then in progress.
   - A subscription whose replay has not finished when the connection drops again keeps that replay's start, since one instrument may be ahead of another. The gateway sends one
-    `"Finished <schema> replay"` per schema, whatever the number of subscriptions.
+    `ReplayCompleted` per schema, whatever the number of subscriptions, and names the schema only in its text (`"Finished <schema> replay"`). So the client counts them, and takes the replays of all
+    schemas as finished once it has had as many as there are schemas replaying. Until then a schema that is done already goes on leaving out read records, and starts over if the connection drops,
+    which costs time but loses nothing, as an instrument's times do not step back.
+  - Verified live 2026-12-25: one for each schema with a start, also with two subscriptions of it (raw and continuous, raw and parent) from different starts, and with only a symbol that does not
+    resolve; none for a schema subscribed without a start, nor for one unsubscribed before the session started, which the client therefore does not count, also when the schema's other
+    subscription, without a start, stays or is made after it. The errors for an unlicensed schema and for a symbol the gateway cannot parse were the last record before the close, whatever else was
+    subscribed with them.
 - Duplicates are dropped, not flagged. The client keeps, per schema, publisher and instrument, the time the gateway filters by (above) of the last record delivered, and how
   many records had it, since several can share one. From a reconnect until the schema's replay finishes, it skips an instrument's records before that position, and as many at it as were
   delivered. No record bytes are kept, and with `None` nothing is. Symbol-mapping and system records are always delivered.
 - The gap is reported lost (`IsGapReplayed` false) when the outage itself, counted from the last record or heartbeat read, is longer than 23 h, and the subscriptions are then resent without a start.
-  Should the gateway still refuse a start ("Invalid start time"), or give up a reconnect's replay because its data aged out (ReplayDataAgedOut), the client reconnects once more without any, without
-  using up an attempt; that error record is not delivered. The refusal can come after `Reconnected` was raised, which is then raised again with `IsGapReplayed` false.
+  Should the gateway still refuse a start (InvalidSubscription, before the replay finished), or give up a reconnect's replay because its data aged out (ReplayDataAgedOut), the client reconnects once
+  more without any, without using up an attempt; that error record is not delivered. An InvalidSubscription over something else cannot be told apart, so it costs one such reconnect: it comes again on
+  the new session, which replays nothing, and ends the reading. After an unsubscribe on the same session the error may be about that; it is delivered, and if the session ends, the next one asks for
+  the replay again. The refusal can come after `Reconnected` was raised, which is then raised again with `IsGapReplayed` false.
 - Subscriptions made with a snapshot (MBO) are not replayed: they get a new snapshot, or none, as `ReconnectSnapshot` says, and do not count in `IsGapReplayed`.
 - The position is not kept by ts_recv: each gateway stamps its own, and ts_in_delta with it, so a record replayed by another gateway may carry another one (verified live 2026-12-22, two sessions
   side by side; quote bars, whose ts_recv is the bar's end, were identical). Within an instrument ts_event never stepped back in 5.4 million cached records (CME tbbo, OPRA tcbbo and statistics).
 - Databento's recovery article describes the same scheme (last position and count per schema and instrument, bbo and cbbo by ts_recv), but starts from the lowest position of any instrument. That would
   replay hours for one quiet contract, so the client starts from the newest, less one second.
-- Known limits: a record of one instrument whose time is more than a second behind the schema's newest is missed if it was due during the outage; so is a bar that began over 23 h ago. When two
+- Known limits: when every symbol of a schema is unsubscribed while its replay runs, no `ReplayCompleted` may come for it, so the other schemas' replays are not known to have finished either until the
+  next session. A drop then starts them over, and one after more than 23 h may be refused, which is reported as a lost gap. A snapshot subscription that is answered with a `ReplayCompleted`, which
+  this license cannot show, would make the count one too high.
+- Known limits, too: a record of one instrument whose time is more than a second behind the schema's newest is missed if it was due during the outage; so is a bar that began over 23 h ago. When two
   subscriptions of a schema overlap through different symbols (`ES.FUT` and `ESH7`) and the later one's replay from an older start is cut by a drop, the rest of that older part is skipped.
 - Verified live 2026-12-22 (ESH7, NQH7 and quiet ES and NQ contracts, a replay of 4 minutes): bbo-1s replayed by ts_recv, with ts_event up to 4.5 hours before the start; an ohlcv-1m start inside a
   minute left that minute's bar out; two trades subscriptions got one `"Finished trades replay"`; each instrument's records came in ts_recv order, 1,249 trades sharing it with the one before.

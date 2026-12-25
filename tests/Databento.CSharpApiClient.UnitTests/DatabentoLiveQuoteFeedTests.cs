@@ -815,6 +815,27 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task AutoReconnect_ClosedRightAfterASymbolsErrorTwice_ThrowsInsteadOfTryingOn()
+        {
+            await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false }, autoReconnect: true);
+            for(int i = 0; i < 3; i++)
+            {
+                // as the live gateway does over a symbol it cannot parse: the error, and nothing after it
+                Gateway gateway = harness.AddGateway();
+                gateway.UnansweredSchema = "bbo-1s";
+                gateway.Send(LiveStreamBuilder.Error(3, "malformed", LiveErrorCode.SymbolResolutionFailed));
+                gateway.End();
+            }
+
+            await harness.StartAsync("ESH7");
+
+            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.NextAsync());
+
+            StringAssert.Contains(thrown.Message, "malformed");
+            Assert.AreEqual(2, harness.Connections);
+        }
+
+        [TestMethod]
         public async Task SubscribedFromTheDisconnectedEvent_GoesToTheNewSession()
         {
             await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false }, autoReconnect: true);

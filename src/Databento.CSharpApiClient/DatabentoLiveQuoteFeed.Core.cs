@@ -196,7 +196,7 @@ namespace Databento.CSharpApiClient
                 }
             }
 
-            for(int i = 0; i < schemas.Length; i++)
+            for(int i = 0; i < schemas.Length; ++i)
             {
                 try
                 {
@@ -329,7 +329,7 @@ namespace Databento.CSharpApiClient
                             hasRecord = currentSession.TryReadRecord(out IRecord record);
                             if(hasRecord)
                             {
-                                this.recordsSincePause++;
+                                ++this.recordsSincePause;
                                 this.TakeRecord(currentSession, record);
                             }
                         }
@@ -544,7 +544,7 @@ namespace Databento.CSharpApiClient
                     ExceptionDispatchInfo.Capture(failure).Throw();
                 }
 
-                this.reconnectAttempts++;
+                ++this.reconnectAttempts;
                 await this.DelayAsync(LiveRetryPolicy.DelayBeforeAttempt(this.options, this.reconnectAttempts), cancellationToken).ConfigureAwait(false);
                 try
                 {
@@ -649,7 +649,7 @@ namespace Databento.CSharpApiClient
                 return;
             }
 
-            pendingMapping.RemainingCount--;
+            --pendingMapping.RemainingCount;
             if(pendingMapping.RemainingCount > 0)
             {
                 return;

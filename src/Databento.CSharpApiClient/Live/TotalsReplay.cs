@@ -96,7 +96,7 @@ namespace Databento.CSharpApiClient.Live
                     }
                     catch(Exception ex)
                     {
-                        attempts++;
+                        ++attempts;
                         bool isRetried = LiveRetryPolicy.IsRetried(ex) && client.LastSession?.EndedByError != true && attempts <= this.options.MaxReconnectAttempts;
                         if(!isRetried || this.cancellation.IsCancellationRequested)
                         {

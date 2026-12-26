@@ -22,7 +22,7 @@ namespace Databento.CSharpApiClient.Live
         public DateTime? LastAt(DateTime utcTime)
         {
             DateOnly localDate = this.LocalDateOf(utcTime);
-            for(int daysBack = 0; daysBack <= SearchedDays; daysBack++)
+            for(int daysBack = 0; daysBack <= SearchedDays; ++daysBack)
             {
                 DateTime? lastReset = null;
                 foreach(DateTime reset in this.ResetsOn(localDate.AddDays(-daysBack)))
@@ -46,7 +46,7 @@ namespace Databento.CSharpApiClient.Live
         public DateTime? NextAfter(DateTime utcTime)
         {
             DateOnly localDate = this.LocalDateOf(utcTime);
-            for(int daysAhead = 0; daysAhead <= SearchedDays; daysAhead++)
+            for(int daysAhead = 0; daysAhead <= SearchedDays; ++daysAhead)
             {
                 DateTime? nextReset = null;
                 foreach(DateTime reset in this.ResetsOn(localDate.AddDays(daysAhead)))

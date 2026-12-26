@@ -818,7 +818,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task AutoReconnect_ClosedRightAfterASymbolsErrorTwice_ThrowsInsteadOfTryingOn()
         {
             await using Harness harness = new Harness(new QuoteOptions { IncludeTotals = false }, autoReconnect: true);
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 3; ++i)
             {
                 // as the live gateway does over a symbol it cannot parse: the error, and nothing after it
                 Gateway gateway = harness.AddGateway();
@@ -1332,7 +1332,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public async Task UntilAsync(Func<bool> isMet)
             {
-                for(int i = 0; i < 500 && !isMet(); i++)
+                for(int i = 0; i < 500 && !isMet(); ++i)
                 {
                     await Task.Delay(10);
                 }

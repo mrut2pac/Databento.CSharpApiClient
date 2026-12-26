@@ -237,7 +237,7 @@ namespace Databento.CSharpApiClient.Live
             this.isSymbolErrorLast = record is ErrorRecordDbn { Code: LiveErrorCode.SymbolResolutionFailed };
             if(record is SystemRecordDbn { Code: LiveSystemCode.SubscriptionAck })
             {
-                this.acknowledgedRequestCount++;
+                ++this.acknowledgedRequestCount;
             }
 
             if(record is ErrorRecordDbn received)

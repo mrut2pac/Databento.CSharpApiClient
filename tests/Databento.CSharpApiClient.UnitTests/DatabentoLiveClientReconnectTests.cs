@@ -314,7 +314,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DroppedRightAfterASymbolThatDidNotResolve_AcknowledgedBeforeTheError_IsRetriedEachTime(int symbolCount)
         {
             Harness harness = new Harness(Auto());
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 3; ++i)
             {
                 // the order for a symbol subscribed before the start, so the error is the last record until something else comes; 501 symbols take two lines and get one acknowledgement
                 harness.Gateway(

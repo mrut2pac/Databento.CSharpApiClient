@@ -144,7 +144,7 @@ namespace Databento.CSharpApiClient.UnitTests
             options.MaxReconnectDelay = TimeSpan.FromSeconds(10);
             Harness harness = new Harness(options);
             harness.Gateway(endStream: true);
-            for(int i = 0; i < 4; i++)
+            for(int i = 0; i < 4; ++i)
             {
                 harness.Unreachable("refused");
             }
@@ -156,7 +156,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             double[] least = { 2, 4, 8, 10, 10 };
             Assert.AreEqual(least.Length, harness.Delays.Count);
-            for(int i = 0; i < least.Length; i++)
+            for(int i = 0; i < least.Length; ++i)
             {
                 double seconds = harness.Delays[i].TotalSeconds;
                 Assert.IsTrue(seconds >= least[i] && seconds <= least[i] * 1.25, "Attempt " + (i + 1) + " waited " + seconds + " s.");
@@ -190,7 +190,7 @@ namespace Databento.CSharpApiClient.UnitTests
             options.MaxReconnectAttempts = 2;
             options.MaxReconnectDelay = TimeSpan.FromSeconds(1);
             Harness harness = new Harness(options);
-            for(int i = 0; i < 4; i++)
+            for(int i = 0; i < 4; ++i)
             {
                 harness.Gateway(endStream: false);
             }
@@ -293,7 +293,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task DroppedAfterASymbolThatDidNotResolve_IsRetriedEachTime()
         {
             Harness harness = new Harness(Auto());
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 3; ++i)
             {
                 // the session went on after the error, as its acknowledgement shows
                 harness.Gateway(
@@ -1688,7 +1688,7 @@ namespace Databento.CSharpApiClient.UnitTests
         public async Task SymbolTheGatewayFindsMalformed_EndsTheReadingWithItsError_AfterOneReconnect()
         {
             Harness harness = new Harness(Auto());
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 3; ++i)
             {
                 harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "malformed: ES.NEW", LiveErrorCode.SymbolResolutionFailed));
             }
@@ -1786,7 +1786,7 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 this.Client = new DatabentoLiveClient(options, (host, port, cancellationToken) =>
                 {
-                    this.Connections++;
+                    ++this.Connections;
                     return Task.FromResult(this.connections.Dequeue()());
                 })
                 {

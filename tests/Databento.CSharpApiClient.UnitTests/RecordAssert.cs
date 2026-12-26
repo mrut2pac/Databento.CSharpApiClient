@@ -34,7 +34,7 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 IList actualList = (IList)actual;
                 Assert.AreEqual(expectedList.Count, actualList.Count, path + ".Count");
-                for(int i = 0; i < expectedList.Count; i++)
+                for(int i = 0; i < expectedList.Count; ++i)
                 {
                     AllPropertiesEqual(expectedList[i], actualList[i], $"{path}[{i}]");
                 }

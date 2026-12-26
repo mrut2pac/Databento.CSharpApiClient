@@ -678,7 +678,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
             while(textEnd > offset && body[textEnd - 1] == (byte)' ')
             {
-                textEnd--;
+                --textEnd;
             }
 
             return textEnd == offset ? string.Empty : Encoding.ASCII.GetString(body.Slice(offset, textEnd - offset));

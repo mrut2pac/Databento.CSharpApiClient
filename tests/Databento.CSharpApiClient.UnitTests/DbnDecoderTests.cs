@@ -289,7 +289,7 @@ namespace Databento.CSharpApiClient.UnitTests
         private static List<object> Records(ICase decoderCase, int count)
         {
             List<object> records = new List<object>(count);
-            for(int i = 0; i < count; i++)
+            for(int i = 0; i < count; ++i)
             {
                 object record = decoderCase.Sample();
                 PropertyInfo tsEvent = record.GetType().GetProperty("TsEventUtc");
@@ -308,7 +308,7 @@ namespace Databento.CSharpApiClient.UnitTests
         private static void AssertEqual(List<object> expected, List<object> actual)
         {
             Assert.AreEqual(expected.Count, actual.Count, "record count");
-            for(int i = 0; i < expected.Count; i++)
+            for(int i = 0; i < expected.Count; ++i)
             {
                 RecordAssert.AllPropertiesEqual(expected[i], actual[i], "record " + i);
             }

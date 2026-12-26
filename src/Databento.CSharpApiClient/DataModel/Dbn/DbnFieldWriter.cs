@@ -119,7 +119,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 throw Invalid(field, value, string.Format(CultureInfo.InvariantCulture, "the field holds at most {0} characters", fieldBytes.Length - 1));
             }
 
-            for(int i = 0; i < value.Length; i++)
+            for(int i = 0; i < value.Length; ++i)
             {
                 if(value[i] > 0x7F)
                 {

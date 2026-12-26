@@ -93,7 +93,7 @@ namespace Databento.CSharpApiClient.JsonSupport
                 for(; line != null; line = await lineReader.ReadLineAsync(cancellationToken).ConfigureAwait(false))
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    lineNumber++;
+                    ++lineNumber;
 
                     // A blank separator line (e.g. a trailing newline) is legal in JSONL and carries
                     // no record. Any non-blank line is expected to be a complete record object.

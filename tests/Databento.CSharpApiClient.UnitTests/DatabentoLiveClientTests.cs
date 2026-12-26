@@ -1354,7 +1354,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 Assert.AreEqual(2, client.Subscribe(Schema.Trades, SymbolTypes.RawSymbol, new[] { "NQH7" }));
                 Assert.AreEqual(3, client.SubscribeWithSnapshot(Schema.Mbo, SymbolTypes.RawSymbol, new[] { "NQH7" }));
 
-                for(int i = 0; i < 4; i++)
+                for(int i = 0; i < 4; ++i)
                 {
                     StringAssert.Contains(gateway.Lines[i + 1], "|id=" + i + "|");
                 }

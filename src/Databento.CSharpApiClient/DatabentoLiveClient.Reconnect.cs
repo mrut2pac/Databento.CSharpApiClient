@@ -193,7 +193,7 @@ namespace Databento.CSharpApiClient
                                 ExceptionDispatchInfo.Capture(lastFailure).Throw();
                             }
 
-                            this.reconnectAttempts++;
+                            ++this.reconnectAttempts;
                         }
                         else
                         {

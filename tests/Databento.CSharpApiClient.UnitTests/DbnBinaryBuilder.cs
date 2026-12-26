@@ -575,7 +575,7 @@ namespace Databento.CSharpApiClient.UnitTests
             writer.Write(seed.Sequence);
 
             // 10 price levels (32 bytes each)
-            for(int i = 0; i < 10; i++)
+            for(int i = 0; i < 10; ++i)
             {
                 LevelSeed level = (seed.Levels != null && i < seed.Levels.Length) ? seed.Levels[i] : new LevelSeed();
                 writer.Write(PriceToNano(level.BidPrice));

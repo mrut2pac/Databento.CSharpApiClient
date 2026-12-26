@@ -189,12 +189,12 @@ namespace Databento.CSharpApiClient.Live
 
             if(schemaPosition.SkipsReadRecords && instrumentPosition.ResentAtLastTime < instrumentPosition.CountAtLastTime)
             {
-                instrumentPosition.ResentAtLastTime++;
+                ++instrumentPosition.ResentAtLastTime;
                 return false;
             }
 
-            instrumentPosition.CountAtLastTime++;
-            instrumentPosition.ResentAtLastTime++;
+            ++instrumentPosition.CountAtLastTime;
+            ++instrumentPosition.ResentAtLastTime;
             return true;
         }
 
@@ -217,7 +217,7 @@ namespace Databento.CSharpApiClient.Live
         /// </summary>
         private void FinishReplay()
         {
-            this.finishedReplayCount++;
+            ++this.finishedReplayCount;
             IEnumerable<LiveSubscription> replayingSubscriptions = this.schemaPositions.Values.SelectMany(schemaPosition => schemaPosition.ReplayingSubscriptions);
             if(this.finishedReplayCount < replayingSubscriptions.Select(subscription => subscription.Schema).Distinct(StringComparer.Ordinal).Count())
             {

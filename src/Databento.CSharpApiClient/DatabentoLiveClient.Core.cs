@@ -407,7 +407,7 @@ namespace Databento.CSharpApiClient
             {
                 int requestSymbolCount = Math.Min(SymbolsPerRequest, symbols.Count - firstSymbolIndex);
                 StringBuilder line = new StringBuilder(prefix).Append("|symbols=");
-                for(int i = firstSymbolIndex; i < firstSymbolIndex + requestSymbolCount; i++)
+                for(int i = firstSymbolIndex; i < firstSymbolIndex + requestSymbolCount; ++i)
                 {
                     line.Append(i == firstSymbolIndex ? string.Empty : ",").Append(symbols[i]);
                 }

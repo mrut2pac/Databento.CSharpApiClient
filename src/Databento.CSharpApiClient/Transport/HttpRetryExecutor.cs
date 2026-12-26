@@ -25,7 +25,7 @@ namespace Databento.CSharpApiClient.Transport
         {
             int maxRetries = retryEnabled ? Math.Max(0, options.MaxRetries) : 0;
 
-            for(int attempt = 0; ; attempt++)
+            for(int attempt = 0; ; ++attempt)
             {
                 HttpResponseMessage response;
                 using(HttpRequestMessage request = createRequest())

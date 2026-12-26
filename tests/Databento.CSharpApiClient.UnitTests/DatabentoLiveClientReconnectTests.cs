@@ -144,7 +144,7 @@ namespace Databento.CSharpApiClient.UnitTests
             options.MaxReconnectDelay = TimeSpan.FromSeconds(10);
             Harness harness = new Harness(options);
             harness.Gateway(endStream: true);
-            for(int i = 0; i < 4; i++)
+            for(int i = 0; i < 4; ++i)
             {
                 harness.Unreachable("refused");
             }
@@ -156,7 +156,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             double[] least = { 2, 4, 8, 10, 10 };
             Assert.AreEqual(least.Length, harness.Delays.Count);
-            for(int i = 0; i < least.Length; i++)
+            for(int i = 0; i < least.Length; ++i)
             {
                 double seconds = harness.Delays[i].TotalSeconds;
                 Assert.IsTrue(seconds >= least[i] && seconds <= least[i] * 1.25, "Attempt " + (i + 1) + " waited " + seconds + " s.");
@@ -190,7 +190,7 @@ namespace Databento.CSharpApiClient.UnitTests
             options.MaxReconnectAttempts = 2;
             options.MaxReconnectDelay = TimeSpan.FromSeconds(1);
             Harness harness = new Harness(options);
-            for(int i = 0; i < 4; i++)
+            for(int i = 0; i < 4; ++i)
             {
                 harness.Gateway(endStream: false);
             }
@@ -290,36 +290,18 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task DroppedAfterASymbolThatDidNotResolve_IsRetriedEachTime()
+        public async Task DroppedRightAfterASymbolsError_IsRetriedEachTime()
         {
             Harness harness = new Harness(Auto());
-            for(int i = 0; i < 3; i++)
+            for(int i = 0; i < 3; ++i)
             {
-                // the session went on after the error, as its acknowledgement shows
-                harness.Gateway(
-                    endStream: true,
-                    LiveStreamBuilder.Error(3, "invented error", LiveErrorCode.SymbolResolutionFailed),
-                    LiveStreamBuilder.System(3, LiveSystemCode.SubscriptionAck, "invented"));
+                harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "invented error", LiveErrorCode.SymbolResolutionFailed));
             }
 
             harness.Gateway(endStream: false, Trade(1, 1));
             await harness.StartAsync(Schema.Trades);
 
-            CollectionAssert.AreEqual(new uint[] { 1 }, await harness.ReadTradesAsync(7));
-        }
-
-        [TestMethod]
-        public async Task ClosedRightAfterASymbolsError_NotTwiceInARow_IsRetried()
-        {
-            Harness harness = new Harness(Auto());
-            byte[] errorBytes = LiveStreamBuilder.Error(3, "invented error", LiveErrorCode.SymbolResolutionFailed);
-            harness.Gateway(endStream: true, errorBytes);
-            harness.Gateway(endStream: true, Trade(1, 1));
-            harness.Gateway(endStream: true, errorBytes);
-            harness.Gateway(endStream: false, Trade(2, 2));
-            await harness.StartAsync(Schema.Trades);
-
-            CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(4));
+            CollectionAssert.AreEqual(new uint[] { 1 }, await harness.ReadTradesAsync(4));
         }
 
         [TestMethod]
@@ -1641,21 +1623,23 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task SymbolTheGatewayFindsMalformed_EndsTheReadingWithItsError_AfterOneReconnect()
+        public async Task SymbolTheGatewayFindsMalformed_EndsTheReadingWithItsError_AfterTheMostAttempts()
         {
-            Harness harness = new Harness(Auto());
-            for(int i = 0; i < 3; i++)
+            DatabentoLiveOptions options = Auto();
+            options.MaxReconnectAttempts = 2;
+            Harness harness = new Harness(options);
+            for(int i = 0; i < 3; ++i)
             {
                 harness.Gateway(endStream: true, LiveStreamBuilder.Error(3, "malformed: ES.NEW", LiveErrorCode.SymbolResolutionFailed));
             }
 
             await harness.StartAsync(Schema.Trades);
 
-            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(3));
+            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(4));
 
             Assert.AreEqual(LiveFailureReason.ConnectionClosed, thrown.Reason);
             StringAssert.Contains(thrown.Message, "ES.NEW");
-            Assert.AreEqual(2, harness.Connections);
+            Assert.AreEqual(3, harness.Connections);
         }
 
         [DataTestMethod]
@@ -1742,7 +1726,7 @@ namespace Databento.CSharpApiClient.UnitTests
             {
                 this.Client = new DatabentoLiveClient(options, (host, port, cancellationToken) =>
                 {
-                    this.Connections++;
+                    ++this.Connections;
                     return Task.FromResult(this.connections.Dequeue()());
                 })
                 {

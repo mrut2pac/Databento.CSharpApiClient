@@ -75,7 +75,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(3, records.Length, "Expected all 3 records in the stream.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 CbboSeed seed = seeds[i];
                 CbboRecordDbn record = records[i];
@@ -136,7 +136,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(3, records.Length, "Expected all 3 trade records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 TradesSeed seed = seeds[i];
                 TradeRecordDbn record = records[i];
@@ -190,7 +190,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both MBP-1 records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 Mbp1Seed seed = seeds[i];
                 Mbp1RecordDbn record = records[i];
@@ -245,7 +245,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both MBO records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 MboSeed seed = seeds[i];
                 MboRecordDbn record = records[i];
@@ -302,7 +302,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both MBP-10 records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 Mbp10Seed seed = seeds[i];
                 Mbp10RecordDbn record = records[i];
@@ -364,7 +364,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both BBO records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 BboSeed seed = seeds[i];
                 BboRecordDbn record = records[i];
@@ -421,7 +421,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both TBBO records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 TbboSeed seed = seeds[i];
                 TbboRecordDbn record = records[i];
@@ -477,7 +477,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both TCBBO records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 TcbboSeed seed = seeds[i];
                 TcbboRecordDbn record = records[i];
@@ -534,7 +534,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both CMBP-1 records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 TcbboSeed seed = seeds[i];
                 Cmbp1RecordDbn record = records[i];
@@ -579,7 +579,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both OHLCV records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 OhlcvSeed seed = seeds[i];
                 OhlcvRecordDbn record = records[i];
@@ -631,7 +631,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both Statistics records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 StatisticsSeed seed = seeds[i];
                 StatisticsRecordDbn record = records[i];
@@ -683,7 +683,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both Statistics records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 StatisticsSeed seed = seeds[i];
                 StatisticsRecordDbn record = records[i];
@@ -739,7 +739,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both Status records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 StatusSeed seed = seeds[i];
                 StatusRecordDbn record = records[i];
@@ -819,7 +819,7 @@ namespace Databento.CSharpApiClient.UnitTests
 
             Assert.AreEqual(2, records.Length, "Expected both Imbalance records.");
 
-            for(int i = 0; i < seeds.Length; i++)
+            for(int i = 0; i < seeds.Length; ++i)
             {
                 ImbalanceSeed seed = seeds[i];
                 ImbalanceRecordDbn record = records[i];

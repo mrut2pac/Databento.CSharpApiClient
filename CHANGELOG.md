@@ -7,11 +7,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 ## [Unreleased]
 
 ### Changed
-- `DatabentoLiveClient` with `AutoReconnect`: a session the gateway closes right after a `SymbolResolutionFailed` error is reconnected once, and the reading ends with that error if the next one is closed the same way. Before, that depended on the error's text: it either ended at once or used up `MaxReconnectAttempts`.
+- `DatabentoLiveClient` with `AutoReconnect`: a session closed right after a `SymbolResolutionFailed` error is always reconnected, like after any other drop, up to `MaxReconnectAttempts`. Before, some wordings of the error ended the reading at once.
 - `DatabentoLiveClient`: an error line from the gateway before the login is always `LiveFailureReason.GatewayError`, which `AutoReconnect` retries. Before, one with the word "license" was `LicenseRequired`.
 
 ### Fixed
-- `DatabentoLiveClient` no longer depends on the wording of the gateway's messages, which Databento can change at any time ([#114](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/114)). It tells the end of a replay, a refused replay and a symbol the gateway cannot parse by the records' codes and by what it has sent itself. With another wording for the end of a replay, it would have gone on leaving out records older than an instrument's last one. Only `LiveFailureReason.LicenseRequired` still goes by the text, as the gateway sends no code for it; with another wording the reason would be a different one, and still not retried. A heartbeat without a code is recognized by its text, as DBN defines it.
+- `DatabentoLiveClient` no longer depends on the wording of the gateway's messages, which Databento can change at any time ([#114](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/114)). It tells the end of a replay and a refused replay by the records' codes and by what it has sent itself. With another wording for the end of a replay, it would have gone on leaving out records older than an instrument's last one. Only `LiveFailureReason.LicenseRequired` still goes by the text, as the gateway sends no code for it; with another wording the reason would be a different one, and still not retried. A heartbeat without a code is recognized by its text, as DBN defines it.
 
 ## [4.0.1] - 2026-12-23
 

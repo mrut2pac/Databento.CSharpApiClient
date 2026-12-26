@@ -114,7 +114,7 @@ namespace Databento.CSharpApiClient.UnitTests
             byte[] readBuffer = new byte[16];
 
             int bytesRead = 0;
-            for(int read = 0; read < 3; read++)
+            for(int read = 0; read < 3; ++read)
             {
                 bytesRead += await fileStream.ReadAsync(readBuffer);
                 this.clock.Advance(ClientTimeout * 2);

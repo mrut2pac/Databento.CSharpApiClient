@@ -193,7 +193,7 @@ namespace Databento.CSharpApiClient
                                 ExceptionDispatchInfo.Capture(lastFailure).Throw();
                             }
 
-                            this.reconnectAttempts++;
+                            ++this.reconnectAttempts;
                         }
                         else
                         {
@@ -216,7 +216,6 @@ namespace Databento.CSharpApiClient
                         }
                     }
 
-                    newSession.FollowsSymbolError = failedSession.ClosedAfterSymbolError;
                     newSession.BeginReading();
                     bool isSnapshotResent = this.options.ReconnectSnapshot == ReconnectSnapshot.Resend && this.subscriptions.Exists(subscription => subscription.IsMadeWithSnapshot);
                     eventArgs = new LiveReconnectedEventArgs(this.failedAt.Value, this.GetUtcNow(), this.reconnectAttempts, newSession.ReplaysGap, isSnapshotResent);

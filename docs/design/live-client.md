@@ -219,12 +219,11 @@ Symbol-mapping records are always delivered (C++ delivers them).
   retried by auto-reconnect: after delivering the record, the following disconnect is raised, not reconnected. The gateway closes the connection after
   a fatal error record (verified: InvalidSubscription for a bad start time or an unsupported snapshot). SymbolResolutionFailed is not fatal: verified
   live, `"Failed to resolve symbol: ZZZZ9"` (code 4) comes alongside the subscription's ack and the good symbols keep streaming.
-- A symbol the gateway cannot parse is another matter. Verified live 2026-12-23, before and after the start: `"Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7"` (also for `nq.fut`) and
-  `"Continuous format should be ROOT.[c|n|v].RANKING: NQ"`, both also code 4, and `"Failed to parse instrument_id from abc"` (code 5), each without an acknowledgement and followed by a closed
-  connection, though a good symbol was sent with it or streaming already. Auto-reconnect took code 4 as harmless and sent the symbol again, session after session. So `SubscribeAsync` checks the
-  format before sending. Should the gateway's formats change, a session closed right after a code 4 error, without the acknowledgement, is reconnected once, since it may be a drop at that moment; when
-  the next one ends the same way, the reading ends with the gateway's text. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`,
-  instrument ID 1, raw `NQ.FUT`) bring only the error record, and the session goes on.
+- A symbol the gateway cannot parse is another matter. Verified live 2026-12-23, before and after the start: `"Parent format should be ROOT.[FUT|OPT|SPOT]: NQH7"` (also for `nq.fut`) and `"Continuous
+  format should be ROOT.[c|n|v].RANKING: NQ"`, both also code 4, and `"Failed to parse instrument_id from abc"` (code 5), each without an acknowledgement and followed by a closed connection, though a
+  good symbol was sent with it or streaming already. Auto-reconnect took code 4 as harmless and sent the symbol again, session after session. So `SubscribeAsync` checks the format before sending.
+  Nothing more is done about it: a malformed symbol that passed the check would be retried up to `MaxReconnectAttempts`, its error record delivered each time, and the exception at the end would name
+  it. Well-formed symbols that do not resolve (`ZZZZ.FUT`, `NQ.c.99`, instrument ID 1, raw `NQ.FUT`) bring the error record too, but the session goes on.
 - A fatal handshake result during a reconnect attempt (auth failed, API key deactivated, connection limit) stops retrying at once and is thrown; it does not
   use up the remaining attempts.
 - Snapshots after a reconnect are the caller's choice: with `ReconnectSnapshot = Resend` (default), resubscribing (manual or automatic)

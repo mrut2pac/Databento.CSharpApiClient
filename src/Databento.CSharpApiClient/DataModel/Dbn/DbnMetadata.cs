@@ -179,7 +179,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
                 // mappings_length + SymbolMapping[mappings_length]
                 uint mappingCount = metadataReader.ReadUInt32();
                 if(mappingCount > 1_000_000U) throw new InvalidDataException("mappings_length too large.");
-                for(uint i = 0; i < mappingCount; i++)
+                for(uint i = 0; i < mappingCount; ++i)
                 {
                     metadata.Mappings.Add(ReadSymbolMapping(metadataReader, symbolWidth));
                 }
@@ -345,7 +345,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             int textLength = Array.IndexOf<byte>(textBytes, 0);
             if(textLength < 0) textLength = width; // no NUL found, take full width
                                      // Trim trailing spaces from the portion before NUL
-            while(textLength > 0 && textBytes[textLength - 1] == (byte)' ') textLength--;
+            while(textLength > 0 && textBytes[textLength - 1] == (byte)' ') --textLength;
             return textLength == 0 ? string.Empty : Encoding.ASCII.GetString(textBytes, 0, textLength);
         }
 
@@ -354,7 +354,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         {
             if(count > 1_000_000U) throw new InvalidDataException("Vector too large.");
             List<string> values = new List<string>((int)Math.Min(count, (uint)int.MaxValue));
-            for(uint i = 0; i < count; i++)
+            for(uint i = 0; i < count; ++i)
                 values.Add(ReadFixedCString(reader, symbolWidth));
             return values;
         }
@@ -374,7 +374,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             mapping.RawSymbol = ReadFixedCString(reader, symbolWidth); // stype_in raw symbol
             uint intervalCount = reader.ReadUInt32();
             if(intervalCount > 1_000_000U) throw new InvalidDataException("interval_length too large.");
-            for(uint i = 0; i < intervalCount; i++)
+            for(uint i = 0; i < intervalCount; ++i)
                 mapping.Intervals.Add(ReadMappingInterval(reader, symbolWidth));
             return mapping;
         }

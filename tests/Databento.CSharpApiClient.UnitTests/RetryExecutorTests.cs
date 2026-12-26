@@ -50,7 +50,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
-                    callCount++;
+                    ++callCount;
                     if(callCount <= 2)
                         return new HttpResponseMessage(HttpStatusCode.InternalServerError);
 
@@ -112,7 +112,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
-                    callCount++;
+                    ++callCount;
                     HttpResponseMessage resp = new HttpResponseMessage(HttpStatusCode.BadRequest);
                     resp.Content = new StringContent("{\"detail\":\"bad symbol\"}");
                     return resp;
@@ -148,7 +148,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
-                    callCount++;
+                    ++callCount;
                     if(callCount == 1)
                     {
                         HttpResponseMessage rateLimit = new HttpResponseMessage((HttpStatusCode)429);
@@ -190,7 +190,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
-                    callCount++;
+                    ++callCount;
                     HttpResponseMessage resp = new HttpResponseMessage(HttpStatusCode.InternalServerError);
                     resp.Content = new StringContent("error body");
                     return resp;
@@ -230,7 +230,7 @@ namespace Databento.CSharpApiClient.UnitTests
                 .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(() =>
                 {
-                    callCount++;
+                    ++callCount;
                     HttpResponseMessage okResponse = new HttpResponseMessage(HttpStatusCode.OK);
                     okResponse.Content = new ByteArrayContent(dbnBytes);
                     return okResponse;

@@ -95,7 +95,7 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             record.TsInDelta = reader.ReadInt32();
             record.Sequence = reader.ReadUInt32();
             record.Levels = new Mbp1LevelDbn[10];
-            for(int i = 0; i < 10; i++)
+            for(int i = 0; i < 10; ++i)
             {
                 record.Levels[i] = Mbp1LevelDbn.Read(reader.ReadBytes(Mbp1LevelDbn.SizeBytes, Mbp1LevelDbn.TruncatedMessage));
             }

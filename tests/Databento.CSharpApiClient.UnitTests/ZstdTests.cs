@@ -411,7 +411,7 @@ namespace Databento.CSharpApiClient.UnitTests
         private static void AssertSameTrades(List<TradeRecordDbn> expected, List<TradeRecordDbn> actual)
         {
             Assert.AreEqual(expected.Count, actual.Count);
-            for(int i = 0; i < expected.Count; i++)
+            for(int i = 0; i < expected.Count; ++i)
             {
                 Assert.AreEqual(expected[i].Sequence, actual[i].Sequence);
                 Assert.AreEqual(expected[i].Price, actual[i].Price);

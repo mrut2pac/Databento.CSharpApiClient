@@ -252,7 +252,7 @@ two sessions open, of the 10 a team has for each dataset on the Standard plan.
 
 Only typed fields: the kind of record, its code, its time, its instrument ID and, in a mapping record, the symbol as it was sent. The texts of system and error records are written for people. They are no
 part of DBN, and Databento can change them at any time, so the feed does not read them. Nor does `DatabentoLiveClient` under it, but for the reason it gives for a missing license and for a heartbeat without a
-code. A session closed right after a symbol's error is reconnected once, as in the client: the feed opens a client for each session, and tells the new one how the last ended.
+code.
 
 | The feed needs to know | It goes by | Not by the text |
 |---|---|---|

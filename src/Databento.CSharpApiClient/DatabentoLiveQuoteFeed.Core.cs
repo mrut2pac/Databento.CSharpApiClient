@@ -515,9 +515,6 @@ namespace Databento.CSharpApiClient
                         }
 
                         await this.OpenSessionWithRetriesAsync(failure, linkedCancellation.Token).ConfigureAwait(false);
-
-                        // each session has a client of its own, which knows nothing of the one before
-                        this.session.Client.LastSession.FollowsSymbolError = failedSession.Client.LastSession.ClosedAfterSymbolError;
                     }
                     finally
                     {

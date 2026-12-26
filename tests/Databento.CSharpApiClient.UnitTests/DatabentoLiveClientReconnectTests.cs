@@ -88,6 +88,66 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
+        public async Task Disconnected_RaisedOnceBeforeTheAttempts()
+        {
+            Harness harness = new Harness(Auto());
+            harness.Gateway(endStream: true, Trade(0, 1));
+            harness.Unreachable("refused");
+            harness.Gateway(endStream: false, Trade(9, 2));
+            List<LiveDisconnectedEventArgs> disconnections = new List<LiveDisconnectedEventArgs>();
+            harness.Client.Disconnected += (sender, eventArgs) =>
+            {
+                Assert.AreEqual(0, harness.Delays.Count);
+                disconnections.Add(eventArgs);
+            };
+            await harness.StartAsync(Schema.Trades);
+
+            CollectionAssert.AreEqual(new uint[] { 1, 2 }, await harness.ReadTradesAsync(2));
+
+            LiveDisconnectedEventArgs disconnection = disconnections.Single();
+            Assert.IsTrue(disconnection.IsReconnecting);
+            Assert.AreEqual(T0, disconnection.LastHeardAt);
+            Assert.AreEqual(LiveFailureReason.ConnectionClosed, ((DatabentoLiveException)disconnection.Failure).Reason);
+            Assert.AreEqual(1, harness.Raised.Count);
+        }
+
+        [TestMethod]
+        public async Task Disconnected_WithoutAutoReconnect_RaisedBeforeTheThrow()
+        {
+            Harness harness = new Harness(new DatabentoLiveOptions { ApiKey = Auto().ApiKey });
+            harness.Gateway(endStream: true, Trade(0, 1));
+            List<LiveDisconnectedEventArgs> disconnections = new List<LiveDisconnectedEventArgs>();
+            harness.Client.Disconnected += (sender, eventArgs) => disconnections.Add(eventArgs);
+            await harness.StartAsync(Schema.Trades);
+
+            DatabentoLiveException thrown = await Assert.ThrowsExceptionAsync<DatabentoLiveException>(() => harness.ReadAsync(2));
+
+            Assert.AreSame(thrown, disconnections.Single().Failure);
+            Assert.IsFalse(disconnections.Single().IsReconnecting);
+        }
+
+        [TestMethod]
+        public async Task Disconnected_NotRaisedForACancelOrADispose()
+        {
+            Harness harness = new Harness(Auto());
+            harness.Gateway(endStream: false, Trade(0, 1));
+            harness.Client.Disconnected += (sender, eventArgs) => Assert.Fail("raised");
+            await harness.StartAsync(Schema.Trades);
+            using(CancellationTokenSource cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(50)))
+            {
+                await Assert.ThrowsExceptionAsync<OperationCanceledException>(() => harness.ReadAsync(2, cancellation.Token));
+            }
+
+            Harness disposed = new Harness(Auto());
+            disposed.Gateway(endStream: false, Trade(0, 1));
+            disposed.Client.Disconnected += (sender, eventArgs) => Assert.Fail("raised");
+            await disposed.StartAsync(Schema.Trades);
+            Task<List<IRecord>> reading = disposed.ReadAsync(2);
+            disposed.Client.Dispose();
+            await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => reading);
+        }
+
+        [TestMethod]
         public async Task HeartbeatTimeout_Reconnects()
         {
             Harness harness = new Harness(Auto());

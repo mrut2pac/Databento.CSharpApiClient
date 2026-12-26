@@ -85,7 +85,7 @@ namespace Databento.CSharpApiClient
         }
 
         /// <summary>A control value goes in a <c>|</c>-joined, line-ended message, so it cannot be empty or hold either.</summary>
-        private static void CheckControlValue(string value, string paramName)
+        internal static void CheckControlValue(string value, string paramName)
         {
             ArgumentNullException.ThrowIfNull(value, paramName);
             if(string.IsNullOrWhiteSpace(value) || value.IndexOfAny(new[] { '|', '\n', '\r' }) >= 0)
@@ -338,6 +338,32 @@ namespace Databento.CSharpApiClient
 
             this.subscriptions.RemoveAll(subscription => subscription.Symbols.Count == 0);
             this.PublishActiveSubscriptions();
+        }
+
+        /// <summary>
+        /// Takes a symbol off the client's list without telling the gateway, so it can be subscribed again while an earlier subscription of it still holds there. The gateway sends each record once
+        /// all the same, and resolves a continuous symbol anew.
+        /// </summary>
+        internal async Task ForgetSymbolAsync(string stypeIn, string symbol, CancellationToken cancellationToken)
+        {
+            await this.sendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                foreach(LiveSubscription subscription in this.subscriptions.Where(subscription => string.Equals(subscription.STypeIn, stypeIn, StringComparison.Ordinal)))
+                {
+                    if(subscription.Symbols.Contains(symbol, StringComparer.Ordinal))
+                    {
+                        subscription.Symbols = Array.AsReadOnly(subscription.Symbols.Where(kept => !string.Equals(kept, symbol, StringComparison.Ordinal)).ToArray());
+                    }
+                }
+
+                this.subscriptions.RemoveAll(subscription => subscription.Symbols.Count == 0);
+                this.PublishActiveSubscriptions();
+            }
+            finally
+            {
+                this.sendLock.Release();
+            }
         }
 
         /// <summary>Which of the symbols to unsubscribe ends a subscription's symbol, or <see langword="null"/> if none does.</summary>

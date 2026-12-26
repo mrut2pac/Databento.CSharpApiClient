@@ -100,6 +100,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public IReadOnlyList<LiveSubscriptionInfo> ActiveSubscriptions => this.activeSubscriptions;
 
+        /// <summary>Gets the client's last session, open or closed, or <see langword="null"/> before it connects; the quote feed asks it how it ended.</summary>
+        internal LiveSession LastSession => this.session;
+
         /// <summary>Gets or sets how long reading may find nothing at all before the session is taken as dead: the heartbeat interval and 5 seconds; the tests shorten it.</summary>
         internal TimeSpan SilenceTimeout { get; set; }
 

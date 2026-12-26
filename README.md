@@ -9,6 +9,7 @@ C# client for the [Databento Historical API](https://databento.com/docs/api-refe
 
 - Timeseries streaming: DBN binary and JSON — full schema coverage (MBO, MBP-1/10, CBBO, BBO, TBBO, TCBBO, CMBP-1, Trades, OHLCV, Status, Imbalance, Statistics, Definitions)
 - Live data: several schemas and symbol sets in one session, replay, unsubscribing, automatic reconnect with gap replay
+- Live quotes: bid, ask and last trade with the day's open, high, low and volume, for symbols subscribed at any time (CME Globex)
 - Metadata: datasets, schemas, fields, publishers, unit prices, conditions, date ranges, record count, cost
 - Symbology: symbol resolution across SType encodings
 - Batch jobs: submit, list, download files
@@ -238,6 +239,32 @@ live.Reconnected += (sender, e) => Console.WriteLine($"Down from {e.FailedAt} to
 ```
 
 It tries 60 times, about 1 to 30 seconds apart, unless `MaxReconnectAttempts`, `ReconnectBaseDelay` and `MaxReconnectDelay` say otherwise. A refused login, a missing license and a session the gateway ended with an error are thrown at once. To reconnect by hand instead, call `ReconnectAsync`, `ResubscribeAsync` and `StartAsync`, then `ReadAllAsync` again.
+
+## Live quotes
+
+`DatabentoLiveQuoteFeed` gives quotes instead of records: each contract's best bid and ask and last trade, with the open, high, low and volume of its day so far. The Live API does not send those totals, so the feed works them out from one-second bars, and replays the bars from before the subscription. It serves `GLBX.MDP3`.
+
+```csharp
+await using DatabentoLiveQuoteFeed quoteFeed = new DatabentoLiveQuoteFeed(
+    new DatabentoLiveOptions { ApiKey = apiKey, AutoReconnect = true },
+    new QuoteOptions());
+await quoteFeed.ConnectAsync(Datasets.GlbxMdp3);
+await quoteFeed.SubscribeQuotesAsync("ES.v.0"); // or a contract, such as ESH7
+
+await foreach(Quote quote in quoteFeed.ReadQuotesAsync(cancellationToken))
+{
+    Console.WriteLine($"{quote.Symbol} {quote.Bid} x {quote.Ask}, last {quote.Last}, volume {quote.Volume}");
+}
+```
+
+- Symbols can be subscribed and unsubscribed at any time, from any thread. A continuous symbol stays the contract it was when subscribed, also over a reconnect.
+- The first quote comes at once, also while the market is closed; `HasQuote` is then `false`. The totals follow a few seconds later; until `TotalsStatus` is `Ready` they are `null`. Set `QuoteOptions.WaitForTotals` to get no quote before that.
+- `QuoteOptions.Granularity` gives quotes every second (default), on every trade, or on every change of the bid and ask.
+- The totals start again at the times `QuoteOptions.TotalsResets` lists: by default 17:00 Chicago time, Sunday to Thursday. `TotalsResets` has others ready-made and makes more from times and days of the week; implement `ITotalsResets` for a calendar with holidays.
+- `ConnectionStatusChanged` tells of a lost connection and of the new one, `SubscriptionFaulted` of a symbol the gateway does not know, after 10 seconds, or whose totals could not be worked out. Without `AutoReconnect`, reading throws when the connection is lost, and `ReconnectAsync` opens another with the same symbols.
+- A feed uses one session of the dataset, and a second one for a few seconds after subscribing or reconnecting.
+
+The [design](docs/design/live-quote-feed.md) has the details.
 
 ## Configuration
 

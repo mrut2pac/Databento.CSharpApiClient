@@ -54,9 +54,17 @@ namespace Databento.CSharpApiClient
                     {
                         record = await currentSession.NextRecordAsync(cancellationToken).ConfigureAwait(false);
                     }
-                    catch(DatabentoLiveException ex) when(this.IsReconnectedAfter(currentSession, ex))
+                    catch(Exception ex) when(ex is DatabentoLiveException || ex is InvalidDataException)
                     {
-                        failure = ex;
+                        bool isReconnecting = this.options.AutoReconnect && LiveRetryPolicy.IsConnectionLoss(currentSession, ex);
+                        currentSession.Close();
+                        this.Disconnected?.Invoke(this, new LiveDisconnectedEventArgs(ex, currentSession.LastHeardAt, isReconnecting));
+                        if(!isReconnecting)
+                        {
+                            throw;
+                        }
+
+                        failure = (DatabentoLiveException)ex;
                     }
 
                     bool isReplayRefusal = failure == null && this.IsRefusedReplay(currentSession, record);

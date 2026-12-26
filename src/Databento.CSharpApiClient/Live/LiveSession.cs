@@ -45,11 +45,6 @@ namespace Databento.CSharpApiClient.Live
 
         // the text of an error the session should survive, while no other record has followed it
         private string survivableError;
-        private bool isSymbolErrorLast;
-
-        // one is counted by whoever subscribes, the other by the reader
-        private int subscriptionRequestCount;
-        private int acknowledgedRequestCount;
         private bool isReading;
         private bool isClosed;
         private bool isDisposed;
@@ -81,16 +76,7 @@ namespace Databento.CSharpApiClient.Live
         public bool IsStarted => this.decoder != null;
 
         /// <summary>Gets whether the gateway sent an error that ends a session, which connecting again would only bring back.</summary>
-        public bool EndedByError => this.fatalError != null || (this.unclassifiedError != null && !this.recordsFollowedError) || (this.FollowsSymbolError && this.ClosedAfterSymbolError);
-
-        /// <summary>
-        /// Gets whether the session was closed right after a <see cref="LiveErrorCode.SymbolResolutionFailed"/> with a subscription request not acknowledged. That is how the gateway ends one over a
-        /// symbol it cannot parse. A request with a symbol that only does not resolve brings the same code, but is acknowledged, before the error or after it, and the session goes on.
-        /// </summary>
-        public bool ClosedAfterSymbolError => this.isSymbolErrorLast && this.ClosedAt.HasValue && this.acknowledgedRequestCount < Volatile.Read(ref this.subscriptionRequestCount);
-
-        /// <summary>Gets or sets whether the session was opened after one that was <see cref="ClosedAfterSymbolError"/>: a drop can come right after such an error by chance, but not twice.</summary>
-        public bool FollowsSymbolError { get; set; }
+        public bool EndedByError => this.fatalError != null || (this.unclassifiedError != null && !this.recordsFollowedError);
 
         /// <summary>Gets or sets whether the session's subscriptions replay the gap since the session before it, so a refused replay is the client's to handle.</summary>
         public bool ReplaysGap { get; set; }
@@ -234,12 +220,6 @@ namespace Databento.CSharpApiClient.Live
             }
 
             this.LastHeardAt = this.getUtcNow();
-            this.isSymbolErrorLast = record is ErrorRecordDbn { Code: LiveErrorCode.SymbolResolutionFailed };
-            if(record is SystemRecordDbn { Code: LiveSystemCode.SubscriptionAck })
-            {
-                ++this.acknowledgedRequestCount;
-            }
-
             if(record is ErrorRecordDbn received)
             {
                 if(IsUnlicensedSchema(received))
@@ -258,12 +238,6 @@ namespace Databento.CSharpApiClient.Live
             }
 
             return record;
-        }
-
-        /// <summary>Counts a subscription request about to be sent: the gateway acknowledges each once, however many lines it takes.</summary>
-        public void CountSubscriptionRequest()
-        {
-            Interlocked.Increment(ref this.subscriptionRequestCount);
         }
 
         /// <summary>Sends a control line, its newline added; the session must be open.</summary>
@@ -435,7 +409,7 @@ namespace Databento.CSharpApiClient.Live
 
             switch(error.Code)
             {
-                // not fatal, so a close right after it is retried, though after a symbol's only once, since the gateway closes every session over one it cannot parse; the exception names it
+                // not fatal, so a close right after it is retried; the exception names it
                 case LiveErrorCode.SymbolResolutionFailed:
                 case LiveErrorCode.SkippedRecordsAfterSlowReading:
                     this.survivableError = error.Message;

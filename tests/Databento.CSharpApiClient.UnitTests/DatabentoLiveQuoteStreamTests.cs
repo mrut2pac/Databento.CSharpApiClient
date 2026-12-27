@@ -261,6 +261,33 @@ namespace Databento.CSharpApiClient.UnitTests
                 "start=" + LiveStreamBuilder.Nanoseconds(new DateTimeOffset(2026, 3, 1, 14, 30, 3, TimeSpan.Zero)).ToString(CultureInfo.InvariantCulture) + "|");
         }
 
+        [DataTestMethod]
+        [DataRow(false, 30)]
+        [DataRow(true, 42)]
+        public async Task ResetBetweenTheMappingAndTheCut_CountsFromIt(bool hasBarSinceTheReset, int volume)
+        {
+            // the reset is 1 second in and the cut 2, so the bars of the second between them are the replay's
+            DailyReset[] resets = { new DailyReset(new TimeOnly(14, 30, 1)) };
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { TotalsResets = new TotalsResets("UTC", resets, resets) });
+            QuoteGateway main = harness.AddGateway();
+            QuoteGateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            replay.Send(Bar(Esh7, -60, 100, 105, 95, 500));
+            if(hasBarSinceTheReset)
+            {
+                replay.Send(Bar(Esh7, 1, 101, 102, 101, 12));
+            }
+
+            replay.Send(EndOfInterval("ohlcv-1s", 2));
+            Quote ready = await harness.NextAsync();
+            Assert.AreEqual(QuoteTotalsStatus.Ready, ready.TotalsStatus);
+            Assert.AreEqual(T0.AddSeconds(1), ready.VolumeSince);
+
+            main.Send(Bar(Esh7, 2, 101, 102, 101, 30), Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2));
+            AssertTotals(await harness.NextAsync(), 101, 102, 101, volume);
+        }
+
         // =====================================================================
         // Symbols
         // =====================================================================
@@ -658,16 +685,14 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         [TestMethod]
-        public async Task ResetsRunOut_EndsTheReadLoudly()
+        public async Task ResetsRunOut_SubscribingAndTheReadThrow()
         {
             RunningOutResets resets = new RunningOutResets();
             await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { TotalsResets = resets }, autoReconnect: true);
             harness.AddGateway();
             await harness.Source.ConnectAsync(Datasets.GlbxMdp3);
             resets.HasRunOut = true;
-            await harness.Source.SubscribeQuotesAsync("ESH7");
-            await harness.NextAsync();
-
+            await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.Source.SubscribeQuotesAsync("ESH7"));
             await Assert.ThrowsExceptionAsync<InvalidOperationException>(() => harness.NextAsync());
             Assert.AreEqual(LiveConnectionStatus.Disconnected, harness.StatusChanges.Last().Status);
             Assert.AreEqual(2, harness.StatusChanges.Count);

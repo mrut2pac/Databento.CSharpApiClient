@@ -157,7 +157,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Totals_AddUpBars()
         {
-            QuoteTotals totals = Totals(TotalsResets.CmeGlobex, "2026-12-15T18:00:00Z", isComplete: true);
+            QuoteTotals totals = Totals(TotalsResets.CmeGlobex, "2026-12-15T18:00:00Z");
             Assert.IsNull(totals.Open);
             Assert.AreEqual(0, totals.Volume);
 
@@ -167,14 +167,13 @@ namespace Databento.CSharpApiClient.UnitTests
 
             AssertTotals(totals, 100.25, 100.75, 99.75, 75);
             Assert.AreEqual(Utc("2026-12-14T23:00:00Z"), totals.PriceTotalsSince);
-            Assert.IsTrue(totals.IsComplete);
         }
 
         [TestMethod]
         public void Totals_ReplayOfAStock_PricesFromTheOpenAndVolumeFromThePreMarket()
         {
             // subscribed at 10:00 New York time
-            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T15:00:00Z", isComplete: true);
+            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T15:00:00Z");
             Assert.AreEqual(Utc("2026-12-15T09:00:00Z"), totals.EarliestReset);
 
             totals.Add(Utc("2026-12-15T09:00:00Z"), 50, 90, 10, 5);
@@ -187,7 +186,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Totals_OnlyThePricesReset_AndALateBarCountsInTheVolumeOnly()
         {
-            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T14:00:00Z", isComplete: true);
+            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T14:00:00Z");
             totals.Add(Utc("2026-12-15T14:29:58Z"), 50, 90, 10, 5);
 
             totals.AdvanceTo(Utc("2026-12-15T14:30:00Z"));
@@ -205,14 +204,63 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Totals_IncompleteUntilBothWereReset()
         {
-            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T14:00:00Z", isComplete: false);
+            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T14:00:00Z");
             Assert.IsFalse(totals.IsComplete);
 
             totals.AdvanceTo(Utc("2026-12-15T14:30:00Z"));
             Assert.IsFalse(totals.IsComplete);
 
+            // the volume's reset comes the next morning, and the prices have had theirs
             totals.Add(Utc("2026-12-16T09:00:01Z"), 60, 61, 59, 3);
             Assert.IsTrue(totals.IsComplete);
+            AssertTotals(totals, 60, 61, 59, 3);
+        }
+
+        [DataTestMethod]
+        [DataRow(90, 110, 80, 90, 110, 80)]
+        [DataRow(100, 101, 99.5, 100, 103, 99.5)]
+        [DataRow(101, 101.5, 101, 101, 103, 100.5)]
+        public void Totals_WithTheirEarlierPart_AreThoseOfTheWholeDay(double earlierOpen, double earlierHigh, double earlierLow, double open, double high, double low)
+        {
+            QuoteTotals totals = Totals(TotalsResets.CmeGlobex, "2026-12-15T18:00:00Z");
+            totals.Add(Utc("2026-12-15T18:00:00Z"), 102, 103, 100.5, 40);
+            QuoteTotals earlier = Totals(TotalsResets.CmeGlobex, "2026-12-15T17:59:58Z");
+            earlier.Add(Utc("2026-12-15T17:59:59Z"), earlierOpen, earlierHigh, earlierLow, 500);
+
+            Assert.IsFalse(totals.IsComplete);
+            totals.AddEarlier(earlier);
+            Assert.IsTrue(totals.IsComplete);
+            AssertTotals(totals, open, high, low, 540);
+        }
+
+        [TestMethod]
+        public void Totals_WithAnEmptyPart_AreThoseOfTheOther()
+        {
+            QuoteTotals totals = Totals(TotalsResets.CmeGlobex, "2026-12-15T18:00:00Z");
+            totals.Add(Utc("2026-12-15T18:00:00Z"), 102, 103, 100.5, 40);
+            totals.AddEarlier(Totals(TotalsResets.CmeGlobex, "2026-12-15T17:59:58Z"));
+            AssertTotals(totals, 102, 103, 100.5, 40);
+
+            QuoteTotals emptyTotals = Totals(TotalsResets.CmeGlobex, "2026-12-15T18:00:00Z");
+            emptyTotals.AddEarlier(totals);
+            AssertTotals(emptyTotals, 102, 103, 100.5, 40);
+        }
+
+        [TestMethod]
+        public void Totals_ResetSince_DoNotCountTheEarlierPart()
+        {
+            // the prices are reset at the open, and the volume is not
+            QuoteTotals totals = Totals(TotalsResets.UsEquities, "2026-12-15T14:29:59Z");
+            totals.Add(Utc("2026-12-15T14:30:00Z"), 51, 52, 50.5, 100);
+            QuoteTotals earlier = Totals(TotalsResets.UsEquities, "2026-12-15T14:29:57Z");
+            earlier.Add(Utc("2026-12-15T14:29:58Z"), 50, 90, 10, 7);
+            totals.AddEarlier(earlier);
+            Assert.IsTrue(totals.IsComplete);
+            AssertTotals(totals, 51, 52, 50.5, 107);
+
+            // both are, the next morning
+            totals.Add(Utc("2026-12-16T14:30:00Z"), 60, 61, 59, 3);
+            totals.AddEarlier(earlier);
             AssertTotals(totals, 60, 61, 59, 3);
         }
 
@@ -221,8 +269,7 @@ namespace Databento.CSharpApiClient.UnitTests
         {
             QuoteTotals totals = Totals(
                 new OwnResets(date => date == new DateOnly(2026, 12, 1) || date == new DateOnly(2026, 12, 15) ? new[] { new TimeOnly(17, 0) } : Array.Empty<TimeOnly>()),
-                "2026-12-02T12:00:00Z",
-                isComplete: true);
+                "2026-12-02T12:00:00Z");
 
             totals.Add(Utc("2026-12-10T12:00:00Z"), 1, 2, 1, 3);
             Assert.AreEqual(3, totals.Volume);
@@ -234,7 +281,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public void Totals_WithoutALastReset_Throws()
         {
-            Assert.ThrowsException<InvalidOperationException>(() => Totals(new OwnResets(date => Array.Empty<TimeOnly>()), "2026-12-15T14:00:00Z", isComplete: true));
+            Assert.ThrowsException<InvalidOperationException>(() => Totals(new OwnResets(date => Array.Empty<TimeOnly>()), "2026-12-15T14:00:00Z"));
         }
 
         // =====================================================================
@@ -256,9 +303,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return new ResetSchedule(resets.TimeZone, resets.GetVolumeResets);
         }
 
-        private static QuoteTotals Totals(ITotalsResets resets, string time, bool isComplete)
+        private static QuoteTotals Totals(ITotalsResets resets, string time)
         {
-            return new QuoteTotals(Prices(resets), Volume(resets), Utc(time), isComplete);
+            return new QuoteTotals(Prices(resets), Volume(resets), Utc(time));
         }
 
         private static void AssertTotals(QuoteTotals totals, double open, double high, double low, long volume)

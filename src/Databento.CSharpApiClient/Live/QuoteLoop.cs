@@ -700,12 +700,12 @@ namespace Databento.CSharpApiClient.Live
             if(!this.contracts.TryGetValue(mapping.InstrumentId, out QuoteContract contract))
             {
                 contract = new QuoteContract(mapping.InstrumentId, mapping.STypeOutSymbol ?? mapping.STypeInSymbol, this.quoteOptions.IncludeTotals);
-                this.contracts.Add(contract.InstrumentId, contract);
             }
 
             if(!contract.MappedAt.HasValue)
             {
-                contract.BeginRecords(mapping.TsEventUtc);
+                contract.BeginRecords(mapping.TsEventUtc, this.CreateTotals);
+                this.contracts[contract.InstrumentId] = contract;
                 if(contract.NeedsReplay)
                 {
                     this.replayDueAt ??= Environment.TickCount64 + (long)this.ReplayWait.TotalMilliseconds;
@@ -777,7 +777,7 @@ namespace Databento.CSharpApiClient.Live
 
         private QuoteTotals CreateTotals(DateTime utcTime)
         {
-            return new QuoteTotals(this.priceSchedule, this.volumeSchedule, utcTime, isComplete: true);
+            return new QuoteTotals(this.priceSchedule, this.volumeSchedule, utcTime);
         }
 
         /// <summary>Starts a replay for the contracts that wait for one, a little after the first of them. One runs at a time, and those that come meanwhile share the next.</summary>
@@ -817,9 +817,7 @@ namespace Databento.CSharpApiClient.Live
             foreach(QuoteContract contract in finishedReplay.Contracts.Where(this.IsCurrent))
             {
                 QuoteTotals totals = finishedReplay.TotalsOf(contract);
-
-                // from the cut, since the live updates before it were left to the replay: a reset before it does not make the totals complete
-                contract.SetTotals(totals ?? new QuoteTotals(this.priceSchedule, this.volumeSchedule, contract.Cut, isComplete: false));
+                contract.EndReplay(totals);
                 if(totals == null)
                 {
                     string message = finishedReplay.ErrorOf(contract) ?? finishedReplay.Failure.Message;

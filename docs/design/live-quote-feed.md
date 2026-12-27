@@ -293,8 +293,12 @@ The gateway ends a started session that is sent a subscription with a start, so 
 1. Subscribe the granularity's schemas on the main session, without a start. Quotes flow at once, with `TotalsStatus.Pending`, or are held back with `WaitForTotals`.
 2. When the gateway has sent a mapping record for each of them, set the cut: the first whole second after the last one's time, plus one second to spare.
 3. A second session replays `ohlcv-1s` from the last reset, the earlier of the two if they differ, and runs on past the end of the replay until the gateway's end-of-interval record reaches the cut. Then it is closed.
-4. Bars that start before the cut are taken from the second session. From the main one come the bars that start at the cut or later, or the trades received at it or later. They wait in memory until
-   step 3 is done.
+4. Bars that start before the cut are taken from the second session. From the main one come the bars that start at the cut or later, or the trades received at it or later. They are
+   added up from the start, so none has to be kept.
+5. When step 3 is done, the replayed totals are joined with the live ones: the open is the replayed one, or the live one without any, the high and low are the extremes of both, the volume is the sum.
+
+A reset can come while the replay runs. The live totals then start again, as at any time: nothing from before the last reset counts. The replayed totals count from an earlier reset, so they are dropped, for the
+prices and the volume apart, since those can have different resets. Either way the totals are complete. Without a replay, as after a failed one, each kind is complete only from its next reset on.
 
 A trade is placed by its receive time, `ts_recv`, and not by its event time, since that is how Databento makes the bars. Checked on an hour of ES and NQ: grouped by `ts_recv`, the trades gave all 6,739
 bars exactly; grouped by `ts_event`, 16 bars were different.

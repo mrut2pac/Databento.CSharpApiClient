@@ -8,8 +8,7 @@ namespace Databento.CSharpApiClient.Live
     /// <summary>A contract of a quote feed: its latest quote and its totals, shared by every symbol that is subscribed and is this contract. Times are in UTC.</summary>
     internal sealed class QuoteContract
     {
-        // the live bars or trades that wait for the replay, or null once the totals have been worked out
-        private List<TotalsUpdate> waitingUpdates;
+        // the live updates from the cut on, with the replayed ones once the replay is done
         private QuoteTotals totals;
 
         public QuoteContract(uint instrumentId, string symbol, bool includeTotals)
@@ -61,7 +60,6 @@ namespace Databento.CSharpApiClient.Live
             this.Cut = default;
             this.NeedsReplay = false;
             this.TotalsStatus = includeTotals ? QuoteTotalsStatus.Pending : QuoteTotalsStatus.NotRequested;
-            this.waitingUpdates = includeTotals ? new List<TotalsUpdate>() : null;
             this.totals = null;
             this.Time = default;
             this.HasQuote = false;
@@ -73,12 +71,13 @@ namespace Databento.CSharpApiClient.Live
             this.LastSize = null;
         }
 
-        /// <summary>Notes that the gateway sends the contract's records from now on, and sets the cut: the first whole second after, and one more to spare.</summary>
-        public void BeginRecords(DateTime mappedAt)
+        /// <summary>Notes that the gateway sends the contract's records from now on, and sets the cut: the first whole second after, and one more to spare. The live totals count from it.</summary>
+        public void BeginRecords(DateTime mappedAt, Func<DateTime, QuoteTotals> createTotals)
         {
             this.MappedAt = mappedAt;
             this.Cut = mappedAt.AddTicks(-(mappedAt.Ticks % TimeSpan.TicksPerSecond)).AddSeconds(2);
             this.NeedsReplay = this.TotalsStatus == QuoteTotalsStatus.Pending;
+            this.totals = this.NeedsReplay ? createTotals(this.Cut) : null;
             if(!this.HasQuote)
             {
                 this.Time = mappedAt;
@@ -101,45 +100,29 @@ namespace Databento.CSharpApiClient.Live
             this.LastSize = this.Last.HasValue ? size : null;
         }
 
-        /// <summary>Adds a live bar, or a trade as a bar of one price, to the totals, or keeps it until they are worked out, and says whether the totals changed.</summary>
+        /// <summary>Adds a live bar, or a trade as a bar of one price, to the totals, and says whether that changed what the quotes show.</summary>
         public bool AddToTotals(DateTime time, double open, double high, double low, long volume)
         {
-            // the replay has it, however late this session's record is read
-            if(time < this.Cut)
-            {
-                return false;
-            }
-
-            if(this.waitingUpdates != null)
-            {
-                this.waitingUpdates.Add(new TotalsUpdate(time, open, high, low, volume));
-                return false;
-            }
-
-            if(this.totals == null)
+            // the replay has what is before the cut, however late this session's record is read
+            if(this.totals == null || time < this.Cut)
             {
                 return false;
             }
 
             this.totals.Add(time, open, high, low, volume);
             this.UpdateTotalsStatus();
-            return true;
+            return this.TotalsStatus != QuoteTotalsStatus.Pending;
         }
 
-        /// <summary>Takes the totals up to the cut, or those that failed and are empty, and adds the live updates that waited.</summary>
-        public void SetTotals(QuoteTotals replayedTotals)
+        /// <summary>Joins the replayed totals, which end at the cut, with the live ones. Without any, as after a failed replay, the live ones are complete only from the next reset on.</summary>
+        public void EndReplay(QuoteTotals replayedTotals)
         {
-            this.totals = replayedTotals;
-            foreach(TotalsUpdate update in this.waitingUpdates)
+            if(replayedTotals != null)
             {
-                if(update.Time >= this.Cut)
-                {
-                    replayedTotals.Add(update.Time, update.Open, update.High, update.Low, update.Volume);
-                }
+                this.totals.AddEarlier(replayedTotals);
             }
 
-            this.waitingUpdates = null;
-            replayedTotals.AdvanceTo(this.Time);
+            this.TotalsStatus = QuoteTotalsStatus.Unavailable;
             this.UpdateTotalsStatus();
         }
 
@@ -182,10 +165,11 @@ namespace Databento.CSharpApiClient.Live
 
         private void UpdateTotalsStatus()
         {
-            this.TotalsStatus = this.totals.IsComplete ? QuoteTotalsStatus.Ready : QuoteTotalsStatus.Unavailable;
+            // while the replay runs they stay pending
+            if(this.TotalsStatus != QuoteTotalsStatus.Pending)
+            {
+                this.TotalsStatus = this.totals.IsComplete ? QuoteTotalsStatus.Ready : QuoteTotalsStatus.Unavailable;
+            }
         }
-
-        /// <summary>A live bar or trade.</summary>
-        private readonly record struct TotalsUpdate(DateTime Time, double Open, double High, double Low, long Volume);
     }
 }

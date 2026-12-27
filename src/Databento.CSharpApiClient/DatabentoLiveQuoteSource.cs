@@ -120,7 +120,9 @@ namespace Databento.CSharpApiClient
         /// <param name="symbol">Symbol of one contract; not a parent, such as <c>ES.FUT</c>, nor <c>ALL_SYMBOLS</c>.</param>
         /// <param name="cancellationToken">Cancels the subscription, unless it is made already.</param>
         /// <exception cref="ArgumentException">The symbol is not one contract's.</exception>
-        /// <exception cref="InvalidOperationException">The symbol is subscribed already, or the feed is not connected.</exception>
+        /// <exception cref="InvalidOperationException">
+        /// The symbol is subscribed already, or the feed is not connected, or the caller's <see cref="QuoteOptions.TotalsResets"/> has no reset in the last 7 days any more, which ends the session.
+        /// </exception>
         /// <exception cref="DatabentoLiveException">
         /// The gateway does not know the symbol (<see cref="LiveFailureReason.SymbolNotResolved"/>), after which the feed goes on, or the connection was lost.
         /// </exception>

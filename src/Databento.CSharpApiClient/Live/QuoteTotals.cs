@@ -11,15 +11,14 @@ namespace Databento.CSharpApiClient.Live
         private readonly ResetWindow priceWindow;
         private readonly ResetWindow volumeWindow;
 
-        /// <summary>Initializes empty totals that count from the last resets at a time.</summary>
+        /// <summary>Initializes empty totals that count from the last resets at a time. Each kind is complete once it has its earlier part, or from its next reset on.</summary>
         /// <param name="priceSchedule">Resets of the open, high and low</param>
         /// <param name="volumeSchedule">Resets of the volume</param>
         /// <param name="utcTime">Time whose last resets the totals count from</param>
-        /// <param name="isComplete">Whether everything since those resets will be added; if not, each kind is complete only from its next reset on</param>
-        public QuoteTotals(ResetSchedule priceSchedule, ResetSchedule volumeSchedule, DateTime utcTime, bool isComplete)
+        public QuoteTotals(ResetSchedule priceSchedule, ResetSchedule volumeSchedule, DateTime utcTime)
         {
-            this.priceWindow = new ResetWindow(priceSchedule, utcTime, isComplete);
-            this.volumeWindow = new ResetWindow(volumeSchedule, utcTime, isComplete);
+            this.priceWindow = new ResetWindow(priceSchedule, utcTime);
+            this.volumeWindow = new ResetWindow(volumeSchedule, utcTime);
         }
 
         /// <summary>Gets whether both the prices and the volume have everything since their reset.</summary>
@@ -75,16 +74,34 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
+        /// <summary>Adds the totals of everything before these began, which makes them complete. A kind that was reset since does not count its earlier part, which is of the day before.</summary>
+        public void AddEarlier(QuoteTotals earlier)
+        {
+            if(earlier.PriceTotalsSince == this.PriceTotalsSince)
+            {
+                this.Open = earlier.Open ?? this.Open;
+                this.High = this.High >= earlier.High ? this.High : earlier.High ?? this.High;
+                this.Low = this.Low <= earlier.Low ? this.Low : earlier.Low ?? this.Low;
+            }
+
+            if(earlier.VolumeSince == this.VolumeSince)
+            {
+                this.Volume += earlier.Volume;
+            }
+
+            this.priceWindow.IsComplete = true;
+            this.volumeWindow.IsComplete = true;
+        }
+
         /// <summary>The time between a kind's last reset and its next.</summary>
         private sealed class ResetWindow
         {
             private readonly ResetSchedule schedule;
             private DateTime nextCheck;
 
-            public ResetWindow(ResetSchedule schedule, DateTime utcTime, bool isComplete)
+            public ResetWindow(ResetSchedule schedule, DateTime utcTime)
             {
                 this.schedule = schedule;
-                this.IsComplete = isComplete;
                 this.LastReset = schedule.LastAt(utcTime)
                     ?? throw new InvalidOperationException("The totals' resets have none in the " + ResetSchedule.SearchedDays + " days before " + utcTime.ToString("O") + ".");
                 this.SetNextCheck(utcTime);
@@ -92,7 +109,7 @@ namespace Databento.CSharpApiClient.Live
 
             public DateTime LastReset { get; private set; }
 
-            public bool IsComplete { get; private set; }
+            public bool IsComplete { get; set; }
 
             /// <summary>Moves to the last reset at the time, and says whether that is a later one.</summary>
             public bool AdvanceTo(DateTime utcTime)

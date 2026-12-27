@@ -24,7 +24,7 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets the contract's own symbol.</summary>
         public string Symbol { get; }
 
-        /// <summary>Gets the subscribed symbols that are this contract. Without any it is idle, until it is unsubscribed or subscribed again.</summary>
+        /// <summary>Gets the subscribed symbols that are this contract. Without any it is unsubscribed.</summary>
         public List<QuoteSymbol> Subscribers { get; } = new List<QuoteSymbol>();
 
         /// <summary>Gets the time of the last mapping record of the contract's subscriptions on this session, or <see langword="null"/> before.</summary>
@@ -35,12 +35,6 @@ namespace Databento.CSharpApiClient.Live
 
         /// <summary>Gets or sets whether the contract waits for a replay to be started.</summary>
         public bool NeedsReplay { get; set; }
-
-        /// <summary>Gets or sets whether the contract changed since its last quote was given.</summary>
-        public bool IsChanged { get; set; }
-
-        /// <summary>Gets or sets whether the contract is on the feed's list of changed ones.</summary>
-        public bool IsListed { get; set; }
 
         public QuoteTotalsStatus TotalsStatus { get; private set; }
 
@@ -66,7 +60,6 @@ namespace Databento.CSharpApiClient.Live
             this.MappedAt = null;
             this.Cut = default;
             this.NeedsReplay = false;
-            this.IsChanged = false;
             this.TotalsStatus = includeTotals ? QuoteTotalsStatus.Pending : QuoteTotalsStatus.NotRequested;
             this.waitingUpdates = includeTotals ? new List<TotalsUpdate>() : null;
             this.totals = null;
@@ -86,7 +79,7 @@ namespace Databento.CSharpApiClient.Live
             this.MappedAt = mappedAt;
             this.Cut = mappedAt.AddTicks(-(mappedAt.Ticks % TimeSpan.TicksPerSecond)).AddSeconds(2);
             this.NeedsReplay = this.TotalsStatus == QuoteTotalsStatus.Pending;
-            if(this.Time < mappedAt && !this.HasQuote)
+            if(!this.HasQuote)
             {
                 this.Time = mappedAt;
             }
@@ -95,7 +88,6 @@ namespace Databento.CSharpApiClient.Live
         public void SetBook(DateTime time, double bid, uint bidSize, double ask, uint askSize)
         {
             this.HasQuote = true;
-            this.IsChanged = true;
             this.Bid = UndefinedValues.Price(bid);
             this.BidSize = this.Bid.HasValue ? bidSize : null;
             this.Ask = UndefinedValues.Price(ask);
@@ -109,25 +101,29 @@ namespace Databento.CSharpApiClient.Live
             this.LastSize = this.Last.HasValue ? size : null;
         }
 
-        /// <summary>Adds a live bar, or a trade as a bar of one price, to the totals, or keeps it until they are worked out.</summary>
-        public void AddToTotals(DateTime time, double open, double high, double low, long volume)
+        /// <summary>Adds a live bar, or a trade as a bar of one price, to the totals, or keeps it until they are worked out, and says whether the totals changed.</summary>
+        public bool AddToTotals(DateTime time, double open, double high, double low, long volume)
         {
             // the replay has it, however late this session's record is read
             if(time < this.Cut)
             {
-                return;
+                return false;
             }
 
             if(this.waitingUpdates != null)
             {
                 this.waitingUpdates.Add(new TotalsUpdate(time, open, high, low, volume));
+                return false;
             }
-            else if(this.totals != null)
+
+            if(this.totals == null)
             {
-                this.totals.Add(time, open, high, low, volume);
-                this.IsChanged = true;
-                this.UpdateTotalsStatus();
+                return false;
             }
+
+            this.totals.Add(time, open, high, low, volume);
+            this.UpdateTotalsStatus();
+            return true;
         }
 
         /// <summary>Takes the totals up to the cut, or those that failed and are empty, and adds the live updates that waited.</summary>

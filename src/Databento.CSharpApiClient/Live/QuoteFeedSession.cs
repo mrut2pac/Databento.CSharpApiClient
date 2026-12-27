@@ -6,9 +6,7 @@ using Databento.CSharpApiClient.DataModel;
 
 namespace Databento.CSharpApiClient.Live
 {
-    /// <summary>
-    /// A quote feed's main session: a client of its own, and the read of its records, which outlives an enumeration of the feed's quotes so a caller can stop reading and go on.
-    /// </summary>
+    /// <summary>A quote feed's main session: a client of its own, and the read of its records, for a reader that waits for other things too.</summary>
     internal sealed class QuoteFeedSession
     {
         private IAsyncEnumerator<IRecord> recordEnumerator;
@@ -21,20 +19,17 @@ namespace Databento.CSharpApiClient.Live
 
         public DatabentoLiveClient Client { get; }
 
-        /// <summary>Gets the names subscribed whose mapping records have not all come yet, as they were sent.</summary>
-        public Dictionary<string, PendingMapping> PendingMappings { get; } = new Dictionary<string, PendingMapping>(StringComparer.Ordinal);
+        /// <summary>Begins to read, once the session has started, so that whatever fails afterwards is told of by the read.</summary>
+        public void BeginReading()
+        {
+            this.recordEnumerator = this.Client.ReadAllAsync().GetAsyncEnumerator();
+            this.waitingMove = this.recordEnumerator.MoveNextAsync().AsTask();
+        }
 
-        /// <summary>Gets the texts of the errors over symbols that came while a mapping was awaited: for people to read, since nothing else says which symbol one is about.</summary>
-        public List<string> SymbolErrors { get; } = new List<string>();
-
-        /// <summary>Gets or sets what ended the session, kept while the quotes read before it are given.</summary>
-        public Exception Failure { get; set; }
-
-        /// <summary>Gives the next record if it has arrived. If not, <see cref="WaitForRecord"/> tells when it has.</summary>
+        /// <summary>Gives the next record if it has arrived, and throws once the session has failed. If there is none, <see cref="WaitForRecord"/> tells when there is.</summary>
         public bool TryReadRecord(out IRecord record)
         {
             record = null;
-            this.recordEnumerator ??= this.Client.ReadAllAsync().GetAsyncEnumerator();
             if(this.waitingMove == null)
             {
                 ValueTask<bool> move = this.recordEnumerator.MoveNextAsync();
@@ -74,8 +69,16 @@ namespace Databento.CSharpApiClient.Live
         {
             this.Client.Dispose();
 
-            // no one waits for it any more
-            this.waitingMove?.ContinueWith(move => _ = move.Exception, TaskScheduler.Default);
+            if(this.waitingMove != null)
+            {
+                // no one waits for it any more
+                this.waitingMove.ContinueWith(move => _ = move.Exception, TaskScheduler.Default);
+            }
+            else if(this.recordEnumerator != null)
+            {
+                // between two reads, so it ends at once
+                _ = this.recordEnumerator.DisposeAsync().AsTask();
+            }
         }
     }
 }

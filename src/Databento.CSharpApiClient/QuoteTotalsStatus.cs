@@ -13,7 +13,7 @@ namespace Databento.CSharpApiClient
         Ready = 2,
 
         /// <summary>
-        /// The totals could not be worked out, which <see cref="DatabentoLiveQuoteFeed.SubscriptionFaulted"/> told of. They are <see langword="null"/> until the prices and the volume have both been
+        /// The totals could not be worked out, which <see cref="DatabentoLiveQuoteSource.SubscriptionFaulted"/> told of. They are <see langword="null"/> until the prices and the volume have both been
         /// reset.
         /// </summary>
         Unavailable = 3,

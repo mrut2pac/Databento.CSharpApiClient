@@ -46,7 +46,7 @@ namespace Databento.CSharpApiClient.Live
             this.delayAsync = delayAsync;
             this.createTotals = createTotals;
 
-            // copied, since the contracts belong to the feed's reader
+            // copied, since the contracts belong to the loop
             this.replayedContracts = contracts.ToDictionary(contract => contract.InstrumentId, contract => new ReplayedContract(contract.MappedAt.Value, contract.Cut));
         }
 
@@ -64,7 +64,7 @@ namespace Databento.CSharpApiClient.Live
             this.Completion = Task.Run(this.ReplayWithRetriesAsync);
         }
 
-        /// <summary>Ends the replay, on the thread pool: what waits for it must not go on within the caller, which may hold the feed's locks.</summary>
+        /// <summary>Ends the replay, on the thread pool, so what waits for it does not go on within the caller.</summary>
         public void Cancel()
         {
             _ = this.cancellation.CancelAsync();
@@ -177,7 +177,7 @@ namespace Databento.CSharpApiClient.Live
                 if(!contract.IsMapped)
                 {
                     contract.Totals = null;
-                    contract.Error = PendingMapping.ErrorMessage(instrumentId.ToString(CultureInfo.InvariantCulture), symbolErrors);
+                    contract.Error = PendingSubscription.ErrorMessage(instrumentId.ToString(CultureInfo.InvariantCulture), symbolErrors);
                 }
             }
         }

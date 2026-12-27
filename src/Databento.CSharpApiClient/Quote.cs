@@ -3,7 +3,7 @@ using System;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// A contract's best bid and ask, last trade and totals at a moment, as <see cref="DatabentoLiveQuoteFeed"/> gives them. It never changes: every update makes a new one.
+    /// A contract's best bid and ask, last trade and totals at a moment, as <see cref="DatabentoLiveQuoteFeed"/> and <see cref="DatabentoLiveQuoteStream"/> give them. It never changes: every update makes a new one.
     /// </summary>
     public sealed class Quote
     {

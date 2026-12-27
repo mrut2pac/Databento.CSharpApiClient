@@ -2,7 +2,7 @@ using System;
 
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What <see cref="DatabentoLiveQuoteFeed.SubscriptionFaulted"/> tells of a symbol.</summary>
+    /// <summary>What <see cref="DatabentoLiveQuoteSource.SubscriptionFaulted"/> tells of a symbol.</summary>
     public sealed class QuoteSubscriptionFaultedEventArgs : EventArgs
     {
         /// <summary>

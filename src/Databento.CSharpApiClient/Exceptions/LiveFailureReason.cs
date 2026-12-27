@@ -20,5 +20,11 @@ namespace Databento.CSharpApiClient.Exceptions
 
         /// <summary>The gateway sent something the protocol does not allow, such as an authentication reply without a <c>success</c> key.</summary>
         GatewayError = 5,
+
+        /// <summary>
+        /// The gateway does not know a symbol given to <see cref="DatabentoLiveQuoteSource.SubscribeQuotesAsync"/>. The session goes on. <see cref="DatabentoLiveClient"/> gives an
+        /// <see cref="DataModel.Dbn.ErrorRecordDbn"/> instead.
+        /// </summary>
+        SymbolNotResolved = 6,
     }
 }

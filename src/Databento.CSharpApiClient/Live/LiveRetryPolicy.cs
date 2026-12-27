@@ -16,7 +16,7 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>Whether an attempt's failure is worth another attempt. A refused login or a missing license is not: connecting again brings the same answer.</summary>
-        public static bool IsRetried(Exception failure)
+        public static bool IsRetriable(Exception failure)
         {
             return failure is TimeoutException
                 || (failure is DatabentoLiveException live

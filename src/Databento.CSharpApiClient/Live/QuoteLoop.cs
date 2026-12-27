@@ -580,7 +580,7 @@ namespace Databento.CSharpApiClient.Live
                     await this.OpenSessionAsync(this.dataset, CancellationToken.None).ConfigureAwait(false);
                     return;
                 }
-                catch(Exception ex) when(LiveRetryPolicy.IsRetried(ex))
+                catch(Exception ex) when(LiveRetryPolicy.IsRetriable(ex))
                 {
                     failure = ex;
                 }

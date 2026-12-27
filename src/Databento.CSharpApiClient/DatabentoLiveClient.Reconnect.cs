@@ -209,7 +209,7 @@ namespace Databento.CSharpApiClient
                             this.Metadata = await newSession.ReadMetadataAsync(linkedCancellation.Token).ConfigureAwait(false);
                             break;
                         }
-                        catch(Exception ex) when(LiveRetryPolicy.IsRetried(ex))
+                        catch(Exception ex) when(LiveRetryPolicy.IsRetriable(ex))
                         {
                             lastFailure = ex;
                         }

@@ -6,6 +6,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- Live quotes for `GLBX.MDP3` ([#112](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/112)): each contract's bid, ask and last trade with the open, high, low and volume of its day so far, which are worked out from a replay of one-second bars on a second, short session. `DatabentoLiveQuoteFeed` keeps the latest quote of each symbol for `GetQuote`; `DatabentoLiveQuoteStream` gives the quotes one after another, and drops a symbol's oldest for a caller who does not keep up. Contracts are subscribed at any time, by their own symbol or a continuous one. `QuoteOptions` sets how often quotes come (every second, trade or change) and when the totals are reset; `TotalsResets` has ready-made resets for CME Globex, US stocks, options and indices. Both reconnect by themselves with `DatabentoLiveOptions.AutoReconnect`, or on `ReconnectAsync`, and tell of it by `ConnectionStatusChanged`.
+- `LiveFailureReason.SymbolNotResolved`, for a symbol the gateway does not know on `SubscribeQuotesAsync`.
+- `DatabentoLiveClient.Disconnected`, raised once when the session fails while it is read, before the first wait to reconnect or before the failure is thrown.
+
 ### Changed
 - `DatabentoLiveClient` with `AutoReconnect`: a session closed right after a `SymbolResolutionFailed` error is always reconnected, like after any other drop, up to `MaxReconnectAttempts`. Before, some wordings of the error ended the reading at once.
 - `DatabentoLiveClient`: an error line from the gateway before the login is always `LiveFailureReason.GatewayError`, which `AutoReconnect` retries. Before, one with the word "license" was `LicenseRequired`.

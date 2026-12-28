@@ -33,6 +33,13 @@ namespace Databento.CSharpApiClient
         public event EventHandler<LiveReconnectedEventArgs> Reconnected;
 
         /// <summary>
+        /// Raised once when the session fails while it is read, such as when the connection drops or goes silent, from within the read and so possibly on a thread-pool thread: before the first wait
+        /// to reconnect with <see cref="DatabentoLiveOptions.AutoReconnect"/>, else before the failure is thrown. It is not raised when the caller cancels the read or disposes the client, nor for the
+        /// attempts to reconnect. An exception a handler throws comes out of <see cref="ReadAllAsync"/>, and the session stays closed.
+        /// </summary>
+        public event EventHandler<LiveDisconnectedEventArgs> Disconnected;
+
+        /// <summary>
         /// Opens a new session with the same dataset's gateway, in the place of the client's last one, which is closed if it still is open: for callers that reconnect by themselves rather than
         /// with <see cref="DatabentoLiveOptions.AutoReconnect"/>. Then call <see cref="ResubscribeAsync"/>, <see cref="StartAsync"/> and <see cref="ReadAllAsync"/> again.
         /// </summary>
@@ -104,7 +111,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Throws while the records are being read, whose reader may be reconnecting itself and hold the send lock for as long as that takes.</summary>
+        /// <summary>
+        /// Throws while the records are being read, whose reader may be reconnecting itself and hold the send lock for as long as that takes.
+        /// </summary>
         private void ThrowIfReading()
         {
             lock(this.stateLock)
@@ -116,27 +125,27 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReconnectAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReconnectAsync"/>.
+        /// </summary>
         public void Reconnect()
         {
             this.ReconnectAsync().GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ResubscribeAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ResubscribeAsync"/>.
+        /// </summary>
         /// <returns>Whether the records sent while disconnected are replayed; <see langword="false"/> when they are lost.</returns>
         public bool Resubscribe()
         {
             return this.ResubscribeAsync().GetAwaiter().GetResult();
         }
 
-        /// <summary>Gets or sets the wait before an attempt to reconnect, which the tests replace.</summary>
+        /// <summary>
+        /// Gets or sets the wait before an attempt to reconnect, which the tests replace.
+        /// </summary>
         internal Func<TimeSpan, CancellationToken, Task> DelayAsync { get; set; } = Task.Delay;
-
-        /// <summary>Whether a failure of the session is one to reconnect after: the connection dropped or went silent, and not because the gateway ended the session with an error.</summary>
-        private bool IsReconnectedAfter(LiveSession failedSession, DatabentoLiveException failure)
-        {
-            return this.options.AutoReconnect && !failedSession.EndedByError && (failure.Reason == LiveFailureReason.ConnectionClosed || failure.Reason == LiveFailureReason.HeartbeatTimeout);
-        }
 
         /// <summary>
         /// Whether a record is the gateway refusing, or giving up, the replay this client asked for on reconnecting. A refused start has the code of any invalid subscription, and only its text tells
@@ -175,9 +184,7 @@ namespace Databento.CSharpApiClient
                     {
                         this.NoteFailure(failedSession);
 
-                        // a silent session is closed only after the silence was waited out, which is no time it held
-                        TimeSpan silentTime = failure.Reason == LiveFailureReason.HeartbeatTimeout ? this.SilenceTimeout : TimeSpan.Zero;
-                        if(failedSession.ClosedAt - failedSession.StartedAt - silentTime > this.options.MaxReconnectDelay)
+                        if(LiveRetryPolicy.HasHeld(failedSession, failure, this.SilenceTimeout, this.options))
                         {
                             this.reconnectAttempts = 0;
                         }
@@ -201,7 +208,7 @@ namespace Databento.CSharpApiClient
                             this.reconnectAttempts = Math.Max(this.reconnectAttempts, 1);
                         }
 
-                        await this.DelayAsync(this.DelayBeforeAttempt(lastFailure == null ? 1 : this.reconnectAttempts), linkedCancellation.Token).ConfigureAwait(false);
+                        await this.DelayAsync(LiveRetryPolicy.DelayBeforeAttempt(this.options, lastFailure == null ? 1 : this.reconnectAttempts), linkedCancellation.Token).ConfigureAwait(false);
                         try
                         {
                             newSession = await this.ConnectSessionAsync(linkedCancellation.Token).ConfigureAwait(false);
@@ -210,7 +217,7 @@ namespace Databento.CSharpApiClient
                             this.Metadata = await newSession.ReadMetadataAsync(linkedCancellation.Token).ConfigureAwait(false);
                             break;
                         }
-                        catch(Exception ex) when(IsRetried(ex))
+                        catch(Exception ex) when(LiveRetryPolicy.IsRetriable(ex))
                         {
                             lastFailure = ex;
                         }
@@ -237,7 +244,9 @@ namespace Databento.CSharpApiClient
             return this.RaiseReconnected(newSession, eventArgs);
         }
 
-        /// <summary>Raises <see cref="Reconnected"/>, with the send lock released so a handler can subscribe, and gives the session back; it ends the session's reading if a handler throws.</summary>
+        /// <summary>
+        /// Raises <see cref="Reconnected"/>, with the send lock released so a handler can subscribe, and gives the session back; it ends the session's reading if a handler throws.
+        /// </summary>
         private LiveSession RaiseReconnected(LiveSession newSession, LiveReconnectedEventArgs eventArgs)
         {
             try
@@ -253,23 +262,9 @@ namespace Databento.CSharpApiClient
             return newSession;
         }
 
-        /// <summary>Whether an attempt's failure is worth another attempt. A refused login or a missing license is not: connecting again brings the same answer.</summary>
-        private static bool IsRetried(Exception ex)
-        {
-            return ex is TimeoutException
-                || (ex is DatabentoLiveException live
-                    && (live.Reason == LiveFailureReason.ConnectionClosed || live.Reason == LiveFailureReason.HeartbeatTimeout || live.Reason == LiveFailureReason.GatewayError));
-        }
-
-        /// <summary>The wait before an attempt, the first being 1: the base delay doubled each time up to the maximum, and up to a quarter more at random.</summary>
-        private TimeSpan DelayBeforeAttempt(int attempt)
-        {
-            double doubledMilliseconds = this.options.ReconnectBaseDelay.TotalMilliseconds * Math.Pow(2, attempt - 1);
-            double cappedMilliseconds = Math.Min(doubledMilliseconds, this.options.MaxReconnectDelay.TotalMilliseconds);
-            return TimeSpan.FromMilliseconds(cappedMilliseconds * (1 + (Random.Shared.NextDouble() / 4)));
-        }
-
-        /// <summary>Keeps when the last session that had started, not an attempt since, was closed, and when it was last heard from, from which records may be missing.</summary>
+        /// <summary>
+        /// Keeps when the last session that had started, not an attempt since, was closed, and when it was last heard from, from which records may be missing.
+        /// </summary>
         private void NoteFailure(LiveSession failedSession)
         {
             if(failedSession.StartedAt.HasValue || this.failedAt == null)
@@ -279,7 +274,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Sends the subscriptions not made on the session itself, under the send lock, and says whether they replay the gap.</summary>
+        /// <summary>
+        /// Sends the subscriptions not made on the session itself, under the send lock, and says whether they replay the gap.
+        /// </summary>
         private async Task<bool> ResubscribeLockedAsync(LiveSession targetSession, bool replayGap, CancellationToken cancellationToken)
         {
             // those made on the session itself, between ReconnectAsync and ResubscribeAsync, have been sent as their caller wanted

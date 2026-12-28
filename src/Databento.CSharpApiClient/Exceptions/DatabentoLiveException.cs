@@ -3,7 +3,7 @@ using System;
 namespace Databento.CSharpApiClient.Exceptions
 {
     /// <summary>
-    /// Thrown by <see cref="DatabentoLiveClient"/> when a live session fails: the gateway refused it, went silent, closed the connection or broke the protocol. <see cref="Reason"/> says
+    /// Thrown by <see cref="DatabentoLiveClient"/> and the live quotes when a live session fails: the gateway refused it, went silent, closed the connection or broke the protocol. <see cref="Reason"/> says
     /// which, so a caller can tell a missing license, which retrying does not cure, from a dropped connection, which it may.
     /// </summary>
     public sealed class DatabentoLiveException : Exception
@@ -31,7 +31,9 @@ namespace Databento.CSharpApiClient.Exceptions
             this.Reason = reason;
         }
 
-        /// <summary>Why the session failed.</summary>
+        /// <summary>
+        /// Why the session failed.
+        /// </summary>
         public LiveFailureReason Reason { get; }
     }
 }

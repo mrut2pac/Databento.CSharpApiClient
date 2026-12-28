@@ -441,7 +441,11 @@ two each with `EveryTrade` and `EveryChange`, next to one subscribed before them
 - After the connection was cut, the stream reconnected to the same contract, and its new totals were those of the bars.
 - A replay from before the weekly restart was refused on Monday too, naming Saturday 08:15 UTC. The totals were then `Unavailable`, `SubscriptionFaulted` told so, and the quotes went on.
 
-Still to check: the totals against another vendor's, for two contracts, and whether a session stays connected through the weekly restart, on Saturday.
+- Against Interactive Brokers' data, eight hours into the session: the day's open, high and low were the same for both contracts, and the volumes over the whole minutes differed by one contract for ES and by
+  none for NQ. Of 951 minutes 949 had the same open, high and low, and 938 the same volume too; the others were 1 to 3 contracts off, nearly all in neighboring pairs that cancel out, so a trade at the turn
+  of a minute was put on its other side.
+
+Still to check: whether a session stays connected through the weekly restart, on Saturday.
 
 ## Testing
 
@@ -462,4 +466,4 @@ the connection. Another subscribes with the last reset before the weekly restart
 2. The base class with the background loop, and `DatabentoLiveQuoteFeed` with `GetQuote`, on the fake gateway: done.
 3. `DatabentoLiveQuoteStream` with the queues: done.
 4. README and CHANGELOG: done.
-5. The live tests: done. Still open are the two checks above.
+5. The live tests: done. Still open is the check above.

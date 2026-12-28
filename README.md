@@ -240,6 +240,8 @@ live.Reconnected += (sender, e) => Console.WriteLine($"Down from {e.FailedAt} to
 
 It tries 60 times, about 1 to 30 seconds apart, unless `MaxReconnectAttempts`, `ReconnectBaseDelay` and `MaxReconnectDelay` say otherwise. A refused login, a missing license and a session the gateway ended with an error are thrown at once. To reconnect by hand instead, call `ReconnectAsync`, `ResubscribeAsync` and `StartAsync`, then `ReadAllAsync` again.
 
+Databento restarts its live gateways every week, CME Globex's on Saturday at 02:15 Chicago time ([maintenance schedule](https://databento.com/docs/api-reference-live/basics/maintenance-schedule)), and disconnects every client. `AutoReconnect`'s default attempts last about half an hour, longer than the 15 minutes Databento advises to wait. Exchanges may also send test data on Saturdays, which the gateway passes on and the client does not tell from other data: unless you need the weekend, disconnect after Friday's close and connect again on Sunday after the restart.
+
 ## Live quotes
 
 Two classes give quotes instead of records: each contract's best bid and ask and last trade, with the open, high, low and volume of its day so far. The Live API does not send those totals, so they are worked out from one-second bars, and the bars from before the subscription are replayed. Both serve `GLBX.MDP3`.
@@ -279,6 +281,7 @@ await foreach(Quote quote in quoteStream.ReadQuotesAsync(cancellationToken))
 - The totals start again at the times `QuoteOptions.TotalsResets` lists: by default 17:00 Chicago time, Sunday to Thursday. `TotalsResets` has others ready-made and makes more from times and days of the week; implement `ITotalsResets` for a calendar with holidays.
 - `ConnectionStatusChanged` tells of a lost connection and of the new one, `SubscriptionFaulted` of a symbol whose totals could not be worked out or whose contract is gone after a reconnect. Handlers run on the background loop, so they should return quickly and not block on a call of the feed. Without `AutoReconnect`, `ReconnectAsync` opens a new session with the same symbols.
 - Each uses one session of the dataset, and a second one for a few seconds after subscribing or reconnecting.
+- After Saturday's restart the gateway no longer has Friday's bars, so a feed that reconnects or subscribes then has quotes but no totals (`Unavailable`) until the reset on Sunday evening. One that is connected on Saturday can also show the exchange's test data until that reset.
 
 The [design](https://github.com/mrut2pac/Databento.CSharpApiClient/blob/main/docs/design/live-quote-feed.md) has the details.
 

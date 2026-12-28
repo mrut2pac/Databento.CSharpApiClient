@@ -125,7 +125,7 @@ A name says what the thing holds or does, specifically enough that a reader neve
    - Price the run with `metadata.get_cost`, which is free; the whole suite cost about $1 as of 2.9.0, and either flow's tests cost a part of that.
    - Run it on the preparation branch's tip, and don't tag until it is green.
    - Record the outcome in the preparation PR's Testing section: which tests ran, the passed and skipped counts, or "not needed" and why. That record is how the next release knows when each flow last ran live.
-2. Bump `<Version>` in `src/Databento.CSharpApiClient/Databento.CSharpApiClient.csproj`, add the version's `<PackageReleaseNotes>` entry, and cut CHANGELOG `[Unreleased]` into a dated section with its compare link.
+2. Bump `<Version>` in `src/Databento.CSharpApiClient/Databento.CSharpApiClient.csproj`, add the version's `<PackageReleaseNotes>` entry, and cut CHANGELOG `[Unreleased]` into a dated section with its compare link. Each entry of the release notes is one line in the csproj, however long: NuGet's page shows every line break as it is.
 3. Commit the version bump on a branch and merge via PR.
 4. After merge, on `main`:
    ```bash

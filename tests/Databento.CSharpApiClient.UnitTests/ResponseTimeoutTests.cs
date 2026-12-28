@@ -239,7 +239,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return new ScriptedBody(this.clock, bodyBytes, bodyBytes.Length, TimeSpan.Zero, stallsAtEnd: true);
         }
 
-        /// <summary>Answers every request with one response.</summary>
+        /// <summary>
+        /// Answers every request with one response.
+        /// </summary>
         private sealed class SingleResponseHandler : HttpMessageHandler
         {
             private readonly HttpStatusCode statusCode;
@@ -264,7 +266,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>A body that takes the given time over each piece, on the test's clock, and at its end either ends or sends nothing more.</summary>
+        /// <summary>
+        /// A body that takes the given time over each piece, on the test's clock, and at its end either ends or sends nothing more.
+        /// </summary>
         private sealed class ScriptedBody : Stream
         {
             private readonly ManualClock clock;
@@ -325,7 +329,9 @@ namespace Databento.CSharpApiClient.UnitTests
             public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
 
-        /// <summary>A clock that moves only when told to, firing the timers that come due.</summary>
+        /// <summary>
+        /// A clock that moves only when told to, firing the timers that come due.
+        /// </summary>
         private sealed class ManualClock : TimeProvider
         {
             private readonly List<ManualTimer> timers = new List<ManualTimer>();

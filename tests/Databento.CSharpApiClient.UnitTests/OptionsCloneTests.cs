@@ -39,7 +39,9 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.AreEqual(3, clone.MaxRetries);
         }
 
-        /// <summary>Sets every public property to a value its default is not, by its type, so a property the clone leaves out shows as a difference.</summary>
+        /// <summary>
+        /// Sets every public property to a value its default is not, by its type, so a property the clone leaves out shows as a difference.
+        /// </summary>
         private static T WithEveryPropertyChanged<T>(T options)
         {
             foreach(PropertyInfo property in typeof(T).GetProperties(BindingFlags.Public | BindingFlags.Instance))

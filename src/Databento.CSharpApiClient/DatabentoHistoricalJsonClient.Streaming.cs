@@ -26,7 +26,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<CbboRecordJson> StreamCbbo1sAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.ConsolidatedBBO1Sec, startUtc, endUtc, DeserializeCbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<CbboRecordJson> StreamCbbo1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -42,7 +44,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<CbboRecordJson> StreamCbbo1mAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.ConsolidatedBBO1Min, startUtc, endUtc, DeserializeCbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<CbboRecordJson> StreamCbbo1m(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -63,7 +67,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.ConsolidatedBBO1Sec, startUtc, endUtc, DeserializeCbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<CbboRecordJson> StreamCbbo1s(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -84,7 +90,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.ConsolidatedBBO1Min, startUtc, endUtc, DeserializeCbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<CbboRecordJson> StreamCbbo1m(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -100,7 +108,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<OhlcvRecordJson> StreamOhlcv1sAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Sec, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -116,7 +126,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<OhlcvRecordJson> StreamOhlcv1mAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Min, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1m(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -132,7 +144,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<OhlcvRecordJson> StreamOhlcv1hAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Hour, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1h(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -148,7 +162,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<OhlcvRecordJson> StreamOhlcv1dAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Day, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1d(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -169,7 +185,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Ohlcv1Sec, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1s(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -190,7 +208,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Ohlcv1Min, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1m(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -211,7 +231,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Ohlcv1Hour, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1h(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -232,7 +254,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Ohlcv1Day, startUtc, endUtc, DeserializeOhlcvJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<OhlcvRecordJson> StreamOhlcv1d(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -248,7 +272,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<TradeRecordJson> StreamTradesAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Trades, startUtc, endUtc, DeserializeTradesJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<TradeRecordJson> StreamTrades(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -269,7 +295,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Trades, startUtc, endUtc, DeserializeTradesJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<TradeRecordJson> StreamTrades(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -285,7 +313,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<Mbp1RecordJson> StreamMbp1Async(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Mbp1, startUtc, endUtc, DeserializeMbp1Json, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<Mbp1RecordJson> StreamMbp1(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -306,7 +336,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Mbp1, startUtc, endUtc, DeserializeMbp1Json, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<Mbp1RecordJson> StreamMbp1(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -327,7 +359,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Statistics, startUtc, endUtc, DeserializeStatisticsJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<StatisticsRecordJson> StreamStatistics(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -348,7 +382,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Statistics, startUtc, endUtc, DeserializeStatisticsJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<StatisticsRecordJson> StreamStatistics(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -369,7 +405,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Definition, startUtc, endUtc, DeserializeDefinitionsJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<DefinitionRecordJson> StreamDefinitions(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -390,7 +428,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Definition, startUtc, endUtc, DeserializeDefinitionsJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<DefinitionRecordJson> StreamDefinitions(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -406,7 +446,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<MboRecordJson> StreamMboAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Mbo, startUtc, endUtc, DeserializeMboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<MboRecordJson> StreamMbo(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -427,7 +469,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Mbo, startUtc, endUtc, DeserializeMboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<MboRecordJson> StreamMbo(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -443,7 +487,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<Mbp10RecordJson> StreamMbp10Async(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Mbp10, startUtc, endUtc, DeserializeMbp10Json, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<Mbp10RecordJson> StreamMbp10(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -464,7 +510,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Mbp10, startUtc, endUtc, DeserializeMbp10Json, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<Mbp10RecordJson> StreamMbp10(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -480,7 +528,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<BboRecordJson> StreamBbo1sAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Bbo1Sec, startUtc, endUtc, DeserializeBboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<BboRecordJson> StreamBbo1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -496,7 +546,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<BboRecordJson> StreamBbo1mAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Bbo1Min, startUtc, endUtc, DeserializeBboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<BboRecordJson> StreamBbo1m(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -517,7 +569,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Bbo1Sec, startUtc, endUtc, DeserializeBboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<BboRecordJson> StreamBbo1s(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -538,7 +592,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Bbo1Min, startUtc, endUtc, DeserializeBboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<BboRecordJson> StreamBbo1m(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -554,7 +610,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<TbboRecordJson> StreamTbboAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Tbbo, startUtc, endUtc, DeserializeTbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<TbboRecordJson> StreamTbbo(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -575,7 +633,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Tbbo, startUtc, endUtc, DeserializeTbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<TbboRecordJson> StreamTbbo(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -591,7 +651,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<TcbboRecordJson> StreamTcbboAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Tcbbo, startUtc, endUtc, DeserializeTcbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<TcbboRecordJson> StreamTcbbo(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -612,7 +674,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Tcbbo, startUtc, endUtc, DeserializeTcbboJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<TcbboRecordJson> StreamTcbbo(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -628,7 +692,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<Cmbp1RecordJson> StreamCmbp1Async(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Cmbp1, startUtc, endUtc, DeserializeCmbp1Json, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<Cmbp1RecordJson> StreamCmbp1(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -649,7 +715,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Cmbp1, startUtc, endUtc, DeserializeCmbp1Json, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<Cmbp1RecordJson> StreamCmbp1(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -665,7 +733,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<StatusRecordJson> StreamStatusAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Status, startUtc, endUtc, DeserializeStatusJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<StatusRecordJson> StreamStatus(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -686,7 +756,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Status, startUtc, endUtc, DeserializeStatusJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<StatusRecordJson> StreamStatus(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -702,7 +774,9 @@ namespace Databento.CSharpApiClient
         public IAsyncEnumerable<ImbalanceRecordJson> StreamImbalanceAsync(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc, CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, new[] { symbol }, Schema.Imbalance, startUtc, endUtc, DeserializeImbalanceJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbol">Instrument symbol.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<ImbalanceRecordJson> StreamImbalance(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
@@ -723,7 +797,9 @@ namespace Databento.CSharpApiClient
             CancellationToken cancellationToken = default)
             => this.StreamGenericRecordsAsync(dataset, symbols, Schema.Imbalance, startUtc, endUtc, DeserializeImbalanceJson, cancellationToken);
 
-        /// <summary>Synchronous counterpart of <see cref="StreamImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         /// <param name="dataset">Dataset identifier.</param><param name="symbols">Instrument symbols.</param>
         /// <param name="startUtc">Inclusive range start (UTC).</param><param name="endUtc">Exclusive range end (UTC).</param>
         public IEnumerable<ImbalanceRecordJson> StreamImbalance(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)

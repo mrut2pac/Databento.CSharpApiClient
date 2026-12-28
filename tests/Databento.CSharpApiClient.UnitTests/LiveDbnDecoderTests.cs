@@ -378,7 +378,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return records;
         }
 
-        /// <summary>Serves its bytes one at a time, as a socket may.</summary>
+        /// <summary>
+        /// Serves its bytes one at a time, as a socket may.
+        /// </summary>
         private sealed class TrickleStream : MemoryStream
         {
             public TrickleStream(byte[] dbnBytes)
@@ -397,7 +399,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Serves its bytes, then holds the next read until the test releases more, as a socket does when data arrives late.</summary>
+        /// <summary>
+        /// Serves its bytes, then holds the next read until the test releases more, as a socket does when data arrives late.
+        /// </summary>
         private sealed class GatedStream : MemoryStream
         {
             private readonly TaskCompletionSource<byte[]> nextChunk = new TaskCompletionSource<byte[]>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -426,7 +430,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Serves its bytes, then waits for more that never come, as a quiet socket does, until the read is canceled.</summary>
+        /// <summary>
+        /// Serves its bytes, then waits for more that never come, as a quiet socket does, until the read is canceled.
+        /// </summary>
         private sealed class PendingStream : MemoryStream
         {
             public PendingStream(byte[] dbnBytes)

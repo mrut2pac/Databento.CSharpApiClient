@@ -6,22 +6,34 @@ namespace Databento.CSharpApiClient.DataModel
     /// </summary>
     public interface IBookLevel
     {
-        /// <summary>Gets the bid price; <see langword="null"/> when nobody is bidding at this level.</summary>
+        /// <summary>
+        /// Gets the bid price; <see langword="null"/> when nobody is bidding at this level.
+        /// </summary>
         double? BidPrice { get; }
 
-        /// <summary>Gets the ask price; <see langword="null"/> when nobody is offering at this level.</summary>
+        /// <summary>
+        /// Gets the ask price; <see langword="null"/> when nobody is offering at this level.
+        /// </summary>
         double? AskPrice { get; }
 
-        /// <summary>Gets the quantity bid at this level.</summary>
+        /// <summary>
+        /// Gets the quantity bid at this level.
+        /// </summary>
         uint BidSize { get; }
 
-        /// <summary>Gets the quantity offered at this level.</summary>
+        /// <summary>
+        /// Gets the quantity offered at this level.
+        /// </summary>
         uint AskSize { get; }
 
-        /// <summary>Gets the number of bid orders at this level.</summary>
+        /// <summary>
+        /// Gets the number of bid orders at this level.
+        /// </summary>
         uint BidCount { get; }
 
-        /// <summary>Gets the number of ask orders at this level.</summary>
+        /// <summary>
+        /// Gets the number of ask orders at this level.
+        /// </summary>
         uint AskCount { get; }
     }
 }

@@ -16,53 +16,83 @@ namespace Databento.CSharpApiClient.UnitTests
         // Header is always 16 bytes (1+1+2+4+8).
         // =====================================================================================
 
-        /// <summary>Total byte size of a CBBO record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of a CBBO record (header=16 + body=64).
+        /// </summary>
         internal const int CbboRecordBytes = 80;
 
-        /// <summary>Total byte size of a Trades record (header=16 + body=32).</summary>
+        /// <summary>
+        /// Total byte size of a Trades record (header=16 + body=32).
+        /// </summary>
         internal const int TradesRecordBytes = 48;
 
-        /// <summary>Total byte size of an MBP-1 record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of an MBP-1 record (header=16 + body=64).
+        /// </summary>
         internal const int Mbp1RecordBytes = 80;
 
-        /// <summary>Total byte size of an MBO record (header=16 + body=40).</summary>
+        /// <summary>
+        /// Total byte size of an MBO record (header=16 + body=40).
+        /// </summary>
         internal const int MboRecordBytes = 56;
 
-        /// <summary>Total byte size of an MBP-10 record (header=16 + body=352).</summary>
+        /// <summary>
+        /// Total byte size of an MBP-10 record (header=16 + body=352).
+        /// </summary>
         internal const int Mbp10RecordBytes = 368;
 
-        /// <summary>Total byte size of a BBO record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of a BBO record (header=16 + body=64).
+        /// </summary>
         internal const int BboRecordBytes = 80;
 
-        /// <summary>Total byte size of a TBBO record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of a TBBO record (header=16 + body=64).
+        /// </summary>
         internal const int TbboRecordBytes = 80;
 
-        /// <summary>Total byte size of a TCBBO record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of a TCBBO record (header=16 + body=64).
+        /// </summary>
         internal const int TcbboRecordBytes = 80;
 
-        /// <summary>Total byte size of a CMBP-1 record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of a CMBP-1 record (header=16 + body=64).
+        /// </summary>
         internal const int Cmbp1RecordBytes = 80;
 
-        /// <summary>Total byte size of an OHLCV record (header=16 + body=40).</summary>
+        /// <summary>
+        /// Total byte size of an OHLCV record (header=16 + body=40).
+        /// </summary>
         internal const int OhlcvRecordBytes = 56;
 
-        /// <summary>Total byte size of a Statistics record (header=16 + body=44).</summary>
+        /// <summary>
+        /// Total byte size of a Statistics record (header=16 + body=44).
+        /// </summary>
         internal const int StatisticsRecordBytes = 60;
 
-        /// <summary>Total byte size of a DBN v3 Statistics record (header=16 + body=64).</summary>
+        /// <summary>
+        /// Total byte size of a DBN v3 Statistics record (header=16 + body=64).
+        /// </summary>
         internal const int StatisticsRecordBytesV3 = 80;
 
-        /// <summary>Total byte size of a Status record (header=16 + body=24).</summary>
+        /// <summary>
+        /// Total byte size of a Status record (header=16 + body=24).
+        /// </summary>
         internal const int StatusRecordBytes = 40;
 
-        /// <summary>Total byte size of an Imbalance record (header=16 + body=96).</summary>
+        /// <summary>
+        /// Total byte size of an Imbalance record (header=16 + body=96).
+        /// </summary>
         internal const int ImbalanceRecordBytes = 112;
 
         // =====================================================================================
         // Stream builders
         // =====================================================================================
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied CBBO records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied CBBO records.
+        /// </summary>
         public static byte[] BuildCbboStream(params CbboSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -92,7 +122,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied Trades records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied Trades records.
+        /// </summary>
         public static byte[] BuildTradesStream(params TradesSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -106,7 +138,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied MBP-1 records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied MBP-1 records.
+        /// </summary>
         public static byte[] BuildMbp1Stream(params Mbp1Seed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -120,7 +154,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied MBO records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied MBO records.
+        /// </summary>
         public static byte[] BuildMboStream(params MboSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -134,7 +170,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied MBP-10 records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied MBP-10 records.
+        /// </summary>
         public static byte[] BuildMbp10Stream(params Mbp10Seed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -148,7 +186,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied BBO records (bbo-1s or bbo-1m).</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied BBO records (bbo-1s or bbo-1m).
+        /// </summary>
         public static byte[] BuildBboStream(byte rtype, params BboSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -162,7 +202,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied TBBO records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied TBBO records.
+        /// </summary>
         public static byte[] BuildTbboStream(params TbboSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -176,7 +218,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied TCBBO records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied TCBBO records.
+        /// </summary>
         public static byte[] BuildTcbboStream(params TcbboSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -190,7 +234,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied CMBP-1 records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied CMBP-1 records.
+        /// </summary>
         public static byte[] BuildCmbp1Stream(params TcbboSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -204,7 +250,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied OHLCV records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied OHLCV records.
+        /// </summary>
         public static byte[] BuildOhlcvStream(byte rtype, params OhlcvSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -218,7 +266,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied Statistics records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied Statistics records.
+        /// </summary>
         public static byte[] BuildStatisticsStream(params StatisticsSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -232,7 +282,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a byte stream of DBN v3 Statistics records, whose 80-byte layout carries a 64-bit quantity.</summary>
+        /// <summary>
+        /// Returns a byte stream of DBN v3 Statistics records, whose 80-byte layout carries a 64-bit quantity.
+        /// </summary>
         public static byte[] BuildStatisticsStreamV3(params StatisticsSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -246,7 +298,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied Status records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied Status records.
+        /// </summary>
         public static byte[] BuildStatusStream(params StatusSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -260,7 +314,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Returns a DBN v2 byte stream containing the supplied Imbalance records.</summary>
+        /// <summary>
+        /// Returns a DBN v2 byte stream containing the supplied Imbalance records.
+        /// </summary>
         public static byte[] BuildImbalanceStream(params ImbalanceSeed[] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -299,7 +355,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return WithSymbolMappings(dbnBytes, stypeOut: 0x00 /*InstrumentId*/, mappings);
         }
 
-        /// <summary>Returns a copy of a stream built above with symbol mappings in its metadata and the given stype_out.</summary>
+        /// <summary>
+        /// Returns a copy of a stream built above with symbol mappings in its metadata and the given stype_out.
+        /// </summary>
         public static byte[] WithSymbolMappings(byte[] dbnBytes, byte stypeOut, params SymbolMappingSeed[] mappings)
         {
             return WithSymbolMappings(dbnBytes, stypeOut, symbolWidth: 22, mappings);
@@ -886,7 +944,9 @@ namespace Databento.CSharpApiClient.UnitTests
         public uint Sequence { get; set; }
     }
 
-    /// <summary>A single bid/ask level for MBP-10 test seeds.</summary>
+    /// <summary>
+    /// A single bid/ask level for MBP-10 test seeds.
+    /// </summary>
     internal sealed class LevelSeed
     {
         public double BidPrice { get; set; }

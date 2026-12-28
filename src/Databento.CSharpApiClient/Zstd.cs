@@ -14,10 +14,14 @@ namespace Databento.CSharpApiClient
     /// </summary>
     internal static class Zstd
     {
-        /// <summary>The bytes every zstd frame starts with, <c>28 B5 2F FD</c>.</summary>
+        /// <summary>
+        /// The bytes every zstd frame starts with, <c>28 B5 2F FD</c>.
+        /// </summary>
         private static readonly byte[] FrameMagic = { 0x28, 0xB5, 0x2F, 0xFD };
 
-        /// <summary>Creates a stream that reads <paramref name="compressedStream"/> decompressed.</summary>
+        /// <summary>
+        /// Creates a stream that reads <paramref name="compressedStream"/> decompressed.
+        /// </summary>
         /// <param name="compressedStream">Zstd frames, positioned at the first.</param>
         /// <param name="leaveOpen">Whether disposing the decompressing stream leaves <paramref name="compressedStream"/> open.</param>
         public static Stream CreateDecompressor(Stream compressedStream, bool leaveOpen)

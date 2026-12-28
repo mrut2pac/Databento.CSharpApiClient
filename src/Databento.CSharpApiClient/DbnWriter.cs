@@ -21,7 +21,9 @@ namespace Databento.CSharpApiClient
     /// </remarks>
     public static class DbnWriter
     {
-        /// <summary>Writes a DBN stream of consolidated BBO records (<c>cbbo-1s</c>, <c>cbbo-1m</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of consolidated BBO records (<c>cbbo-1s</c>, <c>cbbo-1m</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -37,7 +39,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Cbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteCbboAsync(Stream, DbnMetadata, IAsyncEnumerable{CbboRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteCbboAsync(Stream, DbnMetadata, IAsyncEnumerable{CbboRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -49,7 +53,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Cbbo);
         }
 
-        /// <summary>Writes a DBN stream of trade records (<c>trades</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of trade records (<c>trades</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -65,7 +71,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Trades, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteTradesAsync(Stream, DbnMetadata, IAsyncEnumerable{TradeRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteTradesAsync(Stream, DbnMetadata, IAsyncEnumerable{TradeRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -77,7 +85,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Trades);
         }
 
-        /// <summary>Writes a DBN stream of MBP-1 records (<c>mbp-1</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of MBP-1 records (<c>mbp-1</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -93,7 +103,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Mbp1, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteMbp1Async(Stream, DbnMetadata, IAsyncEnumerable{Mbp1RecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteMbp1Async(Stream, DbnMetadata, IAsyncEnumerable{Mbp1RecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -105,7 +117,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Mbp1);
         }
 
-        /// <summary>Writes a DBN stream of MBO records (<c>mbo</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of MBO records (<c>mbo</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -121,7 +135,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Mbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteMboAsync(Stream, DbnMetadata, IAsyncEnumerable{MboRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteMboAsync(Stream, DbnMetadata, IAsyncEnumerable{MboRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -133,7 +149,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Mbo);
         }
 
-        /// <summary>Writes a DBN stream of MBP-10 records (<c>mbp-10</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of MBP-10 records (<c>mbp-10</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -149,7 +167,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Mbp10, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteMbp10Async(Stream, DbnMetadata, IAsyncEnumerable{Mbp10RecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteMbp10Async(Stream, DbnMetadata, IAsyncEnumerable{Mbp10RecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -161,7 +181,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Mbp10);
         }
 
-        /// <summary>Writes a DBN stream of TBBO records (<c>tbbo</c>), with the MBP-1 record type the schema sends as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of TBBO records (<c>tbbo</c>), with the MBP-1 record type the schema sends as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -177,7 +199,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Tbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteTbboAsync(Stream, DbnMetadata, IAsyncEnumerable{TbboRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteTbboAsync(Stream, DbnMetadata, IAsyncEnumerable{TbboRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -189,7 +213,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Tbbo);
         }
 
-        /// <summary>Writes a DBN stream of BBO records (<c>bbo-1s</c>, <c>bbo-1m</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of BBO records (<c>bbo-1s</c>, <c>bbo-1m</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -205,7 +231,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Bbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteBboAsync(Stream, DbnMetadata, IAsyncEnumerable{BboRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteBboAsync(Stream, DbnMetadata, IAsyncEnumerable{BboRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -217,7 +245,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Bbo);
         }
 
-        /// <summary>Writes a DBN stream of TCBBO records (<c>tcbbo</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of TCBBO records (<c>tcbbo</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -233,7 +263,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Tcbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteTcbboAsync(Stream, DbnMetadata, IAsyncEnumerable{TcbboRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteTcbboAsync(Stream, DbnMetadata, IAsyncEnumerable{TcbboRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -245,7 +277,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Tcbbo);
         }
 
-        /// <summary>Writes a DBN stream of CMBP-1 records (<c>cmbp-1</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of CMBP-1 records (<c>cmbp-1</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -261,7 +295,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Cmbp1, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteCmbp1Async(Stream, DbnMetadata, IAsyncEnumerable{Cmbp1RecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteCmbp1Async(Stream, DbnMetadata, IAsyncEnumerable{Cmbp1RecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -273,7 +309,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Cmbp1);
         }
 
-        /// <summary>Writes a DBN stream of OHLCV bars of any interval (<c>ohlcv-1s</c>, <c>-1m</c>, <c>-1h</c>, <c>-1d</c>, <c>-eod</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of OHLCV bars of any interval (<c>ohlcv-1s</c>, <c>-1m</c>, <c>-1h</c>, <c>-1d</c>, <c>-eod</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -289,7 +327,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteOhlcvAsync(Stream, DbnMetadata, IAsyncEnumerable{OhlcvRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteOhlcvAsync(Stream, DbnMetadata, IAsyncEnumerable{OhlcvRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -301,7 +341,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Ohlcv);
         }
 
-        /// <summary>Writes a DBN stream of statistics records (<c>statistics</c>), in the layout of the metadata's DBN version as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of statistics records (<c>statistics</c>), in the layout of the metadata's DBN version as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -317,7 +359,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Statistics, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteStatisticsAsync(Stream, DbnMetadata, IAsyncEnumerable{StatisticsRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteStatisticsAsync(Stream, DbnMetadata, IAsyncEnumerable{StatisticsRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -347,7 +391,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Definitions, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteDefinitionsAsync(Stream, DbnMetadata, IAsyncEnumerable{DefinitionRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteDefinitionsAsync(Stream, DbnMetadata, IAsyncEnumerable{DefinitionRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -359,7 +405,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Definitions);
         }
 
-        /// <summary>Writes a DBN stream of status records (<c>status</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of status records (<c>status</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -375,7 +423,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Status, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteStatusAsync(Stream, DbnMetadata, IAsyncEnumerable{StatusRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteStatusAsync(Stream, DbnMetadata, IAsyncEnumerable{StatusRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -387,7 +437,9 @@ namespace Databento.CSharpApiClient
             DbnEncoder.Encode(dbnStream, metadata, records, DbnRecordLayouts.Status);
         }
 
-        /// <summary>Writes a DBN stream of imbalance records (<c>imbalance</c>) as they are enumerated.</summary>
+        /// <summary>
+        /// Writes a DBN stream of imbalance records (<c>imbalance</c>) as they are enumerated.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>
@@ -403,7 +455,9 @@ namespace Databento.CSharpApiClient
             return DbnEncoder.EncodeAsync(dbnStream, metadata, records, DbnRecordLayouts.Imbalance, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="WriteImbalanceAsync(Stream, DbnMetadata, IAsyncEnumerable{ImbalanceRecordDbn}, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="WriteImbalanceAsync(Stream, DbnMetadata, IAsyncEnumerable{ImbalanceRecordDbn}, CancellationToken)"/>.
+        /// </summary>
         /// <param name="dbnStream">Stream to write to; left open.</param>
         /// <param name="metadata">The stream's metadata, whose <see cref="DbnMetadata.Version"/> sets the layout.</param>
         /// <param name="records">The records to write.</param>

@@ -11,31 +11,49 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN OHLCV record.";
 
-        /// <summary>DBN record-type discriminator (one of the <c>Ohlcv*</c> RType values).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (one of the <c>Ohlcv*</c> RType values).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this bar.</summary>
+        /// <summary>
+        /// Publisher that sourced this bar.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Timestamp of the bar's open (start of interval), in UTC.</summary>
+        /// <summary>
+        /// Timestamp of the bar's open (start of interval), in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Open price of the bar interval (display-scaled).</summary>
+        /// <summary>
+        /// Open price of the bar interval (display-scaled).
+        /// </summary>
         public double Open { get; set; }
 
-        /// <summary>Highest traded price within the bar interval (display-scaled).</summary>
+        /// <summary>
+        /// Highest traded price within the bar interval (display-scaled).
+        /// </summary>
         public double High { get; set; }
 
-        /// <summary>Lowest traded price within the bar interval (display-scaled).</summary>
+        /// <summary>
+        /// Lowest traded price within the bar interval (display-scaled).
+        /// </summary>
         public double Low { get; set; }
 
-        /// <summary>Close price of the bar interval (display-scaled).</summary>
+        /// <summary>
+        /// Close price of the bar interval (display-scaled).
+        /// </summary>
         public double Close { get; set; }
 
-        /// <summary>Total traded volume within the bar interval (in lots).</summary>
+        /// <summary>
+        /// Total traded volume within the bar interval (in lots).
+        /// </summary>
         public ulong Volume { get; set; }
 
         /// <summary>
@@ -55,7 +73,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static OhlcvRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

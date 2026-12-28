@@ -6,16 +6,24 @@ namespace Databento.CSharpApiClient.DataModel
     /// </summary>
     public static class SymbolTypes
     {
-        /// <summary>Venue-native ticker symbol as published (e.g. "SPY", "SPXW  250101C04000000").</summary>
+        /// <summary>
+        /// Venue-native ticker symbol as published (e.g. "SPY", "SPXW  250101C04000000").
+        /// </summary>
         public const string RawSymbol = "raw_symbol";
 
-        /// <summary>A parent symbol, standing for every instrument under it (e.g. "SPY.OPT" for every SPY option, "ES.FUT" for every ES future).</summary>
+        /// <summary>
+        /// A parent symbol, standing for every instrument under it (e.g. "SPY.OPT" for every SPY option, "ES.FUT" for every ES future).
+        /// </summary>
         public const string Parent = "parent";
 
-        /// <summary>Databento numeric instrument identifier (uint32).</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier (uint32).
+        /// </summary>
         public const string InstrumentId = "instrument_id";
 
-        /// <summary>Continuous front-month contract (e.g. "ES.c.0").</summary>
+        /// <summary>
+        /// Continuous front-month contract (e.g. "ES.c.0").
+        /// </summary>
         public const string Continuous = "continuous";
     }
 }

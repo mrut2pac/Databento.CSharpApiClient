@@ -9,37 +9,55 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class CbboLevelDbn
     {
-        /// <summary>Size of a level in bytes.</summary>
+        /// <summary>
+        /// Size of a level in bytes.
+        /// </summary>
         internal const int SizeBytes = 32;
 
         internal const string TruncatedMessage = "Truncated DBN consolidated BBO level.";
 
-        /// <summary>National best bid price (display-scaled).</summary>
+        /// <summary>
+        /// National best bid price (display-scaled).
+        /// </summary>
         public double BidPrice { get; set; }
 
-        /// <summary>National best ask price (display-scaled).</summary>
+        /// <summary>
+        /// National best ask price (display-scaled).
+        /// </summary>
         public double AskPrice { get; set; }
 
-        /// <summary>Quantity available at the national best bid (in lots).</summary>
+        /// <summary>
+        /// Quantity available at the national best bid (in lots).
+        /// </summary>
         public uint BidSize { get; set; }
 
-        /// <summary>Quantity available at the national best ask (in lots).</summary>
+        /// <summary>
+        /// Quantity available at the national best ask (in lots).
+        /// </summary>
         public uint AskSize { get; set; }
 
-        /// <summary>Publisher ID of the venue contributing the best bid.</summary>
+        /// <summary>
+        /// Publisher ID of the venue contributing the best bid.
+        /// </summary>
         public ushort BidPublisherId { get; set; }
 
-        /// <summary>Publisher ID of the venue contributing the best ask.</summary>
+        /// <summary>
+        /// Publisher ID of the venue contributing the best ask.
+        /// </summary>
         public ushort AskPublisherId { get; set; }
 
-        /// <summary>Reads one 32-byte consolidated BBO level from <paramref name="reader"/>.</summary>
+        /// <summary>
+        /// Reads one 32-byte consolidated BBO level from <paramref name="reader"/>.
+        /// </summary>
         /// <param name="reader">Reader positioned at the start of the level.</param>
         public static CbboLevelDbn ReadFromBytes(BinaryReader reader)
         {
             return Read(reader.ReadBytes(SizeBytes));
         }
 
-        /// <summary>Reads one 32-byte consolidated BBO level from its bytes in place.</summary>
+        /// <summary>
+        /// Reads one 32-byte consolidated BBO level from its bytes in place.
+        /// </summary>
         /// <param name="levelBytes">The level's 32 bytes.</param>
         internal static CbboLevelDbn Read(ReadOnlySpan<byte> levelBytes)
         {

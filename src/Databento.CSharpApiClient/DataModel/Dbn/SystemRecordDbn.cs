@@ -21,19 +21,29 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private const int V1MessageBytes = 64;
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.System"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.System"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher identifier; 0 for the gateway's own records.</summary>
+        /// <summary>
+        /// Publisher identifier; 0 for the gateway's own records.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier; 0 for the gateway's own records.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier; 0 for the gateway's own records.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp of the record, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp of the record, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>The gateway's message, such as <c>Subscription request 0 for trades data succeeded</c>.</summary>
+        /// <summary>
+        /// The gateway's message, such as <c>Subscription request 0 for trades data succeeded</c>.
+        /// </summary>
         public string Message { get; set; }
 
         /// <summary>
@@ -49,7 +59,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             ? this.Code.Value == LiveSystemCode.Heartbeat
             : string.Equals(this.Message, HeartbeatMessage, StringComparison.Ordinal);
 
-        /// <summary><see langword="null"/> as read: a system record belongs to no instrument's symbol.</summary>
+        /// <summary>
+        /// <see langword="null"/> as read: a system record belongs to no instrument's symbol.
+        /// </summary>
         public string Symbol { get; set; }
 
         /// <summary>
@@ -62,7 +74,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static SystemRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

@@ -2,10 +2,14 @@ using System;
 
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What the live gateway does when a session reads its records more slowly than the gateway sends them.</summary>
+    /// <summary>
+    /// What the live gateway does when a session reads its records more slowly than the gateway sends them.
+    /// </summary>
     public enum SlowReaderBehavior
     {
-        /// <summary>The gateway sends a slow-reader warning, a system record, and keeps every record, which can leave the session further and further behind.</summary>
+        /// <summary>
+        /// The gateway sends a slow-reader warning, a system record, and keeps every record, which can leave the session further and further behind.
+        /// </summary>
         Warn = 0,
 
         /// <summary>
@@ -15,10 +19,14 @@ namespace Databento.CSharpApiClient
         Skip = 1,
     }
 
-    /// <summary>The gateway's own names of the <see cref="SlowReaderBehavior"/> values.</summary>
+    /// <summary>
+    /// The gateway's own names of the <see cref="SlowReaderBehavior"/> values.
+    /// </summary>
     internal static class SlowReaderBehaviorValues
     {
-        /// <summary>Gives the value's name as the gateway's <c>slow_reader_behavior</c> parameter takes it.</summary>
+        /// <summary>
+        /// Gives the value's name as the gateway's <c>slow_reader_behavior</c> parameter takes it.
+        /// </summary>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="behavior"/> is not a <see cref="SlowReaderBehavior"/>.</exception>
         public static string ToGatewayValue(this SlowReaderBehavior behavior)
         {

@@ -198,7 +198,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return new SilenceWatchdogStream(monitoredStream, () => TimeSpan.FromMilliseconds(TimeoutMs), () => this.nowMilliseconds, TimeSpan.FromHours(1));
         }
 
-        /// <summary>A connection whose read returns when the test says, canceled or not, as a socket's may when its bytes and the cancellation cross.</summary>
+        /// <summary>
+        /// A connection whose read returns when the test says, canceled or not, as a socket's may when its bytes and the cancellation cross.
+        /// </summary>
         private sealed class IgnoresCancellationStream : Stream
         {
             private TaskCompletionSource<int> pending;

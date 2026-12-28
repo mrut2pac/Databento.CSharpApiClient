@@ -221,7 +221,9 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.IsNull(readMetadata.Limit);
         }
 
-        /// <summary>A stream's metadata, the same in every version but the width of its symbols, which DBN v1 fixes at 22.</summary>
+        /// <summary>
+        /// A stream's metadata, the same in every version but the width of its symbols, which DBN v1 fixes at 22.
+        /// </summary>
         internal static DbnMetadata Metadata(byte version, DbnSchema schema)
         {
             return new DbnMetadata

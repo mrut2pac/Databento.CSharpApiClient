@@ -420,7 +420,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>A stream that serves its bytes a few at a time, from 1 to 13 per read, so records are cut at every offset.</summary>
+        /// <summary>
+        /// A stream that serves its bytes a few at a time, from 1 to 13 per read, so records are cut at every offset.
+        /// </summary>
         private sealed class TrickleStream : MemoryStream
         {
             private int nextReadBytes;

@@ -14,7 +14,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
     /// </summary>
     internal static class EncodingComparer
     {
-        /// <summary>Properties that legitimately exist on one side only, as <c>Model.Property</c> (<c>*.Property</c> for every model).</summary>
+        /// <summary>
+        /// Properties that legitimately exist on one side only, as <c>Model.Property</c> (<c>*.Property</c> for every model).
+        /// </summary>
         private static readonly HashSet<string> OneSided = new HashSet<string>(StringComparer.Ordinal)
         {
             // JSON-only: the request's own symbol (map_symbols) and ts_out, which the client never requests

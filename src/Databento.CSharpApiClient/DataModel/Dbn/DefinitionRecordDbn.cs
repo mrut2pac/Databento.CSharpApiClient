@@ -20,61 +20,99 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private const int V3RecordBytes = 520;
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.InstrumentDef"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.InstrumentDef"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this definition.</summary>
+        /// <summary>
+        /// Publisher that sourced this definition.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Minimum allowed price increment (tick size), display-scaled.</summary>
+        /// <summary>
+        /// Minimum allowed price increment (tick size), display-scaled.
+        /// </summary>
         public double MinPriceIncrement { get; set; }
 
-        /// <summary>Multiplier to convert the venue's raw price to a display price.</summary>
+        /// <summary>
+        /// Multiplier to convert the venue's raw price to a display price.
+        /// </summary>
         public double DisplayFactor { get; set; }
 
-        /// <summary>Contract expiry timestamp (UTC). <see langword="null"/> for non-expiring instruments.</summary>
+        /// <summary>
+        /// Contract expiry timestamp (UTC). <see langword="null"/> for non-expiring instruments.
+        /// </summary>
         public DateTime? Expiration { get; set; }
 
-        /// <summary>First trading date/time for this instrument (UTC).</summary>
+        /// <summary>
+        /// First trading date/time for this instrument (UTC).
+        /// </summary>
         public DateTime? Activation { get; set; }
 
-        /// <summary>Upper price limit (display-scaled).</summary>
+        /// <summary>
+        /// Upper price limit (display-scaled).
+        /// </summary>
         public double HighLimitPrice { get; set; }
 
-        /// <summary>Lower price limit (display-scaled).</summary>
+        /// <summary>
+        /// Lower price limit (display-scaled).
+        /// </summary>
         public double LowLimitPrice { get; set; }
 
-        /// <summary>Maximum price movement allowed between trades (display-scaled).</summary>
+        /// <summary>
+        /// Maximum price movement allowed between trades (display-scaled).
+        /// </summary>
         public double MaxPriceVariation { get; set; }
 
-        /// <summary>Contract unit-of-measure quantity (display-scaled).</summary>
+        /// <summary>
+        /// Contract unit-of-measure quantity (display-scaled).
+        /// </summary>
         public double UnitOfMeasureQty { get; set; }
 
-        /// <summary>Option strike price (display-scaled). <see cref="double.NaN"/> when undefined (e.g. non-option instruments).</summary>
+        /// <summary>
+        /// Option strike price (display-scaled). <see cref="double.NaN"/> when undefined (e.g. non-option instruments).
+        /// </summary>
         public double StrikePrice { get; set; }
 
-        /// <summary>Venue-native symbol string.</summary>
+        /// <summary>
+        /// Venue-native symbol string.
+        /// </summary>
         public string RawSymbol { get; set; }
 
-        /// <summary>Exchange MIC code where this instrument trades.</summary>
+        /// <summary>
+        /// Exchange MIC code where this instrument trades.
+        /// </summary>
         public string Exchange { get; set; }
 
-        /// <summary>Underlying asset code (e.g. <c>"SPX"</c>).</summary>
+        /// <summary>
+        /// Underlying asset code (e.g. <c>"SPX"</c>).
+        /// </summary>
         public string Asset { get; set; }
 
-        /// <summary>CFI code (ISO 10962) classifying the instrument type.</summary>
+        /// <summary>
+        /// CFI code (ISO 10962) classifying the instrument type.
+        /// </summary>
         public string Cfi { get; set; }
 
-        /// <summary>Exchange-specific security type code.</summary>
+        /// <summary>
+        /// Exchange-specific security type code.
+        /// </summary>
         public string SecurityType { get; set; }
 
         /// <summary>
@@ -83,136 +121,224 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public char? InstrumentClass { get; set; }
 
-        /// <summary>Action that caused this definition message: 'A' add, 'M' modify, 'D' delete. <see langword="null"/> when not set.</summary>
+        /// <summary>
+        /// Action that caused this definition message: 'A' add, 'M' modify, 'D' delete. <see langword="null"/> when not set.
+        /// </summary>
         public char? Action { get; set; }
 
-        /// <summary>Trading reference price (display-scaled); <see cref="double.NaN"/> when undefined, and in the DBN v3 layout, which has no such field.</summary>
+        /// <summary>
+        /// Trading reference price (display-scaled); <see cref="double.NaN"/> when undefined, and in the DBN v3 layout, which has no such field.
+        /// </summary>
         public double TradingReferencePrice { get; set; }
 
-        /// <summary>Value of one <see cref="MinPriceIncrement"/> tick in the contract currency; <see cref="double.NaN"/> when undefined.</summary>
+        /// <summary>
+        /// Value of one <see cref="MinPriceIncrement"/> tick in the contract currency; <see cref="double.NaN"/> when undefined.
+        /// </summary>
         public double MinPriceIncrementAmount { get; set; }
 
-        /// <summary>Price ratio between the legs of a spread; <see cref="double.NaN"/> when undefined.</summary>
+        /// <summary>
+        /// Price ratio between the legs of a spread; <see cref="double.NaN"/> when undefined.
+        /// </summary>
         public double PriceRatio { get; set; }
 
-        /// <summary>Venue-defined bitmap of instrument eligibility attributes.</summary>
+        /// <summary>
+        /// Venue-defined bitmap of instrument eligibility attributes.
+        /// </summary>
         public int InstrumentAttributeValue { get; set; }
 
-        /// <summary>Instrument ID of the underlying instrument; 0 when there is none.</summary>
+        /// <summary>
+        /// Instrument ID of the underlying instrument; 0 when there is none.
+        /// </summary>
         public uint UnderlyingId { get; set; }
 
-        /// <summary>The instrument ID the venue assigned (32 bits in the DBN v1 layout, 64 in v3).</summary>
+        /// <summary>
+        /// The instrument ID the venue assigned (32 bits in the DBN v1 layout, 64 in v3).
+        /// </summary>
         public ulong RawInstrumentId { get; set; }
 
-        /// <summary>Implied book depth the venue publishes.</summary>
+        /// <summary>
+        /// Implied book depth the venue publishes.
+        /// </summary>
         public int MarketDepthImplied { get; set; }
 
-        /// <summary>Outright book depth the venue publishes.</summary>
+        /// <summary>
+        /// Outright book depth the venue publishes.
+        /// </summary>
         public int MarketDepth { get; set; }
 
-        /// <summary>Venue market segment.</summary>
+        /// <summary>
+        /// Venue market segment.
+        /// </summary>
         public uint MarketSegmentId { get; set; }
 
-        /// <summary>Maximum order size.</summary>
+        /// <summary>
+        /// Maximum order size.
+        /// </summary>
         public uint MaxTradeVolume { get; set; }
 
-        /// <summary>Minimum lot size.</summary>
+        /// <summary>
+        /// Minimum lot size.
+        /// </summary>
         public int MinLotSize { get; set; }
 
-        /// <summary>Minimum lot size for a block trade.</summary>
+        /// <summary>
+        /// Minimum lot size for a block trade.
+        /// </summary>
         public int MinLotSizeBlock { get; set; }
 
-        /// <summary>Minimum lot size for a round lot.</summary>
+        /// <summary>
+        /// Minimum lot size for a round lot.
+        /// </summary>
         public int MinLotSizeRoundLot { get; set; }
 
-        /// <summary>Minimum order size.</summary>
+        /// <summary>
+        /// Minimum order size.
+        /// </summary>
         public uint MinTradeVolume { get; set; }
 
-        /// <summary>Contract size multiplier, of the type given by <see cref="ContractMultiplierUnit"/>; <see cref="double.NaN"/> when undefined.</summary>
+        /// <summary>
+        /// Contract size multiplier, of the type given by <see cref="ContractMultiplierUnit"/>; <see cref="double.NaN"/> when undefined.
+        /// </summary>
         public double ContractMultiplier { get; set; }
 
-        /// <summary>Contracts that decay daily, for a decaying contract.</summary>
+        /// <summary>
+        /// Contracts that decay daily, for a decaying contract.
+        /// </summary>
         public int DecayQuantity { get; set; }
 
-        /// <summary>Contract size of each instrument before decay.</summary>
+        /// <summary>
+        /// Contract size of each instrument before decay.
+        /// </summary>
         public int OriginalContractSize { get; set; }
 
-        /// <summary>Trading session date of <see cref="TradingReferencePrice"/>, in days since the UNIX epoch; 65535 when undefined, and in the DBN v3 layout.</summary>
+        /// <summary>
+        /// Trading session date of <see cref="TradingReferencePrice"/>, in days since the UNIX epoch; 65535 when undefined, and in the DBN v3 layout.
+        /// </summary>
         public ushort TradingReferenceDate { get; set; }
 
-        /// <summary>Venue channel (application) ID.</summary>
+        /// <summary>
+        /// Venue channel (application) ID.
+        /// </summary>
         public short ApplId { get; set; }
 
-        /// <summary>Calendar year of the contract maturity.</summary>
+        /// <summary>
+        /// Calendar year of the contract maturity.
+        /// </summary>
         public ushort MaturityYear { get; set; }
 
-        /// <summary>Date decay starts, in days since the UNIX epoch.</summary>
+        /// <summary>
+        /// Date decay starts, in days since the UNIX epoch.
+        /// </summary>
         public ushort DecayStartDate { get; set; }
 
-        /// <summary>Feed channel the instrument is published on.</summary>
+        /// <summary>
+        /// Feed channel the instrument is published on.
+        /// </summary>
         public ushort ChannelId { get; set; }
 
-        /// <summary>Currency of the prices (e.g. <c>"USD"</c>).</summary>
+        /// <summary>
+        /// Currency of the prices (e.g. <c>"USD"</c>).
+        /// </summary>
         public string Currency { get; set; }
 
-        /// <summary>Settlement currency, when it differs from <see cref="Currency"/>.</summary>
+        /// <summary>
+        /// Settlement currency, when it differs from <see cref="Currency"/>.
+        /// </summary>
         public string SettlementCurrency { get; set; }
 
-        /// <summary>Strategy type of a spread.</summary>
+        /// <summary>
+        /// Strategy type of a spread.
+        /// </summary>
         public string SecuritySubType { get; set; }
 
-        /// <summary>Product group code.</summary>
+        /// <summary>
+        /// Product group code.
+        /// </summary>
         public string Group { get; set; }
 
-        /// <summary>Unit of measure of the underlying (e.g. <c>"USD"</c>, <c>"IPNT"</c>).</summary>
+        /// <summary>
+        /// Unit of measure of the underlying (e.g. <c>"USD"</c>, <c>"IPNT"</c>).
+        /// </summary>
         public string UnitOfMeasure { get; set; }
 
-        /// <summary>Underlying instrument symbol for derivatives.</summary>
+        /// <summary>
+        /// Underlying instrument symbol for derivatives.
+        /// </summary>
         public string Underlying { get; set; }
 
-        /// <summary>Currency of <see cref="StrikePrice"/>.</summary>
+        /// <summary>
+        /// Currency of <see cref="StrikePrice"/>.
+        /// </summary>
         public string StrikePriceCurrency { get; set; }
 
-        /// <summary>Venue matching algorithm code.</summary>
+        /// <summary>
+        /// Venue matching algorithm code.
+        /// </summary>
         public char? MatchAlgorithm { get; set; }
 
-        /// <summary>Trading status of the instrument; 255 when undefined, and in the DBN v3 layout.</summary>
+        /// <summary>
+        /// Trading status of the instrument; 255 when undefined, and in the DBN v3 layout.
+        /// </summary>
         public byte MdSecurityTradingStatus { get; set; }
 
-        /// <summary>Price denominator of the main fraction.</summary>
+        /// <summary>
+        /// Price denominator of the main fraction.
+        /// </summary>
         public byte MainFraction { get; set; }
 
-        /// <summary>Number of digits to the right of the tick mark, used for display.</summary>
+        /// <summary>
+        /// Number of digits to the right of the tick mark, used for display.
+        /// </summary>
         public byte PriceDisplayFormat { get; set; }
 
-        /// <summary>Settlement price type; 255 when undefined, and in the DBN v3 layout.</summary>
+        /// <summary>
+        /// Settlement price type; 255 when undefined, and in the DBN v3 layout.
+        /// </summary>
         public byte SettlementPriceType { get; set; }
 
-        /// <summary>Price denominator of the sub-fraction.</summary>
+        /// <summary>
+        /// Price denominator of the sub-fraction.
+        /// </summary>
         public byte SubFraction { get; set; }
 
-        /// <summary>Product complex of the instrument.</summary>
+        /// <summary>
+        /// Product complex of the instrument.
+        /// </summary>
         public byte UnderlyingProduct { get; set; }
 
-        /// <summary>Calendar month of the contract maturity.</summary>
+        /// <summary>
+        /// Calendar month of the contract maturity.
+        /// </summary>
         public byte MaturityMonth { get; set; }
 
-        /// <summary>Calendar day of the contract maturity.</summary>
+        /// <summary>
+        /// Calendar day of the contract maturity.
+        /// </summary>
         public byte MaturityDay { get; set; }
 
-        /// <summary>Calendar week of the contract maturity.</summary>
+        /// <summary>
+        /// Calendar week of the contract maturity.
+        /// </summary>
         public byte MaturityWeek { get; set; }
 
-        /// <summary>'Y' for a user-defined instrument, 'N' otherwise.</summary>
+        /// <summary>
+        /// 'Y' for a user-defined instrument, 'N' otherwise.
+        /// </summary>
         public char? UserDefinedInstrument { get; set; }
 
-        /// <summary>Type of <see cref="ContractMultiplier"/>.</summary>
+        /// <summary>
+        /// Type of <see cref="ContractMultiplier"/>.
+        /// </summary>
         public sbyte ContractMultiplierUnit { get; set; }
 
-        /// <summary>Schedule for delivering electricity.</summary>
+        /// <summary>
+        /// Schedule for delivering electricity.
+        /// </summary>
         public sbyte FlowScheduleType { get; set; }
 
-        /// <summary>Tick rule of the spread.</summary>
+        /// <summary>
+        /// Tick rule of the spread.
+        /// </summary>
         public byte TickRule { get; set; }
 
         /// <summary>
@@ -221,40 +347,64 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public ushort LegCount { get; set; }
 
-        /// <summary>Index of the leg this record describes, for a multi-leg instrument.</summary>
+        /// <summary>
+        /// Index of the leg this record describes, for a multi-leg instrument.
+        /// </summary>
         public ushort LegIndex { get; set; }
 
-        /// <summary>Instrument ID of the leg.</summary>
+        /// <summary>
+        /// Instrument ID of the leg.
+        /// </summary>
         public uint LegInstrumentId { get; set; }
 
-        /// <summary>Raw symbol of the leg.</summary>
+        /// <summary>
+        /// Raw symbol of the leg.
+        /// </summary>
         public string LegRawSymbol { get; set; }
 
-        /// <summary>Instrument class of the leg; <see langword="null"/> for an outright.</summary>
+        /// <summary>
+        /// Instrument class of the leg; <see langword="null"/> for an outright.
+        /// </summary>
         public char? LegInstrumentClass { get; set; }
 
-        /// <summary>Side of the leg: 'A', 'B' or 'N' (none).</summary>
+        /// <summary>
+        /// Side of the leg: 'A', 'B' or 'N' (none).
+        /// </summary>
         public char? LegSide { get; set; }
 
-        /// <summary>Price of the leg (display-scaled); <see cref="double.NaN"/> when undefined.</summary>
+        /// <summary>
+        /// Price of the leg (display-scaled); <see cref="double.NaN"/> when undefined.
+        /// </summary>
         public double LegPrice { get; set; }
 
-        /// <summary>Delta of the leg; <see cref="double.NaN"/> when undefined.</summary>
+        /// <summary>
+        /// Delta of the leg; <see cref="double.NaN"/> when undefined.
+        /// </summary>
         public double LegDelta { get; set; }
 
-        /// <summary>Numerator of the leg price ratio.</summary>
+        /// <summary>
+        /// Numerator of the leg price ratio.
+        /// </summary>
         public int LegRatioPriceNumerator { get; set; }
 
-        /// <summary>Denominator of the leg price ratio.</summary>
+        /// <summary>
+        /// Denominator of the leg price ratio.
+        /// </summary>
         public int LegRatioPriceDenominator { get; set; }
 
-        /// <summary>Numerator of the leg quantity ratio.</summary>
+        /// <summary>
+        /// Numerator of the leg quantity ratio.
+        /// </summary>
         public int LegRatioQtyNumerator { get; set; }
 
-        /// <summary>Denominator of the leg quantity ratio.</summary>
+        /// <summary>
+        /// Denominator of the leg quantity ratio.
+        /// </summary>
         public int LegRatioQtyDenominator { get; set; }
 
-        /// <summary>Instrument ID of the leg underlying.</summary>
+        /// <summary>
+        /// Instrument ID of the leg underlying.
+        /// </summary>
         public uint LegUnderlyingId { get; set; }
 
         /// <summary>
@@ -278,7 +428,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place, in the DBN v1 or v3 layout by its length.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place, in the DBN v1 or v3 layout by its length.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static DefinitionRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

@@ -18,7 +18,9 @@ namespace Databento.CSharpApiClient.UnitTests
             this.zstdStream = new ZstdSharp.CompressionStream(this.compressedStream, 3, 0, leaveOpen: true);
         }
 
-        /// <summary>Compresses and flushes the bytes, and gives the compressed bytes not given before.</summary>
+        /// <summary>
+        /// Compresses and flushes the bytes, and gives the compressed bytes not given before.
+        /// </summary>
         public byte[] Next(byte[] plainBytes)
         {
             this.zstdStream.Write(plainBytes);
@@ -26,7 +28,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return this.TakeNew();
         }
 
-        /// <summary>Ends the frame, and gives the compressed bytes not given before.</summary>
+        /// <summary>
+        /// Ends the frame, and gives the compressed bytes not given before.
+        /// </summary>
         public byte[] Finish()
         {
             this.zstdStream.Dispose();

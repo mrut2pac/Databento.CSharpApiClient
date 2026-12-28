@@ -12,7 +12,9 @@ namespace Databento.CSharpApiClient.UnitTests
     /// </summary>
     internal static class RecordAssert
     {
-        /// <summary>Asserts that every public property of the two records, and of their levels, is equal; NaN equals NaN.</summary>
+        /// <summary>
+        /// Asserts that every public property of the two records, and of their levels, is equal; NaN equals NaN.
+        /// </summary>
         public static void AllPropertiesEqual(object expected, object actual, string path = null)
         {
             path ??= expected?.GetType().Name ?? "record";

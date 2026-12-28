@@ -7,10 +7,14 @@ namespace Databento.CSharpApiClient
     /// </summary>
     public sealed class DatabentoLiveOptions
     {
-        /// <summary>Databento API key the session authenticates with. Required.</summary>
+        /// <summary>
+        /// Databento API key the session authenticates with. Required.
+        /// </summary>
         public string ApiKey { get; set; }
 
-        /// <summary>Name the client gives the gateway, sent as <c>client=</c> in the authentication request. Defaults to <c>DatabentoLiveClient/1.0</c>.</summary>
+        /// <summary>
+        /// Name the client gives the gateway, sent as <c>client=</c> in the authentication request. Defaults to <c>DatabentoLiveClient/1.0</c>.
+        /// </summary>
         public string UserAgent { get; set; } = DatabentoConstants.DefaultLiveUserAgent;
 
         /// <summary>
@@ -19,7 +23,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public string GatewayHost { get; set; }
 
-        /// <summary>TCP port of the Live Subscription Gateway. Defaults to 13000.</summary>
+        /// <summary>
+        /// TCP port of the Live Subscription Gateway. Defaults to 13000.
+        /// </summary>
         public int GatewayPort { get; set; } = 13000;
 
         /// <summary>
@@ -46,10 +52,14 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public DataCompression Compression { get; set; } = DataCompression.None;
 
-        /// <summary>Longest wait for the TCP connection to the gateway. Default: 10 seconds.</summary>
+        /// <summary>
+        /// Longest wait for the TCP connection to the gateway. Default: 10 seconds.
+        /// </summary>
         public TimeSpan ConnectTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
-        /// <summary>Longest wait for the whole authentication, from the gateway's greeting to its reply. Default: 30 seconds.</summary>
+        /// <summary>
+        /// Longest wait for the whole authentication, from the gateway's greeting to its reply. Default: 30 seconds.
+        /// </summary>
         public TimeSpan AuthenticationTimeout { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>
@@ -70,7 +80,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public TimeSpan ReconnectBaseDelay { get; set; } = TimeSpan.FromSeconds(1);
 
-        /// <summary>Longest wait before an attempt to connect again, before the random part is added. Default: 30 seconds.</summary>
+        /// <summary>
+        /// Longest wait before an attempt to connect again, before the random part is added. Default: 30 seconds.
+        /// </summary>
         public TimeSpan MaxReconnectDelay { get; set; } = TimeSpan.FromSeconds(30);
 
         /// <summary>

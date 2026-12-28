@@ -8,37 +8,55 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class Mbp1LevelDbn : IBookLevel
     {
-        /// <summary>Size of a level in bytes.</summary>
+        /// <summary>
+        /// Size of a level in bytes.
+        /// </summary>
         internal const int SizeBytes = 32;
 
         internal const string TruncatedMessage = "Truncated DBN BBO level.";
 
-        /// <summary>Best bid price at this level (display-scaled).</summary>
+        /// <summary>
+        /// Best bid price at this level (display-scaled).
+        /// </summary>
         public double BidPrice { get; set; }
 
-        /// <summary>Best ask price at this level (display-scaled).</summary>
+        /// <summary>
+        /// Best ask price at this level (display-scaled).
+        /// </summary>
         public double AskPrice { get; set; }
 
-        /// <summary>Quantity available at the best bid (in lots).</summary>
+        /// <summary>
+        /// Quantity available at the best bid (in lots).
+        /// </summary>
         public uint BidSize { get; set; }
 
-        /// <summary>Quantity available at the best ask (in lots).</summary>
+        /// <summary>
+        /// Quantity available at the best ask (in lots).
+        /// </summary>
         public uint AskSize { get; set; }
 
-        /// <summary>Number of orders resting at the best bid.</summary>
+        /// <summary>
+        /// Number of orders resting at the best bid.
+        /// </summary>
         public uint BidCount { get; set; }
 
-        /// <summary>Number of orders resting at the best ask.</summary>
+        /// <summary>
+        /// Number of orders resting at the best ask.
+        /// </summary>
         public uint AskCount { get; set; }
 
-        /// <summary>Reads one 32-byte BBO level from <paramref name="reader"/>.</summary>
+        /// <summary>
+        /// Reads one 32-byte BBO level from <paramref name="reader"/>.
+        /// </summary>
         /// <param name="reader">Reader positioned at the start of the level.</param>
         public static Mbp1LevelDbn ReadFromBytes(BinaryReader reader)
         {
             return Read(reader.ReadBytes(SizeBytes));
         }
 
-        /// <summary>Reads one 32-byte BBO level from its bytes in place.</summary>
+        /// <summary>
+        /// Reads one 32-byte BBO level from its bytes in place.
+        /// </summary>
         /// <param name="levelBytes">The level's 32 bytes.</param>
         internal static Mbp1LevelDbn Read(ReadOnlySpan<byte> levelBytes)
         {

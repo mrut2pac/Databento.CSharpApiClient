@@ -1636,7 +1636,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return options;
         }
 
-        /// <summary>The bytes as one whole zstd frame.</summary>
+        /// <summary>
+        /// The bytes as one whole zstd frame.
+        /// </summary>
         private static byte[] Compressed(byte[] plainBytes)
         {
             using(ZstdFrameWriter zstd = new ZstdFrameWriter())
@@ -1645,7 +1647,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>A gateway that greets, challenges with <see cref="Challenge"/> and answers the auth line with <paramref name="authReply"/>.</summary>
+        /// <summary>
+        /// A gateway that greets, challenges with <see cref="Challenge"/> and answers the auth line with <paramref name="authReply"/>.
+        /// </summary>
         private static FakeGatewayStream Gateway(string authReply = Accepted)
         {
             FakeGatewayStream gateway = new FakeGatewayStream();
@@ -1653,7 +1657,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return gateway;
         }
 
-        /// <summary>Has the gateway answer <c>start_session</c> with the stream's bytes, then end its side if <paramref name="endStream"/> is set.</summary>
+        /// <summary>
+        /// Has the gateway answer <c>start_session</c> with the stream's bytes, then end its side if <paramref name="endStream"/> is set.
+        /// </summary>
         private static void AnswerStart(FakeGatewayStream gateway, byte[] dbnBytes, bool endStream = false)
         {
             Action<string> handleLine = gateway.OnLine;
@@ -1671,7 +1677,9 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        /// <summary>Holds the client's next write open until the returned source is set, so the test can call the client again while a send is in progress; later writes go straight through.</summary>
+        /// <summary>
+        /// Holds the client's next write open until the returned source is set, so the test can call the client again while a send is in progress; later writes go straight through.
+        /// </summary>
         private static TaskCompletionSource HoldFirstWrite(FakeGatewayStream gateway)
         {
             TaskCompletionSource release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -1700,7 +1708,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return client;
         }
 
-        /// <summary>Reads a session's records on another task, so the test can act while a read is pending; fails the read after 10 seconds so a broken test cannot hang.</summary>
+        /// <summary>
+        /// Reads a session's records on another task, so the test can act while a read is pending; fails the read after 10 seconds so a broken test cannot hang.
+        /// </summary>
         private sealed class BackgroundReader
         {
             private readonly List<IRecord> records = new List<IRecord>();
@@ -1724,7 +1734,9 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public Task Reading { get; }
 
-            /// <summary>Waits until the given number of records were read, failing the test if they do not come within 5 seconds.</summary>
+            /// <summary>
+            /// Waits until the given number of records were read, failing the test if they do not come within 5 seconds.
+            /// </summary>
             public async Task<List<IRecord>> WaitForAsync(int count)
             {
                 DateTime deadline = DateTime.UtcNow.AddSeconds(5);
@@ -1751,7 +1763,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Reads the given number of records, failing the test if they do not come within 5 seconds.</summary>
+        /// <summary>
+        /// Reads the given number of records, failing the test if they do not come within 5 seconds.
+        /// </summary>
         private static async Task<List<IRecord>> ReadAsync(DatabentoLiveClient client, int count)
         {
             List<IRecord> records = new List<IRecord>();

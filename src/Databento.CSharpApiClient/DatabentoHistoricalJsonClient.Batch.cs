@@ -52,7 +52,9 @@ namespace Databento.CSharpApiClient
                 cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID.</summary>
+        /// <summary>
+        /// Submits a batch data job and returns the created <see cref="BatchJob"/> with its assigned ID.
+        /// </summary>
         /// <param name="request">The data, its encoding, and how the output is split into files.</param>
         /// <exception cref="ArgumentNullException"><paramref name="request"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">The request names no dataset or no symbol.</exception>
@@ -218,7 +220,9 @@ namespace Databento.CSharpApiClient
         public BatchJob[] ListBatchJobs(IReadOnlyList<string> states = null, DateTimeOffset? since = null)
             => this.ListBatchJobsAsync(states, since).GetAwaiter().GetResult();
 
-        /// <summary>Returns the current details and status of the batch job identified by <paramref name="jobId"/>.</summary>
+        /// <summary>
+        /// Returns the current details and status of the batch job identified by <paramref name="jobId"/>.
+        /// </summary>
         /// <param name="jobId">The job identifier returned by <see cref="SubmitBatchJobAsync(BatchJobRequest, CancellationToken)"/>.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public async Task<BatchJob> GetBatchJobDetailsAsync(string jobId, CancellationToken cancellationToken = default)
@@ -228,11 +232,15 @@ namespace Databento.CSharpApiClient
             return JsonSerializer.Deserialize<BatchJob>(json, RecordDeserializeOptions);
         }
 
-        /// <summary>Returns the current details and status of the batch job identified by <paramref name="jobId"/>.</summary>
+        /// <summary>
+        /// Returns the current details and status of the batch job identified by <paramref name="jobId"/>.
+        /// </summary>
         /// <param name="jobId">The job identifier returned by <see cref="SubmitBatchJob(BatchJobRequest)"/>.</param>
         public BatchJob GetBatchJobDetails(string jobId) => this.GetBatchJobDetailsAsync(jobId).GetAwaiter().GetResult();
 
-        /// <summary>Returns the list of output files available for download for a completed batch job.</summary>
+        /// <summary>
+        /// Returns the list of output files available for download for a completed batch job.
+        /// </summary>
         /// <param name="jobId">The job identifier.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public async Task<BatchFile[]> ListBatchFilesAsync(string jobId, CancellationToken cancellationToken = default)
@@ -241,7 +249,9 @@ namespace Databento.CSharpApiClient
             return await this.GetJsonArrayAsync<BatchFile>(path, cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>Returns the list of output files available for download for a completed batch job.</summary>
+        /// <summary>
+        /// Returns the list of output files available for download for a completed batch job.
+        /// </summary>
         /// <param name="jobId">The job identifier.</param>
         public BatchFile[] ListBatchFiles(string jobId) => this.ListBatchFilesAsync(jobId).GetAwaiter().GetResult();
 

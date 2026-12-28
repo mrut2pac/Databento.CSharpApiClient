@@ -13,7 +13,9 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
         [JsonPropertyName("dataset")]
         public string Dataset { get; set; }
 
-        /// <summary>The day this condition describes (<c>"YYYY-MM-DD"</c>).</summary>
+        /// <summary>
+        /// The day this condition describes (<c>"YYYY-MM-DD"</c>).
+        /// </summary>
         [JsonPropertyName("date")]
         public string Date { get; set; }
 

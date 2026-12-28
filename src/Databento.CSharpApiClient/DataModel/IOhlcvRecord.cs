@@ -6,19 +6,29 @@ namespace Databento.CSharpApiClient.DataModel
     /// </summary>
     public interface IOhlcvRecord : IRecord
     {
-        /// <summary>Gets the open price.</summary>
+        /// <summary>
+        /// Gets the open price.
+        /// </summary>
         double Open { get; }
 
-        /// <summary>Gets the high price.</summary>
+        /// <summary>
+        /// Gets the high price.
+        /// </summary>
         double High { get; }
 
-        /// <summary>Gets the low price.</summary>
+        /// <summary>
+        /// Gets the low price.
+        /// </summary>
         double Low { get; }
 
-        /// <summary>Gets the close price.</summary>
+        /// <summary>
+        /// Gets the close price.
+        /// </summary>
         double Close { get; }
 
-        /// <summary>Gets the traded volume.</summary>
+        /// <summary>
+        /// Gets the traded volume.
+        /// </summary>
         ulong Volume { get; }
     }
 }

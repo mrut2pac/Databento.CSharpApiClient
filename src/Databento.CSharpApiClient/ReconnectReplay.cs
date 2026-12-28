@@ -1,9 +1,13 @@
 namespace Databento.CSharpApiClient
 {
-    /// <summary>Whether a reconnected live session asks the gateway for the records sent while it was disconnected.</summary>
+    /// <summary>
+    /// Whether a reconnected live session asks the gateway for the records sent while it was disconnected.
+    /// </summary>
     public enum ReconnectReplay
     {
-        /// <summary>The subscriptions go on with live records only, and those sent while disconnected are lost.</summary>
+        /// <summary>
+        /// The subscriptions go on with live records only, and those sent while disconnected are lost.
+        /// </summary>
         None = 0,
 
         /// <summary>

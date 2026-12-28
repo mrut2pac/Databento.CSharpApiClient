@@ -15,7 +15,9 @@ namespace Databento.CSharpApiClient.Live
         private readonly Stream connectionStream;
         private int prefixPosition;
 
-        /// <summary>Initializes a stream that reads <paramref name="prefixBytes"/>, then <paramref name="connectionStream"/>.</summary>
+        /// <summary>
+        /// Initializes a stream that reads <paramref name="prefixBytes"/>, then <paramref name="connectionStream"/>.
+        /// </summary>
         /// <param name="prefixBytes">The bytes already read from the connection after the handshake's last line</param>
         /// <param name="connectionStream">The connection, positioned after them</param>
         public LiveConnectionReadStream(byte[] prefixBytes, Stream connectionStream)
@@ -24,7 +26,9 @@ namespace Databento.CSharpApiClient.Live
             this.connectionStream = connectionStream;
         }
 
-        /// <summary>Gets whether a read of the connection has returned its end.</summary>
+        /// <summary>
+        /// Gets whether a read of the connection has returned its end.
+        /// </summary>
         public bool Ended { get; private set; }
 
         public override bool CanRead => true;

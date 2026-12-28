@@ -29,10 +29,14 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public DateTimeOffset FailedAt { get; }
 
-        /// <summary>When the new session started, by this machine's clock.</summary>
+        /// <summary>
+        /// When the new session started, by this machine's clock.
+        /// </summary>
         public DateTimeOffset ResumedAt { get; }
 
-        /// <summary>The attempts made so far, this one included, counted from the last session that held longer than <see cref="DatabentoLiveOptions.MaxReconnectDelay"/>.</summary>
+        /// <summary>
+        /// The attempts made so far, this one included, counted from the last session that held longer than <see cref="DatabentoLiveOptions.MaxReconnectDelay"/>.
+        /// </summary>
         public int AttemptCount { get; }
 
         /// <summary>
@@ -41,7 +45,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public bool IsGapReplayed { get; }
 
-        /// <summary>Whether the gateway sends new snapshots, so the caller should reset its order books before the records that follow.</summary>
+        /// <summary>
+        /// Whether the gateway sends new snapshots, so the caller should reset its order books before the records that follow.
+        /// </summary>
         public bool IsSnapshotResent { get; }
     }
 }

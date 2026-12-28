@@ -11,19 +11,29 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN Status record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Status"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Status"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this status message.</summary>
+        /// <summary>
+        /// Publisher that sourced this status message.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
         /// <summary>
@@ -42,13 +52,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public ushort TradingEvent { get; set; }
 
-        /// <summary>Whether trading is currently active for this instrument, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).</summary>
+        /// <summary>
+        /// Whether trading is currently active for this instrument, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).
+        /// </summary>
         public bool? IsTrading { get; set; }
 
-        /// <summary>Whether quoting is currently permitted for this instrument, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).</summary>
+        /// <summary>
+        /// Whether quoting is currently permitted for this instrument, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).
+        /// </summary>
         public bool? IsQuoting { get; set; }
 
-        /// <summary>Whether short-sell restrictions are in effect, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).</summary>
+        /// <summary>
+        /// Whether short-sell restrictions are in effect, from <c>Y</c> or <c>N</c>; <see langword="null"/> when not available (<c>~</c>).
+        /// </summary>
         public bool? IsShortSellRestricted { get; set; }
 
         /// <summary>
@@ -68,7 +84,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static StatusRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

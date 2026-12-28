@@ -8,16 +8,24 @@ namespace Databento.CSharpApiClient.DataModel
     /// </summary>
     public interface IRecord
     {
-        /// <summary>Gets the record type.</summary>
+        /// <summary>
+        /// Gets the record type.
+        /// </summary>
         RType RecordType { get; }
 
-        /// <summary>Gets the publisher that sourced the record.</summary>
+        /// <summary>
+        /// Gets the publisher that sourced the record.
+        /// </summary>
         ushort PublisherId { get; }
 
-        /// <summary>Gets Databento's numeric instrument ID.</summary>
+        /// <summary>
+        /// Gets Databento's numeric instrument ID.
+        /// </summary>
         uint InstrumentId { get; }
 
-        /// <summary>Gets the event time at the venue, in UTC; <see langword="null"/> when the venue sent none.</summary>
+        /// <summary>
+        /// Gets the event time at the venue, in UTC; <see langword="null"/> when the venue sent none.
+        /// </summary>
         DateTime? TsEventUtc { get; }
 
         /// <summary>

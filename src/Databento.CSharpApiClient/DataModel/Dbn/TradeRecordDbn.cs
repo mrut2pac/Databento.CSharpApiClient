@@ -10,43 +10,69 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN trade record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Mbp0"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Mbp0"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this trade.</summary>
+        /// <summary>
+        /// Publisher that sourced this trade.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp (trade time) at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp (trade time) at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Trade price (converted from nano-integer to double).</summary>
+        /// <summary>
+        /// Trade price (converted from nano-integer to double).
+        /// </summary>
         public double Price { get; set; }
 
-        /// <summary>Trade size in lots.</summary>
+        /// <summary>
+        /// Trade size in lots.
+        /// </summary>
         public uint Size { get; set; }
 
-        /// <summary>Order-book action; always <see cref="OrderBookAction.Trade"/> for this schema.</summary>
+        /// <summary>
+        /// Order-book action; always <see cref="OrderBookAction.Trade"/> for this schema.
+        /// </summary>
         public OrderBookAction Action { get; set; }
 
-        /// <summary>Aggressor side of the trade.</summary>
+        /// <summary>
+        /// Aggressor side of the trade.
+        /// </summary>
         public TradeAggressor Side { get; set; }
 
-        /// <summary>Message info flags.</summary>
+        /// <summary>
+        /// Message info flags.
+        /// </summary>
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>Price level at which the trade occurred (usually 0).</summary>
+        /// <summary>
+        /// Price level at which the trade occurred (usually 0).
+        /// </summary>
         public byte Depth { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Nanosecond latency delta from venue receipt to gateway receipt.</summary>
+        /// <summary>
+        /// Nanosecond latency delta from venue receipt to gateway receipt.
+        /// </summary>
         public int TsInDelta { get; set; }
 
-        /// <summary>Venue sequence number for ordering within the same nanosecond.</summary>
+        /// <summary>
+        /// Venue sequence number for ordering within the same nanosecond.
+        /// </summary>
         public uint Sequence { get; set; }
 
         /// <summary>
@@ -66,7 +92,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static TradeRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

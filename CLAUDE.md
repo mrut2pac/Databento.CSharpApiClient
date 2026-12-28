@@ -75,7 +75,7 @@ Integration tests use `[SkippableFact]` from `Xunit.SkippableFact`. Without the 
 - **`[JsonPropertyName("snake_case")]`** on every deserialized property — Databento sends snake_case; don't rely on case-insensitive matching alone.
 - **Synchronous wrappers** (`GetCbbo1s`, `GetTrades`, …) call the `Async` counterpart via `.GetAwaiter().GetResult()`. Add both for every new endpoint.
 - **XML doc on every public member** — required by `GenerateDocumentationFile=true`. No CS1591 warnings allowed.
-- **`<summary>` tags on lines of their own**, in every XML doc comment, private members and tests included, however short the text: never `/// <summary>Text.</summary>`. Older files still have one-line summaries; a file that a change touches gets all of its own expanded. Other tags, such as `<param>`, may stay on one line.
+- **`<summary>` tags on lines of their own**, in every XML doc comment, private members and tests included, however short the text: never `/// <summary>Text.</summary>`. Other tags, such as `<param>`, may stay on one line.
 - Allman brace style, 4-space indent.
 - **Line length:** a line of code or comment is at most 200 characters, and no shorter limit applies: a doc comment fills each line to about 200, its sentences sharing lines, and wraps at a sentence end or clause near the end of the line rather than inside parentheses or after an article. A longer call or signature breaks after its `(` with one argument per line, and a longer LINQ chain puts each call on its own line starting with `.`, each indented one level (`.editorconfig` sets `max_line_length = 200` for editors' guides; the build does not check it).
 - No `var` — explicit types only.

@@ -6,13 +6,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public enum LiveErrorCode : byte
     {
-        /// <summary>Authentication failed.</summary>
+        /// <summary>
+        /// Authentication failed.
+        /// </summary>
         AuthFailed = 1,
 
-        /// <summary>The user account or API key was deactivated.</summary>
+        /// <summary>
+        /// The user account or API key was deactivated.
+        /// </summary>
         ApiKeyDeactivated = 2,
 
-        /// <summary>The user has more connections open than allowed.</summary>
+        /// <summary>
+        /// The user has more connections open than allowed.
+        /// </summary>
         ConnectionLimitExceeded = 3,
 
         /// <summary>
@@ -27,13 +33,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         InvalidSubscription = 5,
 
-        /// <summary>An error occurred in the gateway.</summary>
+        /// <summary>
+        /// An error occurred in the gateway.
+        /// </summary>
         InternalError = 6,
 
-        /// <summary>The gateway skipped records of a slow reader so it could catch up.</summary>
+        /// <summary>
+        /// The gateway skipped records of a slow reader so it could catch up.
+        /// </summary>
         SkippedRecordsAfterSlowReading = 7,
 
-        /// <summary>The data for a replay subscription is no longer kept, and the schema does not allow skipping records.</summary>
+        /// <summary>
+        /// The data for a replay subscription is no longer kept, and the schema does not allow skipping records.
+        /// </summary>
         ReplayDataAgedOut = 8,
     }
 }

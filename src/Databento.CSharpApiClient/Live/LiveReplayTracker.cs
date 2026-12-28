@@ -17,7 +17,9 @@ namespace Databento.CSharpApiClient.Live
     /// </remarks>
     internal sealed class LiveReplayTracker
     {
-        /// <summary>The longest replay asked for, an hour less than the gateway holds.</summary>
+        /// <summary>
+        /// The longest replay asked for, an hour less than the gateway holds.
+        /// </summary>
         internal static readonly TimeSpan ReplayWindow = TimeSpan.FromHours(23);
 
         private static readonly TimeSpan ReplayOverlap = TimeSpan.FromSeconds(1);
@@ -27,10 +29,14 @@ namespace Databento.CSharpApiClient.Live
         private readonly HashSet<string> unsubscribedSchemas = new HashSet<string>(StringComparer.Ordinal);
         private int finishedReplayCount;
 
-        /// <summary>Gets whether the gateway may still be replaying on this session.</summary>
+        /// <summary>
+        /// Gets whether the gateway may still be replaying on this session.
+        /// </summary>
         public bool IsReplaying => this.schemaPositions.Values.Any(schemaPosition => schemaPosition.ReplayingSubscriptions.Count > 0);
 
-        /// <summary>Forgets the last session's replays, which ended with it: each of the new session's own is noted as it is asked for.</summary>
+        /// <summary>
+        /// Forgets the last session's replays, which ended with it: each of the new session's own is noted as it is asked for.
+        /// </summary>
         public void BeginSession()
         {
             this.finishedReplayCount = 0;
@@ -63,7 +69,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Takes note that the gateway replays a subscription from the start its caller gave, so a drop before the replay finishes starts it over.</summary>
+        /// <summary>
+        /// Takes note that the gateway replays a subscription from the start its caller gave, so a drop before the replay finishes starts it over.
+        /// </summary>
         /// <param name="subscription">The subscription, sent with its own start</param>
         public void ExpectReplay(LiveSubscription subscription)
         {
@@ -116,7 +124,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Takes note that the subscriptions are sent again without a start, so they go on with live records only.</summary>
+        /// <summary>
+        /// Takes note that the subscriptions are sent again without a start, so they go on with live records only.
+        /// </summary>
         /// <param name="subscriptions">The subscriptions to send again</param>
         public void CancelReplay(IReadOnlyList<LiveSubscription> subscriptions)
         {
@@ -198,7 +208,9 @@ namespace Databento.CSharpApiClient.Live
             return true;
         }
 
-        /// <summary>A second before the schema's newest record, but no earlier than the subscription was made, by a clock that may be a few seconds fast.</summary>
+        /// <summary>
+        /// A second before the schema's newest record, but no earlier than the subscription was made, by a clock that may be a few seconds fast.
+        /// </summary>
         private static DateTimeOffset StartOf(LiveSubscription subscription, SchemaPosition schemaPosition)
         {
             DateTimeOffset earliestStart = BarStart(subscription.Schema, subscription.SubscribedAt - ClockMargin);
@@ -293,7 +305,9 @@ namespace Databento.CSharpApiClient.Live
             };
         }
 
-        /// <summary>The start of the bar in progress at a time, whose event time is its start, so the first bar after subscribing is replayed too; for other schemas the time itself.</summary>
+        /// <summary>
+        /// The start of the bar in progress at a time, whose event time is its start, so the first bar after subscribing is replayed too; for other schemas the time itself.
+        /// </summary>
         private static DateTimeOffset BarStart(string schema, DateTimeOffset time)
         {
             long barTicks = schema switch
@@ -308,20 +322,28 @@ namespace Databento.CSharpApiClient.Live
             return time.AddTicks(-(time.UtcTicks % barTicks));
         }
 
-        /// <summary>A schema's place: its newest record's time, as the gateway filters a replay by, and each instrument's.</summary>
+        /// <summary>
+        /// A schema's place: its newest record's time, as the gateway filters a replay by, and each instrument's.
+        /// </summary>
         private sealed class SchemaPosition
         {
             public DateTime NewestTime { get; set; }
 
-            /// <summary>Gets the subscriptions the gateway is replaying, until it says the schema's replay finished.</summary>
+            /// <summary>
+            /// Gets the subscriptions the gateway is replaying, until it says the schema's replay finished.
+            /// </summary>
             public HashSet<LiveSubscription> ReplayingSubscriptions { get; } = new HashSet<LiveSubscription>();
 
-            /// <summary>Gets or sets whether records the caller has read are left out, from a reconnect until its replay finishes.</summary>
+            /// <summary>
+            /// Gets or sets whether records the caller has read are left out, from a reconnect until its replay finishes.
+            /// </summary>
             public bool SkipsReadRecords { get; set; }
 
             public Dictionary<ulong, InstrumentPosition> InstrumentPositions { get; } = new Dictionary<ulong, InstrumentPosition>();
 
-            /// <summary>Counts from zero the records at each instrument's last time, as a new session's replay sends them again.</summary>
+            /// <summary>
+            /// Counts from zero the records at each instrument's last time, as a new session's replay sends them again.
+            /// </summary>
             public void StartCounting()
             {
                 foreach(InstrumentPosition instrumentPosition in this.InstrumentPositions.Values)
@@ -331,7 +353,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>An instrument's place in a schema: its last record's time, how many had it, and how many of those the current session has sent.</summary>
+        /// <summary>
+        /// An instrument's place in a schema: its last record's time, how many had it, and how many of those the current session has sent.
+        /// </summary>
         private sealed class InstrumentPosition
         {
             public DateTime LastTime { get; set; }

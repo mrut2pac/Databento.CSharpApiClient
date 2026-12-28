@@ -20,6 +20,11 @@ namespace Databento.CSharpApiClient.UnitTests
     [TestClass]
     public class DatabentoLiveQuoteStreamTests
     {
+        // the week after T0: 17:00 in Chicago on Thursday, 16:00 on Friday and 17:00 on Sunday, by when the clocks have gone forward
+        private static readonly DateTimeOffset ThursdayOpen = new DateTimeOffset(2026, 3, 5, 23, 0, 0, TimeSpan.Zero);
+        private static readonly DateTimeOffset FridayClose = new DateTimeOffset(2026, 3, 6, 22, 0, 0, TimeSpan.Zero);
+        private static readonly DateTimeOffset SundayOpen = new DateTimeOffset(2026, 3, 8, 22, 0, 0, TimeSpan.Zero);
+
         // =====================================================================
         // Quotes and totals
         // =====================================================================
@@ -126,6 +131,135 @@ namespace Databento.CSharpApiClient.UnitTests
 
             main.Send(Bar(Esh7, reset, 103, 104, 103, 5), Bbo(Esh7, reset + 1, 101, 3, 102, 4, 103, 5));
             AssertTotals(await harness.NextAsync(), 103, 104, 103, 5);
+        }
+
+        [TestMethod]
+        public async Task ConnectedOverAWeekend_FridaysTotalsStay_UntilTheSundayReset()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions());
+            QuoteGateway main = harness.AddGateway();
+            QuoteGateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            replay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            await harness.NextAsync();
+
+            // the last second before the close, at 16:00 in Chicago on Friday, in the session that began on Thursday
+            double close = SecondsTo(FridayClose);
+            main.Send(Bar(Esh7, close - 1, 110, 112, 109, 40), Bbo(Esh7, close, 110, 3, 111, 4, 110, 2));
+            AssertTotals(await harness.NextAsync(), 110, 112, 109, 40);
+
+            // only the intervals' ends come while the market is closed, over 17:00 on Friday, which is no reset
+            main.Send(EndOfInterval("ohlcv-1s", close + 3600), EndOfInterval("bbo-1s", close + 3600), EndOfInterval("ohlcv-1s", close + 86400), EndOfInterval("bbo-1s", close + 86400));
+            await harness.AssertNoQuoteAsync();
+
+            // the book moves before the open, while Friday's totals stand
+            double open = SecondsTo(SundayOpen);
+            main.Send(Bbo(Esh7, open - 1, 113, 3, 114, 4, 110, 2));
+            Quote beforeOpen = await harness.NextAsync();
+            AssertTotals(beforeOpen, 110, 112, 109, 40);
+            Assert.AreEqual(ThursdayOpen, beforeOpen.VolumeSince);
+
+            main.Send(Bar(Esh7, open, 114, 115, 113, 6), Bbo(Esh7, open + 1, 114, 3, 115, 4, 115, 2));
+            Quote afterOpen = await harness.NextAsync();
+            AssertTotals(afterOpen, 114, 115, 113, 6);
+            Assert.AreEqual(SundayOpen, afterOpen.PriceTotalsSince);
+            Assert.AreEqual(SundayOpen, afterOpen.VolumeSince);
+            Assert.AreEqual(2, harness.Connections);
+        }
+
+        [TestMethod]
+        public async Task ReconnectedAfterFridaysClose_ReplaysFromThursday_AndTheSundayResetStillComes()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions(), autoReconnect: true);
+            QuoteGateway first = harness.AddGateway();
+            QuoteGateway firstReplay = harness.AddGateway();
+            QuoteGateway second = harness.AddGateway();
+            QuoteGateway secondReplay = harness.AddGateway();
+
+            // on Friday evening: from Saturday's restart on, the live gateway refuses the bars of the session before
+            double fridayEvening = SecondsTo(FridayClose) + 7200;
+            second.MappedAtSeconds = fridayEvening;
+            secondReplay.MappedAtSeconds = fridayEvening;
+            await harness.StartAsync("ES.v.0");
+            await harness.NextAsync();
+            firstReplay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            await harness.NextAsync();
+            first.End();
+
+            Assert.AreEqual(QuoteTotalsStatus.Pending, (await harness.NextAsync()).TotalsStatus);
+            double close = SecondsTo(FridayClose);
+            secondReplay.Send(Bar(Esh7, close - 7200, 108, 111, 107, 60), Bar(Esh7, close - 1, 110, 112, 109, 40), EndOfInterval("ohlcv-1s", fridayEvening + 3));
+            Quote ready = await harness.NextAsync();
+            AssertTotals(ready, 108, 112, 107, 100);
+            Assert.AreEqual(ThursdayOpen, ready.VolumeSince);
+            StringAssert.Contains(secondReplay.SubscriptionsTo("ohlcv-1s").Single(), "|start=" + LiveStreamBuilder.Nanoseconds(ThursdayOpen).ToString(CultureInfo.InvariantCulture) + "|");
+
+            double open = SecondsTo(SundayOpen);
+            second.Send(Bar(Esh7, open, 114, 115, 113, 6), Bbo(Esh7, open + 1, 114, 3, 115, 4, 115, 2));
+            Quote afterOpen = await harness.NextAsync();
+            AssertTotals(afterOpen, 114, 115, 113, 6);
+            Assert.AreEqual(SundayOpen, afterOpen.VolumeSince);
+        }
+
+        [TestMethod]
+        public async Task ResetMissedWhileDisconnected_ReplaysFromIt()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions(), autoReconnect: true);
+            QuoteGateway first = harness.AddGateway();
+            QuoteGateway firstReplay = harness.AddGateway();
+            QuoteGateway second = harness.AddGateway();
+            QuoteGateway secondReplay = harness.AddGateway();
+            double open = SecondsTo(SundayOpen);
+            second.MappedAtSeconds = open + 300;
+            secondReplay.MappedAtSeconds = open + 300;
+            await harness.StartAsync("ES.v.0");
+            await harness.NextAsync();
+            firstReplay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            await harness.NextAsync();
+            first.End();
+
+            Assert.AreEqual(QuoteTotalsStatus.Pending, (await harness.NextAsync()).TotalsStatus);
+            secondReplay.Send(Bar(Esh7, open, 114, 115, 113, 6), Bar(Esh7, open + 299, 116, 117, 116, 9), EndOfInterval("ohlcv-1s", open + 303));
+            Quote ready = await harness.NextAsync();
+            AssertTotals(ready, 114, 117, 113, 15);
+            Assert.AreEqual(SundayOpen, ready.VolumeSince);
+            StringAssert.Contains(secondReplay.SubscriptionsTo("ohlcv-1s").Single(), "|start=" + LiveStreamBuilder.Nanoseconds(SundayOpen).ToString(CultureInfo.InvariantCulture) + "|");
+        }
+
+        [TestMethod]
+        public async Task SubscribedLateInTheDay_ABarForEverySecondSinceTheReset_QuotesGoOnMeanwhile_AndNoneIsMissed()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions());
+            QuoteGateway main = harness.AddGateway();
+            QuoteGateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+
+            // the replay stops halfway, so that the live bars from the cut on come while it runs
+            int secondsSinceReset = (int)(T0 - LastReset).TotalSeconds;
+            List<byte[]> bars = new List<byte[]>();
+            long volume = 0;
+            for(int second = -secondsSinceReset; second < 2; ++second)
+            {
+                uint size = (uint)((second + secondsSinceReset) % 7 + 1);
+                volume += size;
+                bars.Add(Bar(Esh7, second, 100, 101, 99, size));
+            }
+
+            replay.Send(bars.Take(bars.Count / 2).ToArray());
+            for(int second = 2; second < 12; ++second)
+            {
+                main.Send(Bar(Esh7, second, 100, 100 + second, 99, 10), Bbo(Esh7, second + 1, 100, 3, 101, 4, 100, 2));
+                Quote pending = await harness.NextAsync();
+                Assert.AreEqual(QuoteTotalsStatus.Pending, pending.TotalsStatus);
+                Assert.AreEqual(T0.AddSeconds(second + 1), pending.Time);
+            }
+
+            // the gateway replays the live seconds too, which count once
+            replay.Send(bars.Skip(bars.Count / 2).ToArray());
+            replay.Send(Bar(Esh7, 2, 100, 102, 99, 10), Bar(Esh7, 3, 100, 103, 99, 10), EndOfInterval("ohlcv-1s", 4));
+            AssertTotals(await harness.NextAsync(), 100, 111, 99, volume + 100);
         }
 
         [TestMethod]
@@ -1137,6 +1271,11 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.ThrowsException<ArgumentOutOfRangeException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions { Granularity = (QuoteGranularity)3 }));
             options.MaxReconnectAttempts = -1;
             Assert.ThrowsException<ArgumentOutOfRangeException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions()));
+        }
+
+        private static double SecondsTo(DateTimeOffset time)
+        {
+            return (time - T0).TotalSeconds;
         }
 
         /// <summary>CME Globex's resets, until the test says there are no more.</summary>

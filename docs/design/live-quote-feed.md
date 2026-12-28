@@ -423,9 +423,25 @@ back 7 days at most, and the gateway keeps bars no longer than that. `TotalsRese
 So the past bars come from the live replay. `ohlcv-1s` alone is chosen over `ohlcv-1m` with `ohlcv-1s` for the last minutes: that saves about 2 s for each addition, while quotes flow already, and costs a second
 schema and a second boundary to join. It is an internal choice, which can change without the caller noticing.
 
-Still to check while the market trades: that the totals of a symbol subscribed late are those of one subscribed first, but for a few contracts, which also shows that the replay goes over to live without
-leaving out the bar in progress; the totals against another vendor's, for two contracts; whether a second's bar comes before or after its `bbo-1s` record; and whether a session stays connected through the
-weekly restart.
+**Later, for quicker totals.** The replay can take `ohlcv-1m` from the last reset to a whole minute shortly before the cut, and `ohlcv-1s` from there. It is worth it for many symbols, or should several
+seconds without totals after a reconnect matter. The tables above say what it saves: about 2 s for two contracts at the end of a session and 3.5 s for six roots with every month, and more when the gateway
+sends slowly, since it sends far less. About 2 s stay, for the wait before the replay and for the cut. What it needs:
+
+- The minute to change over at lies far enough back for its bar to be complete. A bar of either schema counts only on its own side of it, so none counts twice or is missed.
+- A reset that is not on a whole minute, which a caller's own can be, still takes `ohlcv-1s` from the start.
+- To check first on the live gateway: that one session replays the two schemas from different starts, and that the last one-minute bar is there in time.
+
+2026-12-27 and 2026-12-28, ES and NQ while the market traded, 1 to 15 minutes after the open and again seven hours into the session. Eight streams were subscribed late, four of them with `OneSecond` and
+two each with `EveryTrade` and `EveryChange`, next to one subscribed before them and to a session of `DatabentoLiveClient` with the `ohlcv-1s` bars since the open:
+
+- The late streams missed no trade and counted none twice, the bar in progress on subscribing and the trades at the cut included. With `EveryTrade` and `EveryChange` the open, high, low and volume after the
+  last quote of each second were those of the bars, in all 522 seconds. With `OneSecond` they were in all 586 quotes, 54 of which were one bar behind.
+- That is because a second's bar mostly comes before its `bbo-1s` record, but came after it in 152 of 1,440 cases, by up to 45 ms. The next quote then has it, as the known limits say.
+- The totals came 2.0 to 2.2 s after the first quote just after the open, and 3.2 to 3.5 s after it seven hours later, once 8.3 s.
+- After the connection was cut, the stream reconnected to the same contract, and its new totals were those of the bars.
+- A replay from before the weekly restart was refused on Monday too, naming Saturday 08:15 UTC. The totals were then `Unavailable`, `SubscriptionFaulted` told so, and the quotes went on.
+
+Still to check: the totals against another vendor's, for two contracts, and whether a session stays connected through the weekly restart, on Saturday.
 
 ## Testing
 
@@ -434,7 +450,11 @@ Unit tests on the fake gateway, for each granularity where it matters: the cut (
 and without a reader, `ReconnectAsync`, stopping and resuming the read, and `Dispose`.
 The queues: a full one drops its own oldest quote and no other symbol's, the newest quote of each symbol is always given, the order across symbols, a maximum of 1 and none, and the count of the dropped. `GetQuote` before the first
 quote, during an outage, for a symbol not subscribed and from several threads.
-`TotalsResets` and each ready-made one over a week and both clock changes, the default of each dataset and of an unknown one, and a caller's own `ITotalsResets`. One live test on ES and NQ that compares the totals of a symbol subscribed late with those of one subscribed first, and allows a few contracts between the volumes.
+`TotalsResets` and each ready-made one over a week and both clock changes, the default of each dataset and of an unknown one, and a caller's own `ITotalsResets`.
+A weekend with and without a reconnect, a reset missed while disconnected, and a replay with a bar for every second since the reset.
+
+Live tests on ES compare the totals with the bars a session of their own replays: for each granularity, for the feed, since the weekly restart, and after a reconnect, for which a local relay to the gateway cuts
+the connection. Another subscribes with the last reset before the weekly restart. They need an open market and end skipped without one.
 
 ## Steps
 
@@ -442,4 +462,4 @@ quote, during an outage, for a symbol not subscribed and from several threads.
 2. The base class with the background loop, and `DatabentoLiveQuoteFeed` with `GetQuote`, on the fake gateway: done.
 3. `DatabentoLiveQuoteStream` with the queues: done.
 4. README and CHANGELOG: done.
-5. The live checks still open, then the live test.
+5. The live tests: done. Still open are the two checks above.

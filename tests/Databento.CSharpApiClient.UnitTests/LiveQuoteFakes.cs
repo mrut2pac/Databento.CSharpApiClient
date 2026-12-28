@@ -136,6 +136,9 @@ namespace Databento.CSharpApiClient.UnitTests
         /// <summary>Gets the symbols, or instrument IDs, the gateway answers with an error.</summary>
         public HashSet<string> UnknownSymbols { get; } = new HashSet<string> { "ZZZZ9" };
 
+        /// <summary>Gets or sets when the gateway maps its symbols, in seconds after <see cref="QuoteRecords.T0"/>.</summary>
+        public double MappedAtSeconds { get; set; } = 0.4;
+
         /// <summary>Gets or sets a schema whose subscriptions are not answered at all.</summary>
         public string UnansweredSchema { get; set; }
 
@@ -250,10 +253,10 @@ namespace Databento.CSharpApiClient.UnitTests
 
                 bool isNq = symbol.StartsWith("NQ", StringComparison.Ordinal) || symbol == "12";
                 DbnSType stypeIn = fields["stype_in"] == "continuous" ? DbnSType.Continuous : fields["stype_in"] == "instrument_id" ? DbnSType.InstrumentId : DbnSType.RawSymbol;
-                mappings.Add(LiveStreamBuilder.Mapping(3, isNq ? QuoteRecords.Nqh7 : QuoteRecords.Esh7, stypeIn, symbol, isNq ? "NQH7" : "ESH7", 0.4));
+                mappings.Add(LiveStreamBuilder.Mapping(3, isNq ? QuoteRecords.Nqh7 : QuoteRecords.Esh7, stypeIn, symbol, isNq ? "NQH7" : "ESH7", this.MappedAtSeconds));
             }
 
-            byte[] acknowledgment = QuoteRecords.System(LiveSystemCode.SubscriptionAck, "accepted", 0.4);
+            byte[] acknowledgment = QuoteRecords.System(LiveSystemCode.SubscriptionAck, "accepted", this.MappedAtSeconds);
             return LiveStreamBuilder.Concat(errors.Append(acknowledgment).Concat(mappings).ToArray());
         }
     }

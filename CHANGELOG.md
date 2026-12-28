@@ -6,6 +6,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.1.1] - 2026-12-28
+
+### Fixed
+- The release notes on the package's NuGet page no longer break in the middle of a sentence. The code is that of 4.1.0.
+
 ## [4.1.0] - 2026-12-28
 
 ### Added
@@ -410,7 +415,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.0...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.1...HEAD
+[4.1.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v3.0.0...v4.0.0

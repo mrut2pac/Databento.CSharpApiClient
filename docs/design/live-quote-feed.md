@@ -128,7 +128,8 @@ is known, with `HasQuote` `false` and `Bid`, `Ask` and `Last` `null`. Another fo
 ask. With `WaitForTotals` only that one comes. `GetQuote` so has a quote to give as soon as `SubscribeQuotesAsync` has returned.
 
 - While the market is open the first real quote replaces it, within about a second for an active contract.
-- `HasQuote` `false` means that none has come yet, not that the market is closed: the feed has no calendar of market hours, and needs neither one nor a timer for this.
+- `HasQuote` `false` means that there is neither a bid, an ask nor a last trade, normally since none has come yet, and not that the market is closed: the feed has no calendar of
+  market hours, and needs neither one nor a timer for this.
 - A quote from before the close is not rebuilt. It could be, from a replay of `bbo-1m`, but only for 24 hours after it, and that took 9 s for two contracts. It can be added later.
 
 ### `QuoteOptions`

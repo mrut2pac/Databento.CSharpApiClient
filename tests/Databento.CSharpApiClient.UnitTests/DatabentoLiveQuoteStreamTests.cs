@@ -107,6 +107,25 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.IsTrue(quote.HasQuote);
             Assert.IsNull(quote.Volume);
             Assert.AreEqual(0, main.SubscriptionsTo("ohlcv-1s").Count);
+
+            // the book is empty again, and there was no trade
+            main.Send(Bbo(Esh7, 4, double.NaN, 0, double.NaN, 0, double.NaN, 0));
+            Quote empty = await harness.NextAsync();
+            AssertBook(empty, null, null, null, null, null, null);
+            Assert.IsFalse(empty.HasQuote);
+            Assert.AreEqual(T0.AddSeconds(4), empty.Time);
+        }
+
+        [DataTestMethod]
+        [DataRow(null, null, null, false)]
+        [DataRow(101.0, null, null, true)]
+        [DataRow(null, 101.0, null, true)]
+        [DataRow(null, null, 101.0, true)]
+        [DataRow(0.0, null, null, true)]
+        [DataRow(100.0, 101.0, 100.5, true)]
+        public void HasQuote_AnyOfBidAskAndLast(double? bid, double? ask, double? last, bool hasQuote)
+        {
+            Assert.AreEqual(hasQuote, new Quote { Bid = bid, Ask = ask, Last = last }.HasQuote);
         }
 
         [TestMethod]

@@ -6,6 +6,7 @@ namespace Databento.CSharpApiClient.Live
     /// <summary>A call of a feed's caller, which <see cref="QuoteLoop"/> carries out in its turn.</summary>
     internal sealed class QuoteRequest
     {
+        /// <summary>Gets what is asked for.</summary>
         public QuoteRequestType RequestType { get; init; }
 
         /// <summary>Gets the dataset to connect to.</summary>

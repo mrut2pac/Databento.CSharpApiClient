@@ -11,6 +11,7 @@ namespace Databento.CSharpApiClient.Live
         // the live updates from the cut on, with the replayed ones once the replay is done
         private QuoteTotals totals;
 
+        /// <summary>Makes a contract without a quote, whose totals, if they are wanted, are pending.</summary>
         public QuoteContract(uint instrumentId, string symbol, bool includeTotals)
         {
             this.InstrumentId = instrumentId;
@@ -18,6 +19,7 @@ namespace Databento.CSharpApiClient.Live
             this.BeginSession(includeTotals);
         }
 
+        /// <summary>Gets the contract's instrument ID, which its records have.</summary>
         public uint InstrumentId { get; }
 
         /// <summary>Gets the contract's own symbol.</summary>
@@ -35,11 +37,10 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets or sets whether the contract waits for a replay to be started.</summary>
         public bool NeedsReplay { get; set; }
 
+        /// <summary>Gets whether the totals are wanted and complete.</summary>
         public QuoteTotalsStatus TotalsStatus { get; private set; }
 
         private DateTime Time { get; set; }
-
-        private bool HasQuote { get; set; }
 
         private double? Bid { get; set; }
 
@@ -62,7 +63,6 @@ namespace Databento.CSharpApiClient.Live
             this.TotalsStatus = includeTotals ? QuoteTotalsStatus.Pending : QuoteTotalsStatus.NotRequested;
             this.totals = null;
             this.Time = default;
-            this.HasQuote = false;
             this.Bid = null;
             this.BidSize = null;
             this.Ask = null;
@@ -78,15 +78,17 @@ namespace Databento.CSharpApiClient.Live
             this.Cut = mappedAt.AddTicks(-(mappedAt.Ticks % TimeSpan.TicksPerSecond)).AddSeconds(2);
             this.NeedsReplay = this.TotalsStatus == QuoteTotalsStatus.Pending;
             this.totals = this.NeedsReplay ? createTotals(this.Cut) : null;
-            if(!this.HasQuote)
+
+            // a quote can come before the last mapping record
+            if(this.Time == default)
             {
                 this.Time = mappedAt;
             }
         }
 
+        /// <summary>Takes the best bid and ask as of a time, up to which it moves the contract and its totals. A side without a price is none.</summary>
         public void SetBook(DateTime time, double bid, uint bidSize, double ask, uint askSize)
         {
-            this.HasQuote = true;
             this.Bid = UndefinedValues.Price(bid);
             this.BidSize = this.Bid.HasValue ? bidSize : null;
             this.Ask = UndefinedValues.Price(ask);
@@ -94,6 +96,7 @@ namespace Databento.CSharpApiClient.Live
             this.MoveTo(time);
         }
 
+        /// <summary>Takes the last trade, for the quote only: <see cref="AddToTotals"/> counts it.</summary>
         public void SetLast(double price, uint size)
         {
             this.Last = UndefinedValues.Price(price);
@@ -136,7 +139,6 @@ namespace Databento.CSharpApiClient.Live
                 Symbol = this.Symbol,
                 InstrumentId = this.InstrumentId,
                 Time = new DateTimeOffset(this.Time, TimeSpan.Zero),
-                HasQuote = this.HasQuote,
                 Bid = this.Bid,
                 BidSize = this.BidSize,
                 Ask = this.Ask,

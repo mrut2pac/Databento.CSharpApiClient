@@ -86,6 +86,7 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
+        /// <inheritdoc/>
         public void Publish(string sentSymbol, Quote quote)
         {
             lock(this.queuesLock)
@@ -107,11 +108,13 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
+        /// <inheritdoc/>
         public void Refresh(string sentSymbol, Quote quote)
         {
             // the symbol's next quote has the totals
         }
 
+        /// <inheritdoc/>
         public void Remove(string sentSymbol)
         {
             lock(this.queuesLock)
@@ -120,6 +123,7 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
+        /// <inheritdoc/>
         public void Begin()
         {
             lock(this.queuesLock)
@@ -128,6 +132,7 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
+        /// <inheritdoc/>
         public void End(Exception failure)
         {
             lock(this.queuesLock)

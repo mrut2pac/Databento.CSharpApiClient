@@ -12,6 +12,7 @@ namespace Databento.CSharpApiClient.Live
         private readonly TimeZoneInfo timeZone;
         private readonly Func<DateOnly, IReadOnlyList<TimeOnly>> getResets;
 
+        /// <summary>Makes the schedule of one kind of totals, from the reset times of each date in the time zone.</summary>
         public ResetSchedule(TimeZoneInfo timeZone, Func<DateOnly, IReadOnlyList<TimeOnly>> getResets)
         {
             this.timeZone = timeZone;

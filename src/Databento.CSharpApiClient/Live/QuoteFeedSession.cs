@@ -12,11 +12,13 @@ namespace Databento.CSharpApiClient.Live
         private IAsyncEnumerator<IRecord> recordEnumerator;
         private Task<bool> waitingMove;
 
+        /// <summary>Makes a session of a client that has yet to connect.</summary>
         public QuoteFeedSession(DatabentoLiveClient client)
         {
             this.Client = client;
         }
 
+        /// <summary>Gets the client that holds the session.</summary>
         public DatabentoLiveClient Client { get; }
 
         /// <summary>Begins to read, once the session has started, so that whatever fails afterwards is told of by the read.</summary>

@@ -3,7 +3,8 @@ using System;
 namespace Databento.CSharpApiClient
 {
     /// <summary>
-    /// A contract's best bid and ask, last trade and totals at a moment, as <see cref="DatabentoLiveQuoteFeed"/> and <see cref="DatabentoLiveQuoteStream"/> give them. It never changes: every update makes a new one.
+    /// A contract's best bid and ask, last trade and totals at a moment, as <see cref="DatabentoLiveQuoteFeed"/> and <see cref="DatabentoLiveQuoteStream"/> give them. It never changes: every
+    /// update makes a new one.
     /// </summary>
     public sealed class Quote
     {
@@ -20,10 +21,10 @@ namespace Databento.CSharpApiClient
         public DateTimeOffset Time { get; init; }
 
         /// <summary>
-        /// Gets whether a quote of the contract came since it was subscribed or the feed reconnected. <see langword="false"/> means that none has come yet, as when the market is closed, and that the
-        /// bid, the ask and the last trade are <see langword="null"/>.
+        /// Gets whether there is a bid, an ask or a last trade; one is enough, since a contract can have a bid and no ask. <see langword="false"/> normally means that none has come since the contract
+        /// was subscribed or the feed reconnected, as when the market is closed.
         /// </summary>
-        public bool HasQuote { get; init; }
+        public bool HasQuote => this.Bid.HasValue || this.Ask.HasValue || this.Last.HasValue;
 
         /// <summary>Gets the best bid, or <see langword="null"/> when there is none.</summary>
         public double? Bid { get; init; }

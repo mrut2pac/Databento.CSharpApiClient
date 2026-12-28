@@ -29,6 +29,7 @@ namespace Databento.CSharpApiClient.Live
             this.Request = request;
         }
 
+        /// <summary>Gets the caller's request, or <see langword="null"/> after a reconnect.</summary>
         public QuoteRequest Request { get; }
 
         /// <summary>Gets whether nothing more is awaited.</summary>
@@ -62,6 +63,7 @@ namespace Databento.CSharpApiClient.Live
             return true;
         }
 
+        /// <summary>Counts an error over a symbol, which answers a request, and keeps its text.</summary>
         public void TakeSymbolError(string message)
         {
             --this.remainingAnswers;

@@ -96,11 +96,13 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>Gets or sets what is told of a symbol's fault, on the loop; it must not throw.</summary>
         public Action<QuoteSubscriptionFaultedEventArgs> OnFaulted { get; set; }
 
+        /// <summary>Gets whether there is a session.</summary>
         public bool IsConnected => this.isConnected;
 
         /// <summary>Gets whether a lost session is being replaced.</summary>
         public bool IsReconnecting => this.isReconnecting;
 
+        /// <summary>Gets whether the feed was disposed.</summary>
         public bool IsDisposed => this.isDisposed;
 
         /// <summary>Gets the dataset, or <see langword="null"/> before the first connection.</summary>

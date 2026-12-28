@@ -37,7 +37,7 @@ namespace Databento.CSharpApiClient
         /// Gets the resets of CME Globex: all totals at 17:00 Chicago time, Sunday to Thursday. They serve the products that close for the weekend, not those that trade around the clock, such as the
         /// cryptocurrency futures.
         /// </summary>
-        public static TotalsResets CmeGlobex { get; } = Same(Chicago, new DailyReset(new TimeOnly(17, 0), DayOfWeek.Sunday, DayOfWeek.Thursday));
+        public static TotalsResets CmeGlobex { get; } = CreateWithSamePriceAndVolumeResets(Chicago, new DailyReset(new TimeOnly(17, 0), DayOfWeek.Sunday, DayOfWeek.Thursday));
 
         /// <summary>
         /// Gets the resets of US stocks, Monday to Friday, New York time: the open, high and low at 04:00 for the pre-market and again at 09:30 for the regular session, and the volume at 04:00.
@@ -49,22 +49,22 @@ namespace Databento.CSharpApiClient
         /// Gets the resets of US stocks with their overnight session: as <see cref="UsEquities"/>, with all totals also reset at 21:00 New York time the evening before, and the volume only then.
         /// </summary>
         public static TotalsResets UsEquitiesOvernight { get; } =
-            new TotalsResets(NewYork, new[] { OnEveningsBefore(21, 0), OnWeekdays(4, 0), OnWeekdays(9, 30) }, new[] { OnEveningsBefore(21, 0) });
+            new TotalsResets(NewYork, new[] { OnEveningsBeforeWeekdays(21, 0), OnWeekdays(4, 0), OnWeekdays(9, 30) }, new[] { OnEveningsBeforeWeekdays(21, 0) });
 
         /// <summary>
         /// Gets the resets of US equity and index options, New York time: the open, high and low at 20:15 the evening before, when index options start to trade, and at 09:30, and the volume at 20:15.
         /// </summary>
-        public static TotalsResets UsOptions { get; } = new TotalsResets(NewYork, new[] { OnEveningsBefore(20, 15), OnWeekdays(9, 30) }, new[] { OnEveningsBefore(20, 15) });
+        public static TotalsResets UsOptions { get; } = new TotalsResets(NewYork, new[] { OnEveningsBeforeWeekdays(20, 15), OnWeekdays(9, 30) }, new[] { OnEveningsBeforeWeekdays(20, 15) });
 
         /// <summary>
         /// Gets the resets of US indices: at 00:00 and 09:30 New York time, Monday to Friday, so values from before the open count in the new day.
         /// </summary>
-        public static TotalsResets UsIndices { get; } = Same(NewYork, OnWeekdays(0, 0), OnWeekdays(9, 30));
+        public static TotalsResets UsIndices { get; } = CreateWithSamePriceAndVolumeResets(NewYork, OnWeekdays(0, 0), OnWeekdays(9, 30));
 
         /// <summary>
         /// Gets the resets of a day in UTC, as Databento's own daily bars have it: all totals at 00:00 every day.
         /// </summary>
-        public static TotalsResets UtcMidnight { get; } = Same("UTC", new DailyReset(TimeOnly.MinValue));
+        public static TotalsResets UtcMidnight { get; } = CreateWithSamePriceAndVolumeResets("UTC", new DailyReset(TimeOnly.MinValue));
 
         /// <inheritdoc/>
         public TimeZoneInfo TimeZone { get; }
@@ -129,7 +129,7 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        private static TotalsResets Same(string timeZoneId, params DailyReset[] resets)
+        private static TotalsResets CreateWithSamePriceAndVolumeResets(string timeZoneId, params DailyReset[] resets)
         {
             return new TotalsResets(timeZoneId, resets, resets);
         }
@@ -139,7 +139,7 @@ namespace Databento.CSharpApiClient
             return new DailyReset(new TimeOnly(hour, minute), DayOfWeek.Monday, DayOfWeek.Friday);
         }
 
-        private static DailyReset OnEveningsBefore(int hour, int minute)
+        private static DailyReset OnEveningsBeforeWeekdays(int hour, int minute)
         {
             return new DailyReset(new TimeOnly(hour, minute), DayOfWeek.Sunday, DayOfWeek.Thursday);
         }

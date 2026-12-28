@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>4.0.1</Version>
+    <Version>4.1.0</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>C# client for the Databento Historical and Live APIs. Covers historical timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs and symbology, and live sessions with replay and automatic reconnect. No package dependencies on .NET 11, which has Zstandard built in; one, ZstdSharp.Port, on .NET 8.</Description>
     <PackageTags>databento;market-data;trading;options;equities;futures;historical;live;api-client;dbn</PackageTags>
@@ -31,6 +31,26 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v4.1.0 - 2026-12-28
+
+Added
+- Live quotes for CME Globex (GLBX.MDP3): each contract's bid, ask and last trade with the open, high, low and volume of its
+  day so far, also when subscribed in the middle of the day. DatabentoLiveQuoteFeed keeps the latest quote of each symbol
+  for GetQuote; DatabentoLiveQuoteStream gives the quotes one after another. Quotes come every second, on every trade or
+  on every change, and both classes can reconnect by themselves.
+- DatabentoLiveClient.Disconnected, raised once when the session fails while it is read, and
+  LiveFailureReason.SymbolNotResolved.
+
+Changed
+- DatabentoLiveClient with AutoReconnect always reconnects a session closed right after a symbol's error. Before, some
+  wordings of the error ended the reading at once.
+- An error from the live gateway before the login is always LiveFailureReason.GatewayError, which AutoReconnect retries.
+  Before, one with the word "license" was LicenseRequired.
+
+Fixed
+- DatabentoLiveClient tells the end of a replay and a refused one by the records' codes, no longer by the wording of the
+  gateway's messages, which Databento can change at any time.
+
 v4.0.1 - 2026-12-23
 
 Fixed

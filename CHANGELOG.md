@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-28
+
 ### Added
 - Live quotes for `GLBX.MDP3` ([#112](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/112)): each contract's bid, ask and last trade with the open, high, low and volume of its day so far, which are worked out from a replay of one-second bars on a second, short session. `DatabentoLiveQuoteFeed` keeps the latest quote of each symbol for `GetQuote`; `DatabentoLiveQuoteStream` gives the quotes one after another, and drops a symbol's oldest for a caller who does not keep up. Contracts are subscribed at any time, by their own symbol or a continuous one. `QuoteOptions` sets how often quotes come (every second, trade or change) and when the totals are reset; `TotalsResets` has ready-made resets for CME Globex, US stocks, options and indices. Both reconnect by themselves with `DatabentoLiveOptions.AutoReconnect`, or on `ReconnectAsync`, and tell of it by `ConnectionStatusChanged`.
 - `LiveFailureReason.SymbolNotResolved`, for a symbol the gateway does not know on `SubscribeQuotesAsync`.
@@ -408,7 +410,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.1...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.0...HEAD
+[4.1.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v2.10.0...v3.0.0

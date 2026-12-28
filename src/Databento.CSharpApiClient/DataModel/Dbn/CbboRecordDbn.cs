@@ -10,49 +10,79 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Couldn't read CBBO record but consumed all input bytes!";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Cbbo1S"/> or <see cref="RType.Cbbo1M"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Cbbo1S"/> or <see cref="RType.Cbbo1M"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that contributed this snapshot.</summary>
+        /// <summary>
+        /// Publisher that contributed this snapshot.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Aggressor side of the last trade that triggered this update.</summary>
+        /// <summary>
+        /// Aggressor side of the last trade that triggered this update.
+        /// </summary>
         public TradeAggressor Side { get; set; }
 
-        /// <summary>Last trade price (converted from nano-integer to double).</summary>
+        /// <summary>
+        /// Last trade price (converted from nano-integer to double).
+        /// </summary>
         public double Price { get; set; }
 
-        /// <summary>Last trade size in lots.</summary>
+        /// <summary>
+        /// Last trade size in lots.
+        /// </summary>
         public uint Size { get; set; }
 
-        /// <summary>Message info flags.</summary>
+        /// <summary>
+        /// Message info flags.
+        /// </summary>
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>National best bid price.</summary>
+        /// <summary>
+        /// National best bid price.
+        /// </summary>
         public double BidPrice { get; set; }
 
-        /// <summary>National best ask price.</summary>
+        /// <summary>
+        /// National best ask price.
+        /// </summary>
         public double AskPrice { get; set; }
 
-        /// <summary>Quantity available at the national best bid.</summary>
+        /// <summary>
+        /// Quantity available at the national best bid.
+        /// </summary>
         public uint BidSize { get; set; }
 
-        /// <summary>Quantity available at the national best ask.</summary>
+        /// <summary>
+        /// Quantity available at the national best ask.
+        /// </summary>
         public uint AskSize { get; set; }
 
-        /// <summary>Publisher ID of the venue contributing the best bid.</summary>
+        /// <summary>
+        /// Publisher ID of the venue contributing the best bid.
+        /// </summary>
         public ushort BidPublisherId { get; set; }
 
-        /// <summary>Publisher ID of the venue contributing the best ask.</summary>
+        /// <summary>
+        /// Publisher ID of the venue contributing the best ask.
+        /// </summary>
         public ushort AskPublisherId { get; set; }
 
         /// <summary>
@@ -72,7 +102,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, binaryReader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static CbboRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

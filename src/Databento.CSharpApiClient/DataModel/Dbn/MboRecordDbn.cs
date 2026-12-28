@@ -10,46 +10,74 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN MBO record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Mbo"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Mbo"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this order event.</summary>
+        /// <summary>
+        /// Publisher that sourced this order event.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Unique order identifier assigned by the exchange.</summary>
+        /// <summary>
+        /// Unique order identifier assigned by the exchange.
+        /// </summary>
         public ulong OrderId { get; set; }
 
-        /// <summary>Order price (display-scaled).</summary>
+        /// <summary>
+        /// Order price (display-scaled).
+        /// </summary>
         public double Price { get; set; }
 
-        /// <summary>Order quantity in lots.</summary>
+        /// <summary>
+        /// Order quantity in lots.
+        /// </summary>
         public uint Size { get; set; }
 
-        /// <summary>Message info flags.</summary>
+        /// <summary>
+        /// Message info flags.
+        /// </summary>
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>Publisher channel identifier.</summary>
+        /// <summary>
+        /// Publisher channel identifier.
+        /// </summary>
         public ushort ChannelId { get; set; }
 
-        /// <summary>Order-book action that triggered this update.</summary>
+        /// <summary>
+        /// Order-book action that triggered this update.
+        /// </summary>
         public OrderBookAction Action { get; set; }
 
-        /// <summary>Side of the order.</summary>
+        /// <summary>
+        /// Side of the order.
+        /// </summary>
         public TradeAggressor Side { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Nanosecond latency delta from venue receipt to gateway receipt.</summary>
+        /// <summary>
+        /// Nanosecond latency delta from venue receipt to gateway receipt.
+        /// </summary>
         public int TsInDelta { get; set; }
 
-        /// <summary>Venue sequence number for ordering within the same nanosecond.</summary>
+        /// <summary>
+        /// Venue sequence number for ordering within the same nanosecond.
+        /// </summary>
         public uint Sequence { get; set; }
 
         /// <summary>
@@ -69,7 +97,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static MboRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

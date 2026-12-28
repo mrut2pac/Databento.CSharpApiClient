@@ -6,19 +6,29 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public enum LiveSystemCode : byte
     {
-        /// <summary>Sent when no other record was, to show the connection is still open.</summary>
+        /// <summary>
+        /// Sent when no other record was, to show the connection is still open.
+        /// </summary>
         Heartbeat = 0,
 
-        /// <summary>The gateway accepted a subscription request.</summary>
+        /// <summary>
+        /// The gateway accepted a subscription request.
+        /// </summary>
         SubscriptionAck = 1,
 
-        /// <summary>The gateway found the session falling behind real time.</summary>
+        /// <summary>
+        /// The gateway found the session falling behind real time.
+        /// </summary>
         SlowReaderWarning = 2,
 
-        /// <summary>A replay subscription caught up with real-time data.</summary>
+        /// <summary>
+        /// A replay subscription caught up with real-time data.
+        /// </summary>
         ReplayCompleted = 3,
 
-        /// <summary>Every record of an interval-based schema, such as <c>ohlcv-1s</c>, was sent for the interval ending at the record's <c>ts_event</c>.</summary>
+        /// <summary>
+        /// Every record of an interval-based schema, such as <c>ohlcv-1s</c>, was sent for the interval ending at the record's <c>ts_event</c>.
+        /// </summary>
         EndOfInterval = 4,
 
         /// <summary>

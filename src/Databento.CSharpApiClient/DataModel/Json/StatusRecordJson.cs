@@ -12,11 +12,15 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// </summary>
     public sealed class StatusRecordJson : IStatusRecord, ISymbolRecord
     {
-        /// <summary>Common record header (record type, publisher, instrument, event timestamp).</summary>
+        /// <summary>
+        /// Common record header (record type, publisher, instrument, event timestamp).
+        /// </summary>
         [JsonPropertyName("hd")]
         public RecordHeaderJson Header { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         [JsonPropertyName("ts_recv")]
         public DateTime TsReceivedUtc { get; set; }
 
@@ -27,29 +31,41 @@ namespace Databento.CSharpApiClient.DataModel.Json
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public ushort Action { get; set; }
 
-        /// <summary>Reason code for the status change, as Databento's <c>StatusReason</c> numbering (<c>0</c> = none).</summary>
+        /// <summary>
+        /// Reason code for the status change, as Databento's <c>StatusReason</c> numbering (<c>0</c> = none).
+        /// </summary>
         [JsonPropertyName("reason")]
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public ushort Reason { get; set; }
 
-        /// <summary>Further detail on the trading event, as Databento's <c>TradingEvent</c> numbering (<c>0</c> = none).</summary>
+        /// <summary>
+        /// Further detail on the trading event, as Databento's <c>TradingEvent</c> numbering (<c>0</c> = none).
+        /// </summary>
         [JsonPropertyName("trading_event")]
         [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
         public ushort TradingEvent { get; set; }
 
-        /// <summary>Whether the instrument is currently in a tradeable state (<c>"Y"</c>, <c>"N"</c>, or <c>"~"</c> = not available).</summary>
+        /// <summary>
+        /// Whether the instrument is currently in a tradeable state (<c>"Y"</c>, <c>"N"</c>, or <c>"~"</c> = not available).
+        /// </summary>
         [JsonPropertyName("is_trading")]
         public string IsTrading { get; set; }
 
-        /// <summary>Whether the instrument is currently in a quotable state (<c>"Y"</c>, <c>"N"</c>, or <c>"~"</c> = not available).</summary>
+        /// <summary>
+        /// Whether the instrument is currently in a quotable state (<c>"Y"</c>, <c>"N"</c>, or <c>"~"</c> = not available).
+        /// </summary>
         [JsonPropertyName("is_quoting")]
         public string IsQuoting { get; set; }
 
-        /// <summary>Whether short-selling is restricted for this instrument (<c>"Y"</c>, <c>"N"</c>, or <c>"~"</c> = not available).</summary>
+        /// <summary>
+        /// Whether short-selling is restricted for this instrument (<c>"Y"</c>, <c>"N"</c>, or <c>"~"</c> = not available).
+        /// </summary>
         [JsonPropertyName("is_short_sell_restricted")]
         public string IsShortSellRestricted { get; set; }
 
-        /// <summary>Gateway send timestamp (UTC). Present when <c>ts_out</c> was requested.</summary>
+        /// <summary>
+        /// Gateway send timestamp (UTC). Present when <c>ts_out</c> was requested.
+        /// </summary>
         [JsonPropertyName("ts_out")]
         public DateTime? TsOutUtc { get; set; }
 

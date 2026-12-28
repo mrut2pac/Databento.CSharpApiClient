@@ -49,7 +49,9 @@ namespace Databento.CSharpApiClient.Live
         private bool isClosed;
         private bool isDisposed;
 
-        /// <summary>Initializes a session that is not connected yet.</summary>
+        /// <summary>
+        /// Initializes a session that is not connected yet.
+        /// </summary>
         /// <param name="options">The client's checked options</param>
         /// <param name="getSilenceTimeout">How long reading may find nothing at all, asked at each check</param>
         /// <param name="getUtcNow">The clock the session's times are taken from</param>
@@ -60,28 +62,44 @@ namespace Databento.CSharpApiClient.Live
             this.getUtcNow = getUtcNow;
         }
 
-        /// <summary>Gets the session's ID, as the gateway gave it on authenticating.</summary>
+        /// <summary>
+        /// Gets the session's ID, as the gateway gave it on authenticating.
+        /// </summary>
         public string SessionId { get; private set; }
 
-        /// <summary>Gets when <c>start_session</c> was sent, or <see langword="null"/> before.</summary>
+        /// <summary>
+        /// Gets when <c>start_session</c> was sent, or <see langword="null"/> before.
+        /// </summary>
         public DateTimeOffset? StartedAt { get; private set; }
 
-        /// <summary>Gets when a record, heartbeats included, was last read, or when the session started before any was; <see langword="null"/> before it started.</summary>
+        /// <summary>
+        /// Gets when a record, heartbeats included, was last read, or when the session started before any was; <see langword="null"/> before it started.
+        /// </summary>
         public DateTimeOffset? LastHeardAt { get; private set; }
 
-        /// <summary>Gets when the session was closed, by a failure or by the client, or <see langword="null"/> while it is open.</summary>
+        /// <summary>
+        /// Gets when the session was closed, by a failure or by the client, or <see langword="null"/> while it is open.
+        /// </summary>
         public DateTimeOffset? ClosedAt { get; private set; }
 
-        /// <summary>Gets whether the session has started, so its records can be read.</summary>
+        /// <summary>
+        /// Gets whether the session has started, so its records can be read.
+        /// </summary>
         public bool IsStarted => this.decoder != null;
 
-        /// <summary>Gets whether the gateway sent an error that ends a session, which connecting again would only bring back.</summary>
+        /// <summary>
+        /// Gets whether the gateway sent an error that ends a session, which connecting again would only bring back.
+        /// </summary>
         public bool EndedByError => this.fatalError != null || (this.unclassifiedError != null && !this.recordsFollowedError);
 
-        /// <summary>Gets or sets whether the session's subscriptions replay the gap since the session before it, so a refused replay is the client's to handle.</summary>
+        /// <summary>
+        /// Gets or sets whether the session's subscriptions replay the gap since the session before it, so a refused replay is the client's to handle.
+        /// </summary>
         public bool ReplaysGap { get; set; }
 
-        /// <summary>Gets the schemas subscribed on this session, those unsubscribed since included: records of theirs may still come.</summary>
+        /// <summary>
+        /// Gets the schemas subscribed on this session, those unsubscribed since included: records of theirs may still come.
+        /// </summary>
         public HashSet<string> SubscribedSchemas { get; } = new HashSet<string>(StringComparer.Ordinal);
 
         /// <summary>
@@ -145,7 +163,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Starts the session: sends <c>start_session</c> and makes the decoder of what the gateway then sends.</summary>
+        /// <summary>
+        /// Starts the session: sends <c>start_session</c> and makes the decoder of what the gateway then sends.
+        /// </summary>
         /// <param name="mbp1RecordsAreTbbo">Whether tbbo is subscribed, whose records come with mbp-1's type</param>
         /// <param name="cancellationToken">Cancels the sending</param>
         public async Task StartAsync(bool mbp1RecordsAreTbbo, CancellationToken cancellationToken)
@@ -164,7 +184,9 @@ namespace Databento.CSharpApiClient.Live
             };
         }
 
-        /// <summary>Has the records of mbp-1's type read as tbbo from now on, for a tbbo subscription made after the start; before it, <see cref="StartAsync"/> says so.</summary>
+        /// <summary>
+        /// Has the records of mbp-1's type read as tbbo from now on, for a tbbo subscription made after the start; before it, <see cref="StartAsync"/> says so.
+        /// </summary>
         public void ReadMbp1RecordsAsTbbo()
         {
             if(this.IsStarted)
@@ -173,13 +195,17 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Reads the metadata the gateway sends on the start, before the records.</summary>
+        /// <summary>
+        /// Reads the metadata the gateway sends on the start, before the records.
+        /// </summary>
         public Task<DbnMetadata> ReadMetadataAsync(CancellationToken cancellationToken)
         {
             return this.ReadGuardedAsync(token => this.decoder.ReadMetadataAsync(token), cancellationToken);
         }
 
-        /// <summary>Marks an enumeration of the records as under way, which <see cref="Close"/> then leaves the decoder to.</summary>
+        /// <summary>
+        /// Marks an enumeration of the records as under way, which <see cref="Close"/> then leaves the decoder to.
+        /// </summary>
         public void BeginReading()
         {
             lock(this.stateLock)
@@ -188,7 +214,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Ends the enumeration, whose reads are over, and disposes the decoder a <see cref="Close"/> on another thread left to it. Calling it again does nothing.</summary>
+        /// <summary>
+        /// Ends the enumeration, whose reads are over, and disposes the decoder a <see cref="Close"/> on another thread left to it. Calling it again does nothing.
+        /// </summary>
         public void EndReading()
         {
             bool shouldDisposeDecoder;
@@ -240,14 +268,18 @@ namespace Databento.CSharpApiClient.Live
             return record;
         }
 
-        /// <summary>Sends a control line, its newline added; the session must be open.</summary>
+        /// <summary>
+        /// Sends a control line, its newline added; the session must be open.
+        /// </summary>
         public Task SendLineAsync(string line, CancellationToken cancellationToken)
         {
             this.ThrowIfNotOpen();
             return this.WriteToConnectionAsync(line, cancellationToken);
         }
 
-        /// <summary>Throws unless the session is connected and still open.</summary>
+        /// <summary>
+        /// Throws unless the session is connected and still open.
+        /// </summary>
         public void ThrowIfNotOpen()
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, typeof(DatabentoLiveClient));
@@ -265,7 +297,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Closes the session for good, as the client is disposed: what fails on it from now on throws <see cref="ObjectDisposedException"/>.</summary>
+        /// <summary>
+        /// Closes the session for good, as the client is disposed: what fails on it from now on throws <see cref="ObjectDisposedException"/>.
+        /// </summary>
         public void Dispose()
         {
             this.isDisposed = true;
@@ -300,7 +334,9 @@ namespace Databento.CSharpApiClient.Live
             this.recordStream?.Dispose();
         }
 
-        /// <summary>The reply to the gateway's challenge: the SHA-256 of <c>{challenge}|{api key}</c> in lower-case hex, then <c>-</c> and the key's last 5 characters.</summary>
+        /// <summary>
+        /// The reply to the gateway's challenge: the SHA-256 of <c>{challenge}|{api key}</c> in lower-case hex, then <c>-</c> and the key's last 5 characters.
+        /// </summary>
         internal static string CramReply(string challenge, string apiKey)
         {
             byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(challenge + "|" + apiKey));
@@ -379,7 +415,9 @@ namespace Databento.CSharpApiClient.Live
             return request.ToString();
         }
 
-        /// <summary>A control message's <c>|</c>-joined <c>key=value</c> pairs; a pair's value is what follows its first <c>=</c>.</summary>
+        /// <summary>
+        /// A control message's <c>|</c>-joined <c>key=value</c> pairs; a pair's value is what follows its first <c>=</c>.
+        /// </summary>
         private static Dictionary<string, string> ParseControlLine(string line)
         {
             Dictionary<string, string> fields = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -395,7 +433,9 @@ namespace Databento.CSharpApiClient.Live
             return fields;
         }
 
-        /// <summary>Keeps an error that ends the session, or may: one whose code is unset, or unknown to the client, is told by whether the session goes on after it.</summary>
+        /// <summary>
+        /// Keeps an error that ends the session, or may: one whose code is unset, or unknown to the client, is told by whether the session goes on after it.
+        /// </summary>
         private void KeepError(ErrorRecordDbn error)
         {
             if(this.HasUnsubscribed && error.Code == LiveErrorCode.InvalidSubscription)
@@ -516,7 +556,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Runs a read of the session's stream that returns a task, as the metadata's does, with the failures mapped as for the records.</summary>
+        /// <summary>
+        /// Runs a read of the session's stream that returns a task, as the metadata's does, with the failures mapped as for the records.
+        /// </summary>
         private async Task<T> ReadGuardedAsync<T>(Func<CancellationToken, Task<T>> readAsync, CancellationToken cancellationToken)
         {
             return await this.ReadGuardedAsync(token => new ValueTask<T>(readAsync(token)), cancellationToken).ConfigureAwait(false);

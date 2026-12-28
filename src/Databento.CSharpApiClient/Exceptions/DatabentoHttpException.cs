@@ -9,10 +9,14 @@ namespace Databento.CSharpApiClient.Exceptions
     /// </summary>
     public sealed class DatabentoHttpException : Exception
     {
-        /// <summary>HTTP status code returned by the API (e.g. 400, 403, 422, 429, 500).</summary>
+        /// <summary>
+        /// HTTP status code returned by the API (e.g. 400, 403, 422, 429, 500).
+        /// </summary>
         public int StatusCode { get; }
 
-        /// <summary>Raw response body, truncated to 512 characters when very long.</summary>
+        /// <summary>
+        /// Raw response body, truncated to 512 characters when very long.
+        /// </summary>
         public string ResponseBody { get; }
 
         /// <summary>

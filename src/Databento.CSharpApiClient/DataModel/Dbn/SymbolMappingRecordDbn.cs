@@ -19,16 +19,24 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private const int V1SymbolBytes = 22;
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.SymbolMapping"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.SymbolMapping"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher of the mapped instrument.</summary>
+        /// <summary>
+        /// Publisher of the mapped instrument.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier the mapping is for.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier the mapping is for.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp of the record, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp of the record, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
         /// <summary>
@@ -37,7 +45,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public DbnSType? STypeIn { get; set; }
 
-        /// <summary>The symbol as the subscription named it, such as <c>ES.FUT</c>.</summary>
+        /// <summary>
+        /// The symbol as the subscription named it, such as <c>ES.FUT</c>.
+        /// </summary>
         public string STypeInSymbol { get; set; }
 
         /// <summary>
@@ -46,13 +56,19 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public DbnSType? STypeOut { get; set; }
 
-        /// <summary>The symbol the instrument maps to, such as the contract's raw symbol <c>ESZ6</c>.</summary>
+        /// <summary>
+        /// The symbol the instrument maps to, such as the contract's raw symbol <c>ESZ6</c>.
+        /// </summary>
         public string STypeOutSymbol { get; set; }
 
-        /// <summary>Start of the mapping's validity, in UTC; <see langword="null"/> when unset.</summary>
+        /// <summary>
+        /// Start of the mapping's validity, in UTC; <see langword="null"/> when unset.
+        /// </summary>
         public DateTime? StartUtc { get; set; }
 
-        /// <summary>End of the mapping's validity, in UTC; <see langword="null"/> when it has none, as the live gateway sends it (DBN's undefined timestamp).</summary>
+        /// <summary>
+        /// End of the mapping's validity, in UTC; <see langword="null"/> when it has none, as the live gateway sends it (DBN's undefined timestamp).
+        /// </summary>
         public DateTime? EndUtc { get; set; }
 
         /// <summary>
@@ -70,7 +86,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static SymbolMappingRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

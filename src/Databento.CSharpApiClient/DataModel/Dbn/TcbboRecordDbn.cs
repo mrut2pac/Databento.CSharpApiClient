@@ -11,40 +11,64 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN TCBBO record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Tcbbo"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Tcbbo"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this message.</summary>
+        /// <summary>
+        /// Publisher that sourced this message.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Trade price (display-scaled).</summary>
+        /// <summary>
+        /// Trade price (display-scaled).
+        /// </summary>
         public double Price { get; set; }
 
-        /// <summary>Trade quantity in lots.</summary>
+        /// <summary>
+        /// Trade quantity in lots.
+        /// </summary>
         public uint Size { get; set; }
 
-        /// <summary>Order-book action (typically Trade).</summary>
+        /// <summary>
+        /// Order-book action (typically Trade).
+        /// </summary>
         public OrderBookAction Action { get; set; }
 
-        /// <summary>Aggressor side of the trade.</summary>
+        /// <summary>
+        /// Aggressor side of the trade.
+        /// </summary>
         public TradeAggressor Side { get; set; }
 
-        /// <summary>Message info flags.</summary>
+        /// <summary>
+        /// Message info flags.
+        /// </summary>
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Nanosecond latency delta from venue receipt to gateway receipt.</summary>
+        /// <summary>
+        /// Nanosecond latency delta from venue receipt to gateway receipt.
+        /// </summary>
         public int TsInDelta { get; set; }
 
-        /// <summary>Consolidated NBBO level immediately preceding the trade.</summary>
+        /// <summary>
+        /// Consolidated NBBO level immediately preceding the trade.
+        /// </summary>
         public CbboLevelDbn Level { get; set; }
 
         /// <summary>
@@ -64,7 +88,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static TcbboRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

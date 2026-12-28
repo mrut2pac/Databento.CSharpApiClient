@@ -7,23 +7,33 @@ namespace Databento.CSharpApiClient.DataModel.Batch
     /// </summary>
     public sealed class BatchFile
     {
-        /// <summary>Output file name (e.g. <c>"data.dbn.zst"</c>).</summary>
+        /// <summary>
+        /// Output file name (e.g. <c>"data.dbn.zst"</c>).
+        /// </summary>
         [JsonPropertyName("filename")]
         public string Filename { get; set; }
 
-        /// <summary>File size in bytes.</summary>
+        /// <summary>
+        /// File size in bytes.
+        /// </summary>
         [JsonPropertyName("size")]
         public long Size { get; set; }
 
-        /// <summary>Integrity hash, e.g. <c>"sha256:abc123..."</c>.</summary>
+        /// <summary>
+        /// Integrity hash, e.g. <c>"sha256:abc123..."</c>.
+        /// </summary>
         [JsonPropertyName("hash")]
         public string Hash { get; set; }
 
-        /// <summary>The file's download URLs, by protocol.</summary>
+        /// <summary>
+        /// The file's download URLs, by protocol.
+        /// </summary>
         [JsonPropertyName("urls")]
         public BatchFileUrls Urls { get; set; }
 
-        /// <summary>HTTPS download URL, from <see cref="Urls"/>. Use with <see cref="DatabentoHistoricalJsonClient.DownloadBatchFileAsync"/>.</summary>
+        /// <summary>
+        /// HTTPS download URL, from <see cref="Urls"/>. Use with <see cref="DatabentoHistoricalJsonClient.DownloadBatchFileAsync"/>.
+        /// </summary>
         [JsonIgnore]
         public string HttpsUrl
         {
@@ -31,7 +41,9 @@ namespace Databento.CSharpApiClient.DataModel.Batch
             set => this.httpsUrl = value;
         }
 
-        /// <summary>FTP download URL (alternative delivery path), from <see cref="Urls"/>.</summary>
+        /// <summary>
+        /// FTP download URL (alternative delivery path), from <see cref="Urls"/>.
+        /// </summary>
         [JsonIgnore]
         public string FtpUrl
         {

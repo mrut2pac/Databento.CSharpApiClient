@@ -29,10 +29,14 @@ namespace Databento.CSharpApiClient.IntegrationTests
             ["DatasetCondition.dataset"] = "not sent; the client fills it in from the request",
         };
 
-        /// <summary>Definition keys only the DBN v1 layout sends (e.g. OPRA.PILLAR, XNAS.ITCH).</summary>
+        /// <summary>
+        /// Definition keys only the DBN v1 layout sends (e.g. OPRA.PILLAR, XNAS.ITCH).
+        /// </summary>
         private static readonly string[] DefinitionV1Only = { "trading_reference_price", "trading_reference_date", "md_security_trading_status", "settl_price_type" };
 
-        /// <summary>Definition keys only the DBN v3 layout sends (e.g. GLBX.MDP3); a v3 record is the one with <c>leg_count</c>.</summary>
+        /// <summary>
+        /// Definition keys only the DBN v3 layout sends (e.g. GLBX.MDP3); a v3 record is the one with <c>leg_count</c>.
+        /// </summary>
         private static readonly string[] DefinitionV3Only =
         {
             "leg_count", "leg_index", "leg_instrument_id", "leg_raw_symbol", "leg_instrument_class", "leg_side", "leg_price", "leg_delta",
@@ -76,7 +80,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             ["batch.list_files"] = typeof(BatchFile),
         };
 
-        /// <summary>Endpoints whose responses are plain values (strings, numbers) with no model to check.</summary>
+        /// <summary>
+        /// Endpoints whose responses are plain values (strings, numbers) with no model to check.
+        /// </summary>
         private static readonly HashSet<string> UnmodeledEndpoints = new HashSet<string>(StringComparer.Ordinal)
         {
             "metadata.list_datasets",
@@ -88,20 +94,26 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
         private static readonly string[] ApiEndpointPrefixes = { "metadata.", "timeseries.", "symbology.", "batch." };
 
-        /// <summary>Mapped keys one endpoint doesn't send, though another endpoint answering with the same model does.</summary>
+        /// <summary>
+        /// Mapped keys one endpoint doesn't send, though another endpoint answering with the same model does.
+        /// </summary>
         private static readonly Dictionary<string, string[]> AbsentByEndpoint = new Dictionary<string, string[]>
         {
             // a job just submitted has no progress yet; batch.get_job_details sends it
             ["batch.submit_job"] = new[] { "progress" },
         };
 
-        /// <summary>Endpoints that return a summary of each object: their keys must be mapped, but most mapped keys don't arrive.</summary>
+        /// <summary>
+        /// Endpoints that return a summary of each object: their keys must be mapped, but most mapped keys don't arrive.
+        /// </summary>
         private static readonly HashSet<string> SummaryEndpoints = new HashSet<string>(StringComparer.Ordinal)
         {
             "batch.list_jobs",
         };
 
-        /// <summary>Returns every mismatch between the captured response and its model; empty when they agree.</summary>
+        /// <summary>
+        /// Returns every mismatch between the captured response and its model; empty when they agree.
+        /// </summary>
         /// <param name="response">A response captured by <see cref="CapturingHttpTransport"/>.</param>
         public static IReadOnlyList<string> Check(CapturedResponse response)
         {

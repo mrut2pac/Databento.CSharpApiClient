@@ -17,7 +17,9 @@ namespace Databento.CSharpApiClient.Transport
         private readonly TimeSpan readTimeout;
         private readonly TimeProvider timeProvider;
 
-        /// <summary>Initializes the content that reads <paramref name="responseContent"/> with a timeout.</summary>
+        /// <summary>
+        /// Initializes the content that reads <paramref name="responseContent"/> with a timeout.
+        /// </summary>
         /// <param name="responseContent">The response's own content</param>
         /// <param name="readTimeout">The longest one read of the body may wait</param>
         /// <param name="timeProvider">The clock the wait is measured on</param>

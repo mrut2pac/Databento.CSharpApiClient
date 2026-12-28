@@ -186,7 +186,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             Assert.True(records.OfType<SystemRecordDbn>().Count(system => system.IsHeartbeat) >= 2, "Heartbeats come every 5 seconds on a quiet zstd session.");
         }
 
-        /// <summary>Where the gateway's acknowledgment of an unsubscribe request is among the records, or -1.</summary>
+        /// <summary>
+        /// Where the gateway's acknowledgment of an unsubscribe request is among the records, or -1.
+        /// </summary>
         private static int AcknowledgedAt(List<IRecord> records)
         {
             return records.FindIndex(r => r is SystemRecordDbn system && system.Code == LiveSystemCode.UnsubscribeAck);

@@ -20,7 +20,9 @@ namespace Databento.CSharpApiClient
     /// </summary>
     public static class JsonRecordReader
     {
-        /// <summary>Reads the consolidated BBO records (<c>cbbo-1s</c>, <c>cbbo-1m</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the consolidated BBO records (<c>cbbo-1s</c>, <c>cbbo-1m</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -31,7 +33,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Cbbo, (CbboRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadCbboAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadCbboAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<CbboRecordJson> ReadCbbo(Stream jsonStream)
@@ -39,7 +43,9 @@ namespace Databento.CSharpApiClient
             return ReadCbboAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the trade records (<c>trades</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the trade records (<c>trades</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -50,7 +56,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Trades, (TradeRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadTradesAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadTradesAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<TradeRecordJson> ReadTrades(Stream jsonStream)
@@ -58,7 +66,9 @@ namespace Databento.CSharpApiClient
             return ReadTradesAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the MBP-1 records (<c>mbp-1</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the MBP-1 records (<c>mbp-1</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -69,7 +79,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Mbp1, (Mbp1RecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadMbp1Async(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadMbp1Async(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<Mbp1RecordJson> ReadMbp1(Stream jsonStream)
@@ -77,7 +89,9 @@ namespace Databento.CSharpApiClient
             return ReadMbp1Async(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the MBO records (<c>mbo</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the MBO records (<c>mbo</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -88,7 +102,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Mbo, (MboRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadMboAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadMboAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<MboRecordJson> ReadMbo(Stream jsonStream)
@@ -96,7 +112,9 @@ namespace Databento.CSharpApiClient
             return ReadMboAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the MBP-10 records (<c>mbp-10</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the MBP-10 records (<c>mbp-10</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -107,7 +125,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Mbp10, (Mbp10RecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadMbp10Async(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadMbp10Async(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<Mbp10RecordJson> ReadMbp10(Stream jsonStream)
@@ -115,7 +135,9 @@ namespace Databento.CSharpApiClient
             return ReadMbp10Async(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the TBBO records (<c>tbbo</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the TBBO records (<c>tbbo</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -126,7 +148,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Tbbo, (TbboRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadTbboAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadTbboAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<TbboRecordJson> ReadTbbo(Stream jsonStream)
@@ -134,7 +158,9 @@ namespace Databento.CSharpApiClient
             return ReadTbboAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the BBO records (<c>bbo-1s</c>, <c>bbo-1m</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the BBO records (<c>bbo-1s</c>, <c>bbo-1m</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -145,7 +171,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Bbo, (BboRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadBboAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadBboAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<BboRecordJson> ReadBbo(Stream jsonStream)
@@ -153,7 +181,9 @@ namespace Databento.CSharpApiClient
             return ReadBboAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the TCBBO records (<c>tcbbo</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the TCBBO records (<c>tcbbo</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -164,7 +194,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Tcbbo, (TcbboRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadTcbboAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadTcbboAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<TcbboRecordJson> ReadTcbbo(Stream jsonStream)
@@ -172,7 +204,9 @@ namespace Databento.CSharpApiClient
             return ReadTcbboAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the CMBP-1 records (<c>cmbp-1</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the CMBP-1 records (<c>cmbp-1</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -183,7 +217,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Cmbp1, (Cmbp1RecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadCmbp1Async(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadCmbp1Async(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<Cmbp1RecordJson> ReadCmbp1(Stream jsonStream)
@@ -191,7 +227,9 @@ namespace Databento.CSharpApiClient
             return ReadCmbp1Async(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the OHLCV bars of any interval (<c>ohlcv-1s</c>, <c>-1m</c>, <c>-1h</c>, <c>-1d</c>, <c>-eod</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the OHLCV bars of any interval (<c>ohlcv-1s</c>, <c>-1m</c>, <c>-1h</c>, <c>-1d</c>, <c>-eod</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -202,7 +240,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Ohlcv, (OhlcvRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadOhlcvAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadOhlcvAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<OhlcvRecordJson> ReadOhlcv(Stream jsonStream)
@@ -210,7 +250,9 @@ namespace Databento.CSharpApiClient
             return ReadOhlcvAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the statistics records (<c>statistics</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the statistics records (<c>statistics</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -221,7 +263,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Statistics, (StatisticsRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadStatisticsAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadStatisticsAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<StatisticsRecordJson> ReadStatistics(Stream jsonStream)
@@ -229,7 +273,9 @@ namespace Databento.CSharpApiClient
             return ReadStatisticsAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the instrument definition records (<c>definition</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the instrument definition records (<c>definition</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -240,7 +286,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Definitions, (DefinitionRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadDefinitionsAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadDefinitionsAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<DefinitionRecordJson> ReadDefinitions(Stream jsonStream)
@@ -248,7 +296,9 @@ namespace Databento.CSharpApiClient
             return ReadDefinitionsAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the status records (<c>status</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the status records (<c>status</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -259,7 +309,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Status, (StatusRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadStatusAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadStatusAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<StatusRecordJson> ReadStatus(Stream jsonStream)
@@ -267,7 +319,9 @@ namespace Databento.CSharpApiClient
             return ReadStatusAsync(jsonStream).ToBlockingEnumerable();
         }
 
-        /// <summary>Reads the imbalance records (<c>imbalance</c>) of JSON data as they are read.</summary>
+        /// <summary>
+        /// Reads the imbalance records (<c>imbalance</c>) of JSON data as they are read.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <param name="cancellationToken">Token to stop reading.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
@@ -278,7 +332,9 @@ namespace Databento.CSharpApiClient
             return ReadAsync(jsonStream, DbnRecordLayouts.Imbalance, (ImbalanceRecordJson record) => record.Header, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReadImbalanceAsync(Stream, CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReadImbalanceAsync(Stream, CancellationToken)"/>.
+        /// </summary>
         /// <param name="jsonStream">JSON data, one record per line, positioned at its start; left open.</param>
         /// <exception cref="ArgumentNullException"><paramref name="jsonStream"/> is <see langword="null"/>.</exception>
         public static IEnumerable<ImbalanceRecordJson> ReadImbalance(Stream jsonStream)

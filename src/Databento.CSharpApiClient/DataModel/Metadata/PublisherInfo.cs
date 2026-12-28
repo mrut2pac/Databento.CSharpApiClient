@@ -7,19 +7,27 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
     /// </summary>
     public sealed class PublisherInfo
     {
-        /// <summary>Numeric publisher identifier used in record headers.</summary>
+        /// <summary>
+        /// Numeric publisher identifier used in record headers.
+        /// </summary>
         [JsonPropertyName("publisher_id")]
         public ushort PublisherId { get; set; }
 
-        /// <summary>Dataset this publisher belongs to (e.g. <c>"XNAS.ITCH"</c>).</summary>
+        /// <summary>
+        /// Dataset this publisher belongs to (e.g. <c>"XNAS.ITCH"</c>).
+        /// </summary>
         [JsonPropertyName("dataset")]
         public string Dataset { get; set; }
 
-        /// <summary>Venue/exchange MIC code (e.g. <c>"XNAS"</c>).</summary>
+        /// <summary>
+        /// Venue/exchange MIC code (e.g. <c>"XNAS"</c>).
+        /// </summary>
         [JsonPropertyName("venue")]
         public string Venue { get; set; }
 
-        /// <summary>Human-readable description of the publisher.</summary>
+        /// <summary>
+        /// Human-readable description of the publisher.
+        /// </summary>
         [JsonPropertyName("description")]
         public string Description { get; set; }
     }

@@ -19,49 +19,69 @@ namespace Databento.CSharpApiClient
         // Metadata
         // ================================================================
 
-        /// <summary>Returns all dataset identifiers available to the authenticated account.</summary>
+        /// <summary>
+        /// Returns all dataset identifiers available to the authenticated account.
+        /// </summary>
         /// <param name="cancellationToken">Cancellation token.</param>
         public Task<string[]> ListDatasetsAsync(CancellationToken cancellationToken = default)
             => this.GetJsonArrayAsync<string>("metadata.list_datasets", cancellationToken);
 
-        /// <summary>Returns all dataset identifiers available to the authenticated account.</summary>
+        /// <summary>
+        /// Returns all dataset identifiers available to the authenticated account.
+        /// </summary>
         public string[] ListDatasets() => this.ListDatasetsAsync().GetAwaiter().GetResult();
 
-        /// <summary>Returns the schema identifiers supported by <paramref name="dataset"/>.</summary>
+        /// <summary>
+        /// Returns the schema identifiers supported by <paramref name="dataset"/>.
+        /// </summary>
         /// <param name="dataset">The dataset identifier (e.g. <c>"XNAS.ITCH"</c>).</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public Task<string[]> ListSchemasAsync(string dataset, CancellationToken cancellationToken = default)
             => this.GetJsonArrayAsync<string>("metadata.list_schemas?dataset=" + Uri.EscapeDataString(dataset), cancellationToken);
 
-        /// <summary>Returns the schema identifiers supported by <paramref name="dataset"/>.</summary>
+        /// <summary>
+        /// Returns the schema identifiers supported by <paramref name="dataset"/>.
+        /// </summary>
         /// <param name="dataset">The dataset identifier (e.g. <c>"XNAS.ITCH"</c>).</param>
         public string[] ListSchemas(string dataset) => this.ListSchemasAsync(dataset).GetAwaiter().GetResult();
 
-        /// <summary>Returns metadata for all publishers available in the Databento network.</summary>
+        /// <summary>
+        /// Returns metadata for all publishers available in the Databento network.
+        /// </summary>
         /// <param name="cancellationToken">Cancellation token.</param>
         public Task<PublisherInfo[]> ListPublishersAsync(CancellationToken cancellationToken = default)
             => this.GetJsonArrayAsync<PublisherInfo>("metadata.list_publishers", cancellationToken);
 
-        /// <summary>Returns metadata for all publishers available in the Databento network.</summary>
+        /// <summary>
+        /// Returns metadata for all publishers available in the Databento network.
+        /// </summary>
         public PublisherInfo[] ListPublishers() => this.ListPublishersAsync().GetAwaiter().GetResult();
 
-        /// <summary>Returns the field names and types available for <paramref name="schema"/>.</summary>
+        /// <summary>
+        /// Returns the field names and types available for <paramref name="schema"/>.
+        /// </summary>
         /// <param name="schema">Schema identifier (e.g. <c>"trades"</c>).</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public Task<FieldInfo[]> ListFieldsAsync(string schema, CancellationToken cancellationToken = default)
             => this.GetJsonArrayAsync<FieldInfo>("metadata.list_fields?schema=" + Uri.EscapeDataString(schema) + "&encoding=json", cancellationToken);
 
-        /// <summary>Returns the field names and types available for <paramref name="schema"/>.</summary>
+        /// <summary>
+        /// Returns the field names and types available for <paramref name="schema"/>.
+        /// </summary>
         /// <param name="schema">Schema identifier (e.g. <c>"trades"</c>).</param>
         public FieldInfo[] ListFields(string schema) => this.ListFieldsAsync(schema).GetAwaiter().GetResult();
 
-        /// <summary>Returns per-schema unit prices for <paramref name="dataset"/>.</summary>
+        /// <summary>
+        /// Returns per-schema unit prices for <paramref name="dataset"/>.
+        /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public Task<UnitPriceInfo[]> ListUnitPricesAsync(string dataset, CancellationToken cancellationToken = default)
             => this.GetJsonArrayAsync<UnitPriceInfo>("metadata.list_unit_prices?dataset=" + Uri.EscapeDataString(dataset), cancellationToken);
 
-        /// <summary>Returns per-schema unit prices for <paramref name="dataset"/>.</summary>
+        /// <summary>
+        /// Returns per-schema unit prices for <paramref name="dataset"/>.
+        /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         public UnitPriceInfo[] ListUnitPrices(string dataset) => this.ListUnitPricesAsync(dataset).GetAwaiter().GetResult();
 
@@ -100,7 +120,9 @@ namespace Databento.CSharpApiClient
         public DatasetCondition GetDatasetCondition(string dataset, string date = null)
             => this.GetDatasetConditionAsync(dataset, date).GetAwaiter().GetResult();
 
-        /// <summary>Returns the available date range for <paramref name="dataset"/>.</summary>
+        /// <summary>
+        /// Returns the available date range for <paramref name="dataset"/>.
+        /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public async Task<DateRange> GetDatasetRangeAsync(string dataset, CancellationToken cancellationToken = default)
@@ -110,7 +132,9 @@ namespace Databento.CSharpApiClient
             return JsonSerializer.Deserialize<DateRange>(json, RecordDeserializeOptions);
         }
 
-        /// <summary>Returns the available date range for <paramref name="dataset"/>.</summary>
+        /// <summary>
+        /// Returns the available date range for <paramref name="dataset"/>.
+        /// </summary>
         /// <param name="dataset">The dataset identifier.</param>
         public DateRange GetDatasetRange(string dataset) => this.GetDatasetRangeAsync(dataset).GetAwaiter().GetResult();
 
@@ -256,7 +280,9 @@ namespace Databento.CSharpApiClient
         // Symbology
         // ================================================================
 
-        /// <summary>Resolves symbols from one symbology type to another for a given date range.</summary>
+        /// <summary>
+        /// Resolves symbols from one symbology type to another for a given date range.
+        /// </summary>
         /// <param name="request">The resolution request parameters.</param>
         /// <param name="cancellationToken">Cancellation token.</param>
         public async Task<SymbologyResolution> ResolveSymbolsAsync(SymbologyRequest request, CancellationToken cancellationToken = default)
@@ -285,7 +311,9 @@ namespace Databento.CSharpApiClient
             return JsonSerializer.Deserialize<SymbologyResolution>(json, RecordDeserializeOptions);
         }
 
-        /// <summary>Resolves symbols from one symbology type to another for a given date range.</summary>
+        /// <summary>
+        /// Resolves symbols from one symbology type to another for a given date range.
+        /// </summary>
         /// <param name="request">The resolution request parameters.</param>
         public SymbologyResolution ResolveSymbols(SymbologyRequest request)
             => this.ResolveSymbolsAsync(request).GetAwaiter().GetResult();

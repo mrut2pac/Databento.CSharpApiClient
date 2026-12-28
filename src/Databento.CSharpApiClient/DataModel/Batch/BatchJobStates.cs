@@ -7,16 +7,24 @@ namespace Databento.CSharpApiClient.DataModel.Batch
     /// </summary>
     public static class BatchJobStates
     {
-        /// <summary>Waiting to be processed.</summary>
+        /// <summary>
+        /// Waiting to be processed.
+        /// </summary>
         public const string Queued = "queued";
 
-        /// <summary>Being processed.</summary>
+        /// <summary>
+        /// Being processed.
+        /// </summary>
         public const string Processing = "processing";
 
-        /// <summary>Processed; its files can be downloaded until <see cref="BatchJob.TsExpiration"/>.</summary>
+        /// <summary>
+        /// Processed; its files can be downloaded until <see cref="BatchJob.TsExpiration"/>.
+        /// </summary>
         public const string Done = "done";
 
-        /// <summary>Its files were deleted.</summary>
+        /// <summary>
+        /// Its files were deleted.
+        /// </summary>
         public const string Expired = "expired";
     }
 }

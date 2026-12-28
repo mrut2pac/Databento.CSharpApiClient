@@ -11,22 +11,34 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN Imbalance record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Imbalance"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Imbalance"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this imbalance message.</summary>
+        /// <summary>
+        /// Publisher that sourced this imbalance message.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Reference price used by the exchange (display-scaled).</summary>
+        /// <summary>
+        /// Reference price used by the exchange (display-scaled).
+        /// </summary>
         public double RefPrice { get; set; }
 
         /// <summary>
@@ -35,55 +47,89 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public DateTime? AuctionTime { get; set; }
 
-        /// <summary>Continuous-book clearing price (display-scaled).</summary>
+        /// <summary>
+        /// Continuous-book clearing price (display-scaled).
+        /// </summary>
         public double ContinuousBookClearingPrice { get; set; }
 
-        /// <summary>Auction interest clearing price (display-scaled).</summary>
+        /// <summary>
+        /// Auction interest clearing price (display-scaled).
+        /// </summary>
         public double AuctionInterestClearingPrice { get; set; }
 
-        /// <summary>SSR filling price (display-scaled).</summary>
+        /// <summary>
+        /// SSR filling price (display-scaled).
+        /// </summary>
         public double SsrFillingPrice { get; set; }
 
-        /// <summary>Indicative match price (display-scaled).</summary>
+        /// <summary>
+        /// Indicative match price (display-scaled).
+        /// </summary>
         public double IndicativeMatchPrice { get; set; }
 
-        /// <summary>Upper price collar (display-scaled).</summary>
+        /// <summary>
+        /// Upper price collar (display-scaled).
+        /// </summary>
         public double UpperCollar { get; set; }
 
-        /// <summary>Lower price collar (display-scaled).</summary>
+        /// <summary>
+        /// Lower price collar (display-scaled).
+        /// </summary>
         public double LowerCollar { get; set; }
 
-        /// <summary>Quantity of paired shares at the indicative match price.</summary>
+        /// <summary>
+        /// Quantity of paired shares at the indicative match price.
+        /// </summary>
         public uint PairedQty { get; set; }
 
-        /// <summary>Total imbalance quantity (all unpaired shares).</summary>
+        /// <summary>
+        /// Total imbalance quantity (all unpaired shares).
+        /// </summary>
         public uint TotalImbalanceQty { get; set; }
 
-        /// <summary>Market-order imbalance quantity.</summary>
+        /// <summary>
+        /// Market-order imbalance quantity.
+        /// </summary>
         public uint MarketImbalanceQty { get; set; }
 
-        /// <summary>Quantity of unpaired shares at the current reference price.</summary>
+        /// <summary>
+        /// Quantity of unpaired shares at the current reference price.
+        /// </summary>
         public uint UnpairedQty { get; set; }
 
-        /// <summary>Auction type code (exchange-defined character).</summary>
+        /// <summary>
+        /// Auction type code (exchange-defined character).
+        /// </summary>
         public char AuctionType { get; set; }
 
-        /// <summary>Side of the imbalance ('B' = buy-side, 'S' = sell-side, 'N' = no imbalance).</summary>
+        /// <summary>
+        /// Side of the imbalance ('B' = buy-side, 'S' = sell-side, 'N' = no imbalance).
+        /// </summary>
         public char Side { get; set; }
 
-        /// <summary>Auction status code.</summary>
+        /// <summary>
+        /// Auction status code.
+        /// </summary>
         public byte AuctionStatus { get; set; }
 
-        /// <summary>Freeze status indicator.</summary>
+        /// <summary>
+        /// Freeze status indicator.
+        /// </summary>
         public byte FreezeStatus { get; set; }
 
-        /// <summary>Number of auction extensions that have occurred.</summary>
+        /// <summary>
+        /// Number of auction extensions that have occurred.
+        /// </summary>
         public byte NumExtensions { get; set; }
 
-        /// <summary>Side of the unpaired quantity at the current reference price.</summary>
+        /// <summary>
+        /// Side of the unpaired quantity at the current reference price.
+        /// </summary>
         public char UnpairedSide { get; set; }
 
-        /// <summary>Significant-imbalance indicator (exchange-defined character).</summary>
+        /// <summary>
+        /// Significant-imbalance indicator (exchange-defined character).
+        /// </summary>
         public char SignificantImbalance { get; set; }
 
         /// <summary>
@@ -103,7 +149,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static ImbalanceRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

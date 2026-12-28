@@ -24,25 +24,39 @@ namespace Databento.CSharpApiClient.UnitTests
         private int writesInFlight;
         private int maxWritesInFlight;
 
-        /// <summary>Gets or sets the most bytes one read returns; 0 for no limit.</summary>
+        /// <summary>
+        /// Gets or sets the most bytes one read returns; 0 for no limit.
+        /// </summary>
         public int MaxReadBytes { get; set; }
 
-        /// <summary>Gets or sets whether writes fail with <see cref="IOException"/>, as on a connection the gateway reset.</summary>
+        /// <summary>
+        /// Gets or sets whether writes fail with <see cref="IOException"/>, as on a connection the gateway reset.
+        /// </summary>
         public bool FailWrites { get; set; }
 
-        /// <summary>Gets or sets the gateway's answer to each line the client writes, called with the line without its newline.</summary>
+        /// <summary>
+        /// Gets or sets the gateway's answer to each line the client writes, called with the line without its newline.
+        /// </summary>
         public Action<string> OnLine { get; set; }
 
-        /// <summary>Gets or sets a wait each write of the client's makes before its bytes arrive, given the text written, so a test can hold a write open while the client is called again.</summary>
+        /// <summary>
+        /// Gets or sets a wait each write of the client's makes before its bytes arrive, given the text written, so a test can hold a write open while the client is called again.
+        /// </summary>
         public Func<string, Task> BeforeWrite { get; set; }
 
-        /// <summary>Gets the most writes of the client's that were in progress at once; a client that sends one request at a time keeps it at 1.</summary>
+        /// <summary>
+        /// Gets the most writes of the client's that were in progress at once; a client that sends one request at a time keeps it at 1.
+        /// </summary>
         public int MaxWritesInFlight => Volatile.Read(ref this.maxWritesInFlight);
 
-        /// <summary>Gets whether the client disposed the stream.</summary>
+        /// <summary>
+        /// Gets whether the client disposed the stream.
+        /// </summary>
         public bool IsDisposed => this.closed.IsCancellationRequested;
 
-        /// <summary>Gets the lines the client wrote, without their newlines.</summary>
+        /// <summary>
+        /// Gets the lines the client wrote, without their newlines.
+        /// </summary>
         public IReadOnlyList<string> Lines
         {
             get
@@ -68,19 +82,25 @@ namespace Databento.CSharpApiClient.UnitTests
             set => throw new NotSupportedException();
         }
 
-        /// <summary>Queues bytes for the client to read.</summary>
+        /// <summary>
+        /// Queues bytes for the client to read.
+        /// </summary>
         public void Send(byte[] sentBytes)
         {
             this.incoming.Writer.TryWrite(sentBytes);
         }
 
-        /// <summary>Queues a control line, its newline added.</summary>
+        /// <summary>
+        /// Queues a control line, its newline added.
+        /// </summary>
         public void SendLine(string line)
         {
             this.Send(Encoding.UTF8.GetBytes(line + "\n"));
         }
 
-        /// <summary>Queues the gateway's greeting and CRAM challenge, and answers the auth line with the given reply.</summary>
+        /// <summary>
+        /// Queues the gateway's greeting and CRAM challenge, and answers the auth line with the given reply.
+        /// </summary>
         public void Handshake(string challenge, string authReply)
         {
             this.SendLine("lsg_version=0.9.4");
@@ -97,7 +117,9 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        /// <summary>Ends the gateway's side: reads return 0 once the queued bytes are read.</summary>
+        /// <summary>
+        /// Ends the gateway's side: reads return 0 once the queued bytes are read.
+        /// </summary>
         public void End()
         {
             this.incoming.Writer.TryComplete();

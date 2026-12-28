@@ -79,7 +79,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             return new DatabentoHistoricalJsonClient(options, transport);
         }
 
-        /// <summary>Creates a JSON client on its own default transport, which the response guard doesn't see.</summary>
+        /// <summary>
+        /// Creates a JSON client on its own default transport, which the response guard doesn't see.
+        /// </summary>
         protected DatabentoHistoricalJsonClient CreateDefaultJsonClient()
             => new DatabentoHistoricalJsonClient(new DatabentoHistoricalOptions { ApiKey = this.ApiKey });
 

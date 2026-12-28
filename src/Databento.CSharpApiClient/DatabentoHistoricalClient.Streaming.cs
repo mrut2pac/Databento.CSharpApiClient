@@ -30,7 +30,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.ConsolidatedBBO1Sec, startUtc, endUtc, DbnRecordLayouts.Cbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<CbboRecordDbn> StreamCbbo1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamCbbo1sAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -50,7 +52,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.ConsolidatedBBO1Sec, startUtc, endUtc, DbnRecordLayouts.Cbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<CbboRecordDbn> StreamCbbo1s(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamCbbo1sAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -70,7 +74,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.ConsolidatedBBO1Min, startUtc, endUtc, DbnRecordLayouts.Cbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<CbboRecordDbn> StreamCbbo1m(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamCbbo1mAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -90,7 +96,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.ConsolidatedBBO1Min, startUtc, endUtc, DbnRecordLayouts.Cbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCbbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<CbboRecordDbn> StreamCbbo1m(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamCbbo1mAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -110,7 +118,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Trades, startUtc, endUtc, DbnRecordLayouts.Trades, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTradesAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<TradeRecordDbn> StreamTrades(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamTradesAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -130,7 +140,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Trades, startUtc, endUtc, DbnRecordLayouts.Trades, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTradesAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<TradeRecordDbn> StreamTrades(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamTradesAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -150,7 +162,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Mbp1, startUtc, endUtc, DbnRecordLayouts.Mbp1, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<Mbp1RecordDbn> StreamMbp1(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamMbp1Async(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -170,7 +184,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Mbp1, startUtc, endUtc, DbnRecordLayouts.Mbp1, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<Mbp1RecordDbn> StreamMbp1(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamMbp1Async(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -190,7 +206,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Mbo, startUtc, endUtc, DbnRecordLayouts.Mbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<MboRecordDbn> StreamMbo(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamMboAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -210,7 +228,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Mbo, startUtc, endUtc, DbnRecordLayouts.Mbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<MboRecordDbn> StreamMbo(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamMboAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -230,7 +250,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Mbp10, startUtc, endUtc, DbnRecordLayouts.Mbp10, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp10Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<Mbp10RecordDbn> StreamMbp10(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamMbp10Async(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -250,7 +272,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Mbp10, startUtc, endUtc, DbnRecordLayouts.Mbp10, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamMbp10Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<Mbp10RecordDbn> StreamMbp10(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamMbp10Async(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -270,7 +294,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Tbbo, startUtc, endUtc, DbnRecordLayouts.Tbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<TbboRecordDbn> StreamTbbo(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamTbboAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -290,7 +316,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Tbbo, startUtc, endUtc, DbnRecordLayouts.Tbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<TbboRecordDbn> StreamTbbo(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamTbboAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -310,7 +338,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Bbo1Sec, startUtc, endUtc, DbnRecordLayouts.Bbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<BboRecordDbn> StreamBbo1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamBbo1sAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -330,7 +360,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Bbo1Sec, startUtc, endUtc, DbnRecordLayouts.Bbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<BboRecordDbn> StreamBbo1s(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamBbo1sAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -350,7 +382,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Bbo1Min, startUtc, endUtc, DbnRecordLayouts.Bbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<BboRecordDbn> StreamBbo1m(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamBbo1mAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -370,7 +404,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Bbo1Min, startUtc, endUtc, DbnRecordLayouts.Bbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamBbo1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<BboRecordDbn> StreamBbo1m(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamBbo1mAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -390,7 +426,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Tcbbo, startUtc, endUtc, DbnRecordLayouts.Tcbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTcbboAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<TcbboRecordDbn> StreamTcbbo(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamTcbboAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -410,7 +448,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Tcbbo, startUtc, endUtc, DbnRecordLayouts.Tcbbo, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamTcbboAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<TcbboRecordDbn> StreamTcbbo(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamTcbboAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -430,7 +470,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Cmbp1, startUtc, endUtc, DbnRecordLayouts.Cmbp1, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCmbp1Async(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<Cmbp1RecordDbn> StreamCmbp1(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamCmbp1Async(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -450,7 +492,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Cmbp1, startUtc, endUtc, DbnRecordLayouts.Cmbp1, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamCmbp1Async(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<Cmbp1RecordDbn> StreamCmbp1(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamCmbp1Async(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -470,7 +514,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Sec, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1s(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1sAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -490,7 +536,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Ohlcv1Sec, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1sAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1s(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1sAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -510,7 +558,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Min, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1m(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1mAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -530,7 +580,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Ohlcv1Min, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1mAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1m(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1mAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -550,7 +602,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Hour, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1h(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1hAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -570,7 +624,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Ohlcv1Hour, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1hAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1h(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1hAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -590,7 +646,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Ohlcv1Day, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1d(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1dAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -610,7 +668,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Ohlcv1Day, startUtc, endUtc, DbnRecordLayouts.Ohlcv, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamOhlcv1dAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<OhlcvRecordDbn> StreamOhlcv1d(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamOhlcv1dAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -630,7 +690,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Statistics, startUtc, endUtc, DbnRecordLayouts.Statistics, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatisticsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<StatisticsRecordDbn> StreamStatistics(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamStatisticsAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -650,7 +712,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Statistics, startUtc, endUtc, DbnRecordLayouts.Statistics, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatisticsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<StatisticsRecordDbn> StreamStatistics(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamStatisticsAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -670,7 +734,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Definition, startUtc, endUtc, DbnRecordLayouts.Definitions, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<DefinitionRecordDbn> StreamDefinitions(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamDefinitionsAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -690,7 +756,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Definition, startUtc, endUtc, DbnRecordLayouts.Definitions, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamDefinitionsAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<DefinitionRecordDbn> StreamDefinitions(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamDefinitionsAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -710,7 +778,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Status, startUtc, endUtc, DbnRecordLayouts.Status, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatusAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<StatusRecordDbn> StreamStatus(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamStatusAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -730,7 +800,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Status, startUtc, endUtc, DbnRecordLayouts.Status, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamStatusAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<StatusRecordDbn> StreamStatus(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamStatusAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();
@@ -750,7 +822,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, new[] { symbol }, Schema.Imbalance, startUtc, endUtc, DbnRecordLayouts.Imbalance, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamImbalanceAsync(string,string,DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<ImbalanceRecordDbn> StreamImbalance(string dataset, string symbol, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamImbalanceAsync(dataset, symbol, startUtc, endUtc).ToBlockingEnumerable();
@@ -770,7 +844,9 @@ namespace Databento.CSharpApiClient
             return this.StreamRecordsAsync(dataset, symbols, Schema.Imbalance, startUtc, endUtc, DbnRecordLayouts.Imbalance, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StreamImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StreamImbalanceAsync(string,IReadOnlyList{string},DateTimeOffset,DateTimeOffset,CancellationToken)"/>.
+        /// </summary>
         public IEnumerable<ImbalanceRecordDbn> StreamImbalance(string dataset, IReadOnlyList<string> symbols, DateTimeOffset startUtc, DateTimeOffset endUtc)
         {
             return this.StreamImbalanceAsync(dataset, symbols, startUtc, endUtc).ToBlockingEnumerable();

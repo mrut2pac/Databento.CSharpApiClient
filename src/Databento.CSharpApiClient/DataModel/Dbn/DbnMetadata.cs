@@ -12,49 +12,79 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class DbnMetadata
     {
-        /// <summary>DBN format version: 1, 2 or 3. The API still serves v1 for some data (e.g. OPRA.PILLAR, XNAS.ITCH) and v3 for other data (e.g. GLBX.MDP3).</summary>
+        /// <summary>
+        /// DBN format version: 1, 2 or 3. The API still serves v1 for some data (e.g. OPRA.PILLAR, XNAS.ITCH) and v3 for other data (e.g. GLBX.MDP3).
+        /// </summary>
         public byte Version { get; set; }
 
-        /// <summary>Dataset identifier embedded in the stream (e.g. <c>"XNAS.ITCH"</c>).</summary>
+        /// <summary>
+        /// Dataset identifier embedded in the stream (e.g. <c>"XNAS.ITCH"</c>).
+        /// </summary>
         public string Dataset { get; set; }
 
-        /// <summary>Schema of the records that follow.</summary>
+        /// <summary>
+        /// Schema of the records that follow.
+        /// </summary>
         public DbnSchema Schema { get; set; }
 
-        /// <summary>Inclusive start of the time range covered by this stream.</summary>
+        /// <summary>
+        /// Inclusive start of the time range covered by this stream.
+        /// </summary>
         public DateTimeOffset Start { get; set; }
 
-        /// <summary>Exclusive end of the time range, or <see langword="null"/> if open-ended.</summary>
+        /// <summary>
+        /// Exclusive end of the time range, or <see langword="null"/> if open-ended.
+        /// </summary>
         public DateTimeOffset? End { get; set; }
 
-        /// <summary>Maximum number of records in the stream, or <see langword="null"/> if unlimited.</summary>
+        /// <summary>
+        /// Maximum number of records in the stream, or <see langword="null"/> if unlimited.
+        /// </summary>
         public ulong? Limit { get; set; }
 
-        /// <summary>Input symbol type used when requesting this stream.</summary>
+        /// <summary>
+        /// Input symbol type used when requesting this stream.
+        /// </summary>
         public DbnSType STypeIn { get; set; }
 
-        /// <summary>Output symbol type used in the symbol mappings.</summary>
+        /// <summary>
+        /// Output symbol type used in the symbol mappings.
+        /// </summary>
         public DbnSType STypeOut { get; set; }
 
-        /// <summary>Whether a <c>ts_out</c> field is appended to each record.</summary>
+        /// <summary>
+        /// Whether a <c>ts_out</c> field is appended to each record.
+        /// </summary>
         public bool TsOut { get; set; }
 
-        /// <summary>Fixed width of symbol C-strings in the mappings section (22 for v1, read from the stream for v2 and v3).</summary>
+        /// <summary>
+        /// Fixed width of symbol C-strings in the mappings section (22 for v1, read from the stream for v2 and v3).
+        /// </summary>
         public ushort SymbolCStrLen { get; set; }
 
-        /// <summary>Raw schema definition bytes (may be empty).</summary>
+        /// <summary>
+        /// Raw schema definition bytes (may be empty).
+        /// </summary>
         public byte[] SchemaDefinition { get; set; }
 
-        /// <summary>Input symbols that were requested.</summary>
+        /// <summary>
+        /// Input symbols that were requested.
+        /// </summary>
         public List<string> Symbols { get; set; } = new List<string>();
 
-        /// <summary>Input symbols that were only partially resolved.</summary>
+        /// <summary>
+        /// Input symbols that were only partially resolved.
+        /// </summary>
         public List<string> Partial { get; set; } = new List<string>();
 
-        /// <summary>Input symbols for which no data was found.</summary>
+        /// <summary>
+        /// Input symbols for which no data was found.
+        /// </summary>
         public List<string> NotFound { get; set; } = new List<string>();
 
-        /// <summary>Symbol mappings from stype_in to stype_out for the stream's time range.</summary>
+        /// <summary>
+        /// Symbol mappings from stype_in to stype_out for the stream's time range.
+        /// </summary>
         public List<DbnSymbolMapping> Mappings { get; set; } = new List<DbnSymbolMapping>();
 
         /// <summary>

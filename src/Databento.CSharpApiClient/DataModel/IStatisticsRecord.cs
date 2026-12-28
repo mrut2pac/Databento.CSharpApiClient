@@ -8,13 +8,19 @@ namespace Databento.CSharpApiClient.DataModel
     /// </summary>
     public interface IStatisticsRecord : IRecord
     {
-        /// <summary>Gets the time Databento received the message, in UTC; <see langword="null"/> when undefined.</summary>
+        /// <summary>
+        /// Gets the time Databento received the message, in UTC; <see langword="null"/> when undefined.
+        /// </summary>
         DateTime? TsReceivedUtc { get; }
 
-        /// <summary>Gets the reference time the statistic applies to, in UTC; <see langword="null"/> when it has none.</summary>
+        /// <summary>
+        /// Gets the reference time the statistic applies to, in UTC; <see langword="null"/> when it has none.
+        /// </summary>
         DateTime? TsRefUtc { get; }
 
-        /// <summary>Gets the statistic's price; <see langword="null"/> for a statistic without one, such as open interest.</summary>
+        /// <summary>
+        /// Gets the statistic's price; <see langword="null"/> for a statistic without one, such as open interest.
+        /// </summary>
         double? Price { get; }
 
         /// <summary>
@@ -23,22 +29,34 @@ namespace Databento.CSharpApiClient.DataModel
         /// </summary>
         long? Quantity { get; }
 
-        /// <summary>Gets the venue's message sequence number.</summary>
+        /// <summary>
+        /// Gets the venue's message sequence number.
+        /// </summary>
         uint Sequence { get; }
 
-        /// <summary>Gets the nanoseconds between the venue sending the message and Databento receiving it.</summary>
+        /// <summary>
+        /// Gets the nanoseconds between the venue sending the message and Databento receiving it.
+        /// </summary>
         int TsInDelta { get; }
 
-        /// <summary>Gets the statistic type, as Databento numbers them (e.g. 9 for open interest).</summary>
+        /// <summary>
+        /// Gets the statistic type, as Databento numbers them (e.g. 9 for open interest).
+        /// </summary>
         ushort StatType { get; }
 
-        /// <summary>Gets the channel the statistic was published on.</summary>
+        /// <summary>
+        /// Gets the channel the statistic was published on.
+        /// </summary>
         ushort ChannelId { get; }
 
-        /// <summary>Gets the update action: 1 adds the statistic, 2 deletes it.</summary>
+        /// <summary>
+        /// Gets the update action: 1 adds the statistic, 2 deletes it.
+        /// </summary>
         byte UpdateAction { get; }
 
-        /// <summary>Gets the statistic's flags.</summary>
+        /// <summary>
+        /// Gets the statistic's flags.
+        /// </summary>
         MessageInfoBits StatFlags { get; }
     }
 }

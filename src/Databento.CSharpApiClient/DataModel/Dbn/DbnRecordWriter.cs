@@ -20,7 +20,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             this.position = 0;
         }
 
-        /// <summary>Writes the 16-byte header, its length byte the record's length in 4-byte words.</summary>
+        /// <summary>
+        /// Writes the 16-byte header, its length byte the record's length in 4-byte words.
+        /// </summary>
         public void Header(RType recordType, ushort publisherId, uint instrumentId, DateTime tsEventUtc)
         {
             this.WriteByte((byte)(this.recordBytes.Length / 4));
@@ -30,7 +32,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             this.WriteUInt64(DbnFieldWriter.Timestamp(tsEventUtc, "ts_event"));
         }
 
-        /// <summary>Moves to an offset of the body, counted from the end of the header, as the decoders' offsets are.</summary>
+        /// <summary>
+        /// Moves to an offset of the body, counted from the end of the header, as the decoders' offsets are.
+        /// </summary>
         public void Seek(int bodyOffset)
         {
             this.position = DbnRecordHeader.SizeBytes + bodyOffset;

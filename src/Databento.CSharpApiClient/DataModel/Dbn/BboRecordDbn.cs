@@ -11,37 +11,59 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     {
         private const string TruncatedMessage = "Truncated DBN BBO record.";
 
-        /// <summary>DBN record-type discriminator (<see cref="RType.Bbo1S"/> or <see cref="RType.Bbo1M"/>).</summary>
+        /// <summary>
+        /// DBN record-type discriminator (<see cref="RType.Bbo1S"/> or <see cref="RType.Bbo1M"/>).
+        /// </summary>
         public RType RecordType { get; set; }
 
-        /// <summary>Publisher that sourced this snapshot.</summary>
+        /// <summary>
+        /// Publisher that sourced this snapshot.
+        /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier.</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier.
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
-        /// <summary>Reference price at the time of the snapshot (display-scaled).</summary>
+        /// <summary>
+        /// Reference price at the time of the snapshot (display-scaled).
+        /// </summary>
         public double Price { get; set; }
 
-        /// <summary>Reference size in lots at the time of the snapshot.</summary>
+        /// <summary>
+        /// Reference size in lots at the time of the snapshot.
+        /// </summary>
         public uint Size { get; set; }
 
-        /// <summary>Side of the reference order.</summary>
+        /// <summary>
+        /// Side of the reference order.
+        /// </summary>
         public TradeAggressor Side { get; set; }
 
-        /// <summary>Message info flags.</summary>
+        /// <summary>
+        /// Message info flags.
+        /// </summary>
         public MessageInfoBits Flags { get; set; }
 
-        /// <summary>Timestamp when the gateway received this message, in UTC.</summary>
+        /// <summary>
+        /// Timestamp when the gateway received this message, in UTC.
+        /// </summary>
         public DateTime TsReceivedUtc { get; set; }
 
-        /// <summary>Venue sequence number for ordering within the same nanosecond.</summary>
+        /// <summary>
+        /// Venue sequence number for ordering within the same nanosecond.
+        /// </summary>
         public uint Sequence { get; set; }
 
-        /// <summary>Best bid and ask price level at the time of the snapshot.</summary>
+        /// <summary>
+        /// Best bid and ask price level at the time of the snapshot.
+        /// </summary>
         public Mbp1LevelDbn Level { get; set; }
 
         /// <summary>
@@ -61,7 +83,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return Read(DbnRecordReader.AfterHeader(header, reader, TruncatedMessage));
         }
 
-        /// <summary>Reads a whole record, its header first, from its bytes in place.</summary>
+        /// <summary>
+        /// Reads a whole record, its header first, from its bytes in place.
+        /// </summary>
         /// <param name="recordBytes">The record's bytes, as many as its length byte gives.</param>
         internal static BboRecordDbn Read(ReadOnlySpan<byte> recordBytes)
         {

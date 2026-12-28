@@ -9,11 +9,15 @@ namespace Databento.CSharpApiClient.DataModel.Json
     /// </summary>
     public class RecordHeaderJson
     {
-        /// <summary>Event timestamp at the venue, in UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, in UTC.
+        /// </summary>
         [JsonPropertyName("ts_event")]
         public DateTime? TsEventUtc { get; set; }
 
-        /// <summary>DBN record type discriminator identifying the message layout.</summary>
+        /// <summary>
+        /// DBN record type discriminator identifying the message layout.
+        /// </summary>
         [JsonPropertyName("rtype")]
         public RType RecordType { get; set; }
 

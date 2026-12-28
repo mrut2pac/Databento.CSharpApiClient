@@ -30,7 +30,9 @@ namespace Databento.CSharpApiClient.Live
         private bool isReading;
         private bool isDisposed;
 
-        /// <summary>Initializes a stream that reads <paramref name="monitoredStream"/> under the watchdog, on the system's clock.</summary>
+        /// <summary>
+        /// Initializes a stream that reads <paramref name="monitoredStream"/> under the watchdog, on the system's clock.
+        /// </summary>
         /// <param name="monitoredStream">The session's stream, which this one disposes</param>
         /// <param name="getTimeout">The longest a read may wait, read at each check</param>
         public SilenceWatchdogStream(Stream monitoredStream, Func<TimeSpan> getTimeout)
@@ -38,7 +40,9 @@ namespace Databento.CSharpApiClient.Live
         {
         }
 
-        /// <summary>Initializes a stream on the given clock, checking at the given interval; the tests use a clock they move and an interval long enough to check themselves.</summary>
+        /// <summary>
+        /// Initializes a stream on the given clock, checking at the given interval; the tests use a clock they move and an interval long enough to check themselves.
+        /// </summary>
         /// <param name="monitoredStream">The session's stream, which this one disposes</param>
         /// <param name="getTimeout">The longest a read may wait, read at each check</param>
         /// <param name="getNowMilliseconds">The clock, in milliseconds</param>
@@ -130,7 +134,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Cancels the pending read if it has waited longer than the timeout; the timer calls it, and the tests call it on their clock.</summary>
+        /// <summary>
+        /// Cancels the pending read if it has waited longer than the timeout; the timer calls it, and the tests call it on their clock.
+        /// </summary>
         internal void CheckSilence()
         {
             lock(this.stateLock)

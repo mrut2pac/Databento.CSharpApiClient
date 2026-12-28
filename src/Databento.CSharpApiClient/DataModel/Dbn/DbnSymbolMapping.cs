@@ -7,10 +7,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
     /// </summary>
     public sealed class DbnSymbolMapping
     {
-        /// <summary>The input (stype_in) symbol string as it appeared in the request.</summary>
+        /// <summary>
+        /// The input (stype_in) symbol string as it appeared in the request.
+        /// </summary>
         public string RawSymbol { get; set; }
 
-        /// <summary>Ordered, non-overlapping date intervals mapping the raw symbol to its output form.</summary>
+        /// <summary>
+        /// Ordered, non-overlapping date intervals mapping the raw symbol to its output form.
+        /// </summary>
         public List<DbnMappingInterval> Intervals { get; set; } = new List<DbnMappingInterval>();
     }
 }

@@ -58,7 +58,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             dbnStream.Flush();
         }
 
-        /// <summary>The encoded bytes not yet written to the stream, starting with the metadata.</summary>
+        /// <summary>
+        /// The encoded bytes not yet written to the stream, starting with the metadata.
+        /// </summary>
         private sealed class Block<TRecord> : IDisposable
         {
             private readonly MemoryStream blockStream = new MemoryStream(BlockBytes + byte.MaxValue * 4);

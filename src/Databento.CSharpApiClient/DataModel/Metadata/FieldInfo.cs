@@ -7,11 +7,15 @@ namespace Databento.CSharpApiClient.DataModel.Metadata
     /// </summary>
     public sealed class FieldInfo
     {
-        /// <summary>Field name as it appears in the serialized output.</summary>
+        /// <summary>
+        /// Field name as it appears in the serialized output.
+        /// </summary>
         [JsonPropertyName("name")]
         public string Name { get; set; }
 
-        /// <summary>Data type of the field (e.g. <c>"int64_t"</c>, <c>"double"</c>, <c>"char[22]"</c>).</summary>
+        /// <summary>
+        /// Data type of the field (e.g. <c>"int64_t"</c>, <c>"double"</c>, <c>"char[22]"</c>).
+        /// </summary>
         [JsonPropertyName("type")]
         public string Type { get; set; }
     }

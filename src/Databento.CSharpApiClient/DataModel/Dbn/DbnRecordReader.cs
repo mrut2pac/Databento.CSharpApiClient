@@ -17,7 +17,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         private int position;
 
-        /// <summary>Reads the header of a whole record, its 16-byte header first, and stands at the start of its body.</summary>
+        /// <summary>
+        /// Reads the header of a whole record, its 16-byte header first, and stands at the start of its body.
+        /// </summary>
         public DbnRecordReader(ReadOnlySpan<byte> recordBytes, string truncatedMessage)
         {
             if(recordBytes.Length < DbnRecordHeader.SizeBytes)
@@ -54,7 +56,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             this.position = 0;
         }
 
-        /// <summary>Gets the record's length in bytes, header included, as its length byte gives it.</summary>
+        /// <summary>
+        /// Gets the record's length in bytes, header included, as its length byte gives it.
+        /// </summary>
         public int RecordLength { get; }
 
         public RType RecordType { get; }
@@ -65,7 +69,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
 
         public DateTime TsEventUtc { get; }
 
-        /// <summary>Gets the body, for the readers that read their fields at fixed offsets.</summary>
+        /// <summary>
+        /// Gets the body, for the readers that read their fields at fixed offsets.
+        /// </summary>
         public readonly ReadOnlySpan<byte> Body => this.body;
 
         /// <summary>
@@ -93,7 +99,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             this.Take(byteCount);
         }
 
-        /// <summary>Reads the next bytes of the body, such as a level, reporting a body too short for them with its own message.</summary>
+        /// <summary>
+        /// Reads the next bytes of the body, such as a level, reporting a body too short for them with its own message.
+        /// </summary>
         public ReadOnlySpan<byte> ReadBytes(int byteCount, string truncatedMessage)
         {
             if(this.body.Length - this.position < byteCount)
@@ -141,26 +149,34 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
             return BinaryPrimitives.ReadInt64LittleEndian(this.Take(8));
         }
 
-        /// <summary>Reads a price in nanos as a double, DBN's undefined price as <see cref="double.NaN"/>.</summary>
+        /// <summary>
+        /// Reads a price in nanos as a double, DBN's undefined price as <see cref="double.NaN"/>.
+        /// </summary>
         public double ReadPrice()
         {
             return Utils.NanoToDouble(this.ReadInt64());
         }
 
-        /// <summary>Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see cref="DateTime.MinValue"/>.</summary>
+        /// <summary>
+        /// Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see cref="DateTime.MinValue"/>.
+        /// </summary>
         public DateTime ReadTimestamp()
         {
             return Utils.FromUnixNs(this.ReadUInt64()).UtcDateTime;
         }
 
-        /// <summary>Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see langword="null"/>.</summary>
+        /// <summary>
+        /// Reads a timestamp in UNIX nanoseconds as a UTC time, 0 and DBN's undefined timestamp as <see langword="null"/>.
+        /// </summary>
         public DateTime? ReadOptionalTimestamp()
         {
             ulong unixNanoseconds = this.ReadUInt64();
             return unixNanoseconds == 0 || unixNanoseconds == DatabentoConstants.UndefinedTimestamp ? (DateTime?)null : Utils.FromUnixNs(unixNanoseconds).UtcDateTime;
         }
 
-        /// <summary>Reads a fixed-width C string: its ASCII text up to the first NUL, or the whole field when it has none.</summary>
+        /// <summary>
+        /// Reads a fixed-width C string: its ASCII text up to the first NUL, or the whole field when it has none.
+        /// </summary>
         public string ReadCString(int width)
         {
             ReadOnlySpan<byte> field = this.Take(width);

@@ -19,7 +19,9 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public int RecordLength { get; set; }
 
-        /// <summary>DBN record-type discriminator; determines the body layout.</summary>
+        /// <summary>
+        /// DBN record-type discriminator; determines the body layout.
+        /// </summary>
         public RType RecordType { get; set; }
 
         /// <summary>
@@ -27,10 +29,14 @@ namespace Databento.CSharpApiClient.DataModel.Dbn
         /// </summary>
         public ushort PublisherId { get; set; }
 
-        /// <summary>Databento numeric instrument identifier (uint32).</summary>
+        /// <summary>
+        /// Databento numeric instrument identifier (uint32).
+        /// </summary>
         public uint InstrumentId { get; set; }
 
-        /// <summary>Event timestamp at the venue, converted to UTC.</summary>
+        /// <summary>
+        /// Event timestamp at the venue, converted to UTC.
+        /// </summary>
         public DateTime TsEventUtc { get; set; }
 
         /// <summary>

@@ -22,7 +22,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             this.httpClient = httpClient;
         }
 
-        /// <summary>The successful JSON responses sent through this transport, in order.</summary>
+        /// <summary>
+        /// The successful JSON responses sent through this transport, in order.
+        /// </summary>
         public IReadOnlyList<CapturedResponse> Responses
         {
             get
@@ -59,6 +61,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
         public void Dispose() => this.httpClient.Dispose();
     }
 
-    /// <summary>One captured response: the absolute request URI, the form body sent with it, the media type and the body returned.</summary>
+    /// <summary>
+    /// One captured response: the absolute request URI, the form body sent with it, the media type and the body returned.
+    /// </summary>
     internal sealed record CapturedResponse(Uri RequestUri, string RequestBody, string ContentType, string Body);
 }

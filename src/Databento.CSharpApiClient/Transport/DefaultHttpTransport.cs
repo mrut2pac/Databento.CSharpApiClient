@@ -24,7 +24,9 @@ namespace Databento.CSharpApiClient.Transport
         {
         }
 
-        /// <summary>Initializes a transport that times the reads of the body on the given clock; the tests use one they move.</summary>
+        /// <summary>
+        /// Initializes a transport that times the reads of the body on the given clock; the tests use one they move.
+        /// </summary>
         /// <param name="httpClient">Configured <see cref="HttpClient"/> with base address and auth headers set.</param>
         /// <param name="timeProvider">The clock</param>
         internal DefaultHttpTransport(HttpClient httpClient, TimeProvider timeProvider)

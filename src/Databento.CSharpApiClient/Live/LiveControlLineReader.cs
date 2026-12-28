@@ -21,14 +21,18 @@ namespace Databento.CSharpApiClient.Live
         private int unreadStart;
         private int unreadEnd;
 
-        /// <summary>Initializes a reader of the stream's control lines; the stream is left open.</summary>
+        /// <summary>
+        /// Initializes a reader of the stream's control lines; the stream is left open.
+        /// </summary>
         /// <param name="connectionStream">The connection to the gateway</param>
         public LiveControlLineReader(Stream connectionStream)
         {
             this.connectionStream = connectionStream;
         }
 
-        /// <summary>Reads the next line, without its <c>\n</c>; <see langword="null"/> when the stream ends before one.</summary>
+        /// <summary>
+        /// Reads the next line, without its <c>\n</c>; <see langword="null"/> when the stream ends before one.
+        /// </summary>
         /// <param name="cancellationToken">Cancels the wait</param>
         /// <exception cref="DatabentoLiveException">The line is longer than any control message, so the gateway is not speaking the protocol.</exception>
         public async Task<string> ReadLineAsync(CancellationToken cancellationToken)
@@ -66,7 +70,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>The stream from after the last line read: the bytes read past it, then the rest of the connection.</summary>
+        /// <summary>
+        /// The stream from after the last line read: the bytes read past it, then the rest of the connection.
+        /// </summary>
         public LiveConnectionReadStream RestOfStream()
         {
             return new LiveConnectionReadStream(this.readBuffer.AsSpan(this.unreadStart, this.unreadEnd - this.unreadStart).ToArray(), this.connectionStream);

@@ -211,14 +211,18 @@ namespace Databento.CSharpApiClient
             return this.Metadata;
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ConnectAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ConnectAsync"/>.
+        /// </summary>
         /// <param name="dataset">Dataset of the session, such as <see cref="Datasets.GlbxMdp3"/>.</param>
         public void Connect(string dataset)
         {
             this.ConnectAsync(dataset).GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="SubscribeAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="SubscribeAsync"/>.
+        /// </summary>
         /// <param name="schema">Schema of the records, such as <see cref="Schema.Trades"/>.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>.</param>
         /// <param name="symbols">Symbols to subscribe to.</param>
@@ -229,7 +233,9 @@ namespace Databento.CSharpApiClient
             return this.SubscribeAsync(schema, stypeIn, symbols, start).GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="SubscribeWithSnapshotAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="SubscribeWithSnapshotAsync"/>.
+        /// </summary>
         /// <param name="schema">Schema of the records: <see cref="Schema.Mbo"/>.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>.</param>
         /// <param name="symbols">Symbols to subscribe to.</param>
@@ -239,7 +245,9 @@ namespace Databento.CSharpApiClient
             return this.SubscribeWithSnapshotAsync(schema, stypeIn, symbols).GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="UnsubscribeAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="UnsubscribeAsync"/>.
+        /// </summary>
         /// <param name="schema">Schema to unsubscribe from.</param>
         /// <param name="stypeIn">Symbology of <paramref name="symbols"/>: raw symbol, instrument ID or parent.</param>
         /// <param name="symbols">Symbols to unsubscribe, or <see cref="DatabentoConstants.AllSymbols"/> alone for every subscription to the schema.</param>
@@ -248,7 +256,9 @@ namespace Databento.CSharpApiClient
             this.UnsubscribeAsync(schema, stypeIn, symbols).GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="StartAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="StartAsync"/>.
+        /// </summary>
         public DbnMetadata Start()
         {
             return this.StartAsync().GetAwaiter().GetResult();

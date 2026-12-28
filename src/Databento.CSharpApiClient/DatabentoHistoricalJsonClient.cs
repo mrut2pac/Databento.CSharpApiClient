@@ -86,7 +86,9 @@ namespace Databento.CSharpApiClient
             return httpClient;
         }
 
-        /// <summary>Releases the underlying HTTP transports (and their <see cref="HttpClient"/>s).</summary>
+        /// <summary>
+        /// Releases the underlying HTTP transports (and their <see cref="HttpClient"/>s).
+        /// </summary>
         public void Dispose()
         {
             if(!ReferenceEquals(this.downloadTransport, this.transport))

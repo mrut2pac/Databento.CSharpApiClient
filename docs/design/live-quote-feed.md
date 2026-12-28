@@ -375,6 +375,9 @@ back 7 days at most, and the gateway keeps bars no longer than that. `TotalsRese
 - The two sessions may stamp a trade with a slightly different `ts_recv`. One right at the cut could then count twice or not at all, so the volume may be a few contracts off until the next reset. It can
   happen once for each subscription and does not grow. This is accepted: comparing the sessions at the cut would add more than it is worth.
 - An error that comes only after the 10 seconds were up would be taken for the next symbol's. The gateway normally answers at once.
+- Exchanges may send test data on Saturdays, which the gateway passes on. The feed cannot tell it from other data, so it shows in the quotes, and in totals that are still `Ready`, until the reset on Sunday
+  evening. The client has no schedule of the restarts either: they differ by dataset, can change, and also come unannounced, so reconnecting has to do in any case. A caller who does not need the weekend
+  disconnects over it.
 - The schemas are those of CME Globex. Options need consolidated ones, such as `cbbo-1s`, and neither options nor equities can be tested without a live license for them, so the first version refuses
   datasets other than `GLBX.MDP3`.
 
@@ -446,7 +449,8 @@ two each with `EveryTrade` and `EveryChange`, next to one subscribed before them
   none for NQ. Of 951 minutes 949 had the same open, high and low, and 938 the same volume too; the others were 1 to 3 contracts off, nearly all in neighboring pairs that cancel out, so a trade at the turn
   of a minute was put on its other side.
 
-Still to check: whether a session stays connected through the weekly restart, on Saturday.
+Not run live: the weekly restart itself, on Saturday at 02:15 Chicago time, when Databento disconnects every client. What the feed then goes through is tested in its parts: attempts that fail, the reconnect, a
+replay from before the restart that is refused, and the reset on Sunday.
 
 ## Testing
 
@@ -467,4 +471,4 @@ the connection. Another subscribes with the last reset before the weekly restart
 2. The base class with the background loop, and `DatabentoLiveQuoteFeed` with `GetQuote`, on the fake gateway: done.
 3. `DatabentoLiveQuoteStream` with the queues: done.
 4. README and CHANGELOG: done.
-5. The live tests: done. Still open is the check above.
+5. The live tests: done.

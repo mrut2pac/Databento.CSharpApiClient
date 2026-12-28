@@ -5,22 +5,34 @@ using Databento.CSharpApiClient.DataModel;
 
 namespace Databento.CSharpApiClient.Live
 {
-    /// <summary>A symbol of a quote feed.</summary>
+    /// <summary>
+    /// A symbol of a quote feed.
+    /// </summary>
     internal sealed class QuoteSymbol
     {
-        /// <summary>Gets the symbol as the caller gave it.</summary>
+        /// <summary>
+        /// Gets the symbol as the caller gave it.
+        /// </summary>
         public string RequestedSymbol { get; init; }
 
-        /// <summary>Gets the symbol as it is sent to the gateway, whose mapping record names it.</summary>
+        /// <summary>
+        /// Gets the symbol as it is sent to the gateway, whose mapping record names it.
+        /// </summary>
         public string SentSymbol { get; init; }
 
-        /// <summary>Gets the symbology of <see cref="SentSymbol"/>: a contract's own symbol or a continuous one.</summary>
+        /// <summary>
+        /// Gets the symbology of <see cref="SentSymbol"/>: a contract's own symbol or a continuous one.
+        /// </summary>
         public string STypeIn { get; init; }
 
-        /// <summary>Gets or sets the contract, or <see langword="null"/> until the gateway has said which it is.</summary>
+        /// <summary>
+        /// Gets or sets the contract, or <see langword="null"/> until the gateway has said which it is.
+        /// </summary>
         public QuoteContract Contract { get; set; }
 
-        /// <summary>Reads a caller's symbol, and tells a continuous one by its form.</summary>
+        /// <summary>
+        /// Reads a caller's symbol, and tells a continuous one by its form.
+        /// </summary>
         /// <exception cref="ArgumentException">The symbol is not one contract's.</exception>
         public static QuoteSymbol Parse(string symbol)
         {

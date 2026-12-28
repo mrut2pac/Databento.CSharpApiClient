@@ -34,7 +34,9 @@ namespace Databento.CSharpApiClient
         {
         }
 
-        /// <summary>Initializes a feed whose sessions open their connection with <paramref name="openConnection"/>, which the tests give fake gateways' streams.</summary>
+        /// <summary>
+        /// Initializes a feed whose sessions open their connection with <paramref name="openConnection"/>, which the tests give fake gateways' streams.
+        /// </summary>
         internal DatabentoLiveQuoteFeed(DatabentoLiveOptions options, QuoteOptions quoteOptions, Func<string, int, CancellationToken, Task<Stream>> openConnection)
             : this(options, quoteOptions, openConnection, new LatestQuotes())
         {

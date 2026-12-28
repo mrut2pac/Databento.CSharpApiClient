@@ -1,6 +1,8 @@
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What quotes a <see cref="DatabentoLiveQuoteStream"/> gives, for every symbol of it, and how many wait for its reader.</summary>
+    /// <summary>
+    /// What quotes a <see cref="DatabentoLiveQuoteStream"/> gives, for every symbol of it, and how many wait for its reader.
+    /// </summary>
     public sealed class QuoteStreamOptions : QuoteOptions
     {
         /// <summary>

@@ -3,12 +3,16 @@ using System.Collections.Concurrent;
 
 namespace Databento.CSharpApiClient.Live
 {
-    /// <summary>The latest quote of each symbol, which any thread may read while the loop replaces it.</summary>
+    /// <summary>
+    /// The latest quote of each symbol, which any thread may read while the loop replaces it.
+    /// </summary>
     internal sealed class LatestQuotes : IQuoteReceiver
     {
         private readonly ConcurrentDictionary<string, Quote> quotes = new ConcurrentDictionary<string, Quote>(StringComparer.Ordinal);
 
-        /// <summary>Gives a symbol's latest quote, if it is subscribed.</summary>
+        /// <summary>
+        /// Gives a symbol's latest quote, if it is subscribed.
+        /// </summary>
         public bool TryGet(string sentSymbol, out Quote quote)
         {
             return this.quotes.TryGetValue(sentSymbol, out quote);

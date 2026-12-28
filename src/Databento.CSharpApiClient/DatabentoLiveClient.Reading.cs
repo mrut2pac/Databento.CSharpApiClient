@@ -105,7 +105,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>The session to read, which must be open and started, and not be read already.</summary>
+        /// <summary>
+        /// The session to read, which must be open and started, and not be read already.
+        /// </summary>
         private LiveSession ThrowIfCannotRead()
         {
             LiveSession currentSession = this.OpenSession();

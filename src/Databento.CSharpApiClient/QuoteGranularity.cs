@@ -1,6 +1,8 @@
 namespace Databento.CSharpApiClient
 {
-    /// <summary>How often a <see cref="DatabentoLiveQuoteFeed"/> or a <see cref="DatabentoLiveQuoteStream"/> has a new quote of a symbol.</summary>
+    /// <summary>
+    /// How often a <see cref="DatabentoLiveQuoteFeed"/> or a <see cref="DatabentoLiveQuoteStream"/> has a new quote of a symbol.
+    /// </summary>
     public enum QuoteGranularity
     {
         /// <summary>
@@ -13,7 +15,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         EveryTrade = 1,
 
-        /// <summary>On every trade and every change of the best bid and ask or their sizes, from the <c>mbp-1</c> schema.</summary>
+        /// <summary>
+        /// On every trade and every change of the best bid and ask or their sizes, from the <c>mbp-1</c> schema.
+        /// </summary>
         EveryChange = 2,
     }
 }

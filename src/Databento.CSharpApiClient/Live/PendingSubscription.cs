@@ -18,7 +18,9 @@ namespace Databento.CSharpApiClient.Live
         private readonly long sentAt = Stopwatch.GetTimestamp();
         private int remainingAnswers;
 
-        /// <summary>Initializes a subscription none of whose answers has come.</summary>
+        /// <summary>
+        /// Initializes a subscription none of whose answers has come.
+        /// </summary>
         /// <param name="names">Symbols, or instrument IDs, as they are sent</param>
         /// <param name="requestCount">Requests sent for each name, one for each schema</param>
         /// <param name="request">The caller's request, or <see langword="null"/> after a reconnect</param>
@@ -29,22 +31,34 @@ namespace Databento.CSharpApiClient.Live
             this.Request = request;
         }
 
-        /// <summary>Gets the caller's request, or <see langword="null"/> after a reconnect.</summary>
+        /// <summary>
+        /// Gets the caller's request, or <see langword="null"/> after a reconnect.
+        /// </summary>
         public QuoteRequest Request { get; }
 
-        /// <summary>Gets whether nothing more is awaited.</summary>
+        /// <summary>
+        /// Gets whether nothing more is awaited.
+        /// </summary>
         public bool IsAnswered => this.remainingMappings.Count == 0 || this.remainingAnswers <= 0;
 
-        /// <summary>Gets the names not mapped yet.</summary>
+        /// <summary>
+        /// Gets the names not mapped yet.
+        /// </summary>
         public IReadOnlyCollection<string> UnmappedNames => this.remainingMappings.Keys;
 
-        /// <summary>Gets the texts of the errors over symbols that came, for people to read.</summary>
+        /// <summary>
+        /// Gets the texts of the errors over symbols that came, for people to read.
+        /// </summary>
         public IReadOnlyList<string> SymbolErrors => this.symbolErrors;
 
-        /// <summary>Gets how long the subscription has waited for its answers.</summary>
+        /// <summary>
+        /// Gets how long the subscription has waited for its answers.
+        /// </summary>
         public TimeSpan Waited => Stopwatch.GetElapsedTime(this.sentAt);
 
-        /// <summary>Counts a mapping record, and says whether it was the last of its name, from which on the name's contract is known.</summary>
+        /// <summary>
+        /// Counts a mapping record, and says whether it was the last of its name, from which on the name's contract is known.
+        /// </summary>
         public bool TakeMapping(SymbolMappingRecordDbn mapping)
         {
             if(mapping.STypeInSymbol == null || !this.remainingMappings.TryGetValue(mapping.STypeInSymbol, out int remainingCount))
@@ -63,14 +77,18 @@ namespace Databento.CSharpApiClient.Live
             return true;
         }
 
-        /// <summary>Counts an error over a symbol, which answers a request, and keeps its text.</summary>
+        /// <summary>
+        /// Counts an error over a symbol, which answers a request, and keeps its text.
+        /// </summary>
         public void TakeSymbolError(string message)
         {
             --this.remainingAnswers;
             this.symbolErrors.Add(message);
         }
 
-        /// <summary>Says that a name was not mapped, with the gateway's own errors, of which any or none may be about it.</summary>
+        /// <summary>
+        /// Says that a name was not mapped, with the gateway's own errors, of which any or none may be about it.
+        /// </summary>
         public static string ErrorMessage(string name, IReadOnlyList<string> symbolErrors)
         {
             string message = "The gateway did not say which contract " + name + " is.";

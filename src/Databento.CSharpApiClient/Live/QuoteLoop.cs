@@ -57,7 +57,9 @@ namespace Databento.CSharpApiClient.Live
         private int reconnectAttempts;
         private DateTimeOffset? lastHeardAt;
 
-        /// <summary>Starts a loop, which waits for its first request.</summary>
+        /// <summary>
+        /// Starts a loop, which waits for its first request.
+        /// </summary>
         /// <param name="ownerName">Name of the feed's class, for the exceptions</param>
         /// <param name="options">Options of the sessions, which the loop does not change</param>
         /// <param name="quoteOptions">What the quotes are to have</param>
@@ -90,44 +92,68 @@ namespace Databento.CSharpApiClient.Live
             _ = Task.Run(this.TakeUntilDisposedAsync);
         }
 
-        /// <summary>Gets or sets what is told of a connection lost or made, on the loop; it must not throw.</summary>
+        /// <summary>
+        /// Gets or sets what is told of a connection lost or made, on the loop; it must not throw.
+        /// </summary>
         public Action<LiveConnectionStatusChangedEventArgs> OnStatusChanged { get; set; }
 
-        /// <summary>Gets or sets what is told of a symbol's fault, on the loop; it must not throw.</summary>
+        /// <summary>
+        /// Gets or sets what is told of a symbol's fault, on the loop; it must not throw.
+        /// </summary>
         public Action<QuoteSubscriptionFaultedEventArgs> OnFaulted { get; set; }
 
-        /// <summary>Gets whether there is a session.</summary>
+        /// <summary>
+        /// Gets whether there is a session.
+        /// </summary>
         public bool IsConnected => this.isConnected;
 
-        /// <summary>Gets whether a lost session is being replaced.</summary>
+        /// <summary>
+        /// Gets whether a lost session is being replaced.
+        /// </summary>
         public bool IsReconnecting => this.isReconnecting;
 
-        /// <summary>Gets whether the feed was disposed.</summary>
+        /// <summary>
+        /// Gets whether the feed was disposed.
+        /// </summary>
         public bool IsDisposed => this.isDisposed;
 
-        /// <summary>Gets the dataset, or <see langword="null"/> before the first connection.</summary>
+        /// <summary>
+        /// Gets the dataset, or <see langword="null"/> before the first connection.
+        /// </summary>
         public string Dataset => this.dataset;
 
-        /// <summary>Gets or sets the clock of the sessions, which the tests replace.</summary>
+        /// <summary>
+        /// Gets or sets the clock of the sessions, which the tests replace.
+        /// </summary>
         internal Func<DateTimeOffset> GetUtcNow { get; set; } = () => DateTimeOffset.UtcNow;
 
-        /// <summary>Gets or sets how long the gateway's answers to a subscription are waited for, which the tests shorten. They normally come at once.</summary>
+        /// <summary>
+        /// Gets or sets how long the gateway's answers to a subscription are waited for, which the tests shorten. They normally come at once.
+        /// </summary>
         internal TimeSpan AnswerTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
-        /// <summary>Gets or sets how long after the first contract that needs one a replay starts, so that symbols subscribed one after another share it.</summary>
+        /// <summary>
+        /// Gets or sets how long after the first contract that needs one a replay starts, so that symbols subscribed one after another share it.
+        /// </summary>
         internal TimeSpan ReplayWait { get; set; } = TimeSpan.FromSeconds(1);
 
-        /// <summary>Gets or sets the wait before an attempt to connect again, which the tests replace.</summary>
+        /// <summary>
+        /// Gets or sets the wait before an attempt to connect again, which the tests replace.
+        /// </summary>
         internal Func<TimeSpan, CancellationToken, Task> DelayAsync { get; set; } = Task.Delay;
 
-        /// <summary>Hands a request to the loop, and waits for its outcome.</summary>
+        /// <summary>
+        /// Hands a request to the loop, and waits for its outcome.
+        /// </summary>
         /// <exception cref="ObjectDisposedException">The feed was disposed.</exception>
         public Task ExecuteAsync(QuoteRequest request)
         {
             return this.requests.Writer.TryWrite(request) ? request.Completion.Task : Task.FromException(new ObjectDisposedException(this.ownerName));
         }
 
-        /// <summary>Ends the loop, which closes the sessions and fails the requests that wait. It does not wait for the loop, and so may be called on it.</summary>
+        /// <summary>
+        /// Ends the loop, which closes the sessions and fails the requests that wait. It does not wait for the loop, and so may be called on it.
+        /// </summary>
         public void Dispose()
         {
             this.isDisposed = true;
@@ -172,7 +198,9 @@ namespace Databento.CSharpApiClient.Live
             this.receiver.End(disposedFailure);
         }
 
-        /// <summary>Takes one thing: a request, a finished replay or a record. If there is none, it waits for the first.</summary>
+        /// <summary>
+        /// Takes one thing: a request, a finished replay or a record. If there is none, it waits for the first.
+        /// </summary>
         private async Task TakeNextAsync()
         {
             if(this.canceledSymbol != null)
@@ -231,7 +259,9 @@ namespace Databento.CSharpApiClient.Live
             return request != null || this.requests.Reader.TryRead(out request);
         }
 
-        /// <summary>The wait for the next request, one task for as long as none comes.</summary>
+        /// <summary>
+        /// The wait for the next request, one task for as long as none comes.
+        /// </summary>
         private Task WaitForRequest()
         {
             if(this.requestWait == null || this.requestWait.IsCompleted)
@@ -242,7 +272,9 @@ namespace Databento.CSharpApiClient.Live
             return this.requestWait;
         }
 
-        /// <summary>How long to wait at most: until a replay is due, or a subscription is given up.</summary>
+        /// <summary>
+        /// How long to wait at most: until a replay is due, or a subscription is given up.
+        /// </summary>
         private TimeSpan? NextWaitLimit()
         {
             TimeSpan? waitLimit = null;
@@ -261,7 +293,9 @@ namespace Databento.CSharpApiClient.Live
             return waitLimit < TimeSpan.FromMilliseconds(1) ? TimeSpan.FromMilliseconds(1) : waitLimit;
         }
 
-        /// <summary>Waits until one of the tasks has ended, however it did, the limit is over or the loop is disposed.</summary>
+        /// <summary>
+        /// Waits until one of the tasks has ended, however it did, the limit is over or the loop is disposed.
+        /// </summary>
         private async Task WaitForAnyAsync(TimeSpan? waitLimit, params Task[] tasks)
         {
             List<Task> awaitedTasks = new List<Task>(tasks.Length + 2) { this.disposeSignal.Task };
@@ -396,7 +430,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Ends a symbol's quotes, and takes its contract off at the gateway if no other symbol has it.</summary>
+        /// <summary>
+        /// Ends a symbol's quotes, and takes its contract off at the gateway if no other symbol has it.
+        /// </summary>
         private async Task RemoveSymbolAsync(QuoteSymbol symbol)
         {
             QuoteContract contract = symbol.Contract;
@@ -438,7 +474,9 @@ namespace Databento.CSharpApiClient.Live
         // Sessions
         // =====================================================================
 
-        /// <summary>Makes a client for one session: the loop reconnects by itself, with a new client, so it can subscribe the contracts its symbols were.</summary>
+        /// <summary>
+        /// Makes a client for one session: the loop reconnects by itself, with a new client, so it can subscribe the contracts its symbols were.
+        /// </summary>
         private DatabentoLiveClient CreateClient()
         {
             DatabentoLiveOptions sessionOptions = this.options.Clone();
@@ -455,7 +493,9 @@ namespace Databento.CSharpApiClient.Live
             return client;
         }
 
-        /// <summary>Connects and starts a session, and subscribes the contracts the feed has.</summary>
+        /// <summary>
+        /// Connects and starts a session, and subscribes the contracts the feed has.
+        /// </summary>
         private async Task OpenSessionAsync(string sessionDataset, CancellationToken cancellationToken)
         {
             QuoteFeedSession newSession = new QuoteFeedSession(this.CreateClient());
@@ -502,7 +542,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Closes the session and its replay, and forgets what came on them. The feed keeps its symbols, and which contracts they are.</summary>
+        /// <summary>
+        /// Closes the session and its replay, and forgets what came on them. The feed keeps its symbols, and which contracts they are.
+        /// </summary>
         private void CloseSession()
         {
             this.isConnected = false;
@@ -518,7 +560,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Tells of a failed session, and opens another if the options say so.</summary>
+        /// <summary>
+        /// Tells of a failed session, and opens another if the options say so.
+        /// </summary>
         private async Task RecoverAsync(Exception failure)
         {
             if(this.session == null)
@@ -744,7 +788,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Gives up the names of the pending subscription that were not mapped: the symbol just subscribed, or contracts that are gone after a reconnect, as when they expired meanwhile.</summary>
+        /// <summary>
+        /// Gives up the names of the pending subscription that were not mapped: the symbol just subscribed, or contracts that are gone after a reconnect, as when they expired meanwhile.
+        /// </summary>
         private void EndPendingSubscription()
         {
             PendingSubscription endedSubscription = this.pendingSubscription;
@@ -782,7 +828,9 @@ namespace Databento.CSharpApiClient.Live
             return new QuoteTotals(this.priceSchedule, this.volumeSchedule, utcTime);
         }
 
-        /// <summary>Starts a replay for the contracts that wait for one, a little after the first of them. One runs at a time, and those that come meanwhile share the next.</summary>
+        /// <summary>
+        /// Starts a replay for the contracts that wait for one, a little after the first of them. One runs at a time, and those that come meanwhile share the next.
+        /// </summary>
         private void StartReplayIfDue()
         {
             if(this.replay != null || !this.replayDueAt.HasValue || Environment.TickCount64 < this.replayDueAt.Value)
@@ -806,7 +854,9 @@ namespace Databento.CSharpApiClient.Live
             this.replay.Start();
         }
 
-        /// <summary>Takes the totals of a replay that is done, or marks them as unavailable.</summary>
+        /// <summary>
+        /// Takes the totals of a replay that is done, or marks them as unavailable.
+        /// </summary>
         private void TakeFinishedReplay()
         {
             if(this.replay == null || !this.replay.Completion.IsCompleted)

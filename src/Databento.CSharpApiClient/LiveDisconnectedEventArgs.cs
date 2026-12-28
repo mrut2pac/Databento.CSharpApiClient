@@ -2,7 +2,9 @@ using System;
 
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What <see cref="DatabentoLiveClient.Disconnected"/> tells of a session that failed.</summary>
+    /// <summary>
+    /// What <see cref="DatabentoLiveClient.Disconnected"/> tells of a session that failed.
+    /// </summary>
     public sealed class LiveDisconnectedEventArgs : EventArgs
     {
         /// <summary>
@@ -18,10 +20,14 @@ namespace Databento.CSharpApiClient
             this.IsReconnecting = isReconnecting;
         }
 
-        /// <summary>Gets what ended the session, which reading throws unless the client reconnects.</summary>
+        /// <summary>
+        /// Gets what ended the session, which reading throws unless the client reconnects.
+        /// </summary>
         public Exception Failure { get; }
 
-        /// <summary>Gets when the session was last heard from, by this machine's clock, or <see langword="null"/> if nothing was read from it.</summary>
+        /// <summary>
+        /// Gets when the session was last heard from, by this machine's clock, or <see langword="null"/> if nothing was read from it.
+        /// </summary>
         public DateTimeOffset? LastHeardAt { get; }
 
         /// <summary>

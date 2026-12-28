@@ -11,7 +11,9 @@ using static Databento.CSharpApiClient.UnitTests.QuoteRecords;
 
 namespace Databento.CSharpApiClient.UnitTests
 {
-    /// <summary>What the quote feed adds to the loop that <see cref="DatabentoLiveQuoteStreamTests"/> cover: the latest quote, whether or not anyone asks for it.</summary>
+    /// <summary>
+    /// What the quote feed adds to the loop that <see cref="DatabentoLiveQuoteStreamTests"/> cover: the latest quote, whether or not anyone asks for it.
+    /// </summary>
     [TestClass]
     public class DatabentoLiveQuoteFeedTests
     {
@@ -160,7 +162,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return new QuoteHarness<DatabentoLiveQuoteFeed>((options, openConnection) => new DatabentoLiveQuoteFeed(options, quoteOptions, openConnection));
         }
 
-        /// <summary>Disposes a harness from a test that is not asynchronous.</summary>
+        /// <summary>
+        /// Disposes a harness from a test that is not asynchronous.
+        /// </summary>
         private sealed class QuoteHarnessScope : IDisposable
         {
             public QuoteHarnessScope(QuoteHarness<DatabentoLiveQuoteFeed> harness)

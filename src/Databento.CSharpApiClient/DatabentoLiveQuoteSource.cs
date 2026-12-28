@@ -19,7 +19,9 @@ namespace Databento.CSharpApiClient
     /// </remarks>
     public abstract class DatabentoLiveQuoteSource : IDisposable, IAsyncDisposable
     {
-        /// <summary>Checks and copies the options, and makes the loop that gives the quotes to the receiver.</summary>
+        /// <summary>
+        /// Checks and copies the options, and makes the loop that gives the quotes to the receiver.
+        /// </summary>
         private protected DatabentoLiveQuoteSource(
             DatabentoLiveOptions options,
             QuoteOptions quoteOptions,
@@ -61,16 +63,24 @@ namespace Databento.CSharpApiClient
         /// </remarks>
         public event EventHandler<QuoteSubscriptionFaultedEventArgs> SubscriptionFaulted;
 
-        /// <summary>Gets whether the feed is connected.</summary>
+        /// <summary>
+        /// Gets whether the feed is connected.
+        /// </summary>
         public LiveConnectionStatus ConnectionStatus => this.Loop.IsConnected ? LiveConnectionStatus.Connected : LiveConnectionStatus.Disconnected;
 
-        /// <summary>Gets the dataset, or <see langword="null"/> before the feed has connected.</summary>
+        /// <summary>
+        /// Gets the dataset, or <see langword="null"/> before the feed has connected.
+        /// </summary>
         public string Dataset => this.Loop.Dataset;
 
-        /// <summary>Gets the background loop.</summary>
+        /// <summary>
+        /// Gets the background loop.
+        /// </summary>
         internal QuoteLoop Loop { get; }
 
-        /// <summary>Connects to the dataset's gateway and starts the session, on which symbols can then be subscribed. Should it fail, it can be called again.</summary>
+        /// <summary>
+        /// Connects to the dataset's gateway and starts the session, on which symbols can then be subscribed. Should it fail, it can be called again.
+        /// </summary>
         /// <param name="dataset">Dataset of the contracts: <see cref="Datasets.GlbxMdp3"/>.</param>
         /// <param name="cancellationToken">Cancels the connection, once it is being made.</param>
         /// <exception cref="ArgumentException">The feed does not serve the dataset.</exception>
@@ -133,7 +143,9 @@ namespace Databento.CSharpApiClient
             return this.ExecuteForSymbolAsync(QuoteRequestType.Subscribe, symbol, cancellationToken);
         }
 
-        /// <summary>Ends a symbol's quotes. Another symbol of the same contract goes on, and the gateway is told once the contract has none left.</summary>
+        /// <summary>
+        /// Ends a symbol's quotes. Another symbol of the same contract goes on, and the gateway is told once the contract has none left.
+        /// </summary>
         /// <param name="symbol">Symbol, as it was subscribed.</param>
         /// <param name="cancellationToken">Ends the wait; the symbol may be unsubscribed all the same.</param>
         /// <exception cref="ArgumentException">The symbol is not one contract's.</exception>
@@ -144,41 +156,53 @@ namespace Databento.CSharpApiClient
             return this.ExecuteForSymbolAsync(QuoteRequestType.Unsubscribe, symbol, cancellationToken);
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ConnectAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ConnectAsync"/>.
+        /// </summary>
         /// <param name="dataset">Dataset of the contracts: <see cref="Datasets.GlbxMdp3"/>.</param>
         public void Connect(string dataset)
         {
             this.ConnectAsync(dataset).GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="ReconnectAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="ReconnectAsync"/>.
+        /// </summary>
         public void Reconnect()
         {
             this.ReconnectAsync().GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="SubscribeQuotesAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="SubscribeQuotesAsync"/>.
+        /// </summary>
         /// <param name="symbol">Symbol of one contract, its own or a continuous one.</param>
         public void SubscribeQuotes(string symbol)
         {
             this.SubscribeQuotesAsync(symbol).GetAwaiter().GetResult();
         }
 
-        /// <summary>Synchronous counterpart of <see cref="UnsubscribeQuotesAsync"/>.</summary>
+        /// <summary>
+        /// Synchronous counterpart of <see cref="UnsubscribeQuotesAsync"/>.
+        /// </summary>
         /// <param name="symbol">Symbol, as it was subscribed.</param>
         public void UnsubscribeQuotes(string symbol)
         {
             this.UnsubscribeQuotesAsync(symbol).GetAwaiter().GetResult();
         }
 
-        /// <summary>Closes the sessions, without waiting until they are closed. Calls in progress end with <see cref="ObjectDisposedException"/>.</summary>
+        /// <summary>
+        /// Closes the sessions, without waiting until they are closed. Calls in progress end with <see cref="ObjectDisposedException"/>.
+        /// </summary>
         public void Dispose()
         {
             this.Loop.Dispose();
             GC.SuppressFinalize(this);
         }
 
-        /// <summary>Closes the sessions, as <see cref="Dispose"/> does.</summary>
+        /// <summary>
+        /// Closes the sessions, as <see cref="Dispose"/> does.
+        /// </summary>
         public ValueTask DisposeAsync()
         {
             this.Dispose();
@@ -195,7 +219,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Calls each handler on the loop. No caller could catch what one throws there, and it must not end the loop, nor keep the next handler from being called.</summary>
+        /// <summary>
+        /// Calls each handler on the loop. No caller could catch what one throws there, and it must not end the loop, nor keep the next handler from being called.
+        /// </summary>
         private void Raise<TEventArgs>(EventHandler<TEventArgs> handlers, TEventArgs eventArgs)
         {
             if(handlers == null)

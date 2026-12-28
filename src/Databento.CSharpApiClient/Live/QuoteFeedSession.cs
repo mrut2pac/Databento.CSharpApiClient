@@ -6,29 +6,39 @@ using Databento.CSharpApiClient.DataModel;
 
 namespace Databento.CSharpApiClient.Live
 {
-    /// <summary>A quote feed's main session: a client of its own, and the read of its records, for a reader that waits for other things too.</summary>
+    /// <summary>
+    /// A quote feed's main session: a client of its own, and the read of its records, for a reader that waits for other things too.
+    /// </summary>
     internal sealed class QuoteFeedSession
     {
         private IAsyncEnumerator<IRecord> recordEnumerator;
         private Task<bool> waitingMove;
 
-        /// <summary>Makes a session of a client that has yet to connect.</summary>
+        /// <summary>
+        /// Makes a session of a client that has yet to connect.
+        /// </summary>
         public QuoteFeedSession(DatabentoLiveClient client)
         {
             this.Client = client;
         }
 
-        /// <summary>Gets the client that holds the session.</summary>
+        /// <summary>
+        /// Gets the client that holds the session.
+        /// </summary>
         public DatabentoLiveClient Client { get; }
 
-        /// <summary>Begins to read, once the session has started, so that whatever fails afterwards is told of by the read.</summary>
+        /// <summary>
+        /// Begins to read, once the session has started, so that whatever fails afterwards is told of by the read.
+        /// </summary>
         public void BeginReading()
         {
             this.recordEnumerator = this.Client.ReadAllAsync().GetAsyncEnumerator();
             this.waitingMove = this.recordEnumerator.MoveNextAsync().AsTask();
         }
 
-        /// <summary>Gives the next record if it has arrived, and throws once the session has failed. If there is none, <see cref="WaitForRecord"/> tells when there is.</summary>
+        /// <summary>
+        /// Gives the next record if it has arrived, and throws once the session has failed. If there is none, <see cref="WaitForRecord"/> tells when there is.
+        /// </summary>
         public bool TryReadRecord(out IRecord record)
         {
             record = null;
@@ -60,13 +70,17 @@ namespace Databento.CSharpApiClient.Live
             return true;
         }
 
-        /// <summary>The wait for the next record, once <see cref="TryReadRecord"/> found none; it fails if the session does.</summary>
+        /// <summary>
+        /// The wait for the next record, once <see cref="TryReadRecord"/> found none; it fails if the session does.
+        /// </summary>
         public Task WaitForRecord()
         {
             return this.waitingMove;
         }
 
-        /// <summary>Closes the session, which ends the read.</summary>
+        /// <summary>
+        /// Closes the session, which ends the read.
+        /// </summary>
         public void Close()
         {
             this.Client.Dispose();

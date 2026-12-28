@@ -2,7 +2,9 @@ using System;
 
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What <see cref="DatabentoLiveQuoteSource.ConnectionStatusChanged"/> tells of a connection lost or made.</summary>
+    /// <summary>
+    /// What <see cref="DatabentoLiveQuoteSource.ConnectionStatusChanged"/> tells of a connection lost or made.
+    /// </summary>
     public sealed class LiveConnectionStatusChangedEventArgs : EventArgs
     {
         /// <summary>
@@ -20,10 +22,14 @@ namespace Databento.CSharpApiClient
             this.IsReconnecting = isReconnecting;
         }
 
-        /// <summary>Gets the new status.</summary>
+        /// <summary>
+        /// Gets the new status.
+        /// </summary>
         public LiveConnectionStatus Status { get; }
 
-        /// <summary>Gets what ended the connection; <see langword="null"/> for <see cref="LiveConnectionStatus.Connected"/>.</summary>
+        /// <summary>
+        /// Gets what ended the connection; <see langword="null"/> for <see cref="LiveConnectionStatus.Connected"/>.
+        /// </summary>
         public Exception Failure { get; }
 
         /// <summary>

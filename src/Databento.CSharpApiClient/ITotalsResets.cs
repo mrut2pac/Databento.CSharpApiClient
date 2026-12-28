@@ -13,14 +13,20 @@ namespace Databento.CSharpApiClient
     /// </remarks>
     public interface ITotalsResets
     {
-        /// <summary>Gets the time zone of the dates and times.</summary>
+        /// <summary>
+        /// Gets the time zone of the dates and times.
+        /// </summary>
         TimeZoneInfo TimeZone { get; }
 
-        /// <summary>Gives the times of a date at which the open, high and low are reset, in any order: whole seconds, and none on a day without a reset, such as a holiday.</summary>
+        /// <summary>
+        /// Gives the times of a date at which the open, high and low are reset, in any order: whole seconds, and none on a day without a reset, such as a holiday.
+        /// </summary>
         /// <param name="date">Date in <see cref="TimeZone"/>.</param>
         IReadOnlyList<TimeOnly> GetPriceResets(DateOnly date);
 
-        /// <summary>Gives the times of a date at which the volume is reset, in any order: whole seconds, and none on a day without a reset, such as a holiday.</summary>
+        /// <summary>
+        /// Gives the times of a date at which the volume is reset, in any order: whole seconds, and none on a day without a reset, such as a holiday.
+        /// </summary>
         /// <param name="date">Date in <see cref="TimeZone"/>.</param>
         IReadOnlyList<TimeOnly> GetVolumeResets(DateOnly date);
     }

@@ -16,7 +16,9 @@ using static Databento.CSharpApiClient.UnitTests.QuoteRecords;
 
 namespace Databento.CSharpApiClient.UnitTests
 {
-    /// <summary>The quote stream, and the loop it shares with the feed, on fake gateways that acknowledge and map as the live one does.</summary>
+    /// <summary>
+    /// The quote stream, and the loop it shares with the feed, on fake gateways that acknowledge and map as the live one does.
+    /// </summary>
     [TestClass]
     public class DatabentoLiveQuoteStreamTests
     {
@@ -1297,7 +1299,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return (time - T0).TotalSeconds;
         }
 
-        /// <summary>CME Globex's resets, until the test says there are no more.</summary>
+        /// <summary>
+        /// CME Globex's resets, until the test says there are no more.
+        /// </summary>
         private sealed class RunningOutResets : ITotalsResets
         {
             public bool HasRunOut { get; set; }

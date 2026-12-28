@@ -29,7 +29,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
 
         public int Port => ((IPEndPoint)this.listener.LocalEndpoint).Port;
 
-        /// <summary>Drops every connection; new ones are passed on again.</summary>
+        /// <summary>
+        /// Drops every connection; new ones are passed on again.
+        /// </summary>
         public void Cut()
         {
             lock(this.connections)

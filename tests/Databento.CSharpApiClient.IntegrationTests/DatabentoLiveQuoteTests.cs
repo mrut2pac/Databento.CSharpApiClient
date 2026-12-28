@@ -158,7 +158,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             return (quote.Open, quote.High, quote.Low, quote.Volume.Value);
         }
 
-        /// <summary>Subscribes the symbol on a stream and reads its quotes until <see cref="ReadFor"/> after its totals came last, or were given up; a missing live license skips the test.</summary>
+        /// <summary>
+        /// Subscribes the symbol on a stream and reads its quotes until <see cref="ReadFor"/> after its totals came last, or were given up; a missing live license skips the test.
+        /// </summary>
         private async Task<List<Quote>> ReadStreamAsync(
             QuoteStreamOptions quoteOptions,
             Action<DatabentoLiveOptions> configureOptions = null,
@@ -243,7 +245,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
             this.output.WriteLine(compared.Count + " quotes compared with " + bars.Count + " bars, " + behind + " a bar behind.");
         }
 
-        /// <summary>Replays a contract's one-second bars on a session of its own, those that start before <paramref name="end"/>.</summary>
+        /// <summary>
+        /// Replays a contract's one-second bars on a session of its own, those that start before <paramref name="end"/>.
+        /// </summary>
         private async Task<List<OhlcvRecordDbn>> ReplayBarsAsync(uint instrumentId, DateTimeOffset start, DateTimeOffset end)
         {
             List<OhlcvRecordDbn> bars = new List<OhlcvRecordDbn>();

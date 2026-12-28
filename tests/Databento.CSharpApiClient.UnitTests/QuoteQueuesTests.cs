@@ -9,7 +9,9 @@ using Databento.CSharpApiClient.Live;
 
 namespace Databento.CSharpApiClient.UnitTests
 {
-    /// <summary>The quotes that wait for a stream's reader: their order, and which are dropped. Every quote is told by its invented last price.</summary>
+    /// <summary>
+    /// The quotes that wait for a stream's reader: their order, and which are dropped. Every quote is told by its invented last price.
+    /// </summary>
     [TestClass]
     public class QuoteQueuesTests
     {

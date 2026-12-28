@@ -9,7 +9,9 @@ using Databento.CSharpApiClient.Live;
 
 namespace Databento.CSharpApiClient.UnitTests
 {
-    /// <summary>When a quote's totals are reset: the ready-made resets over a week, holidays, clock changes, and the totals added up across them. Every price and size is invented.</summary>
+    /// <summary>
+    /// When a quote's totals are reset: the ready-made resets over a week, holidays, clock changes, and the totals added up across them. Every price and size is invented.
+    /// </summary>
     [TestClass]
     public class TotalsResetsTests
     {
@@ -316,7 +318,9 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.AreEqual(volume, totals.Volume);
         }
 
-        /// <summary>Compares the resets of the week from Sunday 2026-12-13; without volume times, the volume's are to be the prices'.</summary>
+        /// <summary>
+        /// Compares the resets of the week from Sunday 2026-12-13; without volume times, the volume's are to be the prices'.
+        /// </summary>
         private static void AssertWeek(ITotalsResets resets, string priceTimes, string volumeTimes)
         {
             Assert.AreEqual(priceTimes, WeekOf(resets.GetPriceResets));
@@ -334,7 +338,9 @@ namespace Databento.CSharpApiClient.UnitTests
                     .Select(date => date.ToString("ddd", CultureInfo.InvariantCulture) + " " + string.Join(" ", getResets(date).Select(time => time.ToString("HH:mm", CultureInfo.InvariantCulture)))));
         }
 
-        /// <summary>A caller's own resets, in Chicago time, the same for the prices and the volume.</summary>
+        /// <summary>
+        /// A caller's own resets, in Chicago time, the same for the prices and the volume.
+        /// </summary>
         private sealed class OwnResets : ITotalsResets
         {
             private readonly Func<DateOnly, IReadOnlyList<TimeOnly>> getResets;

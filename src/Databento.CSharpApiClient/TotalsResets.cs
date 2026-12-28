@@ -16,7 +16,9 @@ namespace Databento.CSharpApiClient
         private readonly DailyReset[] priceResets;
         private readonly DailyReset[] volumeResets;
 
-        /// <summary>Initializes resets in a time zone.</summary>
+        /// <summary>
+        /// Initializes resets in a time zone.
+        /// </summary>
         /// <param name="timeZoneId">Time zone, such as <c>America/New_York</c>, as <see cref="TimeZoneInfo.FindSystemTimeZoneById"/> takes it.</param>
         /// <param name="priceResets">Resets of the open, high and low, at least one.</param>
         /// <param name="volumeResets">Resets of the volume, at least one.</param>
@@ -54,10 +56,14 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public static TotalsResets UsOptions { get; } = new TotalsResets(NewYork, new[] { OnEveningsBefore(20, 15), OnWeekdays(9, 30) }, new[] { OnEveningsBefore(20, 15) });
 
-        /// <summary>Gets the resets of US indices: at 00:00 and 09:30 New York time, Monday to Friday, so values from before the open count in the new day.</summary>
+        /// <summary>
+        /// Gets the resets of US indices: at 00:00 and 09:30 New York time, Monday to Friday, so values from before the open count in the new day.
+        /// </summary>
         public static TotalsResets UsIndices { get; } = Same(NewYork, OnWeekdays(0, 0), OnWeekdays(9, 30));
 
-        /// <summary>Gets the resets of a day in UTC, as Databento's own daily bars have it: all totals at 00:00 every day.</summary>
+        /// <summary>
+        /// Gets the resets of a day in UTC, as Databento's own daily bars have it: all totals at 00:00 every day.
+        /// </summary>
         public static TotalsResets UtcMidnight { get; } = Same("UTC", new DailyReset(TimeOnly.MinValue));
 
         /// <inheritdoc/>
@@ -75,7 +81,9 @@ namespace Databento.CSharpApiClient
             return TimesOn(this.volumeResets, date);
         }
 
-        /// <summary>The resets a feed of a dataset uses unless its caller gives others.</summary>
+        /// <summary>
+        /// The resets a feed of a dataset uses unless its caller gives others.
+        /// </summary>
         internal static ITotalsResets DefaultFor(string dataset)
         {
             switch(dataset)

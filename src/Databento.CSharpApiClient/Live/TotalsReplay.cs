@@ -24,7 +24,9 @@ namespace Databento.CSharpApiClient.Live
         private readonly CancellationTokenSource cancellation = new CancellationTokenSource();
         private readonly Dictionary<uint, ReplayedContract> replayedContracts;
 
-        /// <summary>Initializes a replay for contracts the gateway has mapped.</summary>
+        /// <summary>
+        /// Initializes a replay for contracts the gateway has mapped.
+        /// </summary>
         /// <param name="contracts">Contracts to work the totals out for</param>
         /// <param name="dataset">Dataset of the contracts</param>
         /// <param name="options">Options of the feed, for the attempts</param>
@@ -50,35 +52,49 @@ namespace Databento.CSharpApiClient.Live
             this.replayedContracts = contracts.ToDictionary(contract => contract.InstrumentId, contract => new ReplayedContract(contract.MappedAt.Value, contract.Cut));
         }
 
-        /// <summary>Gets the contracts whose bars are replayed.</summary>
+        /// <summary>
+        /// Gets the contracts whose bars are replayed.
+        /// </summary>
         public IReadOnlyList<QuoteContract> Contracts { get; }
 
-        /// <summary>Gets the work, which does not fail: <see cref="Failure"/> says what went wrong.</summary>
+        /// <summary>
+        /// Gets the work, which does not fail: <see cref="Failure"/> says what went wrong.
+        /// </summary>
         public Task Completion { get; private set; }
 
-        /// <summary>Gets why there are no totals, or <see langword="null"/> if there are.</summary>
+        /// <summary>
+        /// Gets why there are no totals, or <see langword="null"/> if there are.
+        /// </summary>
         public Exception Failure { get; private set; }
 
-        /// <summary>Starts the replay in the background.</summary>
+        /// <summary>
+        /// Starts the replay in the background.
+        /// </summary>
         public void Start()
         {
             // on the thread pool, so adding up a day's bars does not hold up the quotes
             this.Completion = Task.Run(this.ReplayWithRetriesAsync);
         }
 
-        /// <summary>Ends the replay, on the thread pool, so what waits for it does not go on within the caller.</summary>
+        /// <summary>
+        /// Ends the replay, on the thread pool, so what waits for it does not go on within the caller.
+        /// </summary>
         public void Cancel()
         {
             _ = this.cancellation.CancelAsync();
         }
 
-        /// <summary>The contract's totals, or <see langword="null"/> if they could not be worked out.</summary>
+        /// <summary>
+        /// The contract's totals, or <see langword="null"/> if they could not be worked out.
+        /// </summary>
         public QuoteTotals TotalsOf(QuoteContract contract)
         {
             return this.Failure == null ? this.replayedContracts[contract.InstrumentId].Totals : null;
         }
 
-        /// <summary>Why the contract has no totals although the replay went well, or <see langword="null"/>.</summary>
+        /// <summary>
+        /// Why the contract has no totals although the replay went well, or <see langword="null"/>.
+        /// </summary>
         public string ErrorOf(QuoteContract contract)
         {
             return this.replayedContracts[contract.InstrumentId].Error;
@@ -171,7 +187,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Leaves the contracts the gateway did not map without totals: it sent no bars of theirs, which must not pass for a day without trades.</summary>
+        /// <summary>
+        /// Leaves the contracts the gateway did not map without totals: it sent no bars of theirs, which must not pass for a day without trades.
+        /// </summary>
         private void GiveUpUnmapped(List<string> symbolErrors)
         {
             foreach((uint instrumentId, ReplayedContract contract) in this.replayedContracts)
@@ -186,26 +204,38 @@ namespace Databento.CSharpApiClient.Live
 
         private sealed class ReplayedContract
         {
-            /// <summary>Makes a contract from what the replay needs of it.</summary>
+            /// <summary>
+            /// Makes a contract from what the replay needs of it.
+            /// </summary>
             public ReplayedContract(DateTime mappedAt, DateTime cut)
             {
                 this.MappedAt = mappedAt;
                 this.Cut = cut;
             }
 
-            /// <summary>Gets when the contract was mapped on the feed's main session.</summary>
+            /// <summary>
+            /// Gets when the contract was mapped on the feed's main session.
+            /// </summary>
             public DateTime MappedAt { get; }
 
-            /// <summary>Gets the time the replayed bars count up to.</summary>
+            /// <summary>
+            /// Gets the time the replayed bars count up to.
+            /// </summary>
             public DateTime Cut { get; }
 
-            /// <summary>Gets or sets the totals of the replayed bars, or <see langword="null"/> if the gateway did not know the contract.</summary>
+            /// <summary>
+            /// Gets or sets the totals of the replayed bars, or <see langword="null"/> if the gateway did not know the contract.
+            /// </summary>
             public QuoteTotals Totals { get; set; }
 
-            /// <summary>Gets or sets whether the replay's own session has mapped the contract.</summary>
+            /// <summary>
+            /// Gets or sets whether the replay's own session has mapped the contract.
+            /// </summary>
             public bool IsMapped { get; set; }
 
-            /// <summary>Gets or sets why there are no totals, or <see langword="null"/>.</summary>
+            /// <summary>
+            /// Gets or sets why there are no totals, or <see langword="null"/>.
+            /// </summary>
             public string Error { get; set; }
         }
     }

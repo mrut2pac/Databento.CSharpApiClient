@@ -84,7 +84,9 @@ namespace Databento.CSharpApiClient
             options.Compression.ToApiValue(nameof(options));
         }
 
-        /// <summary>A control value goes in a <c>|</c>-joined, line-ended message, so it cannot be empty or hold either.</summary>
+        /// <summary>
+        /// A control value goes in a <c>|</c>-joined, line-ended message, so it cannot be empty or hold either.
+        /// </summary>
         internal static void CheckControlValue(string value, string paramName)
         {
             ArgumentNullException.ThrowIfNull(value, paramName);
@@ -94,7 +96,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>The gateway of a dataset, as Databento's clients derive it: <c>GLBX.MDP3</c> is at <c>glbx-mdp3.lsg.databento.com</c>.</summary>
+        /// <summary>
+        /// The gateway of a dataset, as Databento's clients derive it: <c>GLBX.MDP3</c> is at <c>glbx-mdp3.lsg.databento.com</c>.
+        /// </summary>
         private static string GatewayHostOf(string dataset)
         {
             return dataset.ToLowerInvariant().Replace('.', '-') + ".lsg.databento.com";
@@ -115,7 +119,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Checks what a subscribe or an unsubscribe request says before anything is sent.</summary>
+        /// <summary>
+        /// Checks what a subscribe or an unsubscribe request says before anything is sent.
+        /// </summary>
         private static void CheckRequest(string schema, string stypeIn, IReadOnlyList<string> symbols)
         {
             CheckControlValue(schema, nameof(schema));
@@ -192,7 +198,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Sends a subscription, under the send lock: its checks against the client's other subscriptions, its ID and its requests are one step.</summary>
+        /// <summary>
+        /// Sends a subscription, under the send lock: its checks against the client's other subscriptions, its ID and its requests are one step.
+        /// </summary>
         private async Task<int> SendSubscriptionLockedAsync(
             string schema,
             string stypeIn,
@@ -366,7 +374,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>Which of the symbols to unsubscribe ends a subscription's symbol, or <see langword="null"/> if none does.</summary>
+        /// <summary>
+        /// Which of the symbols to unsubscribe ends a subscription's symbol, or <see langword="null"/> if none does.
+        /// </summary>
         private string RemovingSymbol(LiveSubscription subscription, string symbol, string stypeIn, HashSet<string> requestedSymbols)
         {
             if(string.Equals(subscription.STypeIn, stypeIn, StringComparison.Ordinal))
@@ -391,7 +401,9 @@ namespace Databento.CSharpApiClient
             return resolvedSymbol != null && requestedSymbols.Contains(resolvedSymbol) ? resolvedSymbol : null;
         }
 
-        /// <summary>Makes the list <see cref="ActiveSubscriptions"/> gives, under the send lock.</summary>
+        /// <summary>
+        /// Makes the list <see cref="ActiveSubscriptions"/> gives, under the send lock.
+        /// </summary>
         private void PublishActiveSubscriptions()
         {
             this.activeSubscriptions = Array.AsReadOnly(
@@ -411,7 +423,9 @@ namespace Databento.CSharpApiClient
             return this.subscriptions.Exists(subscription => string.Equals(subscription.Schema, schema, StringComparison.Ordinal));
         }
 
-        /// <summary>Sends a subscription's requests.</summary>
+        /// <summary>
+        /// Sends a subscription's requests.
+        /// </summary>
         private static async Task SendSubscriptionLinesAsync(LiveSession targetSession, LiveSubscription subscription, DateTimeOffset? start, bool requestSnapshot, CancellationToken cancellationToken)
         {
             StringBuilder prefix = new StringBuilder().Append("schema=").Append(subscription.Schema).Append("|stype_in=").Append(subscription.STypeIn);
@@ -426,7 +440,9 @@ namespace Databento.CSharpApiClient
             await SendInChunksAsync(targetSession, prefix.ToString(), subscription.Symbols, requestSnapshot ? "|snapshot=1" : "|snapshot=0", cancellationToken).ConfigureAwait(false);
         }
 
-        /// <summary>Sends a request for the symbols in as many lines as it takes, 500 symbols in each, the last one marked so.</summary>
+        /// <summary>
+        /// Sends a request for the symbols in as many lines as it takes, 500 symbols in each, the last one marked so.
+        /// </summary>
         private static async Task SendInChunksAsync(LiveSession targetSession, string prefix, IReadOnlyList<string> symbols, string suffix, CancellationToken cancellationToken)
         {
             for(int firstSymbolIndex = 0; firstSymbolIndex < symbols.Count; firstSymbolIndex += SymbolsPerRequest)
@@ -443,7 +459,9 @@ namespace Databento.CSharpApiClient
             }
         }
 
-        /// <summary>The client's session, which must be connected and open.</summary>
+        /// <summary>
+        /// The client's session, which must be connected and open.
+        /// </summary>
         private LiveSession OpenSession()
         {
             ObjectDisposedException.ThrowIf(this.isDisposed, this);
@@ -452,7 +470,9 @@ namespace Databento.CSharpApiClient
             return currentSession;
         }
 
-        /// <summary>Makes a session, puts it in the place of the client's last one and connects it, so a <see cref="Dispose"/> meanwhile closes it.</summary>
+        /// <summary>
+        /// Makes a session, puts it in the place of the client's last one and connects it, so a <see cref="Dispose"/> meanwhile closes it.
+        /// </summary>
         private async Task<LiveSession> ConnectSessionAsync(CancellationToken cancellationToken)
         {
             LiveSession newSession;

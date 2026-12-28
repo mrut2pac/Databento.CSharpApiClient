@@ -19,14 +19,18 @@ namespace Databento.CSharpApiClient.Live
         private Exception failure;
         private TaskCompletionSource waitingReader;
 
-        /// <summary>Initializes empty queues.</summary>
+        /// <summary>
+        /// Initializes empty queues.
+        /// </summary>
         /// <param name="maxQuotesPerSymbol">The most quotes of a symbol that wait, or <see langword="null"/> for no limit</param>
         public QuoteQueues(int? maxQuotesPerSymbol)
         {
             this.maxQuotesPerSymbol = maxQuotesPerSymbol;
         }
 
-        /// <summary>Gets how many quotes were dropped from full queues.</summary>
+        /// <summary>
+        /// Gets how many quotes were dropped from full queues.
+        /// </summary>
         public long DroppedCount
         {
             get
@@ -38,7 +42,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Takes the quote that arrived first.</summary>
+        /// <summary>
+        /// Takes the quote that arrived first.
+        /// </summary>
         /// <param name="quote">The quote, or <see langword="null"/> if none waits</param>
         /// <param name="endFailure">If none waits, why none will come, or <see langword="null"/> if one may</param>
         public bool TryTake(out Quote quote, out Exception endFailure)
@@ -62,7 +68,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>Waits, for the one reader, until <see cref="TryTake"/> has something new to tell.</summary>
+        /// <summary>
+        /// Waits, for the one reader, until <see cref="TryTake"/> has something new to tell.
+        /// </summary>
         public Task WaitAsync()
         {
             lock(this.queuesLock)

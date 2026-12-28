@@ -31,7 +31,9 @@ namespace Databento.CSharpApiClient.Exceptions
             this.Reason = reason;
         }
 
-        /// <summary>Why the session failed.</summary>
+        /// <summary>
+        /// Why the session failed.
+        /// </summary>
         public LiveFailureReason Reason { get; }
     }
 }

@@ -1,9 +1,13 @@
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What quotes a <see cref="DatabentoLiveQuoteFeed"/> or a <see cref="DatabentoLiveQuoteStream"/> gives, for every symbol of it.</summary>
+    /// <summary>
+    /// What quotes a <see cref="DatabentoLiveQuoteFeed"/> or a <see cref="DatabentoLiveQuoteStream"/> gives, for every symbol of it.
+    /// </summary>
     public class QuoteOptions
     {
-        /// <summary>Gets or sets how often a symbol's quote comes. Default: <see cref="QuoteGranularity.OneSecond"/>.</summary>
+        /// <summary>
+        /// Gets or sets how often a symbol's quote comes. Default: <see cref="QuoteGranularity.OneSecond"/>.
+        /// </summary>
         public QuoteGranularity Granularity { get; set; } = QuoteGranularity.OneSecond;
 
         /// <summary>
@@ -18,7 +22,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public ITotalsResets TotalsResets { get; set; }
 
-        /// <summary>Copies the options, so the caller's later changes do not reach the feed.</summary>
+        /// <summary>
+        /// Copies the options, so the caller's later changes do not reach the feed.
+        /// </summary>
         internal QuoteOptions Clone()
         {
             return (QuoteOptions)this.MemberwiseClone();

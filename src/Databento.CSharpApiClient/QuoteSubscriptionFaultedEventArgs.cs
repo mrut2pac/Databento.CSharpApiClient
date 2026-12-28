@@ -2,7 +2,9 @@ using System;
 
 namespace Databento.CSharpApiClient
 {
-    /// <summary>What <see cref="DatabentoLiveQuoteSource.SubscriptionFaulted"/> tells of a symbol.</summary>
+    /// <summary>
+    /// What <see cref="DatabentoLiveQuoteSource.SubscriptionFaulted"/> tells of a symbol.
+    /// </summary>
     public sealed class QuoteSubscriptionFaultedEventArgs : EventArgs
     {
         /// <summary>
@@ -20,16 +22,24 @@ namespace Databento.CSharpApiClient
             this.Failure = failure;
         }
 
-        /// <summary>Gets the symbol, as it was subscribed.</summary>
+        /// <summary>
+        /// Gets the symbol, as it was subscribed.
+        /// </summary>
         public string RequestedSymbol { get; }
 
-        /// <summary>Gets what went wrong.</summary>
+        /// <summary>
+        /// Gets what went wrong.
+        /// </summary>
         public QuoteSubscriptionFault Fault { get; }
 
-        /// <summary>Gets the gateway's message, or the failure's.</summary>
+        /// <summary>
+        /// Gets the gateway's message, or the failure's.
+        /// </summary>
         public string Message { get; }
 
-        /// <summary>Gets the exception behind it, or <see langword="null"/> when the gateway only sent a message.</summary>
+        /// <summary>
+        /// Gets the exception behind it, or <see langword="null"/> when the gateway only sent a message.
+        /// </summary>
         public Exception Failure { get; }
     }
 }

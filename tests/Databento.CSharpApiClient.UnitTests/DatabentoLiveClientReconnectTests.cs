@@ -24,7 +24,9 @@ namespace Databento.CSharpApiClient.UnitTests
         private const string Accepted = "success=1|session_id=1766400000";
         private const string StartSession = "start_session";
 
-        /// <summary>When the test's sessions start and its records happen.</summary>
+        /// <summary>
+        /// When the test's sessions start and its records happen.
+        /// </summary>
         private static readonly DateTimeOffset T0 = LiveStreamBuilder.SessionStart;
 
         // =====================================================================
@@ -1763,13 +1765,17 @@ namespace Databento.CSharpApiClient.UnitTests
             return recordBytes;
         }
 
-        /// <summary>The end of a schema's replay, whose text the client must not depend on.</summary>
+        /// <summary>
+        /// The end of a schema's replay, whose text the client must not depend on.
+        /// </summary>
         private static byte[] Finished()
         {
             return LiveStreamBuilder.System(3, LiveSystemCode.ReplayCompleted, "invented");
         }
 
-        /// <summary>The start the client's subscription to the schema was sent with, or <see langword="null"/> if it had none.</summary>
+        /// <summary>
+        /// The start the client's subscription to the schema was sent with, or <see langword="null"/> if it had none.
+        /// </summary>
         private static DateTimeOffset? StartOf(FakeGatewayStream gateway, string schema)
         {
             string line = gateway.Lines.Single(sent => sent.StartsWith("schema=" + schema + "|", StringComparison.Ordinal));
@@ -1777,7 +1783,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return start == null ? null : DateTimeOffset.UnixEpoch.AddTicks(long.Parse(start.Substring("start=".Length), CultureInfo.InvariantCulture) / 100);
         }
 
-        /// <summary>A client whose connections are the test's fake gateways, one after another, on the test's clock; the waits before attempts are kept and not waited out.</summary>
+        /// <summary>
+        /// A client whose connections are the test's fake gateways, one after another, on the test's clock; the waits before attempts are kept and not waited out.
+        /// </summary>
         private sealed class Harness
         {
             private readonly Queue<Func<Stream>> connections = new Queue<Func<Stream>>();
@@ -1813,7 +1821,9 @@ namespace Databento.CSharpApiClient.UnitTests
 
             public List<LiveReconnectedEventArgs> Raised { get; } = new List<LiveReconnectedEventArgs>();
 
-            /// <summary>Adds a connection that authenticates, answers the start with the records, and then ends if <paramref name="endStream"/> is set.</summary>
+            /// <summary>
+            /// Adds a connection that authenticates, answers the start with the records, and then ends if <paramref name="endStream"/> is set.
+            /// </summary>
             public FakeGatewayStream Gateway(bool endStream, params byte[][] records)
             {
                 FakeGatewayStream gateway = this.Refusing(Accepted);
@@ -1833,7 +1843,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 return gateway;
             }
 
-            /// <summary>Adds a connection whose gateway answers the login with the given reply and nothing more.</summary>
+            /// <summary>
+            /// Adds a connection whose gateway answers the login with the given reply and nothing more.
+            /// </summary>
             public FakeGatewayStream Refusing(string reply)
             {
                 FakeGatewayStream gateway = new FakeGatewayStream();
@@ -1842,7 +1854,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 return gateway;
             }
 
-            /// <summary>Adds a connection whose gateway sends nothing at all.</summary>
+            /// <summary>
+            /// Adds a connection whose gateway sends nothing at all.
+            /// </summary>
             public FakeGatewayStream Silent()
             {
                 FakeGatewayStream gateway = new FakeGatewayStream();
@@ -1850,7 +1864,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 return gateway;
             }
 
-            /// <summary>Adds a connection that authenticates and ends on the start, before the metadata.</summary>
+            /// <summary>
+            /// Adds a connection that authenticates and ends on the start, before the metadata.
+            /// </summary>
             public FakeGatewayStream StartedThenDropped()
             {
                 FakeGatewayStream gateway = this.Refusing(Accepted);
@@ -1878,7 +1894,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 await this.Client.StartAsync();
             }
 
-            /// <summary>Reads the given number of records, canceling the read after 5 seconds so a broken test cannot hang.</summary>
+            /// <summary>
+            /// Reads the given number of records, canceling the read after 5 seconds so a broken test cannot hang.
+            /// </summary>
             public async Task<List<IRecord>> ReadAsync(int count, CancellationToken cancellationToken = default)
             {
                 List<IRecord> records = new List<IRecord>();
@@ -1898,7 +1916,9 @@ namespace Databento.CSharpApiClient.UnitTests
                 return records;
             }
 
-            /// <summary>Reads the given number of records and gives the sequences of the trades among them.</summary>
+            /// <summary>
+            /// Reads the given number of records and gives the sequences of the trades among them.
+            /// </summary>
             public async Task<List<uint>> ReadTradesAsync(int count)
             {
                 return (await this.ReadAsync(count)).OfType<TradeRecordDbn>().Select(trade => trade.Sequence).ToList();

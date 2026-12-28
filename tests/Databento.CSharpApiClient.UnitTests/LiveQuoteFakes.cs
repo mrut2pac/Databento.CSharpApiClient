@@ -12,7 +12,9 @@ using Databento.CSharpApiClient.DataModel.Dbn;
 
 namespace Databento.CSharpApiClient.UnitTests
 {
-    /// <summary>Records for the quote tests, at seconds after the session's start. Every price, size and ID is invented, and so are the texts, on which nothing must depend.</summary>
+    /// <summary>
+    /// Records for the quote tests, at seconds after the session's start. Every price, size and ID is invented, and so are the texts, on which nothing must depend.
+    /// </summary>
     internal static class QuoteRecords
     {
         internal const uint Esh7 = 11;
@@ -130,22 +132,34 @@ namespace Databento.CSharpApiClient.UnitTests
 
         public FakeGatewayStream Stream { get; }
 
-        /// <summary>Gets or sets whether the answers to subscriptions wait for <see cref="SendHeldAnswers"/>.</summary>
+        /// <summary>
+        /// Gets or sets whether the answers to subscriptions wait for <see cref="SendHeldAnswers"/>.
+        /// </summary>
         public bool HoldsAnswers { get; set; }
 
-        /// <summary>Gets the symbols, or instrument IDs, the gateway answers with an error.</summary>
+        /// <summary>
+        /// Gets the symbols, or instrument IDs, the gateway answers with an error.
+        /// </summary>
         public HashSet<string> UnknownSymbols { get; } = new HashSet<string> { "ZZZZ9" };
 
-        /// <summary>Gets or sets when the gateway maps its symbols, in seconds after <see cref="QuoteRecords.T0"/>.</summary>
+        /// <summary>
+        /// Gets or sets when the gateway maps its symbols, in seconds after <see cref="QuoteRecords.T0"/>.
+        /// </summary>
         public double MappedAtSeconds { get; set; } = 0.4;
 
-        /// <summary>Gets or sets a schema whose subscriptions are not answered at all.</summary>
+        /// <summary>
+        /// Gets or sets a schema whose subscriptions are not answered at all.
+        /// </summary>
         public string UnansweredSchema { get; set; }
 
-        /// <summary>Gets or sets whether writing to the gateway fails once the session has started.</summary>
+        /// <summary>
+        /// Gets or sets whether writing to the gateway fails once the session has started.
+        /// </summary>
         public bool BreaksOnStart { get; set; }
 
-        /// <summary>Gets or sets whether writing to the gateway fails after its first subscription request.</summary>
+        /// <summary>
+        /// Gets or sets whether writing to the gateway fails after its first subscription request.
+        /// </summary>
         public bool BreaksAfterARequest { get; set; }
 
         public List<string> Unsubscriptions => this.Stream.Lines.Where(line => line.StartsWith("unsubscribe|", StringComparison.Ordinal)).ToList();
@@ -155,7 +169,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return this.Stream.Lines.Where(line => line.StartsWith("schema=" + schema + "|", StringComparison.Ordinal)).ToList();
         }
 
-        /// <summary>Sends records in one piece, after the metadata and the acknowledgments if the session has not started yet.</summary>
+        /// <summary>
+        /// Sends records in one piece, after the metadata and the acknowledgments if the session has not started yet.
+        /// </summary>
         public void Send(params byte[][] records)
         {
             lock(this.sendLock)
@@ -171,7 +187,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>Drops the connection once what was sent has been read, at the earliest when the session starts.</summary>
+        /// <summary>
+        /// Drops the connection once what was sent has been read, at the earliest when the session starts.
+        /// </summary>
         public void End()
         {
             lock(this.sendLock)
@@ -371,7 +389,9 @@ namespace Databento.CSharpApiClient.UnitTests
         }
     }
 
-    /// <summary>A stream on fake gateways, and its one reader.</summary>
+    /// <summary>
+    /// A stream on fake gateways, and its one reader.
+    /// </summary>
     internal sealed class StreamHarness : QuoteHarness<DatabentoLiveQuoteStream>
     {
         private IAsyncEnumerator<Quote> enumerator;
@@ -382,7 +402,9 @@ namespace Databento.CSharpApiClient.UnitTests
         {
         }
 
-        /// <summary>Gives the next quote, or fails after 5 seconds without one.</summary>
+        /// <summary>
+        /// Gives the next quote, or fails after 5 seconds without one.
+        /// </summary>
         public async Task<Quote> NextAsync()
         {
             Assert.IsTrue(await this.Move().WaitAsync(TimeSpan.FromSeconds(5)));
@@ -390,7 +412,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return this.enumerator.Current;
         }
 
-        /// <summary>Checks that what was sent gives no quote; the read goes on with the next one.</summary>
+        /// <summary>
+        /// Checks that what was sent gives no quote; the read goes on with the next one.
+        /// </summary>
         public async Task AssertNoQuoteAsync()
         {
             Task<bool> move = this.Move();

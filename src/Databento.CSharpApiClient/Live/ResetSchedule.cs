@@ -3,23 +3,31 @@ using System.Collections.Generic;
 
 namespace Databento.CSharpApiClient.Live
 {
-    /// <summary>One kind of a caller's resets, the prices' or the volume's, as moments in UTC: which was the last at a time, and which comes next.</summary>
+    /// <summary>
+    /// One kind of a caller's resets, the prices' or the volume's, as moments in UTC: which was the last at a time, and which comes next.
+    /// </summary>
     internal sealed class ResetSchedule
     {
-        /// <summary>How many dates are searched for a reset, back and ahead. A weekend with holidays has fewer without one, and the gateway keeps bars no longer.</summary>
+        /// <summary>
+        /// How many dates are searched for a reset, back and ahead. A weekend with holidays has fewer without one, and the gateway keeps bars no longer.
+        /// </summary>
         internal const int SearchedDays = 7;
 
         private readonly TimeZoneInfo timeZone;
         private readonly Func<DateOnly, IReadOnlyList<TimeOnly>> getResets;
 
-        /// <summary>Makes the schedule of one kind of totals, from the reset times of each date in the time zone.</summary>
+        /// <summary>
+        /// Makes the schedule of one kind of totals, from the reset times of each date in the time zone.
+        /// </summary>
         public ResetSchedule(TimeZoneInfo timeZone, Func<DateOnly, IReadOnlyList<TimeOnly>> getResets)
         {
             this.timeZone = timeZone;
             this.getResets = getResets;
         }
 
-        /// <summary>The last reset at or before a time in UTC, or <see langword="null"/> if there is none in the days before it.</summary>
+        /// <summary>
+        /// The last reset at or before a time in UTC, or <see langword="null"/> if there is none in the days before it.
+        /// </summary>
         public DateTime? LastAt(DateTime utcTime)
         {
             DateOnly localDate = this.LocalDateOf(utcTime);
@@ -43,7 +51,9 @@ namespace Databento.CSharpApiClient.Live
             return null;
         }
 
-        /// <summary>The first reset after a time in UTC, or <see langword="null"/> if there is none in the days after it.</summary>
+        /// <summary>
+        /// The first reset after a time in UTC, or <see langword="null"/> if there is none in the days after it.
+        /// </summary>
         public DateTime? NextAfter(DateTime utcTime)
         {
             DateOnly localDate = this.LocalDateOf(utcTime);
@@ -87,7 +97,9 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        /// <summary>A local time in UTC: the first time after the gap for one the clocks skip, and the first of the two for one that comes twice.</summary>
+        /// <summary>
+        /// A local time in UTC: the first time after the gap for one the clocks skip, and the first of the two for one that comes twice.
+        /// </summary>
         private DateTime ToUtc(DateTime localTime)
         {
             if(this.timeZone.IsInvalidTime(localTime))

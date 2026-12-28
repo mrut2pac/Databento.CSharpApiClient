@@ -14,7 +14,9 @@ namespace Databento.CSharpApiClient.UnitTests
     /// </summary>
     internal static class LiveStreamBuilder
     {
-        /// <summary>An invented session start.</summary>
+        /// <summary>
+        /// An invented session start.
+        /// </summary>
         internal static readonly DateTimeOffset SessionStart = new DateTimeOffset(2026, 3, 2, 14, 30, 0, TimeSpan.Zero);
 
         internal static DbnMetadata Metadata(byte dbnVersion)
@@ -30,7 +32,9 @@ namespace Databento.CSharpApiClient.UnitTests
             };
         }
 
-        /// <summary>The gateway's metadata in the given DBN version, then the records' bytes as they are.</summary>
+        /// <summary>
+        /// The gateway's metadata in the given DBN version, then the records' bytes as they are.
+        /// </summary>
         internal static byte[] Build(byte dbnVersion, params byte[][] records)
         {
             using(MemoryStream dbnStream = new MemoryStream())
@@ -47,7 +51,9 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        /// <summary>A record of the given type and length: its header, then a zeroed body.</summary>
+        /// <summary>
+        /// A record of the given type and length: its header, then a zeroed body.
+        /// </summary>
         internal static byte[] Raw(RType recordType, int length, uint instrumentId)
         {
             byte[] recordBytes = new byte[length];
@@ -59,7 +65,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return recordBytes;
         }
 
-        /// <summary>A trade on the instrument: the 48-byte record with a zeroed body.</summary>
+        /// <summary>
+        /// A trade on the instrument: the 48-byte record with a zeroed body.
+        /// </summary>
         internal static byte[] Trade(uint instrumentId)
         {
             return Raw(RType.Mbp0, 48, instrumentId);
@@ -80,7 +88,9 @@ namespace Databento.CSharpApiClient.UnitTests
             return recordBytes;
         }
 
-        /// <summary>A trade at a time, received a millisecond later unless told otherwise, with a sequence that tells it from the others.</summary>
+        /// <summary>
+        /// A trade at a time, received a millisecond later unless told otherwise, with a sequence that tells it from the others.
+        /// </summary>
         internal static byte[] Trade(uint instrumentId, DateTimeOffset tsEvent, uint sequence, double receivedAfterMilliseconds = 1)
         {
             byte[] recordBytes = Timed(RType.Mbp0, 48, instrumentId, tsEvent, tsEvent.AddMilliseconds(receivedAfterMilliseconds));

@@ -27,7 +27,9 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public static readonly DateTimeOffset ReplayWindowStart = DateTimeOffset.UnixEpoch;
 
-        /// <summary>The latest start nanoseconds since the epoch hold in a <see cref="long"/>, in April 2262.</summary>
+        /// <summary>
+        /// The latest start nanoseconds since the epoch hold in a <see cref="long"/>, in April 2262.
+        /// </summary>
         private static readonly DateTimeOffset LatestStart = DateTimeOffset.UnixEpoch.AddTicks(long.MaxValue / 100);
 
         private const int MinHeartbeatSeconds = 5;
@@ -82,10 +84,14 @@ namespace Databento.CSharpApiClient
             this.SilenceTimeout = (this.options.HeartbeatInterval ?? GatewayHeartbeatInterval) + HeartbeatGrace;
         }
 
-        /// <summary>Gets the dataset of the session, once <see cref="ConnectAsync"/> has been called.</summary>
+        /// <summary>
+        /// Gets the dataset of the session, once <see cref="ConnectAsync"/> has been called.
+        /// </summary>
         public string Dataset { get; private set; }
 
-        /// <summary>Gets the session's ID, as the gateway gave it on authenticating; <see langword="null"/> before, and while a reconnect has not authenticated yet.</summary>
+        /// <summary>
+        /// Gets the session's ID, as the gateway gave it on authenticating; <see langword="null"/> before, and while a reconnect has not authenticated yet.
+        /// </summary>
         public string SessionId => this.session?.SessionId;
 
         /// <summary>
@@ -100,16 +106,24 @@ namespace Databento.CSharpApiClient
         /// </summary>
         public IReadOnlyList<LiveSubscriptionInfo> ActiveSubscriptions => this.activeSubscriptions;
 
-        /// <summary>Gets the client's last session, open or closed, or <see langword="null"/> before it connects; the quote feed asks it how it ended.</summary>
+        /// <summary>
+        /// Gets the client's last session, open or closed, or <see langword="null"/> before it connects; the quote feed asks it how it ended.
+        /// </summary>
         internal LiveSession LastSession => this.session;
 
-        /// <summary>Gets or sets how long reading may find nothing at all before the session is taken as dead: the heartbeat interval and 5 seconds; the tests shorten it.</summary>
+        /// <summary>
+        /// Gets or sets how long reading may find nothing at all before the session is taken as dead: the heartbeat interval and 5 seconds; the tests shorten it.
+        /// </summary>
         internal TimeSpan SilenceTimeout { get; set; }
 
-        /// <summary>Gets or sets the client's clock, which the tests replace.</summary>
+        /// <summary>
+        /// Gets or sets the client's clock, which the tests replace.
+        /// </summary>
         internal Func<DateTimeOffset> GetUtcNow { get; set; } = () => DateTimeOffset.UtcNow;
 
-        /// <summary>Closes the connection. A read in progress ends with <see cref="ObjectDisposedException"/>.</summary>
+        /// <summary>
+        /// Closes the connection. A read in progress ends with <see cref="ObjectDisposedException"/>.
+        /// </summary>
         public void Dispose()
         {
             LiveSession currentSession;
@@ -123,7 +137,9 @@ namespace Databento.CSharpApiClient
             currentSession?.Dispose();
         }
 
-        /// <summary>Closes the connection, as <see cref="Dispose"/> does.</summary>
+        /// <summary>
+        /// Closes the connection, as <see cref="Dispose"/> does.
+        /// </summary>
         public ValueTask DisposeAsync()
         {
             this.Dispose();

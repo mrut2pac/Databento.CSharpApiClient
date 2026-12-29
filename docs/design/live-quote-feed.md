@@ -270,6 +270,8 @@ they are then.
   quotes of its own second have come, but it does say so of the second before. So a heartbeat is as of the second before, and the other schema's end finds none due any more: neither counting them nor
   reading their text is needed.
 - An invented example, with an interval of 5 seconds: CL has a quote at 10:00:00 and then none. The first end of 10:00:06 gives a heartbeat as of 10:00:05, that of 10:00:11 one as of 10:00:10.
+- A new quote that comes before that end puts the heartbeat off, since it is the more current one. So with an interval of 1 second not every second has a quote or a
+  heartbeat, but two in a row never lack one.
 - It would go wrong only should a second's quote come after another schema's end of the next second. In a live check a second's bar and its quote were at most 45 ms apart.
 - Without a session there are no such records, so no heartbeat comes during an outage. A new session starts without a quote, so one from before never comes again.
 - A symbol without a bid, an ask and a last trade gets none. On a closed market the last quote before the close goes on being given: the feed has no calendar, and it still is the latest.

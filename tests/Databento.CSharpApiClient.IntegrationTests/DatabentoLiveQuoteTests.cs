@@ -22,8 +22,8 @@ namespace Databento.CSharpApiClient.IntegrationTests
     {
         private const string Symbol = "ES.v.0";
 
-        // two expirations further, it trades seldom
-        private const string QuietSymbol = "ES.v.2";
+        // its bid and ask change often enough for a first quote to come soon, but not every second
+        private const string QuietSymbol = "CL.v.0";
 
         private static readonly TimeSpan ReadFor = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan TimeLimit = TimeSpan.FromSeconds(120);
@@ -49,7 +49,7 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         [SkippableFact]
-        public async Task Stream_QuoteHeartbeatsOfASecond_GiveEverySymbolExactlyOneQuoteASecond()
+        public async Task Stream_QuoteHeartbeatsOfASecond_FillTheSecondsWithoutAQuote()
         {
             this.SkipIfNoApiKey();
 
@@ -62,12 +62,18 @@ namespace Databento.CSharpApiClient.IntegrationTests
                 List<Quote> symbolQuotes = quotes.Where(quote => quote.RequestedSymbol == symbol && quote.HasQuote).ToList();
                 List<DateTimeOffset> seconds = symbolQuotes.Select(quote => quote.Time).Distinct().ToList();
                 this.output.WriteLine($"{symbol}: {symbolQuotes.Count} quotes in {seconds.Count} seconds, {symbolQuotes.Count(quote => quote.IsHeartbeat)} of them heartbeats");
-                Skip.If(seconds.Count == 0 || lastSecond - firstSecond < TimeSpan.FromSeconds(5), "Too few quotes came, so the market is closed.");
+                Skip.If(
+                    seconds.Count == 0 || lastSecond - firstSecond < TimeSpan.FromSeconds(5),
+                    $"{symbol} has {seconds.Count} seconds with a quote, too few to check: the market is closed, or the contract is too quiet now.");
                 Assert.InRange(lastSecond - seconds.Last(), TimeSpan.Zero, TimeSpan.FromSeconds(2));
 
                 // a quote may come again within its second only to tell that the totals are ready; twice otherwise, a heartbeat came before the second's own
                 Assert.All(symbolQuotes.GroupBy(quote => (quote.Time, quote.TotalsStatus)), sameSecond => Assert.Single(sameSecond));
-                Assert.All(seconds.Zip(seconds.Skip(1)), pair => Assert.Equal(TimeSpan.FromSeconds(1), pair.Second - pair.First));
+
+                // a new quote can come before the heartbeat for the second before it, which then is not needed; before a heartbeat no second is missing
+                Assert.All(
+                    symbolQuotes.DistinctBy(quote => quote.Time).Zip(symbolQuotes.DistinctBy(quote => quote.Time).Skip(1)),
+                    pair => Assert.InRange(pair.Second.Time - pair.First.Time, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(pair.Second.IsHeartbeat ? 1 : 2)));
             }
 
             // a heartbeat's totals can be a second ahead of its time

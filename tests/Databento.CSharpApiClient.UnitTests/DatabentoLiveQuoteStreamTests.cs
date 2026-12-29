@@ -1288,7 +1288,7 @@ namespace Databento.CSharpApiClient.UnitTests
         // =====================================================================
 
         [TestMethod]
-        public async Task QuoteHeartbeats_OfASecond_GiveEverySymbolOneQuoteASecond()
+        public async Task QuoteHeartbeats_OfASecond_FillTheSecondsWithoutAQuote()
         {
             await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { IncludeTotals = false, QuoteHeartbeatInterval = OneSecond });
             QuoteGateway main = harness.AddGateway();
@@ -1336,6 +1336,22 @@ namespace Databento.CSharpApiClient.UnitTests
             await AssertNextAsync(harness, "ESH7", 12, 103);
             await AssertNextAsync(harness, "ESH7", 17, 103, isHeartbeat: true);
             await AssertNextAsync(harness, "ESH7", 22, 103, isHeartbeat: true);
+            await harness.AssertNoQuoteAsync();
+        }
+
+        [TestMethod]
+        public async Task QuoteHeartbeats_NewQuoteComesBeforeTheEndThatWouldGiveOne_GiveNone()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { IncludeTotals = false, QuoteHeartbeatInterval = OneSecond });
+            QuoteGateway main = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+
+            // second 4 has no quote, which only the end of second 5 tells, and the quote of second 5 is there first
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 3), EndOfInterval("bbo-1s", 4));
+            main.Send(Bbo(Esh7, 5, 103, 3, 104, 4, 103, 2), EndOfInterval("bbo-1s", 5));
+            await AssertNextAsync(harness, "ESH7", 3, 101);
+            await AssertNextAsync(harness, "ESH7", 5, 103);
             await harness.AssertNoQuoteAsync();
         }
 

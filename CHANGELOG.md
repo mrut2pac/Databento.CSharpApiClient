@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.2.1] - 2026-12-29
+
 ### Fixed
 - Live quotes work in an application on Windows that runs without ICU, as with `System.Globalization.UseNls`: .NET knows no IANA time zone names there, so `TotalsResets` failed to load and no quote feed could connect. New York and Chicago are now found by their Windows names too.
 
@@ -423,7 +425,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.1...HEAD
+[4.2.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.1...v4.1.0

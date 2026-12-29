@@ -21,7 +21,7 @@
     <!-- NuGet packaging -->
     <IsPackable>true</IsPackable>
     <PackageId>Databento.CSharpApiClient</PackageId>
-    <Version>4.2.0</Version>
+    <Version>4.2.1</Version>
     <Authors>Vardan Tovmasyan</Authors>
     <Description>C# client for the Databento Historical and Live APIs. Covers historical timeseries (DBN binary and JSON, plain or Zstandard-compressed), metadata, batch jobs and symbology, and live sessions with replay and automatic reconnect. No package dependencies on .NET 11, which has Zstandard built in; one, ZstdSharp.Port, on .NET 8.</Description>
     <PackageTags>databento;market-data;trading;options;equities;futures;historical;live;api-client;dbn</PackageTags>
@@ -31,6 +31,11 @@
     <RepositoryUrl>https://github.com/mrut2pac/Databento.CSharpApiClient</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageReleaseNotes>
+v4.2.1 - 2026-12-29
+
+Fixed
+- Live quotes work in an application on Windows that runs without ICU, as with System.Globalization.UseNls: .NET knows no IANA time zone names there, so TotalsResets failed to load and no quote feed could connect. New York and Chicago are now found by their Windows names too.
+
 v4.2.0 - 2026-12-29
 
 Added

@@ -19,7 +19,8 @@ namespace Databento.CSharpApiClient
         /// <summary>
         /// Initializes resets in a time zone.
         /// </summary>
-        /// <param name="timeZoneId">Time zone, such as <c>America/New_York</c>, as <see cref="TimeZoneInfo.FindSystemTimeZoneById"/> takes it.</param>
+        /// <param name="timeZoneId">Time zone, such as <c>America/New_York</c>, as <see cref="TimeZoneInfo.FindSystemTimeZoneById"/> takes it. An application on Windows that runs without ICU, as with
+        /// <c>System.Globalization.UseNls</c>, knows zones by their Windows names only; <c>America/New_York</c> and <c>America/Chicago</c> are found there too.</param>
         /// <param name="priceResets">Resets of the open, high and low, at least one.</param>
         /// <param name="volumeResets">Resets of the volume, at least one.</param>
         /// <exception cref="ArgumentNullException">An argument, or a reset in a list, is <see langword="null"/>.</exception>
@@ -28,7 +29,7 @@ namespace Databento.CSharpApiClient
         public TotalsResets(string timeZoneId, IReadOnlyList<DailyReset> priceResets, IReadOnlyList<DailyReset> volumeResets)
         {
             ArgumentNullException.ThrowIfNull(timeZoneId);
-            this.TimeZone = TimeZoneInfo.FindSystemTimeZoneById(timeZoneId);
+            this.TimeZone = FindTimeZone(timeZoneId, TimeZoneInfo.FindSystemTimeZoneById);
             this.priceResets = CopyOf(priceResets, nameof(priceResets));
             this.volumeResets = CopyOf(volumeResets, nameof(volumeResets));
         }
@@ -79,6 +80,28 @@ namespace Databento.CSharpApiClient
         public IReadOnlyList<TimeOnly> GetVolumeResets(DateOnly date)
         {
             return TimesOn(this.volumeResets, date);
+        }
+
+        /// <summary>
+        /// Finds a time zone, New York and Chicago also by their Windows names: without ICU (<c>System.Globalization.UseNls</c>) .NET on Windows does not know the IANA ones.
+        /// </summary>
+        internal static TimeZoneInfo FindTimeZone(string timeZoneId, Func<string, TimeZoneInfo> findSystemTimeZone)
+        {
+            string windowsTimeZoneId = timeZoneId switch
+            {
+                NewYork => "Eastern Standard Time",
+                Chicago => "Central Standard Time",
+                _ => null
+            };
+
+            try
+            {
+                return findSystemTimeZone(timeZoneId);
+            }
+            catch(TimeZoneNotFoundException) when(windowsTimeZoneId != null)
+            {
+                return findSystemTimeZone(windowsTimeZoneId);
+            }
         }
 
         /// <summary>

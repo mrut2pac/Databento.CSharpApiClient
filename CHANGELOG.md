@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-29
+
 ### Added
 - `QuoteStreamOptions.QuoteHeartbeatInterval` ([#122](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/122)): with one-second quotes, `DatabentoLiveQuoteStream` gives a symbol without a new quote for that long its last one again, marked by the new `Quote.IsHeartbeat`, so a caller can tell a quiet contract from a problem. It goes by the gateway's own word that a second is over, so no heartbeat comes while the connection is down, nor on a new one before the symbol's first quote. Off by default.
 
@@ -418,7 +420,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.1...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.0...v4.1.1
 [4.1.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.0.0...v4.0.1

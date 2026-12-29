@@ -7,6 +7,7 @@ namespace Databento.CSharpApiClient
     {
         /// <summary>
         /// At most every second, with each record of the <c>bbo-1s</c> schema. The totals come from <c>ohlcv-1s</c>, whose bars give no quote of their own, so a quote's totals may be a second behind.
+        /// A second without a change has no record, and gives a quote only with <see cref="QuoteStreamOptions.RepeatUnchangedQuotes"/>.
         /// </summary>
         OneSecond = 0,
 

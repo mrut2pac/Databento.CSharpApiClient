@@ -24,6 +24,7 @@ namespace Databento.CSharpApiClient.Live
         private readonly DatabentoLiveOptions options;
         private readonly QuoteOptions quoteOptions;
         private readonly bool waitForTotals;
+        private readonly bool repeatUnchangedQuotes;
         private readonly IQuoteReceiver receiver;
         private readonly Func<string, int, CancellationToken, Task<Stream>> openConnection;
         private readonly string[] contractSchemas;
@@ -64,6 +65,7 @@ namespace Databento.CSharpApiClient.Live
         /// <param name="options">Options of the sessions, which the loop does not change</param>
         /// <param name="quoteOptions">What the quotes are to have</param>
         /// <param name="waitForTotals">Whether a symbol's quotes are held back while its totals are pending</param>
+        /// <param name="repeatUnchangedQuotes">Whether a symbol gets its quote again after a second without a change</param>
         /// <param name="receiver">Takes the quotes</param>
         /// <param name="openConnection">Opens a session's connection, or <see langword="null"/> for the gateway's</param>
         public QuoteLoop(
@@ -71,6 +73,7 @@ namespace Databento.CSharpApiClient.Live
             DatabentoLiveOptions options,
             QuoteOptions quoteOptions,
             bool waitForTotals,
+            bool repeatUnchangedQuotes,
             IQuoteReceiver receiver,
             Func<string, int, CancellationToken, Task<Stream>> openConnection)
         {
@@ -78,6 +81,7 @@ namespace Databento.CSharpApiClient.Live
             this.options = options;
             this.quoteOptions = quoteOptions;
             this.waitForTotals = waitForTotals;
+            this.repeatUnchangedQuotes = repeatUnchangedQuotes;
             this.receiver = receiver;
             this.openConnection = openConnection;
 
@@ -483,7 +487,9 @@ namespace Databento.CSharpApiClient.Live
             sessionOptions.AutoReconnect = false;
             sessionOptions.ReconnectReplay = ReconnectReplay.None;
             sessionOptions.DeliverHeartbeats = false;
-            if(this.quoteOptions.Granularity == QuoteGranularity.EveryChange)
+
+            // a record the gateway skipped would be missing in the volume, or its contract taken for unchanged
+            if(this.quoteOptions.Granularity == QuoteGranularity.EveryChange || this.repeatUnchangedQuotes)
             {
                 sessionOptions.SlowReaderBehavior = SlowReaderBehavior.Warn;
             }
@@ -719,6 +725,15 @@ namespace Databento.CSharpApiClient.Live
 
                     break;
 
+                // each schema has its own, which only their text tells apart, so the second is over once as many have come as there are schemas
+                case SystemRecordDbn system when this.repeatUnchangedQuotes && system.Code == LiveSystemCode.EndOfInterval:
+                    if(this.session.CountIntervalEnd(system.TsEventUtc) == this.contractSchemas.Length)
+                    {
+                        this.RepeatUnchangedQuotes(system.TsEventUtc);
+                    }
+
+                    break;
+
                 case ErrorRecordDbn error when error.Code == LiveErrorCode.SymbolResolutionFailed:
                     if(this.pendingSubscription != null)
                     {
@@ -880,6 +895,20 @@ namespace Databento.CSharpApiClient.Live
                 }
 
                 this.PublishQuotes(contract);
+            }
+        }
+
+        /// <summary>
+        /// Gives the quotes that did not change in the second that ends at a time again, as of that time.
+        /// </summary>
+        private void RepeatUnchangedQuotes(DateTime secondEnd)
+        {
+            foreach(QuoteContract contract in this.contracts.Values)
+            {
+                if(contract.TryMoveUnchanged(secondEnd))
+                {
+                    this.PublishQuotes(contract);
+                }
             }
         }
 

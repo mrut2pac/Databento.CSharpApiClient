@@ -16,5 +16,12 @@ namespace Databento.CSharpApiClient
         /// langword="false"/>. The first quote given is then the latest. Should the totals turn out <see cref="QuoteTotalsStatus.Unavailable"/>, the quotes start without them.
         /// </summary>
         public bool WaitForTotals { get; set; }
+
+        /// <summary>
+        /// Gets or sets whether a symbol whose quote did not change in a second gets it again, with that second as its <see cref="Quote.Time"/> and the totals as they are then. Default: <see
+        /// langword="false"/>. The gateway tells when a second is over, also while the market is closed, so none is repeated while the connection is down, and none from before a reconnect. It needs
+        /// <see cref="QuoteGranularity.OneSecond"/>.
+        /// </summary>
+        public bool RepeatUnchangedQuotes { get; set; }
     }
 }

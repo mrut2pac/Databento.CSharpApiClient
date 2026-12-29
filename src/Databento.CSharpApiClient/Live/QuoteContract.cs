@@ -121,6 +121,20 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>
+        /// Moves the contract and its totals to a time up to which nothing of it changed, and says whether it has a quote to give again: not one of that time already, nor an empty one.
+        /// </summary>
+        public bool TryMoveUnchanged(DateTime time)
+        {
+            if(time <= this.Time || !(this.Bid.HasValue || this.Ask.HasValue || this.Last.HasValue))
+            {
+                return false;
+            }
+
+            this.MoveTo(time);
+            return true;
+        }
+
+        /// <summary>
         /// Takes the last trade, for the quote only: <see cref="AddToTotals"/> counts it.
         /// </summary>
         public void SetLast(double price, uint size)

@@ -140,7 +140,7 @@ Given to the constructor, so every symbol of a feed follows the same rules, and 
 - `IncludeTotals`, `true` by default. `false` gives quotes without totals, and no second session is needed.
 - `TotalsResets`, an `ITotalsResets`, says when the totals start again from nothing. Left `null`, the dataset's default is used. See When the totals are reset.
 
-`QuoteStreamOptions` adds two for the stream:
+`QuoteStreamOptions` adds three for the stream:
 
 - `MaxQueuedQuotesPerSymbol`, 1,000 by default, is how many quotes of one symbol wait for a caller that does not keep up; see The queues. `1` gives always the latest, `null` sets no limit.
 - `WaitForTotals`, `false` by default, says what happens while the totals are `Pending`:
@@ -148,12 +148,15 @@ Given to the constructor, so every symbol of a feed follows the same rules, and 
   - `true`: the symbol's quotes are held back until its totals are ready. The first one given is then the latest, not the backlog. It is the same after a reconnect, while the totals are rebuilt.
     Should the totals turn out `Unavailable`, the quotes start without them, after `SubscriptionFaulted`, rather than never. Without `IncludeTotals` there is nothing to wait for, so the constructor throws.
 
+- `RepeatUnchangedQuotes`, `false` by default, gives a symbol whose quote did not change in a second its last one again; see Repeating unchanged quotes.
+
 So a caller of the stream has three choices: quotes only, quotes at once with the totals following, or quotes only once they are complete. `GetQuote` needs no such option: the quote's `TotalsStatus` says
 whether its totals are complete.
 
 There is no option for precision. The totals are never more than about a second behind, and a choice between more and less right totals would only add a way to get them wrong.
 
-The feed takes the connection's settings from `DatabentoLiveOptions`, but not `ReconnectReplay` and `ReconnectSnapshot`, which are about records, since it rebuilds its totals its own way, nor, with `EveryChange`, `SlowReaderBehavior`, which it then sets itself.
+The feed takes the connection's settings from `DatabentoLiveOptions`, but not `ReconnectReplay` and `ReconnectSnapshot`, which are about records, since it rebuilds its totals its own way, nor, with
+`EveryChange` or `RepeatUnchangedQuotes`, `SlowReaderBehavior`, which it then sets itself.
 
 ### When the totals are reset
 
@@ -226,21 +229,22 @@ too, which a bar does not show. And a dataset covers certain venues only: the vo
 
 | `Granularity` | A quote comes | Bid and ask from | Last trade from | Totals, once ready, from |
 |---|---|---|---|---|
-| `OneSecond` (default) | with every `bbo-1s` record, at most once a second | `bbo-1s` | `bbo-1s` | `ohlcv-1s` |
+| `OneSecond` (default) | with every `bbo-1s` record, at most once a second; every second with `RepeatUnchangedQuotes` | `bbo-1s` | `bbo-1s` | `ohlcv-1s` |
 | `EveryTrade` | on every trade | `tbbo` | `tbbo` | `tbbo`'s trades |
 | `EveryChange` | on every trade and every change of the best bid and ask or their sizes | `mbp-1` | `mbp-1`'s trades | `mbp-1`'s trades |
 
 - The past always comes from a replay of `ohlcv-1s`, whatever the granularity, so there is one replay to get right.
 - There is no `OneMinute` from `bbo-1m`: the totals would still need `ohlcv-1s`, so it would save little, and a caller can take the latest `OneSecond` quote each minute. It can be added later.
 - With `OneSecond` a `bbo-1s` record gives the quote, with the totals as they are then. An `ohlcv-1s` bar only updates the totals and gives no quote of its own to the stream, while `GetQuote` has the new
-  totals at once. The feed does not need the end-of-interval records for this, only in a replay.
+  totals at once. The feed does not need the end-of-interval records for this, only in a replay and to repeat unchanged quotes.
 - With `EveryTrade` and `EveryChange` the live trades go into the totals themselves, so the high is never below the last trade, as it could be for up to a second with bars.
 - With `EveryTrade` the bid and ask are those just before the trade, and stay so until the next one: for a quiet contract they may be old, and nothing comes before its first trade. A caller who needs
   the bid and ask at all times takes `OneSecond` or `EveryChange`.
 - `EveryChange` needs `mbp-1` alone, which has every trade too, so trades and changes of the bid and ask come in one order.
 - With `EveryChange` the feed sets `SlowReaderBehavior` to `Warn` itself, whatever the caller's options say. Unset, the gateway skips `mbp-1` records for a reader that falls behind, and a skipped trade
   would make the volume wrong. With `Warn` it keeps every record, and a feed that is behind is late instead.
-- With the others the caller's setting holds, since no total depends on it: the gateway never skips `tbbo` or `ohlcv-1s`, and a skipped `bbo-1s` quote is put right by the next one.
+- With the others the caller's setting holds, since no total depends on it: the gateway never skips `tbbo` or `ohlcv-1s`, and a skipped `bbo-1s` quote is put right by the next one. The exception is
+  `RepeatUnchangedQuotes`, with which it is `Warn` too: a contract whose record was skipped would be taken for unchanged, and its old quote given as the current one.
 - An `ohlcv-1s` bar covers its own second only, so the feed adds the bars up: the open is the first bar's, the high and low are the extremes of all, the volume is the sum. A second
   without trades has no bar and adds nothing. An invented example:
 
@@ -249,6 +253,23 @@ too, which a bar does not show. And a dataset covers certain venues only: the vo
 | 18:00:00 | 100.50 | 100.00 | 40 | 100.50 / 100.00 | 40 |
 | 18:00:01 | 100.75 | 100.25 | 25 | 100.75 / 100.00 | 65 |
 | 18:00:03 | 100.25 | 99.75 | 10 | 100.75 / 99.75 | 75 |
+
+### Repeating unchanged quotes
+
+The gateway sends no `bbo-1s` record for a second in which a contract had no trade and no change of its bid and ask. A caller that takes a quote of some age for stale would then mistake a quiet
+contract for a problem. With `RepeatUnchangedQuotes` the stream gives the last quote again, with that second's end as its `Time` and the totals as they are then.
+
+- It goes by the end-of-interval records, which come every second also while the market is closed, and not by heartbeats or a timer: a heartbeat only says that the connection is alive, while these say
+  that everything of the second was sent, so a contract without a record did not change.
+- Each schema has its own, and only their text tells them apart, so the loop counts them: with totals a second is over once two have come for its end, without them once one has. They come once for
+  each schema, however many symbols are subscribed (see Checked on the live gateway). Going by the first alone could repeat a quote just before its new one comes.
+- Should one of the two not come, or only after the other's for the next second, that second is left out and the next one counts anew. Nothing is repeated while one is always a second behind the
+  other; in a live check a second's bar came at most 45 ms after its quote.
+- Without a session there are none, so nothing is repeated during an outage. A new session starts without a quote, so one from before is never repeated.
+- A symbol without a bid, an ask and a last trade has nothing to repeat. On a closed market the last quote before the close goes on being repeated: the feed has no calendar, and it still is the
+  latest.
+- `OneSecond` only: `tbbo` and `mbp-1` have no intervals, so the constructor throws with the others. `GetQuote` has no such option, since it gives the last quote at any time.
+- Repeated quotes are queued like any other, and count toward `MaxQueuedQuotesPerSymbol`.
 
 ### The background loop
 
@@ -367,11 +388,11 @@ back 7 days at most, and the gateway keeps bars no longer than that. `TotalsRese
 
 ## Known limits
 
-- A symbol's totals are seen to be reset with its next quote, not at the reset's exact time. The feed does not make a quote of its own then: most symbols have an update soon after, and one can be
-  added later if it is ever needed. A caller can tell from `PriceTotalsSince` and `VolumeSince` which reset a quote's totals count from.
+- A symbol's totals are seen to be reset with its next quote, not at the reset's exact time. Without `RepeatUnchangedQuotes` the feed does not make a quote of its own then: most symbols have an update
+  soon after, and one can be added later if it is ever needed. A caller can tell from `PriceTotalsSince` and `VolumeSince` which reset a quote's totals count from.
 - The bars cover the electronic session only, so block trades are not in the volume.
 - With `OneSecond` a quote and its totals may differ by a second, since they come from separate records. If a second's bar comes after its `bbo-1s` record, the stream has its trades in the next quote, which
-  for a quiet contract, or after the last trade before the close, may take a while. `GetQuote` has them as soon as the bar is there.
+  for a quiet contract, or after the last trade before the close, may take a while, or a second with `RepeatUnchangedQuotes`. `GetQuote` has them as soon as the bar is there.
 - The two sessions may stamp a trade with a slightly different `ts_recv`. One right at the cut could then count twice or not at all, so the volume may be a few contracts off until the next reset. It can
   happen once for each subscription and does not grow. This is accepted: comparing the sessions at the cut would add more than it is worth.
 - An error that comes only after the 10 seconds were up would be taken for the next symbol's. The gateway normally answers at once.
@@ -415,8 +436,8 @@ back 7 days at most, and the gateway keeps bars no longer than that. `TotalsRese
 
 - Every subscription request that resolves is answered with a mapping record of its own, which has the gateway's time and names the symbol as it was sent: also a second request for the same symbol with
   another schema, another name of a contract already subscribed, and an instrument ID. A symbol that does not resolve gives an error for each schema and no mapping record.
-- The end-of-interval record comes every second although nothing trades, and in a replay without a gap from the past to the present. So the cut is reached, and the totals are worked out, on a closed
-  market too.
+- The end-of-interval record comes every second although nothing trades, once for each schema, also with two names subscribed, with the interval's end as its time, and in a replay without a gap from
+  the past to the present. So the cut is reached, and the totals are worked out, on a closed market too.
 - The feed itself, with resets that leave out the holiday's, gave the last session's totals for two contracts: about 5 s after subscribing, of which 2 s are the cut's. They were the same after unsubscribing
   and subscribing again and on another feed. A second name of a contract, a name subscribed again while another one held the contract, an unknown symbol, and `ReconnectAsync` after a canceled read did as
   described above.
@@ -455,7 +476,8 @@ replay from before the restart that is refused, and the reset on Sunday.
 ## Testing
 
 Unit tests on the fake gateway, for each granularity where it matters: the cut (bars on both sides of it, on both sessions, none counted twice or missed), no trades since the reset, a reset of both totals and of only one, while disconnected and during a replay, a bar that comes after the reset it precedes, each failure above, a symbol without any quote,
-`WaitForTotals` on subscribing, after a reconnect and when the totals fail, two symbols of one contract, symbols added during a replay, unsubscribing during one, an unknown symbol before a known one, a contract gone after a reconnect, the connection's status with and without `AutoReconnect`
+`WaitForTotals` on subscribing, after a reconnect and when the totals fail, unchanged quotes repeated once both schemas' seconds are over and never from before a reconnect, two symbols of one
+contract, symbols added during a replay, unsubscribing during one, an unknown symbol before a known one, a contract gone after a reconnect, the connection's status with and without `AutoReconnect`
 and without a reader, `ReconnectAsync`, stopping and resuming the read, and `Dispose`.
 The queues: a full one drops its own oldest quote and no other symbol's, the newest quote of each symbol is always given, the order across symbols, a maximum of 1 and none, and the count of the dropped. `GetQuote` before the first
 quote, during an outage, for a symbol not subscribed and from several threads.

@@ -24,7 +24,8 @@ namespace Databento.CSharpApiClient
         public uint InstrumentId { get; init; }
 
         /// <summary>
-        /// Gets when the gateway received the contract's last update (<c>ts_recv</c>), or mapped the subscribed symbol to the contract while there was none.
+        /// Gets when the gateway received the contract's last update (<c>ts_recv</c>), or mapped the subscribed symbol to the contract while there was none. A quote given again by
+        /// <see cref="QuoteStreamOptions.RepeatUnchangedQuotes"/> has the end of the second in which nothing changed.
         /// </summary>
         public DateTimeOffset Time { get; init; }
 

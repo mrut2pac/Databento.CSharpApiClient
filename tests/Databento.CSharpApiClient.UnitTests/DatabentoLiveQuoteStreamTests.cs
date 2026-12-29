@@ -1281,6 +1281,165 @@ namespace Databento.CSharpApiClient.UnitTests
             await Assert.ThrowsExceptionAsync<ObjectDisposedException>(() => waiting);
         }
 
+        // =====================================================================
+        // Repeating unchanged quotes
+        // =====================================================================
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_GivesEverySymbolOneQuoteASecond()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { IncludeTotals = false, RepeatUnchangedQuotes = true });
+            QuoteGateway main = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            await harness.Source.SubscribeQuotesAsync("NQH7");
+            await harness.NextAsync();
+
+            // NQ has no quote to repeat yet, and ES has its own of that second
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 3), Bbo(Nqh7, 4, 201, 5, 202, 6, 201, 7), EndOfInterval("bbo-1s", 4), EndOfInterval("bbo-1s", 5));
+            await AssertNextAsync(harness, "ESH7", 3, 101);
+            await AssertNextAsync(harness, "NQH7", 4, 201);
+            Quote repeated = await AssertNextAsync(harness, "ESH7", 4, 101);
+            AssertBook(repeated, 101, 3, 102, 4, 101, 2);
+            Quote[] quietSecond = { await harness.NextAsync(), await harness.NextAsync() };
+            CollectionAssert.AreEquivalent(new[] { "ESH7", "NQH7" }, quietSecond.Select(quote => quote.Symbol).ToArray());
+            Assert.IsTrue(quietSecond.All(quote => quote.Time == T0.AddSeconds(5)));
+            await harness.AssertNoQuoteAsync();
+        }
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_WaitsForBothSchemas_AndHasTheTotalsOfThatSecond()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { RepeatUnchangedQuotes = true });
+            QuoteGateway main = harness.AddGateway();
+            QuoteGateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            replay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            await harness.NextAsync();
+
+            // the quote of second 4 comes after one of its two ends, so the one of second 3 is not repeated for it
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 3), EndOfInterval("ohlcv-1s", 3));
+            main.Send(EndOfInterval("ohlcv-1s", 4), Bbo(Esh7, 4, 101.5, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 4));
+            await AssertNextAsync(harness, "ESH7", 3, 101);
+            await AssertNextAsync(harness, "ESH7", 4, 101.5);
+
+            // a bar that comes after the quotes' end is in the repeated quote
+            main.Send(EndOfInterval("bbo-1s", 5), Bar(Esh7, 4, 101, 106, 101, 20), EndOfInterval("ohlcv-1s", 5));
+            AssertTotals(await AssertNextAsync(harness, "ESH7", 5, 101.5), 100, 106, 95, 520);
+            await harness.AssertNoQuoteAsync();
+        }
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_OneSchemasEndMissed_GoesOnWithTheNextSecond()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { RepeatUnchangedQuotes = true });
+            QuoteGateway main = harness.AddGateway();
+            harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("ohlcv-1s", 4), EndOfInterval("ohlcv-1s", 5), EndOfInterval("bbo-1s", 4), EndOfInterval("bbo-1s", 5));
+            await AssertNextAsync(harness, "ESH7", 3, 101);
+            await AssertNextAsync(harness, "ESH7", 5, 101);
+            await harness.AssertNoQuoteAsync();
+        }
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_AfterAReconnect_RepeatsNoQuoteFromBefore()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { RepeatUnchangedQuotes = true }, autoReconnect: true);
+            QuoteGateway first = harness.AddGateway();
+            QuoteGateway abandonedReplay = harness.AddGateway();
+            QuoteGateway second = harness.AddGateway();
+            harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            await harness.UntilAsync(() => abandonedReplay.SubscriptionsTo("ohlcv-1s").Count == 1);
+            first.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("ohlcv-1s", 4));
+            await AssertNextAsync(harness, "ESH7", 3, 101);
+            first.End();
+            Assert.IsFalse((await harness.NextAsync()).HasQuote);
+
+            // the lost session's end of second 4 does not count for the new one
+            second.Send(EndOfInterval("ohlcv-1s", 3), EndOfInterval("bbo-1s", 3), Bbo(Esh7, 3.5, 103, 3, 104, 4, 103, 2), EndOfInterval("ohlcv-1s", 4));
+            await AssertNextAsync(harness, "ESH7", 3.5, 103);
+            await harness.AssertNoQuoteAsync();
+            second.Send(EndOfInterval("bbo-1s", 4));
+            await AssertNextAsync(harness, "ESH7", 4, 103);
+        }
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_AtAReset_HasTheTotalsStartedAnew()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { RepeatUnchangedQuotes = true });
+            QuoteGateway main = harness.AddGateway();
+            QuoteGateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            replay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            await harness.NextAsync();
+
+            // 17:00 in Chicago is 8.5 hours on
+            double reset = 8.5 * 3600;
+            main.Send(Bbo(Esh7, reset - 1, 101, 3, 102, 4, 101, 2), EndOfInterval("ohlcv-1s", reset), EndOfInterval("bbo-1s", reset));
+            AssertTotals(await AssertNextAsync(harness, "ESH7", reset - 1, 101), 100, 105, 95, 500);
+            Quote atReset = await AssertNextAsync(harness, "ESH7", reset, 101);
+            Assert.AreEqual(0, atReset.Volume);
+            Assert.IsNull(atReset.High);
+            Assert.AreEqual(T0.AddSeconds(reset), atReset.VolumeSince);
+        }
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_WithWaitForTotals_RepeatsNoneUntilTheyAreReady()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { RepeatUnchangedQuotes = true, WaitForTotals = true });
+            QuoteGateway main = harness.AddGateway();
+            QuoteGateway replay = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            main.Send(Bbo(Esh7, 1, 101, 3, 102, 4, 101, 2), EndOfInterval("ohlcv-1s", 2), EndOfInterval("bbo-1s", 2));
+            await harness.AssertNoQuoteAsync();
+
+            replay.Send(Bar(Esh7, -60, 100, 105, 95, 500), EndOfInterval("ohlcv-1s", 2));
+            AssertTotals(await AssertNextAsync(harness, "ESH7", 2, 101), 100, 105, 95, 500);
+        }
+
+        [DataTestMethod]
+        [DataRow(false)]
+        [DataRow(true)]
+        public async Task RepeatUnchangedQuotes_AsksTheGatewayToSkipNoRecord(bool repeatUnchangedQuotes)
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { IncludeTotals = false, RepeatUnchangedQuotes = repeatUnchangedQuotes });
+            QuoteGateway main = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            Assert.AreEqual(repeatUnchangedQuotes, main.Stream.Lines.Any(line => line.Contains("slow_reader_behavior=warn", StringComparison.Ordinal)));
+        }
+
+        [TestMethod]
+        public async Task RepeatUnchangedQuotes_TwoNamesOfOneContract_EachGetsItsOwn_UntilUnsubscribed()
+        {
+            await using StreamHarness harness = new StreamHarness(new QuoteStreamOptions { IncludeTotals = false, RepeatUnchangedQuotes = true });
+            QuoteGateway main = harness.AddGateway();
+            await harness.StartAsync("ESH7");
+            await harness.NextAsync();
+            await harness.Source.SubscribeQuotesAsync("ES.v.0");
+            await harness.NextAsync();
+
+            main.Send(Bbo(Esh7, 3, 101, 3, 102, 4, 101, 2), EndOfInterval("bbo-1s", 4));
+            await harness.NextAsync();
+            await harness.NextAsync();
+            Quote[] repeated = { await harness.NextAsync(), await harness.NextAsync() };
+            CollectionAssert.AreEquivalent(new[] { "ESH7", "ES.v.0" }, repeated.Select(quote => quote.RequestedSymbol).ToArray());
+            Assert.IsTrue(repeated.All(quote => quote.Time == T0.AddSeconds(4)));
+
+            await harness.Source.UnsubscribeQuotesAsync("ES.v.0");
+            main.Send(EndOfInterval("bbo-1s", 5));
+            Assert.AreEqual("ESH7", (await harness.NextAsync()).RequestedSymbol);
+            await harness.Source.UnsubscribeQuotesAsync("ESH7");
+            main.Send(EndOfInterval("bbo-1s", 6));
+            await harness.AssertNoQuoteAsync();
+        }
+
         [TestMethod]
         public void Constructor_RefusesOptionsThatCannotBe()
         {
@@ -1288,10 +1447,21 @@ namespace Databento.CSharpApiClient.UnitTests
             Assert.ThrowsException<ArgumentNullException>(() => new DatabentoLiveQuoteStream(null, new QuoteStreamOptions()));
             Assert.ThrowsException<ArgumentNullException>(() => new DatabentoLiveQuoteStream(options, null));
             Assert.ThrowsException<ArgumentException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions { IncludeTotals = false, WaitForTotals = true }));
+            Assert.ThrowsException<ArgumentException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions { Granularity = QuoteGranularity.EveryTrade, RepeatUnchangedQuotes = true }));
+            Assert.ThrowsException<ArgumentException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions { Granularity = QuoteGranularity.EveryChange, RepeatUnchangedQuotes = true }));
             Assert.ThrowsException<ArgumentOutOfRangeException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions { MaxQueuedQuotesPerSymbol = 0 }));
             Assert.ThrowsException<ArgumentOutOfRangeException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions { Granularity = (QuoteGranularity)3 }));
             options.MaxReconnectAttempts = -1;
             Assert.ThrowsException<ArgumentOutOfRangeException>(() => new DatabentoLiveQuoteStream(options, new QuoteStreamOptions()));
+        }
+
+        private static async Task<Quote> AssertNextAsync(StreamHarness harness, string symbol, double seconds, double bid)
+        {
+            Quote quote = await harness.NextAsync();
+            Assert.AreEqual(symbol, quote.Symbol);
+            Assert.AreEqual(T0.AddSeconds(seconds), quote.Time);
+            Assert.AreEqual(bid, quote.Bid);
+            return quote;
         }
 
         private static double SecondsTo(DateTimeOffset time)

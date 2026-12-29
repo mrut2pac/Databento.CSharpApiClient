@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- `QuoteStreamOptions.RepeatUnchangedQuotes` ([#122](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/122)): with one-second quotes, `DatabentoLiveQuoteStream` gives a symbol whose quote did not change its last one again every second, with that second's time and the totals as they are then. It goes by the gateway's own word that a second is over, so nothing is repeated while the connection is down, nor from before a reconnect. Off by default.
+
 ## [4.1.1] - 2026-12-28
 
 ### Fixed

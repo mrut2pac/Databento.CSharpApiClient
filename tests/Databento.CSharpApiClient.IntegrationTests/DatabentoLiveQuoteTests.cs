@@ -22,6 +22,9 @@ namespace Databento.CSharpApiClient.IntegrationTests
     {
         private const string Symbol = "ES.v.0";
 
+        // two expirations further, it trades seldom
+        private const string QuietSymbol = "ES.v.2";
+
         private static readonly TimeSpan ReadFor = TimeSpan.FromSeconds(15);
         private static readonly TimeSpan TimeLimit = TimeSpan.FromSeconds(120);
 
@@ -43,6 +46,28 @@ namespace Databento.CSharpApiClient.IntegrationTests
             List<Quote> quotes = await this.ReadStreamAsync(new QuoteStreamOptions { Granularity = granularity });
 
             await this.AssertTotalsAreThoseOfTheBarsAsync(quotes, granularity);
+        }
+
+        [SkippableFact]
+        public async Task Stream_RepeatUnchangedQuotes_GivesEverySymbolExactlyOneQuoteASecond()
+        {
+            this.SkipIfNoApiKey();
+
+            List<Quote> quotes = await this.ReadStreamAsync(new QuoteStreamOptions { RepeatUnchangedQuotes = true }, otherSymbol: QuietSymbol);
+
+            foreach(string symbol in new[] { Symbol, QuietSymbol })
+            {
+                List<Quote> symbolQuotes = quotes.Where(quote => quote.RequestedSymbol == symbol && quote.HasQuote).ToList();
+                List<DateTimeOffset> seconds = symbolQuotes.Select(quote => quote.Time).Distinct().ToList();
+                this.output.WriteLine($"{symbol}: {symbolQuotes.Count} quotes in {seconds.Count} seconds");
+                Skip.If(seconds.Count < 5, "Too few quotes came, so the market is closed.");
+
+                // a quote may come again within its second only to tell that the totals are ready; twice otherwise, it was repeated before its own came
+                Assert.All(symbolQuotes.GroupBy(quote => (quote.Time, quote.TotalsStatus)), sameSecond => Assert.Single(sameSecond));
+                Assert.All(seconds.Zip(seconds.Skip(1)), pair => Assert.Equal(TimeSpan.FromSeconds(1), pair.Second - pair.First));
+            }
+
+            await this.AssertTotalsAreThoseOfTheBarsAsync(quotes.Where(quote => quote.RequestedSymbol == Symbol).ToList(), QuoteGranularity.OneSecond);
         }
 
         [SkippableFact]
@@ -159,13 +184,15 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         /// <summary>
-        /// Subscribes the symbol on a stream and reads its quotes until <see cref="ReadFor"/> after its totals came last, or were given up; a missing live license skips the test.
+        /// Subscribes the symbol, and another one if given, on a stream and reads its quotes until <see cref="ReadFor"/> after its totals came last, or were given up; a missing live license skips
+        /// the test.
         /// </summary>
         private async Task<List<Quote>> ReadStreamAsync(
             QuoteStreamOptions quoteOptions,
             Action<DatabentoLiveOptions> configureOptions = null,
             Action<DatabentoLiveQuoteStream> configureStream = null,
-            Action<Quote> onQuote = null)
+            Action<Quote> onQuote = null,
+            string otherSymbol = null)
         {
             DatabentoLiveOptions options = new DatabentoLiveOptions { ApiKey = this.ApiKey };
             configureOptions?.Invoke(options);
@@ -177,6 +204,11 @@ namespace Databento.CSharpApiClient.IntegrationTests
             {
                 await stream.ConnectAsync(Datasets.GlbxMdp3, time.Token);
                 await stream.SubscribeQuotesAsync(Symbol, time.Token);
+                if(otherSymbol != null)
+                {
+                    await stream.SubscribeQuotesAsync(otherSymbol, time.Token);
+                }
+
                 await foreach(Quote quote in stream.ReadQuotesAsync(time.Token))
                 {
                     if(quote.TotalsStatus != QuoteTotalsStatus.Pending && (quotes.Count == 0 || quotes.Last().TotalsStatus != quote.TotalsStatus))

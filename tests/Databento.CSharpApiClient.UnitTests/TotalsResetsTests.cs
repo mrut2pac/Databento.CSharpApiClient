@@ -78,6 +78,39 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================
+        // Time zones where .NET knows only their Windows names
+        // =====================================================================
+
+        [DataTestMethod]
+        [DataRow("America/New_York", "Eastern Standard Time")]
+        [DataRow("America/Chicago", "Central Standard Time")]
+        [DataRow("UTC", "UTC")]
+        public void FindTimeZone_OnlyWindowsNamesKnown_FindsTheSameZone(string timeZoneId, string expectedTimeZoneId)
+        {
+            Assert.AreEqual(expectedTimeZoneId, TotalsResets.FindTimeZone(timeZoneId, FindByWindowsNameOnly).Id);
+        }
+
+        [TestMethod]
+        public void FindTimeZone_NoWindowsNameKept_Throws()
+        {
+            Assert.ThrowsException<TimeZoneNotFoundException>(() => TotalsResets.FindTimeZone("Europe/Berlin", FindByWindowsNameOnly));
+        }
+
+        [TestMethod]
+        public void FindTimeZone_TheNameIsKnown_IsAskedForAlone()
+        {
+            List<string> askedTimeZoneIds = new List<string>();
+
+            TotalsResets.FindTimeZone("America/Chicago", timeZoneId =>
+            {
+                askedTimeZoneIds.Add(timeZoneId);
+                return TimeZoneInfo.Utc;
+            });
+
+            CollectionAssert.AreEqual(new[] { "America/Chicago" }, askedTimeZoneIds);
+        }
+
+        // =====================================================================
         // Clock changes, holidays, a caller's own
         // =====================================================================
 
@@ -289,6 +322,16 @@ namespace Databento.CSharpApiClient.UnitTests
         // =====================================================================
         // Helpers
         // =====================================================================
+
+        /// <summary>
+        /// Finds time zones as .NET does on Windows without ICU: an IANA name is not found.
+        /// </summary>
+        private static TimeZoneInfo FindByWindowsNameOnly(string timeZoneId)
+        {
+            return timeZoneId.Contains('/')
+                ? throw new TimeZoneNotFoundException(timeZoneId)
+                : TimeZoneInfo.CreateCustomTimeZone(timeZoneId, TimeSpan.Zero, timeZoneId, timeZoneId);
+        }
 
         private static DateTime Utc(string time)
         {

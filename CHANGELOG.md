@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+- Live quotes work in an application on Windows that runs without ICU, as with `System.Globalization.UseNls`: .NET knows no IANA time zone names there, so `TotalsResets` failed to load and no quote feed could connect. New York and Chicago are now found by their Windows names too.
+
 ## [4.2.0] - 2026-12-29
 
 ### Added

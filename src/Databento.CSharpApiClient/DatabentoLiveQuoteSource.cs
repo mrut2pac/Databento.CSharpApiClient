@@ -26,7 +26,7 @@ namespace Databento.CSharpApiClient
             DatabentoLiveOptions options,
             QuoteOptions quoteOptions,
             bool waitForTotals,
-            bool repeatUnchangedQuotes,
+            TimeSpan? quoteHeartbeatInterval,
             IQuoteReceiver receiver,
             Func<string, int, CancellationToken, Task<Stream>> openConnection)
         {
@@ -39,7 +39,7 @@ namespace Databento.CSharpApiClient
 
             // checks the options, those a feed does not use too
             new DatabentoLiveClient(options).Dispose();
-            this.Loop = new QuoteLoop(this.GetType().Name, options.Clone(), quoteOptions.Clone(), waitForTotals, repeatUnchangedQuotes, receiver, openConnection)
+            this.Loop = new QuoteLoop(this.GetType().Name, options.Clone(), quoteOptions.Clone(), waitForTotals, quoteHeartbeatInterval, receiver, openConnection)
             {
                 OnStatusChanged = eventArgs => this.Raise(this.ConnectionStatusChanged, eventArgs),
                 OnFaulted = eventArgs => this.Raise(this.SubscriptionFaulted, eventArgs),

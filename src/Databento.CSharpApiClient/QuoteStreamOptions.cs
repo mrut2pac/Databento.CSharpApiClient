@@ -1,3 +1,5 @@
+using System;
+
 namespace Databento.CSharpApiClient
 {
     /// <summary>
@@ -18,10 +20,11 @@ namespace Databento.CSharpApiClient
         public bool WaitForTotals { get; set; }
 
         /// <summary>
-        /// Gets or sets whether a symbol whose quote did not change in a second gets it again, with that second as its <see cref="Quote.Time"/> and the totals as they are then. Default: <see
-        /// langword="false"/>. The gateway tells when a second is over, also while the market is closed, so none is repeated while the connection is down, and none from before a reconnect. It needs
+        /// Gets or sets how long a symbol may go without a quote before the stream gives its last one again as a heartbeat (<see cref="Quote.IsHeartbeat"/>), and between two of them, or <see
+        /// langword="null"/> for none. Default: <see langword="null"/>. It tells a contract that does not change from a problem: none comes while the connection is down, nor before a symbol's first
+        /// quote on a new one. A heartbeat comes about a second after it is due, once that second is known to be over. The interval is at least a second, and needs
         /// <see cref="QuoteGranularity.OneSecond"/>.
         /// </summary>
-        public bool RepeatUnchangedQuotes { get; set; }
+        public TimeSpan? QuoteHeartbeatInterval { get; set; }
     }
 }

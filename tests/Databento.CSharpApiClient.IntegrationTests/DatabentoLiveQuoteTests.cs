@@ -49,25 +49,29 @@ namespace Databento.CSharpApiClient.IntegrationTests
         }
 
         [SkippableFact]
-        public async Task Stream_RepeatUnchangedQuotes_GivesEverySymbolExactlyOneQuoteASecond()
+        public async Task Stream_QuoteHeartbeatsOfASecond_GiveEverySymbolExactlyOneQuoteASecond()
         {
             this.SkipIfNoApiKey();
 
-            List<Quote> quotes = await this.ReadStreamAsync(new QuoteStreamOptions { RepeatUnchangedQuotes = true }, otherSymbol: QuietSymbol);
+            List<Quote> quotes = await this.ReadStreamAsync(new QuoteStreamOptions { QuoteHeartbeatInterval = TimeSpan.FromSeconds(1) }, otherSymbol: QuietSymbol);
 
+            DateTimeOffset firstSecond = quotes.First(quote => quote.RequestedSymbol == Symbol).Time;
+            DateTimeOffset lastSecond = quotes.Max(quote => quote.Time);
             foreach(string symbol in new[] { Symbol, QuietSymbol })
             {
                 List<Quote> symbolQuotes = quotes.Where(quote => quote.RequestedSymbol == symbol && quote.HasQuote).ToList();
                 List<DateTimeOffset> seconds = symbolQuotes.Select(quote => quote.Time).Distinct().ToList();
-                this.output.WriteLine($"{symbol}: {symbolQuotes.Count} quotes in {seconds.Count} seconds");
-                Skip.If(seconds.Count < 5, "Too few quotes came, so the market is closed.");
+                this.output.WriteLine($"{symbol}: {symbolQuotes.Count} quotes in {seconds.Count} seconds, {symbolQuotes.Count(quote => quote.IsHeartbeat)} of them heartbeats");
+                Skip.If(seconds.Count == 0 || lastSecond - firstSecond < TimeSpan.FromSeconds(5), "Too few quotes came, so the market is closed.");
+                Assert.InRange(lastSecond - seconds.Last(), TimeSpan.Zero, TimeSpan.FromSeconds(2));
 
-                // a quote may come again within its second only to tell that the totals are ready; twice otherwise, it was repeated before its own came
+                // a quote may come again within its second only to tell that the totals are ready; twice otherwise, a heartbeat came before the second's own
                 Assert.All(symbolQuotes.GroupBy(quote => (quote.Time, quote.TotalsStatus)), sameSecond => Assert.Single(sameSecond));
                 Assert.All(seconds.Zip(seconds.Skip(1)), pair => Assert.Equal(TimeSpan.FromSeconds(1), pair.Second - pair.First));
             }
 
-            await this.AssertTotalsAreThoseOfTheBarsAsync(quotes.Where(quote => quote.RequestedSymbol == Symbol).ToList(), QuoteGranularity.OneSecond);
+            // a heartbeat's totals can be a second ahead of its time
+            await this.AssertTotalsAreThoseOfTheBarsAsync(quotes.Where(quote => quote.RequestedSymbol == Symbol && !quote.IsHeartbeat).ToList(), QuoteGranularity.OneSecond);
         }
 
         [SkippableFact]

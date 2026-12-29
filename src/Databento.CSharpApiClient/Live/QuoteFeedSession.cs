@@ -13,8 +13,6 @@ namespace Databento.CSharpApiClient.Live
     {
         private IAsyncEnumerator<IRecord> recordEnumerator;
         private Task<bool> waitingMove;
-        private DateTime lastIntervalEnd;
-        private int lastIntervalEndCount;
 
         /// <summary>
         /// Makes a session of a client that has yet to connect.
@@ -78,25 +76,6 @@ namespace Databento.CSharpApiClient.Live
         public Task WaitForRecord()
         {
             return this.waitingMove;
-        }
-
-        /// <summary>
-        /// Counts an end-of-interval record, and says how many have come for its time. One for an earlier time than the last does not count.
-        /// </summary>
-        public int CountIntervalEnd(DateTime intervalEnd)
-        {
-            if(intervalEnd < this.lastIntervalEnd)
-            {
-                return 0;
-            }
-
-            if(intervalEnd > this.lastIntervalEnd)
-            {
-                this.lastIntervalEnd = intervalEnd;
-                this.lastIntervalEndCount = 0;
-            }
-
-            return ++this.lastIntervalEndCount;
         }
 
         /// <summary>

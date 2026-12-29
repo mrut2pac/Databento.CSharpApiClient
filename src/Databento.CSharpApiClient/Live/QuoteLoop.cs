@@ -24,6 +24,7 @@ namespace Databento.CSharpApiClient.Live
         private readonly DatabentoLiveOptions options;
         private readonly QuoteOptions quoteOptions;
         private readonly bool waitForTotals;
+        private readonly TimeSpan? quoteHeartbeatInterval;
         private readonly IQuoteReceiver receiver;
         private readonly Func<string, int, CancellationToken, Task<Stream>> openConnection;
         private readonly string[] contractSchemas;
@@ -64,6 +65,7 @@ namespace Databento.CSharpApiClient.Live
         /// <param name="options">Options of the sessions, which the loop does not change</param>
         /// <param name="quoteOptions">What the quotes are to have</param>
         /// <param name="waitForTotals">Whether a symbol's quotes are held back while its totals are pending</param>
+        /// <param name="quoteHeartbeatInterval">How long a symbol goes without a quote before a heartbeat, or <see langword="null"/> for none</param>
         /// <param name="receiver">Takes the quotes</param>
         /// <param name="openConnection">Opens a session's connection, or <see langword="null"/> for the gateway's</param>
         public QuoteLoop(
@@ -71,6 +73,7 @@ namespace Databento.CSharpApiClient.Live
             DatabentoLiveOptions options,
             QuoteOptions quoteOptions,
             bool waitForTotals,
+            TimeSpan? quoteHeartbeatInterval,
             IQuoteReceiver receiver,
             Func<string, int, CancellationToken, Task<Stream>> openConnection)
         {
@@ -78,6 +81,7 @@ namespace Databento.CSharpApiClient.Live
             this.options = options;
             this.quoteOptions = quoteOptions;
             this.waitForTotals = waitForTotals;
+            this.quoteHeartbeatInterval = quoteHeartbeatInterval;
             this.receiver = receiver;
             this.openConnection = openConnection;
 
@@ -483,7 +487,9 @@ namespace Databento.CSharpApiClient.Live
             sessionOptions.AutoReconnect = false;
             sessionOptions.ReconnectReplay = ReconnectReplay.None;
             sessionOptions.DeliverHeartbeats = false;
-            if(this.quoteOptions.Granularity == QuoteGranularity.EveryChange)
+
+            // a record the gateway skipped would be missing in the volume, or its contract taken for unchanged
+            if(this.quoteOptions.Granularity == QuoteGranularity.EveryChange || this.quoteHeartbeatInterval.HasValue)
             {
                 sessionOptions.SlowReaderBehavior = SlowReaderBehavior.Warn;
             }
@@ -719,6 +725,11 @@ namespace Databento.CSharpApiClient.Live
 
                     break;
 
+                // each schema has its own, and the quotes of its second may still be on their way after another's, but those of the second before have come
+                case SystemRecordDbn system when this.quoteHeartbeatInterval.HasValue && system.Code == LiveSystemCode.EndOfInterval:
+                    this.PublishDueHeartbeats(system.TsEventUtc.AddSeconds(-1));
+                    break;
+
                 case ErrorRecordDbn error when error.Code == LiveErrorCode.SymbolResolutionFailed:
                     if(this.pendingSubscription != null)
                     {
@@ -883,19 +894,33 @@ namespace Databento.CSharpApiClient.Live
             }
         }
 
-        private void PublishQuotes(QuoteContract contract)
+        /// <summary>
+        /// Gives a heartbeat of every contract without a quote for the interval, as of the end of a second whose quotes have all come.
+        /// </summary>
+        private void PublishDueHeartbeats(DateTime secondEnd)
         {
-            foreach(QuoteSymbol subscriber in contract.Subscribers)
+            foreach(QuoteContract contract in this.contracts.Values)
             {
-                this.PublishQuote(contract, subscriber);
+                if(contract.TryBeginHeartbeat(secondEnd, this.quoteHeartbeatInterval.Value))
+                {
+                    this.PublishQuotes(contract, isHeartbeat: true);
+                }
             }
         }
 
-        private void PublishQuote(QuoteContract contract, QuoteSymbol subscriber)
+        private void PublishQuotes(QuoteContract contract, bool isHeartbeat = false)
+        {
+            foreach(QuoteSymbol subscriber in contract.Subscribers)
+            {
+                this.PublishQuote(contract, subscriber, isHeartbeat);
+            }
+        }
+
+        private void PublishQuote(QuoteContract contract, QuoteSymbol subscriber, bool isHeartbeat = false)
         {
             if(!this.waitForTotals || contract.TotalsStatus != QuoteTotalsStatus.Pending)
             {
-                this.receiver.Publish(subscriber.SentSymbol, contract.ToQuote(subscriber));
+                this.receiver.Publish(subscriber.SentSymbol, contract.ToQuote(subscriber, isHeartbeat));
             }
         }
     }

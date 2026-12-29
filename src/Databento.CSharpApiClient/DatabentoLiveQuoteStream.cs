@@ -27,17 +27,19 @@ namespace Databento.CSharpApiClient
         /// </summary>
         /// <param name="options">
         /// Authentication, gateway and connection settings. The stream uses neither <see cref="DatabentoLiveOptions.ReconnectReplay"/> nor <see cref="DatabentoLiveOptions.ReconnectSnapshot"/>, which
-        /// are about records, and with <see cref="QuoteGranularity.EveryChange"/> it sets <see cref="DatabentoLiveOptions.SlowReaderBehavior"/> to <see cref="SlowReaderBehavior.Warn"/> itself, since
-        /// a trade the gateway skipped would be missing in the volume.
+        /// are about records, and with <see cref="QuoteGranularity.EveryChange"/> or <see cref="QuoteStreamOptions.QuoteHeartbeatInterval"/> it sets <see
+        /// cref="DatabentoLiveOptions.SlowReaderBehavior"/> to <see cref="SlowReaderBehavior.Warn"/> itself, since a trade the gateway skipped would be missing in the volume, and a contract whose
+        /// quote it skipped would be taken for unchanged.
         /// </param>
         /// <param name="quoteOptions">What the quotes are to have, for every symbol of the stream, and how many wait for the reader.</param>
         /// <exception cref="ArgumentNullException"><paramref name="options"/> or <paramref name="quoteOptions"/> is <see langword="null"/>.</exception>
         /// <exception cref="ArgumentException">
         /// The options are not ones <see cref="DatabentoLiveClient(DatabentoLiveOptions)"/> takes, or <see cref="QuoteStreamOptions.WaitForTotals"/> is set without
-        /// <see cref="QuoteOptions.IncludeTotals"/>.
+        /// <see cref="QuoteOptions.IncludeTotals"/>, or <see cref="QuoteStreamOptions.QuoteHeartbeatInterval"/> with another granularity than <see cref="QuoteGranularity.OneSecond"/>.
         /// </exception>
         /// <exception cref="ArgumentOutOfRangeException">
-        /// A setting is out of its range, <see cref="QuoteOptions.Granularity"/> is not a <see cref="QuoteGranularity"/>, or <see cref="QuoteStreamOptions.MaxQueuedQuotesPerSymbol"/> is less than 1.
+        /// A setting is out of its range, <see cref="QuoteOptions.Granularity"/> is not a <see cref="QuoteGranularity"/>, <see cref="QuoteStreamOptions.MaxQueuedQuotesPerSymbol"/> is less than 1, or
+        /// <see cref="QuoteStreamOptions.QuoteHeartbeatInterval"/> is less than a second.
         /// </exception>
         public DatabentoLiveQuoteStream(DatabentoLiveOptions options, QuoteStreamOptions quoteOptions)
             : this(options, quoteOptions, openConnection: null)
@@ -57,7 +59,7 @@ namespace Databento.CSharpApiClient
             QuoteStreamOptions quoteOptions,
             Func<string, int, CancellationToken, Task<Stream>> openConnection,
             QuoteQueues quoteQueues)
-            : base(options, quoteOptions, quoteOptions.WaitForTotals, quoteQueues, openConnection)
+            : base(options, quoteOptions, quoteOptions.WaitForTotals, quoteOptions.QuoteHeartbeatInterval, quoteQueues, openConnection)
         {
             this.quoteQueues = quoteQueues;
         }
@@ -108,6 +110,16 @@ namespace Databento.CSharpApiClient
             if(quoteOptions.WaitForTotals && !quoteOptions.IncludeTotals)
             {
                 throw new ArgumentException("WaitForTotals needs IncludeTotals: without totals there is nothing to wait for.", nameof(quoteOptions));
+            }
+
+            if(quoteOptions.QuoteHeartbeatInterval.HasValue && quoteOptions.Granularity != QuoteGranularity.OneSecond)
+            {
+                throw new ArgumentException("QuoteHeartbeatInterval needs the granularity OneSecond: with another the gateway does not tell when a second is over.", nameof(quoteOptions));
+            }
+
+            if(quoteOptions.QuoteHeartbeatInterval < TimeSpan.FromSeconds(1))
+            {
+                throw new ArgumentOutOfRangeException(nameof(quoteOptions), quoteOptions.QuoteHeartbeatInterval, "QuoteHeartbeatInterval needs to be at least a second, or null for no heartbeats.");
             }
 
             if(quoteOptions.MaxQueuedQuotesPerSymbol < 1)

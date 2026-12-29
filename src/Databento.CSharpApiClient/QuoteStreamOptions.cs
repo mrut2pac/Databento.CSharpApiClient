@@ -1,3 +1,5 @@
+using System;
+
 namespace Databento.CSharpApiClient
 {
     /// <summary>
@@ -16,5 +18,13 @@ namespace Databento.CSharpApiClient
         /// langword="false"/>. The first quote given is then the latest. Should the totals turn out <see cref="QuoteTotalsStatus.Unavailable"/>, the quotes start without them.
         /// </summary>
         public bool WaitForTotals { get; set; }
+
+        /// <summary>
+        /// Gets or sets how long a symbol may go without a quote before the stream gives its last one again as a heartbeat (<see cref="Quote.IsHeartbeat"/>), and between two of them, or <see
+        /// langword="null"/> for none. Default: <see langword="null"/>. It tells a contract that does not change from a problem: none comes while the connection is down, nor before a symbol's first
+        /// quote on a new one. A heartbeat comes about a second after it is due, once that second is known to be over. The interval is at least a second, and needs
+        /// <see cref="QuoteGranularity.OneSecond"/>.
+        /// </summary>
+        public TimeSpan? QuoteHeartbeatInterval { get; set; }
     }
 }

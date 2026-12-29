@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+- `QuoteStreamOptions.QuoteHeartbeatInterval` ([#122](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/122)): with one-second quotes, `DatabentoLiveQuoteStream` gives a symbol without a new quote for that long its last one again, marked by the new `Quote.IsHeartbeat`, so a caller can tell a quiet contract from a problem. It goes by the gateway's own word that a second is over, so no heartbeat comes while the connection is down, nor on a new one before the symbol's first quote. Off by default.
+
 ## [4.1.1] - 2026-12-28
 
 ### Fixed

@@ -24,9 +24,17 @@ namespace Databento.CSharpApiClient
         public uint InstrumentId { get; init; }
 
         /// <summary>
-        /// Gets when the gateway received the contract's last update (<c>ts_recv</c>), or mapped the subscribed symbol to the contract while there was none.
+        /// Gets when the gateway received the contract's last update (<c>ts_recv</c>), or mapped the subscribed symbol to the contract while there was none. For a heartbeat
+        /// (<see cref="IsHeartbeat"/>), and until the next update, it is the end of the last second that is known to have brought none.
         /// </summary>
         public DateTimeOffset Time { get; init; }
+
+        /// <summary>
+        /// Gets whether this is the last quote given again since no new one came for <see cref="QuoteStreamOptions.QuoteHeartbeatInterval"/>: the bid, ask and last trade still hold as of
+        /// <see cref="Time"/>, and the totals are the latest, which can have the trades of the second after it already. To a reader so slow that quotes are dropped, a change can come with a heartbeat
+        /// first.
+        /// </summary>
+        public bool IsHeartbeat { get; init; }
 
         /// <summary>
         /// Gets whether there is a bid, an ask or a last trade; one is enough, since a contract can have a bid and no ask. <see langword="false"/> normally means that none has come since the contract

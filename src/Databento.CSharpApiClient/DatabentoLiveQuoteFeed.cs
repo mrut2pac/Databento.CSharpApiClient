@@ -47,7 +47,7 @@ namespace Databento.CSharpApiClient
             QuoteOptions quoteOptions,
             Func<string, int, CancellationToken, Task<Stream>> openConnection,
             LatestQuotes latestQuotes)
-            : base(options, quoteOptions, waitForTotals: false, latestQuotes, openConnection)
+            : base(options, quoteOptions, waitForTotals: false, quoteHeartbeatInterval: null, latestQuotes, openConnection)
         {
             this.latestQuotes = latestQuotes;
         }

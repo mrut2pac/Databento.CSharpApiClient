@@ -121,6 +121,20 @@ namespace Databento.CSharpApiClient.Live
         }
 
         /// <summary>
+        /// Moves the contract and its totals to a time up to which nothing of it changed, if a heartbeat is due then: its quote is at least that old, and is not an empty one.
+        /// </summary>
+        public bool TryBeginHeartbeat(DateTime time, TimeSpan heartbeatInterval)
+        {
+            if(time - this.Time < heartbeatInterval || !(this.Bid.HasValue || this.Ask.HasValue || this.Last.HasValue))
+            {
+                return false;
+            }
+
+            this.MoveTo(time);
+            return true;
+        }
+
+        /// <summary>
         /// Takes the last trade, for the quote only: <see cref="AddToTotals"/> counts it.
         /// </summary>
         public void SetLast(double price, uint size)
@@ -162,7 +176,7 @@ namespace Databento.CSharpApiClient.Live
         /// <summary>
         /// The contract as it is now, for one of its symbols.
         /// </summary>
-        public Quote ToQuote(QuoteSymbol subscriber)
+        public Quote ToQuote(QuoteSymbol subscriber, bool isHeartbeat = false)
         {
             bool hasTotals = this.TotalsStatus == QuoteTotalsStatus.Ready;
             return new Quote
@@ -171,6 +185,7 @@ namespace Databento.CSharpApiClient.Live
                 Symbol = this.Symbol,
                 InstrumentId = this.InstrumentId,
                 Time = new DateTimeOffset(this.Time, TimeSpan.Zero),
+                IsHeartbeat = isHeartbeat,
                 Bid = this.Bid,
                 BidSize = this.BidSize,
                 Ask = this.Ask,

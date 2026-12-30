@@ -14,7 +14,8 @@ namespace Databento.CSharpApiClient.Transport
     {
         /// <summary>
         /// Sends a request (rebuilt per attempt via <paramref name="createRequest"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient failures
-        /// (HTTP 429 and 5xx). Returns the first non-transient or final response, undisposed — the caller owns disposal.
+        /// (HTTP 429 and 5xx, and a host that cannot be reached or a connection that drops before any response). Returns the first non-transient or final response,
+        /// undisposed — the caller owns disposal. When the last attempt gets no response either, its <see cref="HttpRequestException"/> is thrown. A timeout is not retried.
         /// </summary>
         public static async Task<HttpResponseMessage> SendWithRetryAsync(
             IHttpTransport transport,
@@ -27,20 +28,27 @@ namespace Databento.CSharpApiClient.Transport
 
             for(int attempt = 0; ; ++attempt)
             {
-                HttpResponseMessage response;
-                using(HttpRequestMessage request = createRequest())
+                HttpResponseMessage response = null;
+                try
                 {
-                    response = await transport.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                    using(HttpRequestMessage request = createRequest())
+                    {
+                        response = await transport.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+                catch(HttpRequestException) when(attempt < maxRetries)
+                {
+                    // no response came: the host could not be reached, or the connection dropped
                 }
 
-                bool isTransient = (int)response.StatusCode == 429 || (int)response.StatusCode >= 500;
+                bool isTransient = response == null || (int)response.StatusCode == 429 || (int)response.StatusCode >= 500;
                 if(!isTransient || attempt >= maxRetries)
                 {
                     return response;
                 }
 
                 TimeSpan delay = ComputeDelay(attempt, options, response);
-                response.Dispose();
+                response?.Dispose();
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
         }
@@ -50,7 +58,7 @@ namespace Databento.CSharpApiClient.Transport
             TimeSpan maxDelay = options.MaxRetryDelay > TimeSpan.Zero ? options.MaxRetryDelay : TimeSpan.FromSeconds(30);
 
             // A server-provided Retry-After (delta-seconds or HTTP-date) wins over computed backoff.
-            RetryConditionHeaderValue retryAfter = response.Headers.RetryAfter;
+            RetryConditionHeaderValue retryAfter = response?.Headers.RetryAfter;
             if(retryAfter != null)
             {
                 if(retryAfter.Delta.HasValue && retryAfter.Delta.Value > TimeSpan.Zero)

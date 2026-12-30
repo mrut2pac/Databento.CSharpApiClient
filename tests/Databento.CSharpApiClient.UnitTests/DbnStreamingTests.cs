@@ -211,7 +211,7 @@ namespace Databento.CSharpApiClient.UnitTests
         [TestMethod]
         public async Task StreamTcbboAsync_ConnectionDropsInTheMetadata_IsNotRetried()
         {
-            // only the HTTP status is retried; a failure while reading the body is thrown, even before the first record
+            // a request is retried only before its body is read; a failure while reading the body is thrown, even before the first record
             byte[] dbnBytes = DbnBinaryBuilder.BuildTcbboStream(Tcbbo(800, 4.05));
             FakeTransport transport = new FakeTransport(_ => Ok(new FakeContentStream(dbnBytes, failAfterBytes: MetadataBytes / 2)));
 

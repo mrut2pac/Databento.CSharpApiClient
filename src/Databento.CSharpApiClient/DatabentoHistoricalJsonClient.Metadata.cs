@@ -307,7 +307,7 @@ namespace Databento.CSharpApiClient
             if(!string.IsNullOrEmpty(request.EndDate))
                 form.Add(new KeyValuePair<string, string>("end_date", request.EndDate));
 
-            string json = await this.PostFormAsync("symbology.resolve", form, cancellationToken).ConfigureAwait(false);
+            string json = await this.PostRawJsonAsync("symbology.resolve", form, cancellationToken).ConfigureAwait(false);
             return JsonSerializer.Deserialize<SymbologyResolution>(json, RecordDeserializeOptions);
         }
 

@@ -35,8 +35,8 @@ namespace Databento.CSharpApiClient
                 cancellationToken);
         }
 
-        // Serves the requests that carry a symbol list: their parameters go in a form body, since a query string holds fewer than 300
-        // OPRA symbols of the 2,000 the API takes. They are reads, so they are retried like a GET; every attempt sends a new copy of
+        // Serves the reads that carry a symbol list: their parameters go in a form body, since a query string holds fewer than 300
+        // OPRA symbols of the 2,000 the API takes. They are retried like a GET; every attempt sends a new copy of
         // the form, as a request's content is read when it is sent.
         private Task<HttpResponseMessage> PostWithRetryAsync(string path, IReadOnlyList<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
         {
@@ -108,11 +108,9 @@ namespace Databento.CSharpApiClient
             throw new InvalidDataException("Unexpected JSON structure for array endpoint: " + path);
         }
 
-        // Serves batch.submit_job and symbology.resolve, and retries neither: batch.submit_job is NOT idempotent, and
-        // retrying it could create duplicate jobs, so retries are disabled here on purpose. symbology.resolve could be
-        // retried safely, but goes through here too. Do not route batch.submit_job through the retrying helpers
-        // (GetWithRetryAsync, PostWithRetryAsync, PostRawJsonAsync).
-        private async Task<string> PostFormAsync(string path, IEnumerable<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
+        // Serves batch.submit_job, which is NOT idempotent: retrying it could create duplicate jobs, so retries are disabled here
+        // on purpose. Do not route it through the retrying helpers (GetWithRetryAsync, PostWithRetryAsync, PostRawJsonAsync).
+        private async Task<string> PostFormOnceAsync(string path, IEnumerable<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
         {
             using(HttpResponseMessage response = await HttpRetryExecutor.SendWithRetryAsync(
                 this.transport,
@@ -199,7 +197,7 @@ namespace Databento.CSharpApiClient
             Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserializeRecords,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            // only the status is retried, before any of the body is read: once records have been handed out, a retry would repeat them
+            // retried only before any of the body is read: once records have been handed out, a retry would repeat them
             using(HttpResponseMessage response = await this.PostWithRetryAsync(DatabentoConstants.TimeseriesGetRange, form, cancellationToken).ConfigureAwait(false))
             {
                 if(!response.IsSuccessStatusCode)

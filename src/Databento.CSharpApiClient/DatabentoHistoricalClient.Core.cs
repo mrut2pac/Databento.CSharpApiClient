@@ -134,7 +134,7 @@ namespace Databento.CSharpApiClient
         private async Task<Stream> OpenPostAsync(string path, IReadOnlyList<KeyValuePair<string, string>> form, CancellationToken cancellationToken)
         {
             // the parameters go in a form body, since a query string holds only fewer than 300 OPRA symbols of the 2,000 the API takes;
-            // only the status is retried, before any of the body is read: once records have been handed out, a retry would repeat them
+            // retried only before any of the body is read: once records have been handed out, a retry would repeat them
             HttpResponseMessage response = await HttpRetryExecutor.SendWithRetryAsync(
                 this.transport,
                 () => new HttpRequestMessage(HttpMethod.Post, path)

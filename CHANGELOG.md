@@ -6,6 +6,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [4.2.2] - 2026-12-30
+
 ### Fixed
 - A historical request that gets no response, because the API cannot be reached or the connection drops, is retried like one answered with a 429 or 5xx, up to `MaxRetries` times ([#129](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/129)). Before, it failed at once with an `HttpRequestException`, as when the server had just closed an idle connection. A timeout, a download cut off part way and submitting a batch job are still not retried.
 - `ResolveSymbolsAsync` is retried like every other read; before, it was sent once.
@@ -381,6 +383,15 @@ This is deliberately transport-level rather than the API's own `compression` que
 ### Fixed
 - README LICENSE link now uses an absolute GitHub URL so it resolves on the NuGet package page (relative links parked on the package page).
 
+## [1.2.2] - 2026-06-15
+
+### Added
+- Symbol package (`.snupkg`) and Source Link for step-into debugging.
+
+### Fixed
+- JSON client returned zero records for responses whose numeric fields are string-encoded (`pretty_px=true`, e.g. `"price":"4.000000000"`): such values now read into the numeric DTO properties via `JsonNumberHandling.AllowReadingFromString`.
+- A record that fails to deserialize now throws `DatabentoException` instead of being silently dropped, so a parse failure can no longer masquerade as an empty result.
+
 ## [1.2.1] - 2026-06-13
 
 ### Changed
@@ -429,7 +440,8 @@ Initial release.
 - HTTP retry with exponential back-off and jitter
 - Zero external dependencies — pure `System.Text.Json` on .NET 8+
 
-[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.1...HEAD
+[Unreleased]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.2...HEAD
+[4.2.2]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.1...v4.2.2
 [4.2.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.2.0...v4.2.1
 [4.2.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.1...v4.2.0
 [4.1.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v4.1.0...v4.1.1
@@ -454,7 +466,8 @@ Initial release.
 [2.0.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.2.3...v1.3.0
-[1.2.3]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.2.1...v1.2.3
+[1.2.3]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.2.2...v1.2.3
+[1.2.2]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/mrut2pac/Databento.CSharpApiClient/compare/v1.0.1...v1.1.0

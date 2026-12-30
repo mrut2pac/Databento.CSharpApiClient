@@ -1,7 +1,11 @@
 using System;
+using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
+using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -9,7 +13,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 using Moq;
 
+using Databento.CSharpApiClient.DataModel;
 using Databento.CSharpApiClient.DataModel.Dbn;
+using Databento.CSharpApiClient.DataModel.Batch;
 using Databento.CSharpApiClient.Exceptions;
 using Databento.CSharpApiClient.Transport;
 
@@ -247,8 +253,149 @@ namespace Databento.CSharpApiClient.UnitTests
         }
 
         // =====================================================================================
+        // Dropped connections, through a real HttpClient
+        // =====================================================================================
+
+        [DataTestMethod]
+        [DataRow(false, DisplayName = "Closed without an answer")]
+        [DataRow(true, DisplayName = "Reset")]
+        public async Task ConnectionDroppedBeforeTheResponse_IsRetried(bool isReset)
+        {
+            byte[] dbnBytes = DbnBinaryBuilder.BuildTradesStream(new TradesSeed { PublisherId = 1, InstrumentId = 1, TsEvent = Start, TsReceived = Start, Price = 100.0, Size = 1 });
+            byte[] headers = Encoding.ASCII.GetBytes($"HTTP/1.1 200 OK\r\nContent-Length: {dbnBytes.Length}\r\nConnection: close\r\n\r\n");
+            IOException readFailure = isReset ? new IOException("Connection reset by peer.", new SocketException((int)SocketError.ConnectionReset)) : null;
+            int connectionCount = 0;
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(
+                FastRetryOptions(maxRetries: 1),
+                ConnectingTransport(() => ++connectionCount == 1 ? new FakeConnectionStream(Array.Empty<byte>(), readFailure) : new FakeConnectionStream(headers.Concat(dbnBytes).ToArray())));
+
+            TradeRecordDbn[] records = await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
+
+            Assert.AreEqual(1, records.Length);
+            Assert.AreEqual(2, connectionCount);
+        }
+
+        [TestMethod]
+        public async Task ConnectionDroppedEveryTime_ThrowsTheOriginalErrorAfterTheRetries()
+        {
+            int connectionCount = 0;
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(FastRetryOptions(maxRetries: 2), ConnectingTransport(() =>
+            {
+                ++connectionCount;
+                return new FakeConnectionStream(Array.Empty<byte>());
+            }));
+
+            HttpRequestException error = await Assert.ThrowsExceptionAsync<HttpRequestException>(() => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
+
+            Assert.AreEqual(HttpRequestError.ResponseEnded, error.HttpRequestError);
+            Assert.AreEqual(3, connectionCount, "the first attempt and 2 retries");
+        }
+
+        [TestMethod]
+        public async Task ConnectionDroppedWithinTheBody_IsNotRetried()
+        {
+            byte[] cutShort = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\nDBN");
+            int connectionCount = 0;
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(FastRetryOptions(maxRetries: 3), ConnectingTransport(() =>
+            {
+                ++connectionCount;
+                return new FakeConnectionStream(cutShort);
+            }));
+
+            try
+            {
+                await client.GetTradesAsync(AnyDataset, AnySymbol, Start, End);
+                Assert.Fail("A body cut short must fail.");
+            }
+            catch(IOException)
+            {
+                Assert.AreEqual(1, connectionCount);
+            }
+        }
+
+        [TestMethod]
+        public async Task HostThatCannotBeReached_IsNotRetried()
+        {
+            int connectionCount = 0;
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(FastRetryOptions(maxRetries: 3), ConnectingTransport(() =>
+            {
+                ++connectionCount;
+                throw new SocketException((int)SocketError.ConnectionRefused);
+            }));
+
+            await Assert.ThrowsExceptionAsync<HttpRequestException>(() => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
+
+            Assert.AreEqual(1, connectionCount);
+        }
+
+        [TestMethod]
+        public async Task BatchJobSubmission_ConnectionDropped_IsSentOnce()
+        {
+            int connectionCount = 0;
+            DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(FastRetryOptions(maxRetries: 3), ConnectingTransport(() =>
+            {
+                ++connectionCount;
+                return new FakeConnectionStream(Array.Empty<byte>());
+            }));
+
+            await Assert.ThrowsExceptionAsync<HttpRequestException>(() => client.SubmitBatchJobAsync(new BatchJobRequest
+            {
+                Dataset = AnyDataset,
+                Symbols = new[] { AnySymbol },
+                Schema = Schema.Trades,
+                StartUtc = Start,
+                EndUtc = End,
+            }));
+
+            Assert.AreEqual(1, connectionCount, "a second submission could create a second paid job");
+        }
+
+        [TestMethod]
+        public async Task ConnectionDropped_CanceledDuringTheWait_StopsRetrying()
+        {
+            using(CancellationTokenSource cancellation = new CancellationTokenSource())
+            {
+                int connectionCount = 0;
+                DatabentoHistoricalOptions options = FastRetryOptions(maxRetries: 3);
+                options.RetryBaseDelay = TimeSpan.FromMinutes(1);
+                options.MaxRetryDelay = TimeSpan.FromMinutes(1);
+                DatabentoHistoricalClient client = new DatabentoHistoricalClient(options, ConnectingTransport(() =>
+                {
+                    ++connectionCount;
+                    cancellation.CancelAfter(TimeSpan.FromMilliseconds(200));
+                    return new FakeConnectionStream(Array.Empty<byte>());
+                }));
+
+                Task request = client.GetTradesAsync(AnyDataset, AnySymbol, Start, End, cancellationToken: cancellation.Token);
+
+                await AssertThrowsAsync<OperationCanceledException>(() => request);
+                Assert.AreEqual(1, connectionCount);
+            }
+        }
+
+        // =====================================================================================
         // Helpers
         // =====================================================================================
+
+        private static DatabentoHistoricalOptions FastRetryOptions(int maxRetries)
+        {
+            return new DatabentoHistoricalOptions
+            {
+                ApiKey = "test-key",
+                MaxRetries = maxRetries,
+                RetryBaseDelay = TimeSpan.FromMilliseconds(1),
+                MaxRetryDelay = TimeSpan.FromMilliseconds(5),
+            };
+        }
+
+        /// <summary>
+        /// Creates a transport over a real <see cref="HttpClient"/> whose connections are the given ones, so its errors are those .NET raises
+        /// </summary>
+        private static DefaultHttpTransport ConnectingTransport(Func<Stream> connect)
+        {
+            SocketsHttpHandler handler = new SocketsHttpHandler { UseProxy = false, ConnectCallback = (_, _) => ValueTask.FromResult(connect()) };
+            return new DefaultHttpTransport(new HttpClient(handler) { BaseAddress = new Uri("http://databento.test/") });
+        }
 
         private static async Task AssertThrowsAsync<TException>(Func<Task> runAsync)
             where TException : Exception

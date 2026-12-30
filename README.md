@@ -57,7 +57,7 @@ await foreach (TcbboRecordDbn trade in client.StreamTcbboAsync(Datasets.OpraPill
 }
 ```
 
-A stream retries only the HTTP status (429 and 5xx), before any of the body is read. A failure while reading the body is thrown rather than retried, so no record is seen twice. The response is released when the enumeration ends, including when you stop early or cancel. Each enumeration sends a new request, which is billed again, so enumerate a stream once, for example not `Any()` and then `foreach`.
+A stream is retried only before any of the body is read: on a 429 or 5xx status, or when the connection drops without a response. The API may have handled a request whose response was lost, so it could bill a retried one twice; set `MaxRetries` to 0 to retry yourself. A failure while reading the body is thrown rather than retried, so no record is seen twice. The response is released when the enumeration ends, including when you stop early or cancel. Each enumeration sends a new request, which is billed again, so enumerate a stream once, for example not `Any()` and then `foreach`.
 
 `DbnReader` streams DBN data you already have, such as a downloaded batch file. The record types that carry a `Symbol` take it from the file's own metadata:
 

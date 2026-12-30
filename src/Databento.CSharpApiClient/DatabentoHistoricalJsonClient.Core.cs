@@ -199,7 +199,7 @@ namespace Databento.CSharpApiClient
             Func<Stream, CancellationToken, IAsyncEnumerable<T>> deserializeRecords,
             [EnumeratorCancellation] CancellationToken cancellationToken)
         {
-            // only the status is retried, before any of the body is read: once records have been handed out, a retry would repeat them
+            // retried only before any of the body is read: once records have been handed out, a retry would repeat them
             using(HttpResponseMessage response = await this.PostWithRetryAsync(DatabentoConstants.TimeseriesGetRange, form, cancellationToken).ConfigureAwait(false))
             {
                 if(!response.IsSuccessStatusCode)

@@ -6,6 +6,9 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+- A historical request whose connection drops before any response arrives is retried, like one answered with a 429 or 5xx, up to `MaxRetries` times ([#129](https://github.com/mrut2pac/Databento.CSharpApiClient/issues/129)). Before, it failed at once with an `HttpRequestException`, as when the server had just closed an idle connection. Submitting a batch job and resolving symbols are still not retried, and neither is a download cut off part way.
+
 ## [4.2.1] - 2026-12-29
 
 ### Fixed

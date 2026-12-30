@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
@@ -15,8 +14,8 @@ namespace Databento.CSharpApiClient.Transport
     {
         /// <summary>
         /// Sends a request (rebuilt per attempt via <paramref name="createRequest"/>, since an <see cref="HttpRequestMessage"/> and its content cannot be reused) and retries transient failures
-        /// (HTTP 429 and 5xx, and a connection that drops before any response). Returns the first non-transient or final response, undisposed — the caller owns disposal.
-        /// A connection still dropping on the last attempt throws its own <see cref="HttpRequestException"/>.
+        /// (HTTP 429 and 5xx, and a host that cannot be reached or a connection that drops before any response). Returns the first non-transient or final response,
+        /// undisposed — the caller owns disposal. When the last attempt gets no response either, its <see cref="HttpRequestException"/> is thrown. A timeout is not retried.
         /// </summary>
         public static async Task<HttpResponseMessage> SendWithRetryAsync(
             IHttpTransport transport,
@@ -37,8 +36,9 @@ namespace Databento.CSharpApiClient.Transport
                         response = await transport.SendAsync(request, cancellationToken).ConfigureAwait(false);
                     }
                 }
-                catch(HttpRequestException ex) when(attempt < maxRetries && IsDroppedConnection(ex))
+                catch(HttpRequestException) when(attempt < maxRetries)
                 {
+                    // no response came: the host could not be reached, or the connection dropped
                 }
 
                 bool isTransient = response == null || (int)response.StatusCode == 429 || (int)response.StatusCode >= 500;
@@ -51,17 +51,6 @@ namespace Databento.CSharpApiClient.Transport
                 response?.Dispose();
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
-        }
-
-        /// <summary>
-        /// Tells whether an open connection was closed or reset before the response's headers came, such as an idle one the server had just closed.
-        /// A host that cannot be reached is not: its error is of the connecting, name lookup or TLS step.
-        /// </summary>
-        private static bool IsDroppedConnection(HttpRequestException exception)
-        {
-            // .NET names a connection closed without an answer ResponseEnded, and gives a reset one no more than the IOException inside
-            return exception.HttpRequestError == HttpRequestError.ResponseEnded
-                || (exception.HttpRequestError == HttpRequestError.Unknown && exception.StatusCode == null && exception.InnerException is IOException);
         }
 
         private static TimeSpan ComputeDelay(int attempt, DatabentoHistoricalOptions options, HttpResponseMessage response)

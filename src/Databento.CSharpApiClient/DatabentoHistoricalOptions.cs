@@ -32,8 +32,8 @@ namespace Databento.CSharpApiClient
         public TimeSpan Timeout { get; set; } = TimeSpan.FromMinutes(5);
 
         /// <summary>
-        /// Maximum number of automatic retries on transient HTTP errors (429, 5xx) and on a connection that drops before any response. Default: 3. Values below 0 are treated as 0.
-        /// Submitting a batch job and resolving symbols are never retried.
+        /// Maximum number of automatic retries on transient HTTP errors (429, 5xx) and when no response arrives, because the host cannot be reached or the connection drops.
+        /// Default: 3. Values below 0 are treated as 0. A timeout is not retried, and submitting a batch job never is.
         /// </summary>
         public int MaxRetries { get; set; } = 3;
 

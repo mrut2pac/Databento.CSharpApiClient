@@ -171,7 +171,7 @@ namespace Databento.CSharpApiClient
             if(splitSize.HasValue)
                 form.Add(new KeyValuePair<string, string>("split_size", splitSize.Value.ToString(CultureInfo.InvariantCulture)));
 
-            string json = await this.PostFormAsync("batch.submit_job", form, cancellationToken).ConfigureAwait(false);
+            string json = await this.PostFormOnceAsync("batch.submit_job", form, cancellationToken).ConfigureAwait(false);
             return JsonSerializer.Deserialize<BatchJob>(json, RecordDeserializeOptions);
         }
 

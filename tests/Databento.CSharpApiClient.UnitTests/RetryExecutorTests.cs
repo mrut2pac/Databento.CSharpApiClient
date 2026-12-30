@@ -14,8 +14,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 
 using Databento.CSharpApiClient.DataModel;
-using Databento.CSharpApiClient.DataModel.Dbn;
 using Databento.CSharpApiClient.DataModel.Batch;
+using Databento.CSharpApiClient.DataModel.Dbn;
+using Databento.CSharpApiClient.DataModel.Symbology;
 using Databento.CSharpApiClient.Exceptions;
 using Databento.CSharpApiClient.Transport;
 
@@ -313,19 +314,49 @@ namespace Databento.CSharpApiClient.UnitTests
             }
         }
 
-        [TestMethod]
-        public async Task HostThatCannotBeReached_IsNotRetried()
+        [DataTestMethod]
+        [DataRow(SocketError.ConnectionRefused)]
+        [DataRow(SocketError.HostNotFound)]
+        public async Task HostThatCannotBeReached_IsRetried(SocketError socketError)
         {
             int connectionCount = 0;
-            DatabentoHistoricalClient client = new DatabentoHistoricalClient(FastRetryOptions(maxRetries: 3), ConnectingTransport(() =>
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(FastRetryOptions(maxRetries: 2), ConnectingTransport(() =>
             {
                 ++connectionCount;
-                throw new SocketException((int)SocketError.ConnectionRefused);
+                throw new SocketException((int)socketError);
             }));
 
             await Assert.ThrowsExceptionAsync<HttpRequestException>(() => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
 
-            Assert.AreEqual(1, connectionCount);
+            Assert.AreEqual(3, connectionCount, "the first attempt and 2 retries");
+        }
+
+        [TestMethod]
+        public async Task SymbolLookup_ConnectionDropped_IsRetried()
+        {
+            byte[] response = Encoding.ASCII.GetBytes("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}");
+            int connectionCount = 0;
+            DatabentoHistoricalJsonClient client = new DatabentoHistoricalJsonClient(
+                FastRetryOptions(maxRetries: 1),
+                ConnectingTransport(() => new FakeConnectionStream(++connectionCount == 1 ? Array.Empty<byte>() : response)));
+
+            await client.ResolveSymbolsAsync(new SymbologyRequest { Dataset = AnyDataset, Symbols = new[] { AnySymbol } });
+
+            Assert.AreEqual(2, connectionCount);
+        }
+
+        [TestMethod]
+        public async Task Timeout_IsNotRetried()
+        {
+            Mock<IHttpTransport> transport = new Mock<IHttpTransport>(MockBehavior.Strict);
+            transport
+                .Setup(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new TaskCanceledException("The request timed out.", new TimeoutException()));
+            DatabentoHistoricalClient client = new DatabentoHistoricalClient(FastRetryOptions(maxRetries: 3), transport.Object);
+
+            await Assert.ThrowsExceptionAsync<TaskCanceledException>(() => client.GetTradesAsync(AnyDataset, AnySymbol, Start, End));
+
+            transport.Verify(t => t.SendAsync(It.IsAny<HttpRequestMessage>(), It.IsAny<CancellationToken>()), Times.Once());
         }
 
         [TestMethod]
